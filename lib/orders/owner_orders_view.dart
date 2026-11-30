@@ -313,6 +313,13 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                     ),
                   ),
                 ),
+                if (order.hasCustomer) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                      'Customer: ${[order.customerName, order.customerPhone].where((e) => e.isNotEmpty).join(' • ')}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 13)),
+                ],
                 if (order.generalRemarks.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   const Text('General Remarks / Note:',
@@ -480,6 +487,8 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
             final matchesQuery = q.isEmpty ||
                 o.orderId.toLowerCase().contains(q) ||
                 o.staffName.toLowerCase().contains(q) ||
+                o.customerName.toLowerCase().contains(q) ||
+                o.customerPhone.contains(q) ||
                 o.products.any((p) => p.name.toLowerCase().contains(q));
 
             return matchesStatus && matchesStaff && matchesQuery;
@@ -825,6 +834,16 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                           ),
                                       ]),
                                   ),
+                                  if (o.hasCustomer) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Customer: ${[o.customerName, o.customerPhone].where((e) => e.isNotEmpty).join(' • ')}',
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.grey.shade800),
+                                    ),
+                                  ],
                                   if (o.generalRemarks.isNotEmpty) ...[
                                     const SizedBox(height: 6),
                                     Text(

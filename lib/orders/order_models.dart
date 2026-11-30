@@ -118,6 +118,10 @@ class StaffOrder {
   final int totalTypes;
   final int totalQuantity;
   final String generalRemarks;
+
+  /// Customer the order is for. Empty = shop stock order.
+  final String customerName;
+  final String customerPhone;
   final StaffOrderStatus status;
   final WhatsAppDeliveryStatus whatsappDeliveryStatus;
   final String? whatsappMessageId;
@@ -136,6 +140,8 @@ class StaffOrder {
     required this.totalTypes,
     required this.totalQuantity,
     this.generalRemarks = '',
+    this.customerName = '',
+    this.customerPhone = '',
     this.status = StaffOrderStatus.submitted,
     this.whatsappDeliveryStatus = WhatsAppDeliveryStatus.orderSaved,
     this.whatsappMessageId,
@@ -158,6 +164,8 @@ class StaffOrder {
       'totalTypes': totalTypes,
       'totalQuantity': totalQuantity,
       'generalRemarks': generalRemarks,
+      if (customerName.isNotEmpty) 'customerName': customerName,
+      if (customerPhone.isNotEmpty) 'customerPhone': customerPhone,
       'status': status.name,
       'whatsappDeliveryStatus': whatsappDeliveryStatus.name,
       'updatedAt': useServerTimestamp
@@ -168,6 +176,8 @@ class StaffOrder {
     if (updatedBy != null) m['updatedBy'] = updatedBy;
     return m;
   }
+
+  bool get hasCustomer => customerName.isNotEmpty || customerPhone.isNotEmpty;
 
   factory StaffOrder.fromMap(String id, Map<String, dynamic> m) {
     final rawProducts = (m['products'] as List?) ?? [];
@@ -199,6 +209,8 @@ class StaffOrder {
       totalTypes: totalTypes,
       totalQuantity: totalQuantity,
       generalRemarks: '${m['generalRemarks'] ?? ''}',
+      customerName: '${m['customerName'] ?? ''}',
+      customerPhone: '${m['customerPhone'] ?? ''}',
       status: StaffOrderStatus.fromString(m['status'] as String?),
       whatsappDeliveryStatus: WhatsAppDeliveryStatus.fromString(
           m['whatsappDeliveryStatus'] as String?),
