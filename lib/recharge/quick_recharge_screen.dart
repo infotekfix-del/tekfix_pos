@@ -330,13 +330,19 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
   }
 
   /// Period workflow banner: operators whose morning balance is not entered
-  /// (or whose previous verified closing is missing) for the open period.
+  /// (or whose previous verified closing is missing or pending verification) for the open period.
   Widget _buildPeriodMorningBanner(Map<RechargeOperator, OperatorPeriodState> period) {
-    final missing = [
+    final pendingOps = [
       for (final op in kPeriodOperators)
-        if (period[op] != null && (period[op]!.previousClosing == null || period[op]!.morning == null)) op,
+        if (period[op] != null &&
+            (period[op]!.previousClosing == null ||
+             period[op]!.morning == null ||
+             period[op]!.morning!.status != MorningStatus.verified))
+          op,
     ];
-    if (missing.isEmpty) return const SizedBox.shrink();
+    if (pendingOps.isEmpty) return const SizedBox.shrink();
+    final firstOp = pendingOps.first;
+    final isUnentered = period[firstOp]?.morning == null;
     return Container(
       key: const ValueKey('period-morning-banner'),
       margin: const EdgeInsets.only(bottom: 18),
@@ -352,7 +358,9 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'രാവിലെ ബാലൻസ് ബാക്കി (Morning balance not entered): ${missing.map(operatorShortName).join(', ')}',
+              isUnentered
+                  ? 'രാവിലെ ബാലൻസ് ബാക്കി (Morning balance not entered): ${pendingOps.map(operatorShortName).join(', ')}'
+                  : 'രാവിലെ ബാലൻസ് സ്ഥിരീകരണം ബാക്കി (Morning verification pending): ${pendingOps.map(operatorShortName).join(', ')}',
               style: const TextStyle(color: kPeriodOrange, fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ),
@@ -364,9 +372,11 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            onPressed: () => _openMorning(missing.first),
-            child: Text('Enter ${operatorShortName(missing.first)}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+            onPressed: () => _openMorning(firstOp),
+            child: Text(
+              isUnentered ? 'Enter ${operatorShortName(firstOp)}' : 'Verify ${operatorShortName(firstOp)}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -1236,7 +1246,9 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
             final pst = _period?[op];
             final pClosing = pst?.closing();
             final pMorning = pst?.morning;
-            final isMorningDone = (pst != null && pst.morning != null) ||
+            final isMorningVerified = pMorning != null && pMorning.status == MorningStatus.verified;
+            final isMorningPending = pMorning != null && pMorning.status != MorningStatus.verified;
+            final isMorningDone = isMorningVerified ||
                 (pst == null && (opRecon?.openingBalancePaise ?? 0) > 0);
             final prevClosing = pst?.previousClosing;
             final isClosingDone = _closedOperatorsToday.contains(op) ||
@@ -1260,7 +1272,10 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
               decoration: BoxDecoration(
                 color: TekColors.cardBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: opDef.primaryColor.withValues(alpha: 0.4), width: 1.2),
+                border: Border.all(
+                  color: isMorningPending ? kPeriodOrange : opDef.primaryColor.withValues(alpha: 0.4),
+                  width: isMorningPending ? 2.0 : 1.2,
+                ),
                 boxShadow: TekColors.cardShadow,
               ),
               child: Column(
@@ -1387,13 +1402,17 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
                             children: [
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: PeriodStatusChip(
-                                  pst.previousClosing == null
-                                      ? MorningStatus.previousClosingMissing.label
-                                      : (pMorning?.status ?? MorningStatus.notEntered).label,
-                                  pst.previousClosing == null
-                                      ? kPeriodRed
-                                      : morningStatusColor(pMorning?.status ?? MorningStatus.notEntered),
+                                child: InkWell(
+                                  onTap: () => _openMorning(op),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: PeriodStatusChip(
+                                    pst.previousClosing == null
+                                        ? MorningStatus.previousClosingMissing.label
+                                        : (pMorning?.status ?? MorningStatus.notEntered).label,
+                                    pst.previousClosing == null
+                                        ? kPeriodRed
+                                        : morningStatusColor(pMorning?.status ?? MorningStatus.notEntered),
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -1451,52 +1470,60 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
                         icon: const Icon(Icons.add_rounded, size: 14),
                         label: const Text('Add Balance', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                       ),
-                      // Morning Entry Button (period workflow)
-                      isMorningDone
-                          ? FilledButton.icon(
-                              key: ValueKey('op-morning-${op.name}'),
-                              onPressed: null,
-                              style: FilledButton.styleFrom(
-                                disabledBackgroundColor:
-                                    TekColors.success.withValues(alpha: 0.15),
-                                disabledForegroundColor: TekColors.success,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 6),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  side: BorderSide(
-                                      color: TekColors.success
-                                          .withValues(alpha: 0.4)),
-                                ),
-                              ),
-                              icon: const Icon(Icons.check_circle_rounded,
-                                  size: 13, color: TekColors.success),
-                              label: const Text('Morning ✓',
-                                  style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: TekColors.success)),
-                            )
-                          : OutlinedButton.icon(
-                              key: ValueKey('op-morning-${op.name}'),
-                              onPressed: () => _openMorning(op),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: kPeriodOrange,
-                                side: const BorderSide(color: kPeriodOrange),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 6),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                              ),
-                              icon: const Icon(Icons.wb_sunny_rounded, size: 13),
-                              label: Text(
-                                  pst != null && pst.previousClosing == null
-                                      ? 'Reference'
-                                      : 'Morning',
-                                  style: const TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold)),
+                      // Morning Entry / Verification Button (period workflow)
+                      if (isMorningPending)
+                        FilledButton.icon(
+                          key: ValueKey('op-morning-${op.name}'),
+                          onPressed: () => _openMorning(op),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: kPeriodOrange,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          icon: const Icon(Icons.pending_actions_rounded, size: 14),
+                          label: Text(
+                            pMorning.remainingPaise != 0
+                                ? 'Verify ${formatInrPaise(pMorning.remainingPaise.abs())}'
+                                : 'Verify (സ്ഥിരീകരിക്കുക)',
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                          ),
+                        )
+                      else if (isMorningVerified)
+                        FilledButton.icon(
+                          key: ValueKey('op-morning-${op.name}'),
+                          onPressed: () => _openMorning(op),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: TekColors.success.withValues(alpha: 0.15),
+                            foregroundColor: TekColors.success,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(color: TekColors.success.withValues(alpha: 0.4)),
                             ),
+                          ),
+                          icon: const Icon(Icons.check_circle_rounded, size: 13, color: TekColors.success),
+                          label: const Text('Morning ✓',
+                              style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: TekColors.success)),
+                        )
+                      else
+                        OutlinedButton.icon(
+                          key: ValueKey('op-morning-${op.name}'),
+                          onPressed: () => _openMorning(op),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: kPeriodOrange,
+                            side: const BorderSide(color: kPeriodOrange),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          icon: const Icon(Icons.wb_sunny_rounded, size: 13),
+                          label: Text(
+                              pst != null && pst.previousClosing == null ? 'Reference' : 'Morning',
+                              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold)),
+                        ),
                       // Fresh start: system wallet differs from the verified balance
                       if (freshBalancePaise != null &&
                           wallet != null &&
@@ -2473,7 +2500,14 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
     final shop = AuthController.instance.shopId;
     final st = _period?[op];
     if (shop.isEmpty || st == null || st.previousClosing == null) return;
-    final verified = st.closing().expectedClosingPaise;
+    int verified = st.closing().expectedClosingPaise;
+    try {
+      final raw = await RechargeAccountingService.instance.backend.periodState(shop);
+      if (raw[op]?.previousClosing != null) {
+        verified = raw[op]!.closing().expectedClosingPaise;
+      }
+    } catch (_) {}
+    if (!mounted) return;
     final owed = _settlement?.accounts
             .where((a) => a.operator == op)
             .fold<int>(0, (a, x) => a + x.outstandingPaise) ??

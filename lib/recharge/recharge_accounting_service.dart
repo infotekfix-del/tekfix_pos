@@ -197,6 +197,9 @@ class RechargeAccountingService {
 
       for (final lm in localMoves) {
         if (lm.operator != op) continue;
+        // Only merge unposted local recharge debits into live period movements
+        // (prevents legacy adjustments in Hive from corrupting the verified balance).
+        if (lm.kind != WalletMovementKind.rechargeDebit) continue;
         if (!lm.at.isAfter(periodStart)) continue;
 
         // 1. Direct referenceId match
