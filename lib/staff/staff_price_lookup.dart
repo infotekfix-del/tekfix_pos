@@ -55,7 +55,11 @@ class StaffPriceLookupScreen extends StatefulWidget {
   /// For tests: a fixed list instead of the live catalog.
   final Stream<List<PosItem>>? catalog;
 
-  const StaffPriceLookupScreen({super.key, required this.shopId, this.catalog});
+  /// Opened as its own page (back button in an app bar).
+  final bool asPage;
+
+  const StaffPriceLookupScreen(
+      {super.key, required this.shopId, this.catalog, this.asPage = false});
 
   @override
   State<StaffPriceLookupScreen> createState() => _StaffPriceLookupScreenState();
@@ -171,6 +175,14 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: TekColors.bgMain,
+      appBar: widget.asPage
+          ? AppBar(
+              backgroundColor: TekColors.bgMain,
+              foregroundColor: TekColors.textPrimary,
+              title: const Text('വില നോക്കുക',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+            )
+          : null,
       body: SafeArea(
         bottom: false,
         child: StreamBuilder<List<PosItem>>(
@@ -182,14 +194,15 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 14, 16, 2),
-                  child: Text('വില നോക്കുക (Price check)',
-                      style: TextStyle(
-                          color: TekColors.textPrimary,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800)),
-                ),
+                if (!widget.asPage)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 14, 16, 2),
+                    child: Text('വില നോക്കുക (Price check)',
+                        style: TextStyle(
+                            color: TekColors.textPrimary,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800)),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: TextField(

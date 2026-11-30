@@ -16,6 +16,7 @@ import '../theme/tek_tokens.dart';
 import '../ui/dashboard/dashboard_tokens.dart';
 import '../ui/tek_feedback.dart';
 import '../utils/tek_helpers.dart';
+import 'job_items.dart' show jobItemsOf;
 import 'repair_models.dart';
 
 /// Source of the spare part.
@@ -165,6 +166,8 @@ class ServiceBillDialog extends StatefulWidget {
       'warrantyDays': job.warrantyDays,
       'billCreated': job.billCreated,
       'invoice': job.invoice,
+      // Items added to the job before the customer came.
+      'parts': job.parts,
     };
 
     final result = await showDialog<dynamic>(
@@ -257,6 +260,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     );
     _labourCtrl = TextEditingController(text: '0');
     _discountCtrl = TextEditingController(text: '0');
+    _preloadJobItems();
 
     _searchCtrl.addListener(_onSearchChanged);
   }
@@ -270,6 +274,50 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     _searchCtrl.dispose();
     _searchFocus.dispose();
     super.dispose();
+  }
+
+  /// Items saved on the job before billing (see job_items.dart) start in
+  /// the bill. Stock / cost come from the current item record.
+  int _preloadedCount = 0;
+  void _preloadJobItems() {
+    if (widget.jobData['billCreated'] == true) return;
+    final catalog = {
+      for (final it in PosService.instance.getCatalogItems()) it.id: it
+    };
+    for (final it in jobItemsOf(widget.jobData)) {
+      dynamic localKey;
+      Map? rec;
+      if (it.isInventory) {
+        for (final e in entriesOf(Db.items)) {
+          if ('${e.value['_id'] ?? e.key}' == it.itemId ||
+              '${e.key}' == it.itemId) {
+            localKey = e.key;
+            rec = e.value;
+            break;
+          }
+        }
+      }
+      final cat = it.isInventory ? catalog[it.itemId] : null;
+      _selectedParts.add(ServiceSparePartItem(
+        itemId: it.itemId,
+        localItemKey: localKey,
+        name: it.name,
+        model: it.model,
+        category: it.category,
+        quantity: it.quantity,
+        unitPrice: it.unitPrice,
+        costPrice: (rec?['costPrice'] as num?)?.toDouble() ??
+            cat?.minPrice ??
+            0.0,
+        availableStock: it.isInventory
+            ? ((rec?['stock'] as num?)?.toInt() ?? cat?.stock ?? 0)
+            : 0,
+        source: it.isInventory
+            ? SparePartSource.inventory
+            : SparePartSource.external,
+      ));
+    }
+    _preloadedCount = _selectedParts.length;
   }
 
   // ---------------------------------------------------------------------------
@@ -1195,17 +1243,23 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
   // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    // Phones: nearly full screen so the parts list has room.
+    final size = MediaQuery.sizeOf(context);
+    final narrow = size.width < 600;
     return Dialog(
       backgroundColor: const Color(0xFF0C1236),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(narrow ? 16 : 20),
         side: const BorderSide(color: DashboardColors.glassBorderHover),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      insetPadding: narrow
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 12)
+          : const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Container(
         width: 860,
+        height: narrow ? size.height : null,
         constraints: const BoxConstraints(maxHeight: 760),
-        padding: const EdgeInsets.all(22),
+        padding: EdgeInsets.all(narrow ? 14 : 22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1296,10 +1350,14 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     const SizedBox(height: 16),
 
                     // B. SPARE PARTS SEARCH & ADD HEADER
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(Icons.inventory_2_rounded,
                                 size: 18, color: DashboardColors.neonGreen),
@@ -1550,11 +1608,36 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (_preloadedCount > 0)
+                            Container(
+                              key: const ValueKey('bill-preloaded-items'),
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: DashboardColors.neonBlue
+                                    .withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: DashboardColors.neonBlue
+                                        .withValues(alpha: 0.35)),
+                              ),
+                              child: Text(
+                                'ജോബിൽ മുമ്പ് ചേർത്ത $_preloadedCount ഐറ്റം ബില്ലിൽ ചേർത്തു. ആവശ്യമെങ്കിൽ മാറ്റാം.',
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 12.5),
+                              ),
+                            ),
                           // SECTION HEADING WITH PROPER VERTICAL SPACING & BADGES
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // (Wrap: badges move to the next line on narrow screens)
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 6,
                             children: [
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(Icons.build_circle_outlined,
                                       size: 18,
@@ -1789,12 +1872,16 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                       const SizedBox(height: 10),
 
                                       // Row 2: Quantity Controls, Editable Rate, Line Total
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                      Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 10,
+                                        runSpacing: 8,
                                         children: [
                                           // Quantity Stepper
                                           Row(
+                                            mainAxisSize: MainAxisSize.min,
                                             children: [
                                               const Text(
                                                 'Qty: ',
@@ -1870,6 +1957,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
 
                                           // Editable Unit Rate
                                           Row(
+                                            mainAxisSize: MainAxisSize.min,
                                             children: [
                                               const Text(
                                                 'Rate: ₹',
@@ -1918,6 +2006,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
 
                                           // Line Total
                                           Row(
+                                            mainAxisSize: MainAxisSize.min,
                                             children: [
                                               const Text(
                                                 'Total: ',
@@ -2095,12 +2184,15 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   child: const Text('Cancel',
                       style: TextStyle(color: DashboardColors.textMuted)),
                 ),
-                ElevatedButton.icon(
+                const SizedBox(width: 8),
+                Flexible(
+                  child: ElevatedButton.icon(
+                  key: const ValueKey('bill-confirm'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: DashboardColors.neonGreen,
                     foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 14),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: narrow ? 14 : 24, vertical: 14),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
@@ -2115,11 +2207,16 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   label: Text(
                     _isSubmitting
                         ? 'Creating Bill...'
-                        : 'Confirm & Create Bill (₹${_netPayable.toStringAsFixed(0)})',
+                        : narrow
+                            ? 'ബിൽ ചെയ്യുക ₹${_netPayable.toStringAsFixed(0)}'
+                            : 'Confirm & Create Bill (₹${_netPayable.toStringAsFixed(0)})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   onPressed: _isSubmitting ? null : _handleConfirmBill,
+                ),
                 ),
               ],
             ),

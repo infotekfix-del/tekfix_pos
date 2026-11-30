@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db, toast;
-import '../notifications/notification_drawer.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/staff_notifications_screen.dart';
 import '../orders/staff_orders_screen.dart';
@@ -12,6 +11,9 @@ import '../pos/staff_pos_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../repairs/staff_repairs_screen.dart';
 import '../shared/tek_pos_strings.dart';
+import '../recharge/staff_recharge_screen.dart';
+import '../repairs/staff_job_sheet_screen.dart';
+import '../staff/staff_credit_screen.dart';
 import '../staff/staff_price_lookup.dart';
 import '../update/app_update_service.dart';
 import 'attendance_models.dart';
@@ -41,9 +43,55 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
   final Set<int> _visitedTabs = {0};
   bool _loading = false;
   final _timeFormat = DateFormat('hh:mm a');
-  final _dateFormat = DateFormat('EEEE, dd MMMM yyyy');
+
+  // Tab indexes (kept stable for notifications that deep-link by index):
+  // 0 home, 1 service, 2 alerts (page), 3 sales, 4 orders, 5 price (page),
+  // 6 credit.
+  static const _tabHome = 0,
+      _tabService = 1,
+      _tabAlerts = 2,
+      _tabSales = 3,
+      _tabOrders = 4,
+      _tabPrice = 5,
+      _tabCredit = 6;
+
+  void _push(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
+  void _openAlerts() => _push(StaffNotificationsScreen(
+        shopId: widget.shopId,
+        staffId: widget.staffId,
+        staffName: widget.staffName,
+        onNavigateTab: (i) {
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          _switchTab(i);
+        },
+      ));
+
+  void _openPrice() =>
+      _push(StaffPriceLookupScreen(shopId: widget.shopId, asPage: true));
+
+  void _openReminders() => _push(RemindersScreen(
+        shopId: widget.shopId,
+        staffId: widget.staffId,
+        staffName: widget.staffName,
+        isOwner: false,
+      ));
+
+  void _openRecharge() => _push(StaffRechargeScreen(
+        shopId: widget.shopId,
+        staffId: widget.staffId,
+        staffName: widget.staffName,
+      ));
+
+  Future<void> _newJobSheet() async {
+    final job = await StaffJobSheetScreen.open(context, widget.staffName);
+    if (job != null && mounted) _switchTab(_tabService);
+  }
 
   void _switchTab(int idx) {
+    if (idx == _tabAlerts) return _openAlerts();
+    if (idx == _tabPrice) return _openPrice();
     if (_activeTab == idx && _visitedTabs.contains(idx)) return;
     setState(() {
       _activeTab = idx;
@@ -529,14 +577,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   staffName: widget.staffName,
                 )
               : const SizedBox.shrink(),
-          _visitedTabs.contains(2)
-              ? StaffNotificationsScreen(
-                  shopId: widget.shopId,
-                  staffId: widget.staffId,
-                  staffName: widget.staffName,
-                  onNavigateTab: _switchTab,
-                )
-              : const SizedBox.shrink(),
+          const SizedBox.shrink(), // alerts open as a page
           _visitedTabs.contains(3)
               ? StaffPosScreen(
                   shopId: widget.shopId,
@@ -552,8 +593,15 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   staffName: widget.staffName,
                 )
               : const SizedBox.shrink(),
-          _visitedTabs.contains(5)
-              ? StaffPriceLookupScreen(shopId: widget.shopId)
+          const SizedBox.shrink(), // price check opens as a page
+          _visitedTabs.contains(_tabCredit)
+              ? StaffCreditScreen(
+                  shopId: widget.shopId,
+                  staffId: widget.staffId,
+                  staffName: widget.staffName,
+                  onOpenSales: () => _switchTab(_tabSales),
+                  onOpenReminders: _openReminders,
+                )
               : const SizedBox.shrink(),
         ],
       ),
@@ -561,131 +609,86 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     );
   }
 
-  // Modern Floating Bottom Navigation Bar with Safe Area, Active Glow Pill & Malayalam/English support
+  // Bottom bar: five tabs, one word each.
   Widget _buildFloatingBottomNav() {
-    final navItems = [
-      (Icons.how_to_reg_rounded, 'ഹാജർ', 'Attendance'),
-      (Icons.build_circle_rounded, 'സർവീസ്', 'Repairs'),
-      (Icons.notifications_active_rounded, 'അറിയിപ്പ്', 'Alerts'),
-      (Icons.point_of_sale_rounded, 'സെയിൽസ്', 'Sales POS'),
-      (Icons.shopping_bag_rounded, 'ഓർഡർ', 'Orders'),
-      (Icons.sell_rounded, 'വില', 'Price'),
+    const navItems = [
+      (_tabHome, Icons.home_rounded, 'ഹോം'),
+      (_tabSales, Icons.point_of_sale_rounded, 'സെയിൽസ്'),
+      (_tabService, Icons.build_circle_rounded, 'സർവീസ്'),
+      (_tabCredit, Icons.menu_book_rounded, 'കടം'),
+      (_tabOrders, Icons.shopping_bag_rounded, 'ഓർഡർ'),
     ];
 
     return SafeArea(
       top: false,
-      left: false,
-      right: false,
-      bottom: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
         child: Container(
-          height: 68,
+          height: 64,
           decoration: BoxDecoration(
             color: TekColors.bgSecondary.withValues(alpha: 0.98),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: TekColors.border, width: 1.2),
             boxShadow: TekColors.floatingNavShadow,
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(navItems.length, (idx) {
-              final isSelected = _activeTab == idx;
-              final (icon, labelMl, labelEn) = navItems[idx];
-
-              return Expanded(
-                child: GestureDetector(
-                  key: ValueKey('staff-nav-$idx'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    _switchTab(idx);
-                  },
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isSelected ? 6 : 2,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: isSelected ? TekColors.primaryGradient : null,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: isSelected ? TekColors.primaryGlow : null,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (idx == 2)
-                            StreamBuilder<int>(
-                              stream: _unreadCountStream,
-                              builder: (context, snap) {
-                                final count = snap.data ?? 0;
-                                return Badge(
-                                  isLabelVisible: count > 0,
-                                  label: Text('$count',
-                                      style: const TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white)),
-                                  backgroundColor: TekColors.error,
-                                  child: Icon(
-                                    icon,
-                                    size: 21,
-                                    color: isSelected
-                                        ? TekColors.textPrimary
-                                        : TekColors.textSecondary,
-                                  ),
-                                );
-                              },
-                            )
-                          else
-                            Icon(
-                              icon,
-                              size: 21,
-                              color: isSelected
-                                  ? TekColors.textPrimary
-                                  : TekColors.textSecondary,
+            children: [
+              for (final (idx, icon, label) in navItems)
+                Expanded(
+                  child: GestureDetector(
+                    key: ValueKey('staff-nav-$idx'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      _switchTab(idx);
+                    },
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 6),
+                        decoration: BoxDecoration(
+                          gradient: _activeTab == idx
+                              ? TekColors.primaryGradient
+                              : null,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(icon,
+                                size: 22,
+                                color: _activeTab == idx
+                                    ? Colors.white
+                                    : TekColors.textSecondary),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                              label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11,
+                                height: 1.2,
+                                fontWeight: _activeTab == idx
+                                    ? FontWeight.bold
+                                    : FontWeight.w600,
+                                color: _activeTab == idx
+                                    ? Colors.white
+                                    : TekColors.textSecondary,
+                                fontFamilyFallback:
+                                    TekTypography.malayalamFallback,
+                              ),
                             ),
-                          const SizedBox(height: 2),
-                          Text(
-                            labelMl,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TekTypography.malayalam(
-                              fontSize: 10,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.w600,
-                              color: isSelected
-                                  ? TekColors.textPrimary
-                                  : TekColors.textSecondary,
-                              height: 1.3,
                             ),
-                          ),
-                          Text(
-                            labelEn,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 8.5,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? TekColors.textPrimary
-                                      .withValues(alpha: 0.85)
-                                  : TekColors.textMuted,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              );
-            }),
+            ],
           ),
         ),
       ),
@@ -693,7 +696,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
   }
 
   Widget _buildAttendanceScaffold(BuildContext context) {
-    final now = DateTime.now();
     final shift = AttendanceService.instance.getShiftConfig();
 
     return Scaffold(
@@ -726,49 +728,17 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                         record, isCheckedIn, isCheckedOut, shift),
                     const SizedBox(height: 14),
 
-                    // Date Pill Header
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: TekColors.bgSecondary,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: TekColors.border),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.calendar_today_rounded,
-                                size: 14, color: TekColors.secondary),
-                            const SizedBox(width: 8),
-                            Text(
-                              _dateFormat.format(now),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: TekColors.textPrimary,
-                                fontFamilyFallback:
-                                    TekTypography.malayalamFallback,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // 2. Work & Duty Overview Card
-                    _buildDutyOverviewCard(
-                        record, isCheckedIn, isCheckedOut, shift),
+                    // 2. Check-in / Check-out
+                    _buildPrimaryActionCard(record, isCheckedIn, isCheckedOut),
                     const SizedBox(height: 18),
 
-                    // 3. Primary Action Card (Check-in / Check-out / Shift Completed)
-                    _buildPrimaryActionCard(record, isCheckedIn, isCheckedOut),
-                    const SizedBox(height: 20),
-
-                    // 4. Quick Access Shortcuts Grid
+                    // 3. Work shortcuts
                     _buildQuickAccessGrid(isCheckedIn, isCheckedOut),
+                    const SizedBox(height: 18),
+
+                    // 4. Today's duty overview
+                    _buildDutyOverviewCard(
+                        record, isCheckedIn, isCheckedOut, shift),
                     const SizedBox(height: 22),
 
                     // 5. Real-Time Attendance History Section (Past 14 Days)
@@ -836,8 +806,12 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: TekColors.primaryGlow,
                 ),
-                child: const Icon(Icons.bolt_rounded,
-                    size: 28, color: Colors.white),
+                alignment: Alignment.center,
+                child: Text(staffInitials,
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white)),
               ),
               const SizedBox(width: 12),
 
@@ -859,6 +833,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                             ),
                           ),
                         ),
+                        if (widget.shopId.isNotEmpty) ...[
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -879,30 +854,16 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                             ),
                           ),
                         ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 10,
-                          backgroundColor: TekColors.bgSecondary,
-                          child: Text(
-                            staffInitials,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                              color: TekColors.secondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Text(
-                          'Staff Member • Authenticated',
-                          style: TextStyle(
-                              fontSize: 11, color: TekColors.textSecondary),
-                        ),
-                      ],
+                    Text(
+                      DateFormat('EEE, dd MMM yyyy').format(DateTime.now()),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 11.5, color: TekColors.textSecondary),
                     ),
                   ],
                 ),
@@ -914,6 +875,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 builder: (context, unreadSnap) {
                   final unreadCount = unreadSnap.data ?? 0;
                   return IconButton(
+                    visualDensity: VisualDensity.compact,
                     tooltip: 'അറിയിപ്പുകൾ (Alerts & Notifications)',
                     icon: Badge(
                       isLabelVisible: unreadCount > 0,
@@ -930,13 +892,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                     ),
                     onPressed: () {
                       HapticFeedback.lightImpact();
-                      NotificationDrawer.show(
-                        context,
-                        shopId: widget.shopId,
-                        staffId: widget.staffId,
-                        staffName: widget.staffName,
-                        onNavigateTab: _switchTab,
-                      );
+                      _openAlerts();
                     },
                   );
                 },
@@ -944,6 +900,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
 
               // App Update Action
               IconButton(
+                visualDensity: VisualDensity.compact,
                 tooltip: 'Check Updates',
                 icon: const Icon(Icons.system_update_rounded,
                     color: TekColors.info, size: 21),
@@ -956,6 +913,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
 
               // Sign Out Action
               IconButton(
+                visualDensity: VisualDensity.compact,
                 tooltip: 'Sign Out (ലോഗൗട്ട്)',
                 icon: const Icon(Icons.logout_rounded,
                     color: TekColors.error, size: 21),
@@ -971,18 +929,25 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Shift duration label
-              Row(
-                children: [
-                  const Icon(Icons.schedule_rounded,
-                      size: 15, color: TekColors.textSecondary),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Shift: $shiftStartStr - $shiftEndStr',
-                    style: const TextStyle(
-                        fontSize: 11.5, color: TekColors.textSecondary),
-                  ),
-                ],
+              Flexible(
+                child: Row(
+                  children: [
+                    const Icon(Icons.schedule_rounded,
+                        size: 15, color: TekColors.textSecondary),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '$shiftStartStr - $shiftEndStr',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 11.5, color: TekColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
 
               // Animated Pulsing Status Chip
               Container(
@@ -1528,218 +1493,106 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
 
   // 4. Quick Access Grid
   Widget _buildQuickAccessGrid(bool isCheckedIn, bool isCheckedOut) {
+    final tiles = [
+      ('home-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
+          TekColors.primaryLight, () => _switchTab(_tabSales)),
+      ('home-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
+          'New service', const Color(0xFFA78BFA), _newJobSheet),
+      ('home-recharge', Icons.bolt_rounded, 'റീചാർജ്', 'Recharge',
+          TekColors.info, _openRecharge),
+      ('home-credit', Icons.menu_book_rounded, 'കടം', 'Credit',
+          TekColors.error, () => _switchTab(_tabCredit)),
+      ('home-order', Icons.shopping_bag_rounded, 'ഓർഡർ', 'Order',
+          TekColors.warning, () => _switchTab(_tabOrders)),
+      ('home-price', Icons.sell_rounded, 'വില നോക്കുക', 'Price',
+          TekColors.success, _openPrice),
+    ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        const Padding(
+          padding: EdgeInsets.only(left: 2, bottom: 10),
+          child: Text(
+            'ജോലികൾ',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: TekColors.textPrimary,
+              fontFamilyFallback: TekTypography.malayalamFallback,
+            ),
+          ),
+        ),
+        GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 0.98,
           children: [
-            const Icon(Icons.bolt_rounded, size: 18, color: TekColors.warning),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Quick Access & Actions',
-                    style: TekTypography.titleMedium.copyWith(fontSize: 14),
-                  ),
-                  Text(
-                    'ദ്രുത സേവനങ്ങൾ',
-                    style: TekTypography.malayalam(
-                      fontSize: 11,
-                      color: TekColors.textSecondary,
-                      height: 1.3,
+            for (final (key, icon, ml, en, color, onTap) in tiles)
+              Material(
+                color: TekColors.bgCard,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: const BorderSide(color: TekColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: ValueKey(key),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onTap();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 10),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(icon, color: color, size: 23),
+                        ),
+                        const SizedBox(height: 8),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            ml,
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: TekColors.textPrimary,
+                              fontFamilyFallback:
+                                  TekTypography.malayalamFallback,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          en,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 10.5, color: TekColors.textMuted),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
           ],
-        ),
-        const SizedBox(height: 12),
-
-        // 2x2 Grid of Rounded Action Cards
-        Row(
-          children: [
-            // Card 1: Quick Sale / POS
-            Expanded(
-              child: _buildQuickCard(
-                icon: Icons.point_of_sale_rounded,
-                iconGradient: const [TekColors.primary, TekColors.primaryDark],
-                title: 'Quick Sale / POS',
-                subtitle: 'New bill & barcode sale',
-                badgeText: 'Instant',
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  _switchTab(3);
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Card 2: Create Repair Ticket
-            Expanded(
-              child: _buildQuickCard(
-                icon: Icons.build_circle_rounded,
-                iconGradient: const [TekColors.secondary, Color(0xFF7C3AED)],
-                title: 'Repair Ticket',
-                subtitle: 'Customer device intake',
-                badgeText: 'Repairs',
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  _switchTab(1);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            // Card 3: Stock Check & Orders
-            Expanded(
-              child: _buildQuickCard(
-                icon: Icons.sell_rounded,
-                iconGradient: const [TekColors.success, Color(0xFF0F766E)],
-                title: 'Price Check',
-                subtitle: 'വില & സ്റ്റോക്ക് നോക്കുക',
-                badgeText: 'Price',
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  _switchTab(5);
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Card 4: Payment Reminders & Dues (ബാക്കി തുക)
-            Expanded(
-              child: _buildQuickCard(
-                icon: Icons.mark_chat_unread_rounded,
-                iconGradient: const [Color(0xFF25D366), Color(0xFF128C7E)],
-                title: 'Dues & Reminders',
-                subtitle: 'ബാക്കി തുക & WhatsApp alerts',
-                badgeText: 'Reminders',
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => RemindersScreen(
-                        shopId: widget.shopId,
-                        staffId: widget.staffId,
-                        staffName: widget.staffName,
-                        isOwner: false,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _buildQuickCard(
-          icon: Icons.shopping_bag_rounded,
-          iconGradient: const [Color(0xFFF59E0B), Color(0xFFD97706)],
-          title: 'Customer Order',
-          subtitle: 'കസ്റ്റമർ ഓർഡർ എഴുതി WhatsApp-ൽ അയക്കുക',
-          badgeText: 'Orders',
-          onTap: () {
-            HapticFeedback.lightImpact();
-            _switchTab(4);
-          },
         ),
       ],
     );
   }
 
-  Widget _buildQuickCard({
-    required IconData icon,
-    required List<Color> iconGradient,
-    required String title,
-    required String subtitle,
-    required String badgeText,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: TekColors.bgCard,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: TekColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: iconGradient),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 20),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: iconGradient.first.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    badgeText,
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.bold,
-                      color: iconGradient.first,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.bold,
-                color: TekColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TekTypography.malayalam(
-                fontSize: 10.5,
-                color: TekColors.textSecondary,
-                height: 1.3,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 5. Real-Time Attendance History Section (Past 14 Days with Status Badges)
   Widget _buildAttendanceHistorySection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
