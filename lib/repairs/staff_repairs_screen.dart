@@ -8,7 +8,10 @@ import '../pos/staff_pos_screen.dart';
 import '../theme/tek_tokens.dart';
 import 'repair_models.dart';
 import 'repair_service.dart';
+import 'job_items.dart';
+import 'job_items_sheet.dart';
 import 'service_bill_dialog.dart';
+import 'staff_job_sheet_screen.dart';
 
 class StaffRepairsScreen extends StatefulWidget {
   final String shopId;
@@ -130,6 +133,18 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: TekColors.bgMain,
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('repairs-new-job'),
+        backgroundColor: TekColors.primary,
+        foregroundColor: Colors.white,
+        onPressed: () async {
+          final job = await StaffJobSheetScreen.open(context, widget.staffName);
+          if (job != null && mounted) setState(_initStream);
+        },
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('പുതിയ ജോബ് ഷീറ്റ്',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
       appBar: AppBar(
         backgroundColor: TekColors.bgMain,
         elevation: 0,
@@ -912,24 +927,57 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                 ),
               );
 
-              if (isWide) {
-                return Row(
-                  children: [
-                    Expanded(flex: 3, child: saleOrInvoiceBtn),
-                    const SizedBox(width: 10),
-                    Expanded(flex: 2, child: statusBtn),
-                  ],
-                );
-              } else {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    saleOrInvoiceBtn,
-                    const SizedBox(height: 8),
-                    statusBtn,
-                  ],
-                );
-              }
+              final items = jobItemsOf(job.toMap());
+              final itemsBtn = isBilled
+                  ? null
+                  : OutlinedButton.icon(
+                      key: ValueKey('job-items-${job.id}'),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                            color: TekColors.warning, width: 1.2),
+                        foregroundColor: TekColors.warning,
+                        backgroundColor:
+                            TekColors.warning.withValues(alpha: 0.08),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 11),
+                        minimumSize: const Size(0, 42),
+                      ),
+                      onPressed: () => _openJobItems(job),
+                      icon: const Icon(Icons.add_shopping_cart_rounded,
+                          size: 18),
+                      label: Text(
+                        items.isEmpty
+                            ? 'ഐറ്റം ചേർക്കുക (ബില്ലിന് മുമ്പ്)'
+                            : 'ഐറ്റങ്ങൾ: ${items.length} • ₹${jobItemsTotal(items).toStringAsFixed(0)} (മാറ്റുക)',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 13),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+
+              final main = isWide
+                  ? Row(
+                      children: [
+                        Expanded(flex: 3, child: saleOrInvoiceBtn),
+                        const SizedBox(width: 10),
+                        Expanded(flex: 2, child: statusBtn),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        saleOrInvoiceBtn,
+                        const SizedBox(height: 8),
+                        statusBtn,
+                      ],
+                    );
+              if (itemsBtn == null) return main;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [itemsBtn, const SizedBox(height: 8), main],
+              );
             },
           ),
         ],
@@ -942,6 +990,18 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       return true;
     }
     return PosService.instance.isJobBilled(job.id);
+  }
+
+  Future<void> _openJobItems(RepairJob job) async {
+    final saved = await showJobItemsSheet(
+      context,
+      shopId: widget.shopId,
+      jobId: job.id,
+      hiveKey: job.key,
+      job: job.toMap(),
+      staffName: widget.staffName,
+    );
+    if (saved && mounted) setState(_initStream);
   }
 
   Future<void> _openServiceCheckout(RepairJob job) async {

@@ -15,6 +15,8 @@ import 'pos_service.dart';
 import '../returns/returns_dashboard_view.dart';
 import '../crm/pos_customer_panel.dart';
 import '../crm/customer_history_screen.dart';
+import '../crm/customer_crm.dart';
+import '../crm/phone_utils.dart';
 
 class StaffPosScreen extends StatefulWidget {
   final String shopId;
@@ -45,6 +47,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
   final _cashReceivedCtrl = TextEditingController();
   final _splitCashCtrl = TextEditingController();
   final _splitUpiCtrl = TextEditingController();
+  final _creditPaidCtrl = TextEditingController();
 
   String _searchQuery = '';
   String _selectedCategory = 'All';
@@ -117,6 +120,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
     _custNameCtrl.dispose();
     _custPhoneCtrl.dispose();
     _cashReceivedCtrl.dispose();
+    _creditPaidCtrl.dispose();
     _splitCashCtrl.dispose();
     _splitUpiCtrl.dispose();
     super.dispose();
@@ -375,6 +379,8 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
     }
 
     String paymentMode = 'Cash';
+    String creditPaidMode = 'Cash';
+    _creditPaidCtrl.clear();
     _cashReceivedCtrl.text = _total.toStringAsFixed(0);
     _splitCashCtrl.text = (_total / 2).toStringAsFixed(0);
     _splitUpiCtrl.text = (_total / 2).toStringAsFixed(0);
@@ -635,16 +641,28 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'Cash', label: Text('Cash')),
-                      ButtonSegment(value: 'UPI', label: Text('UPI / QR')),
-                      ButtonSegment(value: 'Card', label: Text('Card')),
-                      ButtonSegment(value: 'Split', label: Text('Split')),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final m in const [
+                        ('Cash', 'Cash'),
+                        ('UPI', 'UPI / QR'),
+                        ('Card', 'Card'),
+                        ('Split', 'Split'),
+                        ('Credit', 'കടം (Credit)'),
+                      ])
+                        ChoiceChip(
+                          key: ValueKey('pay-mode-${m.$1}'),
+                          label: Text(m.$2),
+                          selected: paymentMode == m.$1,
+                          selectedColor: m.$1 == 'Credit'
+                              ? TekColors.error.withValues(alpha: 0.35)
+                              : null,
+                          onSelected: (_) =>
+                              setSheet(() => paymentMode = m.$1),
+                        ),
                     ],
-                    selected: {paymentMode},
-                    onSelectionChanged: (val) =>
-                        setSheet(() => paymentMode = val.first),
                   ),
                   const SizedBox(height: 16),
 
@@ -747,6 +765,73 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                         ],
                       ),
                     ),
+                  ] else if (paymentMode == 'Credit') ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: TekColors.error.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                            color: TekColors.error.withValues(alpha: 0.35)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'കടം: മുകളിൽ കസ്റ്റമറുടെ ഫോൺ നമ്പറും പേരും നിർബന്ധം. ബാക്കി തുക കസ്റ്റമറുടെ കടത്തിൽ ചേരും.',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: TekColors.textSecondary,
+                                fontFamilyFallback:
+                                    TekTypography.malayalamFallback),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            key: const ValueKey('credit-paid-now'),
+                            controller: _creditPaidCtrl,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setSheet(() {}),
+                            style: const TextStyle(
+                                color: TekColors.textPrimary,
+                                fontWeight: FontWeight.bold),
+                            decoration: const InputDecoration(
+                              labelText: 'ഇപ്പോൾ തന്ന തുക (ഇല്ലെങ്കിൽ 0)',
+                              labelStyle:
+                                  TextStyle(color: TekColors.textSecondary),
+                              prefixText: '₹ ',
+                            ),
+                          ),
+                          if ((double.tryParse(_creditPaidCtrl.text) ?? 0) >
+                              0) ...[
+                            const SizedBox(height: 8),
+                            Wrap(spacing: 8, children: [
+                              for (final m in const ['Cash', 'UPI'])
+                                ChoiceChip(
+                                  label: Text(m),
+                                  selected: creditPaidMode == m,
+                                  onSelected: (_) =>
+                                      setSheet(() => creditPaidMode = m),
+                                ),
+                            ]),
+                          ],
+                          const SizedBox(height: 10),
+                          Row(children: [
+                            const Expanded(
+                              child: Text('കടമായി എഴുതുന്നത്',
+                                  style: TextStyle(
+                                      color: TekColors.textSecondary)),
+                            ),
+                            Text(
+                              '₹${(_total - (double.tryParse(_creditPaidCtrl.text) ?? 0)).clamp(0, _total).toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                  color: TekColors.error,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ]),
+                        ],
+                      ),
+                    ),
                   ] else if (paymentMode == 'Split') ...[
                     Row(
                       children: [
@@ -805,6 +890,36 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                                 upiAmt = _total;
                               } else if (paymentMode == 'Card') {
                                 cardAmt = _total;
+                              } else if (paymentMode == 'Credit') {
+                                final paidNow =
+                                    double.tryParse(_creditPaidCtrl.text) ??
+                                        0.0;
+                                final phoneOk =
+                                    normalizePhone(_custPhoneCtrl.text) != null;
+                                String? err;
+                                if (!phoneOk ||
+                                    _custNameCtrl.text.trim().isEmpty) {
+                                  err =
+                                      'കടത്തിന് കസ്റ്റമറുടെ ശരിയായ ഫോൺ നമ്പറും പേരും നൽകുക';
+                                } else if (paidNow < 0 ||
+                                    paidNow >= _total) {
+                                  err =
+                                      'ഇപ്പോൾ തന്ന തുക ആകെ തുകയേക്കാൾ കുറവായിരിക്കണം';
+                                } else if (CustomerCrm.maybeInstance ==
+                                    null) {
+                                  err =
+                                      'കസ്റ്റമർ ലിസ്റ്റ് ലോഡ് ആയിട്ടില്ല, ആപ്പ് വീണ്ടും തുറക്കുക';
+                                }
+                                if (err != null) {
+                                  toast(ctx, err, error: true);
+                                  setSheet(() => _submitting = false);
+                                  return;
+                                }
+                                if (creditPaidMode == 'Cash') {
+                                  cashAmt = paidNow;
+                                } else {
+                                  upiAmt = paidNow;
+                                }
                               } else if (paymentMode == 'Split') {
                                 cashAmt =
                                     double.tryParse(_splitCashCtrl.text) ?? 0.0;

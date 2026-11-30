@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'owner_recharge_requests.dart';
 
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db, toast;
@@ -240,6 +241,10 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    StaffRechargeRequestsBanner(
+                      shopId: auth.shopId,
+                      onChanged: _loadLiveDashboardData,
+                    ),
                     _buildOpeningStatusBanner(),
                     if (_showFundingModeSelector) ...[
                       _buildFundingModeSelector(),

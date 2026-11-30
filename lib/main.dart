@@ -97,6 +97,8 @@ import 'pos/whatsapp_invoice_message.dart';
 import 'crm/phone_utils.dart' show normalizePhone, phoneError;
 import 'repairs/job_intake.dart' show jobReadyMessage, jobReceivedMessage;
 import 'repairs/job_intake_actions.dart';
+import 'repairs/job_items.dart' show jobItemsOf, jobItemsTotal;
+import 'repairs/job_items_sheet.dart' show showJobItemsSheet;
 import 'pos/new_pos/pos_theme.dart';
 import 'pos/new_pos/pos_discovery.dart';
 import 'pos/new_pos/pos_customer_logic.dart';
@@ -5976,6 +5978,26 @@ class _ServicesViewState extends State<ServicesView> {
                                         avatar: Icon(Icons.sync, size: 16),
                                         label: Text('Status')),
                                   ),
+                                  if (j['billCreated'] != true)
+                                    OutlinedButton.icon(
+                                        key: ValueKey(
+                                            'pc-job-items-${j['jobId']}'),
+                                        onPressed: () => showJobItemsSheet(
+                                              context,
+                                              shopId: Db.setting(
+                                                  'shop_id', ''),
+                                              jobId: '${j['jobId']}',
+                                              hiveKey: e.key,
+                                              job: j,
+                                              staffName: Db.setting(
+                                                  'active_user', 'Owner'),
+                                            ),
+                                        icon: const Icon(
+                                            Icons.add_shopping_cart_rounded,
+                                            size: 16),
+                                        label: Text(jobItemsOf(j).isEmpty
+                                            ? 'ഐറ്റം ചേർക്കുക'
+                                            : 'ഐറ്റങ്ങൾ ${jobItemsOf(j).length} • ${rs(jobItemsTotal(jobItemsOf(j)))}')),
                                   if (j['billCreated'] != true)
                                     FilledButton.icon(
                                         onPressed: () =>
