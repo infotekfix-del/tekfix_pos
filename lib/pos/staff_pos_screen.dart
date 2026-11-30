@@ -1108,12 +1108,15 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                         Icon(Icons.how_to_reg_rounded,
                             color: Colors.white, size: 20),
                         SizedBox(width: 8),
-                        Text(
+                        Flexible(
+                          child: Text(
                           TekStrings.btnCheckInNow,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: Colors.white),
+                        ),
                         ),
                       ],
                     ),
@@ -1138,6 +1141,8 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('POS Billing (സെയിൽസ്)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
               _buildApprovalBadge(record),
             ],
@@ -1162,9 +1167,12 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   );
                 },
                 icon: const Icon(Icons.nights_stay_rounded, size: 15),
-                label: const Text('End of Day Close',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                label: Text(
+                    MediaQuery.sizeOf(context).width < 480
+                        ? 'Day Close'
+                        : 'End of Day Close',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 12)),
               ),
             ),
             IconButton(

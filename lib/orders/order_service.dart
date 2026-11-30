@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../firebase_options.dart';
+import '../pos/whatsapp_invoice_message.dart' show whatsAppInvoiceUri;
 import '../staff/activity_log.dart';
 import 'order_models.dart';
 
@@ -245,6 +246,18 @@ class OrderService {
     sb.writeln('👤 Ordered By: ${order.staffName}\n');
     sb.writeln('$divider\n');
 
+    if (order.hasCustomer) {
+      sb.writeln('🙋 CUSTOMER\n');
+      if (order.customerName.isNotEmpty) {
+        sb.writeln('Name: ${order.customerName}');
+      }
+      if (order.customerPhone.isNotEmpty) {
+        sb.writeln('Phone: ${order.customerPhone}');
+      }
+      sb.writeln('');
+      sb.writeln('$divider\n');
+    }
+
     sb.writeln('🛒 PRODUCT DETAILS\n');
     for (var i = 0; i < order.products.length; i++) {
       final p = order.products[i];
@@ -276,6 +289,37 @@ class OrderService {
 
     sb.write('Submitted through Tekfix Orders App.');
     return sb.toString();
+  }
+
+  /// Short message for the customer: what was ordered, from which shop.
+  String formatCustomerMessage(StaffOrder order, {String shopName = 'TEKFIX DIGITAL'}) {
+    final sb = StringBuffer();
+    final hi = order.customerName.isEmpty ? 'Hi' : 'Hi ${order.customerName}';
+    sb.writeln('$hi,');
+    sb.writeln('');
+    sb.writeln('നിങ്ങളുടെ ഓർഡർ ഞങ്ങൾക്ക് ലഭിച്ചു. സാധനം എത്തിയാൽ ഉടൻ അറിയിക്കാം.');
+    sb.writeln('Your order has been noted. We will inform you when it arrives.');
+    sb.writeln('');
+    sb.writeln('🆔 ${order.orderId}');
+    for (var i = 0; i < order.products.length; i++) {
+      final p = order.products[i];
+      final extra = p.model.trim().isNotEmpty ? ' (${p.model.trim()})' : '';
+      sb.writeln('${i + 1}. ${p.name}$extra × ${p.quantity}');
+    }
+    sb.writeln('');
+    sb.write('– $shopName');
+    return sb.toString();
+  }
+
+  /// Opens WhatsApp with [message] already typed. With no [phone] WhatsApp
+  /// asks which chat (pick the shop group); with a phone it opens that chat.
+  Future<bool> sendToWhatsApp(String message, {String phone = ''}) async {
+    try {
+      return await launchUrl(whatsAppInvoiceUri(phone, message),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Copies order message to system clipboard
@@ -327,7 +371,7 @@ class OrderService {
   String exportOrdersToCsv(List<StaffOrder> orders) {
     final sb = StringBuffer();
     sb.writeln(
-        'Order ID,Date,Time,Staff Name,Total Types,Total Quantity,Status,WhatsApp Status,Products Summary,General Remarks');
+        'Order ID,Date,Time,Staff Name,Customer,Customer Phone,Total Types,Total Quantity,Status,WhatsApp Status,Products Summary,General Remarks');
 
     for (final o in orders) {
       final productsSummary = o.products
@@ -337,7 +381,7 @@ class OrderService {
       final remarks = o.generalRemarks.replaceAll('"', '""');
 
       sb.writeln(
-        '"${o.orderId}","${o.createdDate}","${o.createdTime}","${o.staffName}",${o.totalTypes},${o.totalQuantity},"${o.status.label}","${o.whatsappDeliveryStatus.label}","$productsSummary","$remarks"',
+        '"${o.orderId}","${o.createdDate}","${o.createdTime}","${o.staffName}","${o.customerName.replaceAll('"', '""')}","${o.customerPhone}",${o.totalTypes},${o.totalQuantity},"${o.status.label}","${o.whatsappDeliveryStatus.label}","$productsSummary","$remarks"',
       );
     }
 

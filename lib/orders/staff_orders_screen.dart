@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../firebase_options.dart';
+import '../crm/phone_utils.dart';
 import '../main.dart' show Db, toast;
 import '../pos/pos_models.dart';
 import '../pos/pos_service.dart';
@@ -329,10 +330,9 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         ),
       );
     } finally {
-      modelCtrl.dispose();
-      variantCtrl.dispose();
-      remarksCtrl.dispose();
-      unitCtrl.dispose();
+      // Controllers are not disposed here: the dialog's closing animation
+      // still uses them ("used after being disposed"). They are freed
+      // with the dialog.
     }
   }
 
@@ -446,6 +446,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: customCategory,
                     dropdownColor: const Color(0xFF1E293B),
                     style: const TextStyle(color: Colors.white),
@@ -535,11 +536,9 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         ),
       );
     } finally {
-      nameCtrl.dispose();
-      modelCtrl.dispose();
-      qtyCtrl.dispose();
-      unitCtrl.dispose();
-      remarksCtrl.dispose();
+      // Controllers are not disposed here: the dialog's closing animation
+      // still uses them ("used after being disposed"). They are freed
+      // with the dialog.
     }
   }
 
@@ -614,13 +613,18 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         ),
       );
     } finally {
-      barcodeCtrl.dispose();
+      // Controllers are not disposed here: the dialog's closing animation
+      // still uses them ("used after being disposed"). They are freed
+      // with the dialog.
     }
   }
 
   // Cart Review Bottom Sheet Modal with Glassmorphic Dark Styling
   Future<void> _openCartReviewSheet() async {
     final remarksCtrl = TextEditingController();
+    final custName = TextEditingController();
+    final custPhone = TextEditingController();
+    String? phoneErr;
 
     try {
       await showModalBottomSheet(
@@ -651,20 +655,20 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.shopping_cart_checkout_rounded,
-                                color: Color(0xFF38BDF8), size: 26),
-                            SizedBox(width: 8),
-                            Text(
-                              'ഓർഡർ അവലോകനം (Review Order)',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
+                        const Icon(Icons.shopping_cart_checkout_rounded,
+                            color: Color(0xFF38BDF8), size: 26),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'ഓർഡർ അവലോകനം (Review Order)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
-                          ],
+                          ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close_rounded,
@@ -684,19 +688,19 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFF334155)),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceAround,
+                        spacing: 12,
+                        runSpacing: 4,
                         children: [
                           Text(
-                            'ആകെ ഇനങ്ങൾ: $totalTypes Types',
+                            'ആകെ ഇനങ്ങൾ: $totalTypes',
                             style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white70),
                           ),
-                          const Text('•',
-                              style: TextStyle(color: Colors.white38)),
                           Text(
-                            'ആകെ എണ്ണം: $totalQty Pcs',
+                            'ആകെ എണ്ണം: $totalQty',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF38BDF8),
@@ -708,7 +712,12 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                     const Divider(height: 18, color: Color(0xFF334155)),
 
                     Expanded(
-                      child: _cart.isEmpty
+                      child: ListView(
+                        key: const ValueKey('order-review-list'),
+                        children: [
+                          _customerFields(custName, custPhone, phoneErr),
+                          const SizedBox(height: 10),
+                          _cart.isEmpty
                           ? const Center(
                               child: Text(
                                 'ലിസ്റ്റിൽ ഉൽപ്പന്നങ്ങളൊന്നുമില്ല',
@@ -716,6 +725,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                               ),
                             )
                           : ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
                               itemCount: _cart.length,
                               separatorBuilder: (_, __) => const Divider(
                                   height: 8, color: Color(0xFF334155)),
@@ -869,10 +880,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                 );
                               },
                             ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    TextField(
+                          const SizedBox(height: 10),
+                          TextField(
                       controller: remarksCtrl,
                       maxLines: 2,
                       style: const TextStyle(color: Colors.white),
@@ -890,9 +899,12 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                             borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 14),
-
                     FilledButton.icon(
+                      key: const ValueKey('order-submit'),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         backgroundColor: const Color(0xFF2563EB),
@@ -917,9 +929,18 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       onPressed: _submitting || _cart.isEmpty
                           ? null
                           : () async {
+                              final err = phoneError(custPhone.text);
+                              if (err != null) {
+                                setS(() => phoneErr = err);
+                                return;
+                              }
+                              final name = custName.text.trim();
+                              final phone = normalizePhone(custPhone.text) ?? '';
                               Navigator.pop(ctx);
                               await _handleOrderSubmission(
-                                  remarksCtrl.text.trim());
+                                  remarksCtrl.text.trim(),
+                                  customerName: name,
+                                  customerPhone: phone);
                             },
                     ),
                     const SizedBox(height: 10),
@@ -931,12 +952,55 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         ),
       );
     } finally {
-      remarksCtrl.dispose();
+      // Controllers are not disposed here: the dialog's closing animation
+      // still uses them ("used after being disposed"). They are freed
+      // with the dialog.
     }
   }
 
+  Widget _customerFields(TextEditingController name,
+      TextEditingController phone, String? phoneErr) {
+    InputDecoration deco(String label, IconData icon, {String? error}) =>
+        InputDecoration(
+          labelText: label,
+          labelStyle: const TextStyle(color: Colors.white70),
+          prefixIcon: Icon(icon, color: const Color(0xFF38BDF8)),
+          errorText: error,
+          errorMaxLines: 2,
+          filled: true,
+          fillColor: const Color(0xFF0F172A),
+          isDense: true,
+          border:
+              OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('കസ്റ്റമർ (ആർക്കുള്ള ഓർഡർ? കടയിലേക്ക് ആണെങ്കിൽ ഒഴിവാക്കാം)',
+            style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const SizedBox(height: 6),
+        TextField(
+          key: const ValueKey('order-customer-name'),
+          controller: name,
+          textCapitalization: TextCapitalization.words,
+          style: const TextStyle(color: Colors.white),
+          decoration: deco('കസ്റ്റമറുടെ പേര്', Icons.person_rounded),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const ValueKey('order-customer-phone'),
+          controller: phone,
+          keyboardType: TextInputType.phone,
+          style: const TextStyle(color: Colors.white),
+          decoration: deco('ഫോൺ നമ്പർ', Icons.phone_rounded, error: phoneErr),
+        ),
+      ],
+    );
+  }
+
   // Handle Order Submission with Idempotency guard and post-submission modal
-  Future<void> _handleOrderSubmission(String generalRemarks) async {
+  Future<void> _handleOrderSubmission(String generalRemarks,
+      {String customerName = '', String customerPhone = ''}) async {
     if (_cart.isEmpty || _submitting) return;
 
     setState(() => _submitting = true);
@@ -972,6 +1036,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         totalTypes: _cart.length,
         totalQuantity: _totalCartQty,
         generalRemarks: generalRemarks,
+        customerName: customerName,
+        customerPhone: customerPhone,
         status: StaffOrderStatus.submitted,
         whatsappDeliveryStatus: WhatsAppDeliveryStatus.orderSaved,
       );
@@ -1067,16 +1133,17 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       color: const Color(0xFF25D366).withValues(alpha: 0.35)),
                 ),
                 child: const Text(
-                  'ഈ ഓർഡർ കമ്പനിയുടെ ഔദ്യോഗിക WhatsApp ഗ്രൂപ്പിലേക്ക് അയക്കുക അല്ലെങ്കിൽ മെസ്സേജ് കോപ്പി ചെയ്യുക.',
+                  'WhatsApp തുറക്കുമ്പോൾ ഓർഡർ മെസ്സേജ് ടൈപ്പ് ചെയ്ത നിലയിലുണ്ടാകും. ഗ്രൂപ്പ് തിരഞ്ഞെടുത്ത് Send അമർത്തുക.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12.5, color: Colors.white),
                 ),
               ),
               const SizedBox(height: 16),
-              // Button 1: Open WhatsApp Group
+              // Button 1: WhatsApp with the message already typed
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
+                  key: const ValueKey('order-send-whatsapp'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF25D366),
                     foregroundColor: Colors.white,
@@ -1086,18 +1153,66 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                   ),
                   icon: const Icon(Icons.send_rounded),
                   label: const Text(
-                    'WhatsApp ഗ്രൂപ്പിലേക്ക് അയക്കുക',
+                    'WhatsApp-ൽ അയക്കുക',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   onPressed: () async {
                     await OrderService.instance
                         .copyOrderToClipboard(formattedMessage);
-                    await OrderService.instance.openWhatsAppGroup(groupUrl);
+                    final ok = await OrderService.instance
+                        .sendToWhatsApp(formattedMessage);
+                    if (!ok) {
+                      await OrderService.instance.openWhatsAppGroup(groupUrl);
+                    }
                     await OrderService.instance.updateWhatsAppStatus(
                       shopId: widget.shopId,
                       orderId: order.orderId,
                       status: WhatsAppDeliveryStatus.sentSuccessfully,
                     );
+                    if (ctx.mounted && !ok) {
+                      toast(ctx,
+                          'ഓർഡർ കോപ്പി ചെയ്തു, ഗ്രൂപ്പിൽ പേസ്റ്റ് ചെയ്യുക');
+                    }
+                  },
+                ),
+              ),
+              if (order.customerPhone.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('order-send-customer'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      side: const BorderSide(color: Color(0xFF25D366)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: const Icon(Icons.person_rounded,
+                        color: Color(0xFF25D366)),
+                    label: Text(
+                        'കസ്റ്റമർക്ക് അയക്കുക (${order.customerName.isEmpty ? order.customerPhone : order.customerName})',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white)),
+                    onPressed: () => OrderService.instance.sendToWhatsApp(
+                      OrderService.instance.formatCustomerMessage(order,
+                          shopName: Db.setting('shop_name', 'TEKFIX DIGITAL')),
+                      phone: order.customerPhone,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.group_rounded, color: Colors.white70),
+                  label: const Text('ഗ്രൂപ്പ് ലിങ്ക് തുറക്കുക (കോപ്പി + പേസ്റ്റ്)',
+                      style: TextStyle(color: Colors.white70)),
+                  onPressed: () async {
+                    await OrderService.instance
+                        .copyOrderToClipboard(formattedMessage);
+                    await OrderService.instance.openWhatsAppGroup(groupUrl);
                     if (ctx.mounted) {
                       toast(ctx,
                           'ഓർഡർ കോപ്പി ചെയ്തു, ഗ്രൂപ്പിൽ പേസ്റ്റ് ചെയ്യുക');
@@ -1275,6 +1390,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
               children: [
                 Text(
                   '${_cart.length} Types • $_totalCartQty Items',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -1283,6 +1400,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                 const SizedBox(height: 2),
                 const Text(
                   'ടാപ്പ് ചെയ്ത് ഓർഡർ അയക്കുക',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11, color: Color(0xFF38BDF8)),
                 ),
               ],
@@ -1290,24 +1409,31 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
           ),
 
           // Vibrant Review & Submit Button
-          FilledButton.icon(
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 150),
+            child: FilledButton.icon(
+            key: const ValueKey('order-review'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14)),
               elevation: 4,
             ),
             icon: const Icon(Icons.shopping_cart_checkout_rounded, size: 18),
             label: const Text(
-              'അവലോകനം (Review)',
+              'അവലോകനം',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             onPressed: () {
               HapticFeedback.mediumImpact();
               _openCartReviewSheet();
             },
+          ),
           ),
         ],
       ),
@@ -2085,12 +2211,17 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                 const Icon(Icons.access_time_rounded,
                     size: 13, color: TekColors.textMuted),
                 const SizedBox(width: 4),
-                Text(
-                  '${o.createdDate} • ${o.createdTime}',
-                  style: const TextStyle(
-                      fontSize: 11.5, color: TekColors.textSecondary),
+                Flexible(
+                  child: Text(
+                    o.hasCustomer
+                        ? '${o.createdDate} • ${o.customerName.isEmpty ? o.customerPhone : o.customerName}'
+                        : '${o.createdDate} • ${o.createdTime}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: TekColors.textSecondary),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Text(
                   '${o.totalTypes} Types (${o.totalQuantity} Units)',
                   style: const TextStyle(
@@ -2136,6 +2267,16 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       ),
                     ],
                   ),
+                  if (o.hasCustomer) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'കസ്റ്റമർ: ${[o.customerName, o.customerPhone].where((e) => e.isNotEmpty).join(' • ')}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.5,
+                          color: TekColors.textPrimary),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   ...o.products.map(
                     (p) => Padding(
@@ -2248,9 +2389,13 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                 OrderService.instance.formatWhatsAppMessage(o);
                             await OrderService.instance
                                 .copyOrderToClipboard(msg);
-                            await OrderService.instance.openWhatsAppGroup(
-                              'https://chat.whatsapp.com/GD5fTnnLRk9I0mPXdJ80n0?s=cl&p=a&mlu=4&ilr=4',
-                            );
+                            final ok =
+                                await OrderService.instance.sendToWhatsApp(msg);
+                            if (!ok) {
+                              await OrderService.instance.openWhatsAppGroup(
+                                'https://chat.whatsapp.com/GD5fTnnLRk9I0mPXdJ80n0?s=cl&p=a&mlu=4&ilr=4',
+                              );
+                            }
                           },
                         ),
                       ),

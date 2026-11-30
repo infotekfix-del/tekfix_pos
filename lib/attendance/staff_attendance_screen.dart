@@ -12,6 +12,7 @@ import '../pos/staff_pos_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../repairs/staff_repairs_screen.dart';
 import '../shared/tek_pos_strings.dart';
+import '../staff/staff_price_lookup.dart';
 import '../update/app_update_service.dart';
 import 'attendance_models.dart';
 import 'attendance_service.dart';
@@ -551,6 +552,9 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   staffName: widget.staffName,
                 )
               : const SizedBox.shrink(),
+          _visitedTabs.contains(5)
+              ? StaffPriceLookupScreen(shopId: widget.shopId)
+              : const SizedBox.shrink(),
         ],
       ),
       bottomNavigationBar: _buildFloatingBottomNav(),
@@ -564,7 +568,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       (Icons.build_circle_rounded, 'സർവീസ്', 'Repairs'),
       (Icons.notifications_active_rounded, 'അറിയിപ്പ്', 'Alerts'),
       (Icons.point_of_sale_rounded, 'സെയിൽസ്', 'Sales POS'),
-      (Icons.shopping_bag_rounded, 'ഓർഡറുകൾ', 'Orders'),
+      (Icons.shopping_bag_rounded, 'ഓർഡർ', 'Orders'),
+      (Icons.sell_rounded, 'വില', 'Price'),
     ];
 
     return SafeArea(
@@ -573,7 +578,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       right: false,
       bottom: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
         child: Container(
           height: 68,
           decoration: BoxDecoration(
@@ -590,6 +595,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
 
               return Expanded(
                 child: GestureDetector(
+                  key: ValueKey('staff-nav-$idx'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
                     HapticFeedback.selectionClick();
@@ -600,7 +606,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOutCubic,
                       padding: EdgeInsets.symmetric(
-                        horizontal: isSelected ? 10 : 4,
+                        horizontal: isSelected ? 6 : 2,
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
@@ -1594,14 +1600,14 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             // Card 3: Stock Check & Orders
             Expanded(
               child: _buildQuickCard(
-                icon: Icons.inventory_2_rounded,
+                icon: Icons.sell_rounded,
                 iconGradient: const [TekColors.success, Color(0xFF0F766E)],
-                title: 'Stock & Orders',
-                subtitle: 'Spare parts & accessories',
-                badgeText: 'Catalog',
+                title: 'Price Check',
+                subtitle: 'വില & സ്റ്റോക്ക് നോക്കുക',
+                badgeText: 'Price',
                 onTap: () {
                   HapticFeedback.lightImpact();
-                  _switchTab(4);
+                  _switchTab(5);
                 },
               ),
             ),
@@ -1631,6 +1637,18 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        _buildQuickCard(
+          icon: Icons.shopping_bag_rounded,
+          iconGradient: const [Color(0xFFF59E0B), Color(0xFFD97706)],
+          title: 'Customer Order',
+          subtitle: 'കസ്റ്റമർ ഓർഡർ എഴുതി WhatsApp-ൽ അയക്കുക',
+          badgeText: 'Orders',
+          onTap: () {
+            HapticFeedback.lightImpact();
+            _switchTab(4);
+          },
         ),
       ],
     );
