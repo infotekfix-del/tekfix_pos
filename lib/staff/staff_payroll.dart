@@ -85,15 +85,162 @@ class PayrollMonth {
   double get net => _r2(carriedIn + earned + adjustments - paid);
 }
 
+/// Daily rate for [month]. A salary change is saved in `rateHistory`
+/// ({from: 'yyyy-MM', rate}) so earlier months keep the old rate.
+double dailyRateForMonth(Map<String, dynamic> staff, String month) {
+  double? best;
+  var bestFrom = '';
+  for (final e in _list(staff['rateHistory'])) {
+    final from = '${e['from'] ?? ''}';
+    final r = _num(e['rate']);
+    if (r <= 0 || from.compareTo(month) > 0) continue;
+    if (best == null || from.compareTo(bestFrom) >= 0) {
+      best = r;
+      bestFrom = from;
+    }
+  }
+  return best ?? SalaryCalculator.getDailyRate(staff, monthStart(month));
+}
+
+/// Saved staff record after the add / edit form. Everything already on the
+/// record (attendance, payments, bonus / deductions, join date, ...) is kept.
+/// A changed daily rate starts from [now]'s month; earlier months keep the
+/// old rate.
+Map<String, dynamic> applyStaffEdit(
+  Map<String, dynamic>? old, {
+  required String name,
+  required String role,
+  required String phone,
+  required double dailyRate,
+  required double monthlySalary,
+  required String pin,
+  required String location,
+  DateTime? now,
+}) {
+  final t = now ?? DateTime.now();
+  final out = <String, dynamic>{...?old};
+  out['attendance'] ??= <String, dynamic>{};
+  out['payments'] ??= <dynamic>[];
+  out['adjustments'] ??= <dynamic>[];
+  out['joinedAt'] ??= t.toIso8601String();
+  if (old != null) {
+    final month = payrollMonthKey(t);
+    final oldRate = dailyRateForMonth(old, month);
+    if ((oldRate - dailyRate).abs() >= 0.005) {
+      final hist = _list(old['rateHistory']);
+      if (hist.isEmpty) hist.add({'from': '0000-01', 'rate': oldRate});
+      hist.removeWhere((e) => '${e['from']}' == month);
+      hist.add({'from': month, 'rate': dailyRate});
+      out['rateHistory'] = hist;
+    }
+  }
+  out
+    ..['name'] = name
+    ..['role'] = role
+    ..['phone'] = phone
+    ..['dailyRate'] = dailyRate
+    ..['daily_rate'] = dailyRate
+    ..['monthlySalary'] = monthlySalary
+    ..['pin'] = pin
+    ..['lastLocation'] = location
+    ..['lastUpdated'] = t.toIso8601String();
+  return out;
+}
+
+/// Checks the add / edit staff form. null = OK, else the message to show.
+String? validateStaffForm({
+  required String name,
+  required String phone,
+  required String pin,
+  required double? dailyRate,
+  required Iterable<Map<String, dynamic>> otherStaff,
+}) {
+  if (name.trim().isEmpty) return 'പേര് നൽകുക (Enter name)';
+  final digits = phone.replaceAll(RegExp(r'\D'), '');
+  if (digits.length < 10) return 'ശരിയായ 10 അക്ക ഫോൺ നമ്പർ നൽകുക';
+  if (!RegExp(r'^\d{4}$').hasMatch(pin.trim())) {
+    return '4 അക്ക ലോഗിൻ PIN നൽകുക (Enter 4-digit PIN)';
+  }
+  if (dailyRate == null || dailyRate <= 0) {
+    return 'പ്രതിദിന വേതനം നൽകുക (Enter daily rate)';
+  }
+  for (final o in otherStaff) {
+    if ('${o['pin'] ?? ''}' == pin.trim()) {
+      return 'ഈ PIN ${o['name']} ഉപയോഗിക്കുന്നുണ്ട്. വേറെ PIN നൽകുക.';
+    }
+    final od = '${o['phone'] ?? ''}'.replaceAll(RegExp(r'\D'), '');
+    if (od.length >= 10 && od.substring(od.length - 10) == digits.substring(digits.length - 10)) {
+      return 'ഈ ഫോൺ നമ്പർ ${o['name']} ഉപയോഗിക്കുന്നുണ്ട്.';
+    }
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ month report
+class SalaryReportRow {
+  final dynamic staffKey;
+  final String name;
+  final PayrollMonth p;
+  const SalaryReportRow(this.staffKey, this.name, this.p);
+}
+
+/// One row per staff member for [month], sorted by name.
+List<SalaryReportRow> salaryReport(Map<dynamic, Map<String, dynamic>> staffByKey, String month) {
+  final rows = [
+    for (final e in staffByKey.entries)
+      SalaryReportRow(e.key, '${e.value['name'] ?? ''}', payrollFor(e.value, month)),
+  ];
+  rows.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  return rows;
+}
+
+/// Plain-text month report for all staff (copy / WhatsApp).
+String salaryReportText(List<SalaryReportRow> rows, String month,
+    {String shopName = 'TEKFIX Digital'}) {
+  String r(double v) => '₹${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2)}';
+  var earned = 0.0, paid = 0.0, toPay = 0.0, advance = 0.0;
+  final b = StringBuffer()
+    ..writeln('🧾 $shopName – Staff Salary Report')
+    ..writeln('📅 Month: $month')
+    ..writeln('');
+  for (final x in rows) {
+    final p = x.p;
+    earned += p.earned + p.adjustments;
+    paid += p.paid;
+    if (p.net >= 0) {
+      toPay += p.net;
+    } else {
+      advance += -p.net;
+    }
+    b
+      ..writeln('👤 ${x.name}')
+      ..writeln('   ദിവസം ${p.daysWorked} (ഹാജർ ${p.present}, പകുതി ${p.halfDays}, ലീവ് ${p.absent})')
+      ..writeln('   നേടിയത് ${r(p.earned)}'
+          '${p.adjustments == 0 ? '' : ' • ${p.adjustments > 0 ? 'ബോണസ്' : 'കുറവ്'} ${r(p.adjustments.abs())}'}'
+          '${p.carriedIn == 0 ? '' : ' • കഴിഞ്ഞ മാസം ${p.carriedIn > 0 ? '+' : '-'}${r(p.carriedIn.abs())}'}')
+      ..writeln('   നൽകിയത് ${r(p.paid)} • '
+          '${p.net >= 0 ? 'ഇനി നൽകാൻ ${r(p.net)}' : 'അഡ്വാൻസ് ${r(-p.net)}'}');
+  }
+  b
+    ..writeln('')
+    ..writeln('ആകെ നേടിയത്: ${r(_r2(earned))}')
+    ..writeln('ആകെ നൽകിയത്: ${r(_r2(paid))}')
+    ..writeln('ആകെ ഇനി നൽകാൻ: ${r(_r2(toPay))}');
+  if (advance > 0) b.writeln('ആകെ അഡ്വാൻസ്: ${r(_r2(advance))}');
+  return b.toString().trim();
+}
+
 /// Month summary with carry-forward from [kPayrollCarryStartMonth].
 PayrollMonth payrollFor(Map<String, dynamic> staff, String month, {DateTime? now}) {
   final att = Map<String, dynamic>.from((staff['attendance'] as Map?) ?? const {});
   final pays = _list(staff['payments']);
   final adjs = _list(staff['adjustments']);
   final ref = monthStart(month);
-  final rate = SalaryCalculator.getDailyRate(staff, ref);
+  final rate = dailyRateForMonth(staff, month);
 
   ({int p, int h, int a, double earned, double adj, double sal, double adv}) one(String m) {
+    // Each month uses its own rate (a raise does not change earlier months).
+    final rate = dailyRateForMonth(staff, m);
     var p = 0, h = 0, a = 0;
     att.forEach((d, st) {
       if (!d.startsWith(m)) return;
@@ -209,7 +356,7 @@ dynamic findStaffKey(Map<dynamic, Map<String, dynamic>> staffByKey,
   if (id.length >= 10) {
     for (final e in staffByKey.entries) {
       final ph = digits('${e.value['phone'] ?? ''}');
-      if (ph.isNotEmpty && (ph.endsWith(id.substring(id.length - 10)) || id.endsWith(ph))) {
+      if (ph.length >= 10 && ph.endsWith(id.substring(id.length - 10))) {
         return e.key;
       }
     }
