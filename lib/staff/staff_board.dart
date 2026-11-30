@@ -12,6 +12,7 @@ import 'package:intl/intl.dart';
 
 import '../main.dart' show Db, rs;
 import '../theme/tek_tokens.dart';
+import 'staff_daily_pay.dart';
 import 'staff_detail_screen.dart';
 import 'staff_payroll.dart';
 
@@ -20,35 +21,50 @@ typedef StaffAction = void Function(dynamic key, Map<String, dynamic> staff);
 const _present = 'Present';
 const _half = 'Half Day';
 const _absent = 'Absent';
+const _hoursColor = Color(0xFF8B5CF6);
 
 Color _statusColor(String? s) => s == _present
     ? TekColors.success
     : s == _half
         ? TekColors.warning
-        : s == _absent
-            ? TekColors.error
-            : TekColors.textMuted;
+        : s == kHoursStatus
+            ? _hoursColor
+            : s == _absent
+                ? TekColors.error
+                : TekColors.textMuted;
 
-/// Writes one attendance mark ('' clears it) and logs it.
-Future<void> markStaffDay(dynamic key, DateTime day, String status) async {
+/// Writes one attendance mark ('' clears it) and logs it. [hours] is needed
+/// for [kHoursStatus].
+Future<void> markStaffDay(dynamic key, DateTime day, String status,
+    {double? hours}) async {
   final raw = Db.staff.get(key);
   if (raw is! Map) return;
-  final s = Map<String, dynamic>.from(raw);
-  final att = Map<String, dynamic>.from((s['attendance'] as Map?) ?? {});
   final k = payrollDayKey(day);
-  if (status.isEmpty) {
-    att.remove(k);
-  } else {
-    att[k] = status;
-  }
-  s['attendance'] = att;
-  s['lastUpdated'] = DateTime.now().toIso8601String();
+  final s = withAttendanceMark(Map<String, dynamic>.from(raw), k, status, hours: hours);
   await Db.staff.put(key, s);
   await Db.logAction(
       action: 'Attendance Marked',
       entity: 'Staff',
       entityId: '$key',
-      newValue: {'date': k, 'status': status.isEmpty ? 'cleared' : status});
+      newValue: {
+        'date': k,
+        'status': status.isEmpty ? 'cleared' : status,
+        if (hours != null) 'hours': hours,
+      });
+}
+
+/// Marks a day; for "hours" first asks how many hours.
+Future<void> markStaffDayAsking(BuildContext context, dynamic key, String name,
+    DateTime day, String status) async {
+  if (status != kHoursStatus) return markStaffDay(key, day, status);
+  final raw = Db.staff.get(key);
+  final current = raw is Map
+      ? hoursOn(Map<String, dynamic>.from(raw), payrollDayKey(day))
+      : 0.0;
+  final h = await askHours(context,
+      title: '$name • ${DateFormat('dd MMM').format(day)} – എത്ര മണിക്കൂർ?',
+      initial: current);
+  if (h != null) await markStaffDay(key, day, kHoursStatus, hours: h);
 }
 
 class StaffBoard extends StatefulWidget {
@@ -146,6 +162,7 @@ class _StaffBoardState extends State<StaffBoard> {
               color: TekColors.primaryLight, size: 30),
           const SizedBox(width: 14),
           Expanded(
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -162,10 +179,14 @@ class _StaffBoardState extends State<StaffBoard> {
               ],
             ),
           ),
-          if (unmarked == 0)
-            const _Pill('എല്ലാം രേഖപ്പെടുത്തി ✓', TekColors.success)
-          else
-            _Pill('$unmarked ബാക്കി', TekColors.warning),
+          const SizedBox(width: 8),
+          // Flexible: on a phone the pill wraps instead of squeezing the date.
+          Flexible(
+            flex: 2,
+            child: unmarked == 0
+                ? const _Pill('എല്ലാം രേഖപ്പെടുത്തി ✓', TekColors.success)
+                : _Pill('$unmarked ബാക്കി', TekColors.warning),
+          ),
         ],
       ),
     );
@@ -227,7 +248,8 @@ class _StaffBoardState extends State<StaffBoard> {
                     keyPrefix: 'missing-${m.staffKey}-${payrollDayKey(m.day)}',
                     selected: null,
                     compact: true,
-                    onMark: (st) => markStaffDay(m.staffKey, m.day, st),
+                    onMark: (st) => markStaffDayAsking(
+                        context, m.staffKey, m.staffName, m.day, st),
                   ),
                 ],
               ),
@@ -254,6 +276,7 @@ class _StaffBoardState extends State<StaffBoard> {
     final p = payrollFor(s, month);
     final att = Map<String, dynamic>.from((s['attendance'] as Map?) ?? {});
     final today = att[payrollDayKey(now)] as String?;
+    final todayHours = hoursOn(s, payrollDayKey(now));
     final name = '${s['name'] ?? ''}';
     final initials = name.trim().isEmpty
         ? '?'
@@ -320,7 +343,9 @@ class _StaffBoardState extends State<StaffBoard> {
                   ),
                 ),
                 _Pill(
-                    today == null ? 'ഇന്ന്: ബാക്കി' : 'ഇന്ന്: ${_label(today)}',
+                    today == null
+                        ? 'ഇന്ന്: ബാക്കി'
+                        : 'ഇന്ന്: ${_label(today, todayHours)}',
                     _statusColor(today)),
               ],
             ),
@@ -331,7 +356,9 @@ class _StaffBoardState extends State<StaffBoard> {
             child: _MarkButtons(
               keyPrefix: 'today-$key',
               selected: today,
-              onMark: (st) => markStaffDay(key, now, st == today ? '' : st),
+              onMark: (st) => st == today && st != kHoursStatus
+                  ? markStaffDay(key, now, '')
+                  : markStaffDayAsking(context, key, name, now, st),
             ),
           ),
           const SizedBox(height: 12),
@@ -348,6 +375,7 @@ class _StaffBoardState extends State<StaffBoard> {
                       return InkWell(
                         borderRadius: BorderRadius.circular(8),
                         onTap: () => _pickDayStatus(key, name, d, st),
+                        onLongPress: () => showDailyPayDialog(context, key, day: d),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Column(children: [
@@ -426,7 +454,9 @@ class _StaffBoardState extends State<StaffBoard> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                      '${rs(p.dailyRate)}/ദിവസം  •  മാസം ${rs(p.monthlySalary)}',
+                      '${rs(p.dailyRate)}/ദിവസം  •  മാസം ${rs(p.monthlySalary)}'
+                      '${p.hourDays > 0 ? '  •  ${hoursLabel(p.hours)}' : ''}'
+                      '${p.paidDaily > 0 ? '  •  ദിവസക്കൂലി ${rs(p.paidDaily)}' : ''}',
                       style: const TextStyle(
                           color: TekColors.textMuted, fontSize: 10.5)),
                 ),
@@ -449,6 +479,12 @@ class _StaffBoardState extends State<StaffBoard> {
                         icon:
                             const Icon(Icons.currency_rupee_rounded, size: 16),
                         label: const Text('ശമ്പളം നൽകുക'),
+                      ),
+                      FilledButton.tonalIcon(
+                        key: ValueKey('staff-daily-pay-$key'),
+                        onPressed: () => showDailyPayDialog(context, key),
+                        icon: const Icon(Icons.today_rounded, size: 16),
+                        label: const Text('ദിവസക്കൂലി'),
                       ),
                       OutlinedButton.icon(
                         key: ValueKey('staff-details-$key'),
@@ -519,11 +555,24 @@ class _StaffBoardState extends State<StaffBoard> {
                       fontWeight: FontWeight.w800,
                       fontSize: 15)),
               const SizedBox(height: 14),
+              if (current == kHoursStatus)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                      'ഇപ്പോൾ: ${hoursLabel(hoursOn(Map<String, dynamic>.from(Db.staff.get(key) as Map? ?? const {}), payrollDayKey(d)))}',
+                      style: const TextStyle(color: TekColors.textSecondary)),
+                ),
               _MarkButtons(
                   keyPrefix: 'sheet',
                   selected: current,
                   onMark: (st) => Navigator.pop(ctx, st)),
               const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('sheet-daily-pay'),
+                onPressed: () => Navigator.pop(ctx, '__pay'),
+                icon: const Icon(Icons.currency_rupee_rounded, size: 16),
+                label: const Text('ഈ ദിവസത്തെ കൂലി നൽകുക'),
+              ),
               if (current != null)
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, ''),
@@ -533,12 +582,22 @@ class _StaffBoardState extends State<StaffBoard> {
         ),
       ),
     );
-    if (choice != null) await markStaffDay(key, d, choice);
+    if (choice == null || !mounted) return;
+    if (choice == '__pay') {
+      await showDailyPayDialog(context, key, day: d);
+    } else {
+      await markStaffDayAsking(context, key, name, d, choice);
+    }
   }
 }
 
-String _label(String s) =>
-    s == _present ? 'ഹാജർ' : (s == _half ? 'പകുതി' : 'ലീവ്');
+String _label(String s, [double hours = 0]) => s == _present
+    ? 'ഹാജർ'
+    : s == _half
+        ? 'പകുതി'
+        : s == kHoursStatus
+            ? hoursLabel(hours)
+            : 'ലീവ്';
 
 class _Pill extends StatelessWidget {
   final String text;
@@ -605,6 +664,7 @@ class _MarkButtons extends StatelessWidget {
     final buttons = [
       b(_present, compact ? 'ഹാജർ' : '✓ ഹാജർ', TekColors.success),
       b(_half, compact ? '½' : '½ പകുതി', TekColors.warning),
+      b(kHoursStatus, compact ? '⏱' : '⏱ മണിക്കൂർ', _hoursColor),
       b(_absent, compact ? 'ലീവ്' : '✕ ലീവ്', TekColors.error),
     ];
     return compact

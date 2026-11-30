@@ -3,9 +3,12 @@
 // ============================================================================
 //
 // Staff record (Hive box tek_staff) fields used here:
-//   attendance  : { 'yyyy-MM-dd': 'Present' | 'Half Day' | 'Absent' }
+//   attendance  : { 'yyyy-MM-dd': 'Present' | 'Half Day' | 'Hours' | 'Absent' }
+//   workHours   : { 'yyyy-MM-dd': hours }  (for 'Hours' days only)
+//   shiftHours  : hours in a full day (default 8); hourlyRate (optional)
 //   payments    : [ {date, month 'yyyy-MM', amount, mode, note,
-//                    type: 'salary' | 'advance', reversed?: bool} ]
+//                    type: 'salary' | 'advance' | 'daily', day?: 'yyyy-MM-dd'
+//                    (daily pay for one day), reversed?: bool} ]
 //   adjustments : [ {date, month, amount (+ bonus / - deduction), note,
 //                    reversed?: bool} ]
 //
@@ -21,6 +24,12 @@ import 'salary_calculator.dart';
 /// Months before this are not carried forward (older records may have been
 /// settled outside the app).
 const String kPayrollCarryStartMonth = '2026-11';
+
+/// Attendance status for a short visit paid by the hour (1, 2, 2.5 hours...).
+const String kHoursStatus = 'Hours';
+
+/// Hours in a full working day ([dailyRate] / this = hourly rate).
+const double kDefaultShiftHours = 8;
 
 String payrollMonthKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}';
@@ -50,6 +59,9 @@ class PayrollMonth {
   final String month;
   final int present;
   final int halfDays;
+  final int hourDays; // days paid by the hour
+  final double hours; // total hours on those days
+  final double hourlyRate;
   final int absent;
   final double dailyRate;
   final int daysInMonth;
@@ -57,6 +69,7 @@ class PayrollMonth {
   final double adjustments; // + bonus, - deduction
   final double paidSalary;
   final double paidAdvance;
+  final double paidDaily; // daily pay (ദിവസക്കൂലി) given for single days
   final double carriedIn; // + owed to staff, - advance from earlier months
   final List<Map<String, dynamic>> payments; // this month, incl. reversed
   final List<Map<String, dynamic>> adjustmentEntries;
@@ -65,6 +78,9 @@ class PayrollMonth {
     required this.month,
     required this.present,
     required this.halfDays,
+    this.hourDays = 0,
+    this.hours = 0,
+    this.hourlyRate = 0,
     required this.absent,
     required this.dailyRate,
     required this.daysInMonth,
@@ -72,18 +88,106 @@ class PayrollMonth {
     required this.adjustments,
     required this.paidSalary,
     required this.paidAdvance,
+    this.paidDaily = 0,
     required this.carriedIn,
     required this.payments,
     required this.adjustmentEntries,
   });
 
-  double get daysWorked => present + 0.5 * halfDays;
+  /// Full days, half days and hours as days (8 hours = 1 day).
+  double get daysWorked => _r2(present + 0.5 * halfDays +
+      (dailyRate > 0 && hourlyRate > 0 ? hours * hourlyRate / dailyRate : 0));
   double get monthlySalary => _r2(dailyRate * daysInMonth);
-  double get paid => _r2(paidSalary + paidAdvance);
+  double get paid => _r2(paidSalary + paidAdvance + paidDaily);
 
   /// > 0 still to pay, < 0 advance.
   double get net => _r2(carriedIn + earned + adjustments - paid);
 }
+
+double shiftHoursOf(Map<String, dynamic> staff) {
+  final h = _num(staff['shiftHours']);
+  return h > 0 && h <= 24 ? h : kDefaultShiftHours;
+}
+
+/// Hourly rate for [month]: the saved hourly rate, or daily rate / shift hours.
+double hourlyRateForMonth(Map<String, dynamic> staff, String month) {
+  final explicit = _num(staff['hourlyRate']);
+  if (explicit > 0) return explicit;
+  return dailyRateForMonth(staff, month) / shiftHoursOf(staff);
+}
+
+/// Hours saved for an 'Hours' day (0 if none).
+double hoursOn(Map<String, dynamic> staff, String dayKey) =>
+    _num(((staff['workHours'] as Map?) ?? const {})[dayKey]);
+
+/// What the staff member earned on one day from its attendance mark.
+double dayEarning(Map<String, dynamic> staff, String dayKey) {
+  final st = '${((staff['attendance'] as Map?) ?? const {})[dayKey] ?? ''}';
+  final month = dayKey.substring(0, 7);
+  final rate = dailyRateForMonth(staff, month);
+  if (st == 'Present') return _r2(rate);
+  if (st == 'Half Day') return _r2(rate / 2);
+  if (st == kHoursStatus) {
+    return _r2(hoursOn(staff, dayKey) * hourlyRateForMonth(staff, month));
+  }
+  return 0;
+}
+
+/// Daily pay already given for one day (reversed entries not counted).
+double dailyPaidOn(Map<String, dynamic> staff, String dayKey) {
+  var t = 0.0;
+  for (final x in _list(staff['payments'])) {
+    if (x['reversed'] == true || '${x['type']}' != 'daily' || '${x['day']}' != dayKey) {
+      continue;
+    }
+    t += _num(x['amount']);
+  }
+  return _r2(t);
+}
+
+/// Staff record with one day's attendance set. [status] '' clears the day.
+/// For [kHoursStatus], [hours] is saved in workHours; other marks remove it.
+Map<String, dynamic> withAttendanceMark(
+    Map<String, dynamic> staff, String dayKey, String status,
+    {double? hours, DateTime? now}) {
+  final s = Map<String, dynamic>.from(staff);
+  final att = Map<String, dynamic>.from((s['attendance'] as Map?) ?? const {});
+  final wh = Map<String, dynamic>.from((s['workHours'] as Map?) ?? const {});
+  if (status.isEmpty) {
+    att.remove(dayKey);
+    wh.remove(dayKey);
+  } else if (status == kHoursStatus) {
+    if (hours == null || hours <= 0) throw ArgumentError('hours must be > 0');
+    att[dayKey] = kHoursStatus;
+    wh[dayKey] = _r2(hours);
+  } else {
+    att[dayKey] = status;
+    wh.remove(dayKey);
+  }
+  s['attendance'] = att;
+  s['workHours'] = wh;
+  s['lastUpdated'] = (now ?? DateTime.now()).toIso8601String();
+  return s;
+}
+
+/// "2", "2.5", "1:30" (1 h 30 min) -> hours; null if not between 0 and 24.
+double? parseHours(String raw) {
+  final t = raw.trim();
+  double? h;
+  final m = RegExp(r'^(\d{1,2}):(\d{1,2})$').firstMatch(t);
+  if (m != null) {
+    final min = int.parse(m.group(2)!);
+    if (min < 60) h = int.parse(m.group(1)!) + min / 60;
+  } else {
+    h = double.tryParse(t);
+  }
+  if (h == null || h <= 0 || h > 24) return null;
+  return _r2(h);
+}
+
+/// "2 മണിക്കൂർ", "1.5 മണിക്കൂർ".
+String hoursLabel(double h) =>
+    '${h == h.roundToDouble() ? h.toStringAsFixed(0) : h.toString()} മണിക്കൂർ';
 
 /// Daily rate for [month]. A salary change is saved in `rateHistory`
 /// ({from: 'yyyy-MM', rate}) so earlier months keep the old rate.
@@ -115,6 +219,8 @@ Map<String, dynamic> applyStaffEdit(
   required double monthlySalary,
   required String pin,
   required String location,
+  double? shiftHours,
+  double? hourlyRate,
   DateTime? now,
 }) {
   final t = now ?? DateTime.now();
@@ -144,6 +250,14 @@ Map<String, dynamic> applyStaffEdit(
     ..['pin'] = pin
     ..['lastLocation'] = location
     ..['lastUpdated'] = t.toIso8601String();
+  if (shiftHours != null) out['shiftHours'] = shiftHours;
+  if (hourlyRate != null) {
+    if (hourlyRate > 0) {
+      out['hourlyRate'] = hourlyRate;
+    } else {
+      out.remove('hourlyRate');
+    }
+  }
   return out;
 }
 
@@ -214,7 +328,8 @@ String salaryReportText(List<SalaryReportRow> rows, String month,
     }
     b
       ..writeln('👤 ${x.name}')
-      ..writeln('   ദിവസം ${p.daysWorked} (ഹാജർ ${p.present}, പകുതി ${p.halfDays}, ലീവ് ${p.absent})')
+      ..writeln('   ദിവസം ${p.daysWorked} (ഹാജർ ${p.present}, പകുതി ${p.halfDays}'
+          '${p.hourDays > 0 ? ', ${hoursLabel(p.hours)}' : ''}, ലീവ് ${p.absent})')
       ..writeln('   നേടിയത് ${r(p.earned)}'
           '${p.adjustments == 0 ? '' : ' • ${p.adjustments > 0 ? 'ബോണസ്' : 'കുറവ്'} ${r(p.adjustments.abs())}'}'
           '${p.carriedIn == 0 ? '' : ' • കഴിഞ്ഞ മാസം ${p.carriedIn > 0 ? '+' : '-'}${r(p.carriedIn.abs())}'}')
@@ -238,31 +353,62 @@ PayrollMonth payrollFor(Map<String, dynamic> staff, String month, {DateTime? now
   final ref = monthStart(month);
   final rate = dailyRateForMonth(staff, month);
 
-  ({int p, int h, int a, double earned, double adj, double sal, double adv}) one(String m) {
+  ({
+    int p,
+    int h,
+    int hd,
+    double hrs,
+    int a,
+    double earned,
+    double adj,
+    double sal,
+    double adv,
+    double daily
+  }) one(String m) {
     // Each month uses its own rate (a raise does not change earlier months).
     final rate = dailyRateForMonth(staff, m);
-    var p = 0, h = 0, a = 0;
+    final hourly = hourlyRateForMonth(staff, m);
+    var p = 0, h = 0, hd = 0, a = 0;
+    var hrs = 0.0;
     att.forEach((d, st) {
       if (!d.startsWith(m)) return;
       if (st == 'Present') p++;
       if (st == 'Half Day') h++;
+      if (st == kHoursStatus) {
+        hd++;
+        hrs += hoursOn(staff, d);
+      }
       if (st == 'Absent') a++;
     });
-    final earned = _r2(rate * (p + 0.5 * h));
+    final earned = _r2(rate * (p + 0.5 * h) + hourly * hrs);
     var adj = 0.0;
     for (final x in adjs) {
       if ('${x['month']}' == m && x['reversed'] != true) adj += _num(x['amount']);
     }
-    var sal = 0.0, adv = 0.0;
+    var sal = 0.0, adv = 0.0, daily = 0.0;
     for (final x in pays) {
       if ('${x['month']}' != m || x['reversed'] == true) continue;
-      if ('${x['type'] ?? 'salary'}' == 'advance') {
+      final type = '${x['type'] ?? 'salary'}';
+      if (type == 'advance') {
         adv += _num(x['amount']);
+      } else if (type == 'daily') {
+        daily += _num(x['amount']);
       } else {
         sal += _num(x['amount']);
       }
     }
-    return (p: p, h: h, a: a, earned: earned, adj: _r2(adj), sal: _r2(sal), adv: _r2(adv));
+    return (
+      p: p,
+      h: h,
+      hd: hd,
+      hrs: _r2(hrs),
+      a: a,
+      earned: earned,
+      adj: _r2(adj),
+      sal: _r2(sal),
+      adv: _r2(adv),
+      daily: _r2(daily),
+    );
   }
 
   var carried = 0.0;
@@ -271,7 +417,7 @@ PayrollMonth payrollFor(Map<String, dynamic> staff, String month, {DateTime? now
     var guard = 0;
     while (m.compareTo(month) < 0 && guard++ < 240) {
       final o = one(m);
-      carried = _r2(carried + o.earned + o.adj - o.sal - o.adv);
+      carried = _r2(carried + o.earned + o.adj - o.sal - o.adv - o.daily);
       m = shiftMonth(m, 1);
     }
   }
@@ -280,6 +426,9 @@ PayrollMonth payrollFor(Map<String, dynamic> staff, String month, {DateTime? now
     month: month,
     present: o.p,
     halfDays: o.h,
+    hourDays: o.hd,
+    hours: o.hrs,
+    hourlyRate: hourlyRateForMonth(staff, month),
     absent: o.a,
     dailyRate: rate,
     daysInMonth: SalaryCalculator.getDaysInMonth(ref),
@@ -287,6 +436,7 @@ PayrollMonth payrollFor(Map<String, dynamic> staff, String month, {DateTime? now
     adjustments: o.adj,
     paidSalary: o.sal,
     paidAdvance: o.adv,
+    paidDaily: o.daily,
     carriedIn: carried,
     payments: [for (final x in pays) if ('${x['month']}' == month) x],
     adjustmentEntries: [for (final x in adjs) if ('${x['month']}' == month) x],
@@ -302,7 +452,11 @@ String salarySlipText(Map<String, dynamic> staff, PayrollMonth p,
     ..writeln('👤 ${staff['name']}${'${staff['role'] ?? ''}'.isEmpty ? '' : ' (${staff['role']})'}')
     ..writeln('📅 Month: ${p.month}')
     ..writeln('')
-    ..writeln('ഹാജർ (Present): ${p.present}  •  Half day: ${p.halfDays}  •  ലീവ്: ${p.absent}')
+    ..writeln('ഹാജർ (Present): ${p.present}  •  Half day: ${p.halfDays}  •  ലീവ്: ${p.absent}');
+  if (p.hourDays > 0) {
+    b.writeln('മണിക്കൂർ ജോലി: ${p.hourDays} ദിവസം, ആകെ ${hoursLabel(p.hours)} × ${r(_r2(p.hourlyRate))}');
+  }
+  b
     ..writeln('ജോലി ചെയ്ത ദിവസം: ${p.daysWorked}')
     ..writeln('പ്രതിദിന വേതനം: ${r(p.dailyRate)}')
     ..writeln('നേടിയത് (Earned): ${r(p.earned)}');
@@ -315,7 +469,8 @@ String salarySlipText(Map<String, dynamic> staff, PayrollMonth p,
         : 'കഴിഞ്ഞ മാസത്തെ അഡ്വാൻസ്: -${r(-p.carriedIn)}');
   }
   b
-    ..writeln('നൽകിയത് (Paid): ${r(p.paid)}')
+    ..writeln('നൽകിയത് (Paid): ${r(p.paid)}'
+        '${p.paidDaily > 0 ? '  (ദിവസക്കൂലി ${r(p.paidDaily)})' : ''}')
     ..writeln('')
     ..writeln(p.net >= 0
         ? '✅ ഇനി നൽകാനുള്ളത്: ${r(p.net)}'
