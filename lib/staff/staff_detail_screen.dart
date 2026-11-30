@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../main.dart' show Db, ModeSelector, toast, tf, formDialog, rs;
 import '../ui/sync_status_icon.dart' show TekAppBar;
+import 'staff_daily_pay.dart';
 import 'staff_payroll.dart';
 
 class StaffDetailScreen extends StatefulWidget {
@@ -48,11 +49,14 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
             ListTile(
               title: Text('${s['name']} • ${DateFormat('dd MMM yyyy').format(day)}',
                   style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text(current.isEmpty ? 'Not marked' : 'Now: $current'),
+              subtitle: Text(current.isEmpty
+                  ? 'Not marked'
+                  : 'Now: ${current == kHoursStatus ? hoursLabel(hoursOn(s, key)) : current}'),
             ),
             for (final o in const [
               ('Present', 'Present (ഹാജർ)', Colors.green),
               ('Half Day', 'Half Day (പകുതി)', Colors.orange),
+              (kHoursStatus, 'മണിക്കൂർ മാത്രം (Hours)', Color(0xFF8B5CF6)),
               ('Absent', 'Absent (ലീവ്)', Colors.red),
             ])
               ListTile(
@@ -62,6 +66,12 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                 onTap: () => Navigator.pop(ctx, o.$1),
               ),
             ListTile(
+              key: const ValueKey('day-sheet-daily-pay'),
+              leading: const Icon(Icons.currency_rupee_rounded, color: Colors.teal),
+              title: const Text('ഈ ദിവസത്തെ കൂലി നൽകുക (Daily pay)'),
+              onTap: () => Navigator.pop(ctx, '__pay'),
+            ),
+            ListTile(
               leading: const Icon(Icons.clear),
               title: const Text('Clear (മായ്ക്കുക)'),
               onTap: () => Navigator.pop(ctx, ''),
@@ -70,20 +80,28 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
         ),
       ),
     );
-    if (choice == null) return;
-    final att = Map<String, dynamic>.from((s['attendance'] as Map?) ?? {});
-    if (choice.isEmpty) {
-      att.remove(key);
-    } else {
-      att[key] = choice;
+    if (choice == null || !mounted) return;
+    if (choice == '__pay') {
+      await showDailyPayDialog(context, widget.staffKey, day: day);
+      return;
     }
-    s['attendance'] = att;
-    await _save(s);
+    double? hours;
+    if (choice == kHoursStatus) {
+      hours = await askHours(context,
+          title: '${s['name']} • ${DateFormat('dd MMM').format(day)} – എത്ര മണിക്കൂർ?',
+          initial: hoursOn(s, key));
+      if (hours == null) return;
+    }
+    await _save(withAttendanceMark(s, key, choice, hours: hours));
     await Db.logAction(
         action: 'Attendance Marked',
         entity: 'Staff',
         entityId: '${widget.staffKey}',
-        newValue: {'date': key, 'status': choice.isEmpty ? 'cleared' : choice});
+        newValue: {
+          'date': key,
+          'status': choice.isEmpty ? 'cleared' : choice,
+          if (hours != null) 'hours': hours,
+        });
   }
 
   // -------------------------------------------------------------- payments
@@ -170,7 +188,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
     await _save(s);
     await Db.expenses.add({
       'category': 'Staff Salary',
-      'title': 'Reversal: ${x['type'] == 'advance' ? 'Advance' : 'Salary'} to ${s['name']} (${x['month']})',
+      'title': 'Reversal: ${x['type'] == 'advance' ? 'Advance' : x['type'] == 'daily' ? 'Daily pay' : 'Salary'} to ${s['name']} (${x['day'] ?? x['month']})',
       'amount': -a,
       'mode': mode,
       'createdAt': DateTime.now().toIso8601String(),
@@ -354,6 +372,17 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                     icon: const Icon(Icons.currency_rupee_rounded, size: 18),
                     label: const Text('ശമ്പളം / അഡ്വാൻസ് നൽകുക'),
                   ),
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('staff-daily-pay'),
+                    onPressed: () {
+                      final now = DateTime.now();
+                      final inMonth = payrollMonthKey(now) == _month;
+                      final last = DateTime(monthStart(_month).year, monthStart(_month).month + 1, 0);
+                      showDailyPayDialog(context, widget.staffKey, day: inMonth ? now : last);
+                    },
+                    icon: const Icon(Icons.today_rounded, size: 18),
+                    label: const Text('ദിവസക്കൂലി നൽകുക'),
+                  ),
                   OutlinedButton.icon(
                     key: const ValueKey('staff-adjust'),
                     onPressed: () => _adjust(s, _month),
@@ -411,6 +440,10 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
             _chip('Half ${p.halfDays}', Colors.orange),
             const SizedBox(width: 6),
             _chip('ലീവ് ${p.absent}', Colors.red),
+            if (p.hourDays > 0) ...[
+              const SizedBox(width: 6),
+              _chip('⏱ ${hoursLabel(p.hours)}', const Color(0xFF8B5CF6)),
+            ],
           ]),
           const Divider(),
           kv('പ്രതിദിന വേതനം (Daily rate)', '${rs(p.dailyRate)}/day'),
@@ -424,7 +457,11 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
             kv(p.carriedIn > 0 ? 'കഴിഞ്ഞ മാസത്തെ ബാക്കി' : 'കഴിഞ്ഞ മാസത്തെ അഡ്വാൻസ്',
                 p.carriedIn > 0 ? rs(p.carriedIn) : '-${rs(-p.carriedIn)}',
                 c: p.carriedIn > 0 ? Colors.orange : Colors.blue),
+          if (p.hourDays > 0)
+            kv('മണിക്കൂർ കൂലി (${hoursLabel(p.hours)})',
+                '${rs(double.parse(p.hourlyRate.toStringAsFixed(2)))}/മണിക്കൂർ'),
           kv('നൽകിയത് – ശമ്പളം', rs(p.paidSalary)),
+          if (p.paidDaily > 0) kv('നൽകിയത് – ദിവസക്കൂലി', rs(p.paidDaily)),
           if (p.paidAdvance > 0) kv('നൽകിയത് – അഡ്വാൻസ്', rs(p.paidAdvance)),
           const Divider(),
           kv(p.net >= 0 ? 'ഇനി നൽകാനുള്ളത് (To pay)' : 'അഡ്വാൻസ് (അടുത്ത മാസം കുറയും)',
@@ -470,14 +507,18 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
               () {
                 final day = DateTime(start.year, start.month, d);
                 final st = '${att[payrollDayKey(day)] ?? ''}';
+                final hrs = st == kHoursStatus ? hoursOn(s, payrollDayKey(day)) : 0.0;
+                final dayPaid = dailyPaidOn(s, payrollDayKey(day)) > 0;
                 final future = day.isAfter(DateTime(today.year, today.month, today.day));
                 final c = st == 'Present'
                     ? Colors.green
                     : st == 'Half Day'
                         ? Colors.orange
-                        : st == 'Absent'
-                            ? Colors.red
-                            : Colors.grey;
+                        : st == kHoursStatus
+                            ? const Color(0xFF8B5CF6)
+                            : st == 'Absent'
+                                ? Colors.red
+                                : Colors.grey;
                 return InkWell(
                   key: ValueKey('staff-day-$d'),
                   onTap: future ? null : () => _setDay(s, day),
@@ -489,10 +530,22 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                       border: Border.all(color: c.withValues(alpha: st.isEmpty ? 0.2 : 0.7)),
                     ),
                     alignment: Alignment.center,
-                    child: Text('$d',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: future ? Theme.of(context).disabledColor : null)),
+                    padding: const EdgeInsets.all(2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('$d${dayPaid ? ' ₹' : ''}',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: future ? Theme.of(context).disabledColor : null)),
+                        if (hrs > 0)
+                          Text('${hrs == hrs.roundToDouble() ? hrs.toStringAsFixed(0) : hrs}h',
+                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                    ),
                   ),
                 );
               }(),
@@ -513,10 +566,15 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
       out.add(ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
-        leading: Icon(x['type'] == 'advance' ? Icons.fast_forward_rounded : Icons.payments_rounded,
+        leading: Icon(
+            x['type'] == 'advance'
+                ? Icons.fast_forward_rounded
+                : x['type'] == 'daily'
+                    ? Icons.today_rounded
+                    : Icons.payments_rounded,
             color: rev ? Colors.grey : null),
         title: Text(
-          '${rs((x['amount'] as num?) ?? 0)} • ${x['type'] == 'advance' ? 'അഡ്വാൻസ്' : 'ശമ്പളം'} • ${x['mode'] ?? ''}',
+          '${rs((x['amount'] as num?) ?? 0)} • ${x['type'] == 'advance' ? 'അഡ്വാൻസ്' : x['type'] == 'daily' ? 'ദിവസക്കൂലി ${'${x['day'] ?? ''}'.length >= 10 ? DateFormat('dd MMM').format(DateTime.parse('${x['day']}')) : ''}' : 'ശമ്പളം'} • ${x['mode'] ?? ''}',
           style: TextStyle(decoration: rev ? TextDecoration.lineThrough : null),
         ),
         subtitle: Text(

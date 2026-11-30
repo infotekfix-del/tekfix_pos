@@ -23,12 +23,10 @@ Future<int> applyApprovedAttendanceToSalary(Iterable<AttendanceRecord> records) 
     if (status == null || day == null) continue;
     final key = findStaffKey(staffByKey, staffId: r.staffId, staffName: r.staffName);
     if (key == null) continue;
-    final staff = staffByKey[key]!;
-    final att = Map<String, dynamic>.from((staff['attendance'] as Map?) ?? {});
+    final att = (staffByKey[key]!['attendance'] as Map?) ?? const {};
     if (att[day] == status) continue;
-    att[day] = status;
-    staff['attendance'] = att;
-    staff['lastUpdated'] = DateTime.now().toIso8601String();
+    final staff = withAttendanceMark(staffByKey[key]!, day, status);
+    staffByKey[key] = staff;
     await Db.staff.put(key, staff);
     await Db.logAction(
         action: 'Attendance From Staff App (Approved)',

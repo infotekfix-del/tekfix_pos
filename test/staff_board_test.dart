@@ -75,6 +75,30 @@ void main() {
     await settle(t);
     expect((Db.staff.get('s1') as Map)['attendance'][day(0)], isNull);
 
+    // Hours: ask how many, save in workHours.
+    await t.tap(find.byKey(const ValueKey('today-s1-Hours')));
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('hours-chip-2')));
+    await settle(t);
+    var rec = Map<String, dynamic>.from(Db.staff.get('s1') as Map);
+    expect(rec['attendance'][day(0)], 'Hours');
+    expect(rec['workHours'][day(0)], 2);
+    expect(find.textContaining('ഇന്ന്: 2 മണിക്കൂർ'), findsOneWidget);
+
+    // Daily pay for today: amount = 350 / 8 x 2 = 87.50.
+    await t.tap(find.byKey(const ValueKey('staff-daily-pay-s1')));
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(find.text('87.50'), findsOneWidget);
+    await t.tap(find.text('കൂലി നൽകുക'));
+    await settle(t);
+    rec = Map<String, dynamic>.from(Db.staff.get('s1') as Map);
+    final daily = (rec['payments'] as List).cast<Map>().where((p) => p['type'] == 'daily').toList();
+    expect(daily.length, 1);
+    expect(daily.single['amount'], 87.5);
+    expect(daily.single['day'], day(0));
+    expect(dailyPaidOn(rec, day(0)), 87.5);
+
     for (final size in const [Size(1000, 900), Size(390, 900)]) {
       t.view.physicalSize = size;
       await t.pump();

@@ -74,7 +74,8 @@ import 'pos/daily_register_service.dart';
 import 'pos/shift_sales_date_dialog.dart';
 import 'staff/salary_calculator.dart';
 import 'staff/staff_board.dart';
-import 'staff/staff_payroll.dart' show applyStaffEdit, payrollFor, validateStaffForm;
+import 'staff/staff_payroll.dart'
+    show applyStaffEdit, kDefaultShiftHours, payrollFor, shiftHoursOf, validateStaffForm;
 import 'staff/staff_salary_report.dart';
 import 'expenses/expense_management_screen.dart';
 import 'expenses/expense_service.dart';
@@ -5017,6 +5018,17 @@ class StaffView extends StatelessWidget {
     final loc = TextEditingController(
         text: '${staff?['lastLocation'] ?? 'Store Desk'}');
     final pin = TextEditingController(text: '${staff?['pin'] ?? ''}');
+    final shiftHrs = TextEditingController(
+        text: _numText(staff == null ? kDefaultShiftHours : shiftHoursOf(staff)));
+    final hourlyCtrl = TextEditingController(
+        text: (staff?['hourlyRate'] as num?) != null && (staff!['hourlyRate'] as num) > 0
+            ? _numText(staff['hourlyRate'] as num)
+            : '');
+    String hourlyHint() {
+      final dr = double.tryParse(dailyRateCtrl.text.trim()) ?? 0;
+      final sh = double.tryParse(shiftHrs.text.trim()) ?? kDefaultShiftHours;
+      return sh > 0 && dr > 0 ? ' (ഒഴിച്ചിട്ടാൽ ${rs(dr / sh)})' : '';
+    }
 
     formDialog(
       context,
@@ -5046,6 +5058,9 @@ class StaffView extends StatelessWidget {
               });
             }
           }),
+          tf(shiftHrs, 'ഒരു ദിവസം ജോലി സമയം (മണിക്കൂർ)', number: true,
+              onChanged: (_) => set(() {})),
+          tf(hourlyCtrl, 'മണിക്കൂർ കൂലി ₹${hourlyHint()}', number: true),
           tf(pin, '4-Digit Login PIN *', number: true),
           tf(loc, 'ഡ്യൂട്ടി ലൊക്കേഷൻ / റൂട്ട്'),
         ],
@@ -5067,6 +5082,14 @@ class StaffView extends StatelessWidget {
           ],
         );
         if (err != null) return err;
+        final sh = double.tryParse(shiftHrs.text.trim());
+        if (sh == null || sh <= 0 || sh > 24) {
+          return 'ജോലി സമയം 1 മുതൽ 24 മണിക്കൂർ വരെ നൽകുക';
+        }
+        final hrRate = hourlyCtrl.text.trim().isEmpty
+            ? 0.0
+            : double.tryParse(hourlyCtrl.text.trim());
+        if (hrRate == null || hrRate < 0) return 'ശരിയായ മണിക്കൂർ കൂലി നൽകുക';
         // Keeps attendance, payments, bonus / deductions and any other saved
         // field; a new daily rate applies from this month only.
         final payload = applyStaffEdit(
@@ -5078,6 +5101,8 @@ class StaffView extends StatelessWidget {
           monthlySalary: sal,
           pin: pText,
           location: loc.text.trim(),
+          shiftHours: sh,
+          hourlyRate: hrRate,
         );
         dynamic staffKey = key;
         if (staff == null) {

@@ -159,7 +159,8 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'ദിവസം ${p.daysWorked}  (ഹാജർ ${p.present} • പകുതി ${p.halfDays} • ലീവ് ${p.absent})'
+                'ദിവസം ${p.daysWorked}  (ഹാജർ ${p.present} • പകുതി ${p.halfDays}'
+                '${p.hourDays > 0 ? ' • ⏱ ${hoursLabel(p.hours)}' : ''} • ലീവ് ${p.absent})'
                 '  •  ${rs(p.dailyRate)}/ദിവസം',
                 style: const TextStyle(fontSize: 12.5),
               ),
