@@ -60,14 +60,13 @@ class RechargeResetPoint {
 /// Dues and payments counted from the reset: the baseline is subtracted per
 /// account; a last payment from before the reset is not shown.
 SettlementSummary applySettlementReset(SettlementSummary raw, RechargeResetPoint? p) {
-  if (p == null) return raw;
   final out = <SettlementAccount>[];
   for (final a in raw.accounts) {
-    final base = p.settlementBaseline[RechargeResetPoint.accountKey(a)];
+    final base = p?.settlementBaseline[RechargeResetPoint.accountKey(a)];
     final acc = SettlementAccount(a.distributorId, a.distributorName, a.operator)
       ..payablePaise = a.payablePaise - (base?.payablePaise ?? 0)
       ..paidPaise = a.paidPaise - (base?.paidPaise ?? 0)
-      ..lastPaymentAt = (a.lastPaymentAt != null && !a.lastPaymentAt!.toUtc().isBefore(p.atUtc))
+      ..lastPaymentAt = (a.lastPaymentAt != null && (p == null || !a.lastPaymentAt!.toUtc().isBefore(p.atUtc)))
           ? a.lastPaymentAt
           : null;
     out.add(acc);

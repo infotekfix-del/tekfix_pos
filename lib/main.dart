@@ -74,6 +74,8 @@ import 'pos/daily_register_service.dart';
 import 'pos/shift_sales_date_dialog.dart';
 import 'staff/salary_calculator.dart';
 import 'staff/staff_board.dart';
+import 'staff/staff_payroll.dart' show applyStaffEdit, payrollFor, validateStaffForm;
+import 'staff/staff_salary_report.dart';
 import 'expenses/expense_management_screen.dart';
 import 'expenses/expense_service.dart';
 import 'expenses/expense_models.dart';
@@ -5049,28 +5051,34 @@ class StaffView extends StatelessWidget {
         ],
       ),
       onSave: () async {
-        if (name.text.trim().isEmpty) return 'പേര് നൽകുക';
         final pText = pin.text.trim();
-        if (pText.length != 4)
-          return '4 അക്ക ലോഗിൻ PIN നൽകുക (Enter 4-digit PIN)';
         final sal = double.tryParse(salary.text.trim());
         if (sal == null || sal < 0) return 'ശരിയായ ശമ്പളം നൽകുക';
         final dRate = double.tryParse(dailyRateCtrl.text.trim()) ??
             (sal / currentMonthDays);
-        final payload = {
-          'name': name.text.trim(),
-          'role': role.text.trim(),
-          'phone': phone.text.trim(),
-          'dailyRate': dRate,
-          'daily_rate': dRate,
-          'monthlySalary': sal,
-          'pin': pText,
-          'lastLocation': loc.text.trim(),
-          'attendance': staff?['attendance'] ?? <String, dynamic>{},
-          'payments': staff?['payments'] ?? <dynamic>[],
-          'joinedAt': staff?['joinedAt'] ?? DateTime.now().toIso8601String(),
-          'lastUpdated': DateTime.now().toIso8601String(),
-        };
+        final err = validateStaffForm(
+          name: name.text,
+          phone: phone.text,
+          pin: pText,
+          dailyRate: dRate,
+          otherStaff: [
+            for (final e in entriesOf(Db.staff))
+              if (e.key != key) e.value
+          ],
+        );
+        if (err != null) return err;
+        // Keeps attendance, payments, bonus / deductions and any other saved
+        // field; a new daily rate applies from this month only.
+        final payload = applyStaffEdit(
+          staff == null ? null : Map<String, dynamic>.from(Db.staff.get(key) as Map? ?? staff),
+          name: name.text.trim(),
+          role: role.text.trim(),
+          phone: phone.text.trim(),
+          dailyRate: dRate,
+          monthlySalary: sal,
+          pin: pText,
+          location: loc.text.trim(),
+        );
         dynamic staffKey = key;
         if (staff == null) {
           final k = await Db.staff.add(payload);
@@ -5151,6 +5159,7 @@ class StaffView extends StatelessWidget {
       final att = Map<String, dynamic>.from((st['attendance'] as Map?) ?? {});
       att[today] = 'Present';
       st['attendance'] = att;
+      st['lastUpdated'] = DateTime.now().toIso8601String();
       await Db.staff.put(e.key, st);
     }
     await Db.logAction(
@@ -5232,6 +5241,15 @@ class StaffView extends StatelessWidget {
         title: const Text('സ്റ്റാഫ് & അറ്റൻഡൻസ് (Staff)'),
         actions: [
           TextButton.icon(
+            key: const ValueKey('staff-salary-report'),
+            icon: const Icon(Icons.summarize_rounded, size: 18),
+            label: const Text('ശമ്പള റിപ്പോർട്ട്'),
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const StaffSalaryReportScreen())),
+          ),
+          TextButton.icon(
             key: const ValueKey('staff-mark-all-present'),
             icon: const Icon(Icons.done_all_rounded, size: 18),
             label: const Text('ഇന്ന് എല്ലാവരും ഹാജർ'),
@@ -5272,14 +5290,41 @@ class StaffView extends StatelessWidget {
         onPay: (k, s) => _paySalary(context, k, s),
         onEdit: (k, s) => _staffForm(context, k, s),
         onDelete: (k, s) async {
+          final net = payrollFor(s, _keyMonth.format(DateTime.now())).net;
+          final money = net.abs() < 0.01
+              ? ''
+              : net > 0
+                  ? '\n\n⚠️ ഇനിയും ${rs(net)} ശമ്പളം നൽകാനുണ്ട്.'
+                  : '\n\n⚠️ ${rs(-net)} അഡ്വാൻസ് തിരികെ കിട്ടാനുണ്ട്.';
           if (await guardedDelete(
-              context, '"${s['name']}" ഡിലീറ്റ് ചെയ്യണോ?')) {
+              context,
+              '"${s['name']}" ഡിലീറ്റ് ചെയ്യണോ?$money\n\n'
+              'ഹാജർ, ശമ്പളം എല്ലാം ഈ ലിസ്റ്റിൽ നിന്ന് പോകും (Audit log-ൽ ബാക്കിയുണ്ടാകും). '
+              'Staff app-ൽ ഈ PIN കൊണ്ട് ഇനി login ചെയ്യാൻ പറ്റില്ല.')) {
             await Db.logAction(
                 action: 'Staff Deleted',
                 entity: 'Staff',
                 entityId: '$k',
-                oldValue: {'name': s['name']});
+                oldValue: s);
             await Db.staff.delete(k);
+            // Stop staff-app login with this PIN.
+            final shopId = Db.setting('shop_id');
+            final docId = '${s['phone'] ?? ''}'.trim().isNotEmpty
+                ? '${s['phone']}'.trim()
+                : '$k';
+            if (shopId.isNotEmpty) {
+              try {
+                await FirebaseFirestore.instance
+                    .collection('shops')
+                    .doc(shopId)
+                    .collection('staff')
+                    .doc(docId)
+                    .set({
+                  'active': false,
+                  'updatedAt': FieldValue.serverTimestamp(),
+                }, SetOptions(merge: true));
+              } catch (_) {}
+            }
           }
         },
       ),

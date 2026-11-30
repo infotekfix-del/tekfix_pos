@@ -250,10 +250,13 @@ class _MorningEntryDialogState extends State<MorningEntryDialog> {
     if (_snapshot != null) _classAmount.text = _rupeesText(_snapshot!.remainingPaise.abs());
     _autoCommission();
     final forOp = widget.distributors.where((d) => d.defaultOperator == _op).toList();
-    if (forOp.length == 1) {
-      _distributorId = forOp.single.id;
-    } else if (widget.distributors.length == 1) {
-      _distributorId = widget.distributors.single.id;
+    if (forOp.isNotEmpty) {
+      _distributorId = forOp.first.id;
+    } else if (widget.distributors.isNotEmpty) {
+      _distributorId = widget.distributors.first.id;
+    }
+    if (_reason.text.trim().isEmpty) {
+      _reason.text = 'Morning balance verification (${operatorShortName(_op)})';
     }
   }
 
