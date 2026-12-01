@@ -215,6 +215,8 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 totalTransactions: ledger.length,
               ),
 
+              const SizedBox(height: 12),
+              _buildPaymentTotals(),
               const SizedBox(height: 20),
 
               // 2. Filter Toolbar
@@ -228,6 +230,64 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  // Paid at bill entry, paid later and advances all count as paid.
+  Widget _buildPaymentTotals() {
+    final st = PurchaseBillService.instance
+        .getVendorPaymentStatement(_activeVendorKey);
+    final payments = st['payments'] as List<VendorPaymentRecord>;
+    final balance = st['balance'] as double;
+    final returns = st['totalReturns'] as double;
+    final last = payments.where((p) => !p.isReturn).firstOrNull;
+    final f = NumberFormat('#,##0.00');
+    Widget chip(String label, String value, Color c) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: c.withValues(alpha: 0.4)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label,
+                  style: const TextStyle(
+                      color: DashboardColors.textMuted, fontSize: 11)),
+              Text(value,
+                  style: TextStyle(
+                      color: c, fontSize: 15, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        );
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        chip('ആകെ വാങ്ങിയത് (Purchases)',
+            '₹${f.format(st['totalPurchases'])}', DashboardColors.neonBlue),
+        chip('ആകെ കൊടുത്തത് (Paid)', '₹${f.format(st['totalPaid'])}',
+            DashboardColors.neonGreen),
+        if (returns > 0)
+          chip('റിട്ടേൺ (Returns)', '₹${f.format(returns)}',
+              DashboardColors.neonPurple),
+        chip(
+            balance < 0
+                ? 'അഡ്വാൻസ് ഉണ്ട് (Advance)'
+                : 'ഇനി കൊടുക്കാനുള്ളത് (Balance)',
+            '₹${f.format(balance.abs())}',
+            balance > 0
+                ? DashboardColors.alertOrange
+                : DashboardColors.neonGreen),
+        if (last != null)
+          chip(
+              'അവസാനം കൊടുത്തത് (Last paid)',
+              '₹${f.format(last.amount)} · '
+                  '${DateFormat('dd MMM yyyy').format(last.paymentDate)}',
+              Colors.white70),
+      ],
     );
   }
 

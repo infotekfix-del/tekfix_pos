@@ -999,13 +999,15 @@ class _PurchaseBillsDashboardViewState
 
     final summary =
         PurchaseBillService.instance.getVendorSummary(_selectedVendorKey);
-    final vendorPayments =
-        PurchaseBillService.instance.getPaymentsForVendor(_selectedVendorKey);
+    final statement = PurchaseBillService.instance
+        .getVendorPaymentStatement(_selectedVendorKey);
+    final vendorPayments = statement['payments'] as List<VendorPaymentRecord>;
 
     final billsCount = summary['billsCount'] as int? ?? filteredBills.length;
     final totalPurchases = summary['totalPurchases'] as double? ?? 0.0;
-    final totalPaid = summary['totalPaid'] as double? ?? 0.0;
-    final totalOutstanding = summary['totalOutstanding'] as double? ?? 0.0;
+    final totalPaid = statement['totalPaid'] as double;
+    final totalReturns = statement['totalReturns'] as double;
+    final balance = statement['balance'] as double;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -1254,15 +1256,23 @@ class _PurchaseBillsDashboardViewState
                   Icons.shopping_bag_rounded,
                   DashboardColors.neonGreen),
               _buildVendorKpiPill(
-                  'Total Paid',
+                  'ആകെ കൊടുത്തത് (Total Paid)',
                   '₹${NumberFormat('#,##0.00').format(totalPaid)}',
                   Icons.check_circle_outline_rounded,
                   DashboardColors.neonGreen),
+              if (totalReturns > 0)
+                _buildVendorKpiPill(
+                    'റിട്ടേൺ (Returns)',
+                    '₹${NumberFormat('#,##0.00').format(totalReturns)}',
+                    Icons.undo_rounded,
+                    DashboardColors.neonPurple),
               _buildVendorKpiPill(
-                'Balance Due',
-                '₹${NumberFormat('#,##0.00').format(totalOutstanding)}',
+                balance < 0
+                    ? 'അഡ്വാൻസ് ഉണ്ട് (Advance with vendor)'
+                    : 'ഇനി കൊടുക്കാനുള്ളത് (Balance Due)',
+                '₹${NumberFormat('#,##0.00').format(balance.abs())}',
                 Icons.pending_actions_rounded,
-                totalOutstanding > 0
+                balance > 0
                     ? DashboardColors.alertOrange
                     : DashboardColors.neonGreen,
               ),
@@ -1271,17 +1281,18 @@ class _PurchaseBillsDashboardViewState
           const SizedBox(height: 16),
 
           // Row 3: Sub-tab toggle (Bills vs Payment History)
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _buildVendorSubTabButton(
                 index: 0,
                 title: 'Purchase Bills ($billsCount)',
                 icon: Icons.receipt_long_rounded,
               ),
-              const SizedBox(width: 8),
               _buildVendorSubTabButton(
                 index: 1,
-                title: 'Payment History (${vendorPayments.length})',
+                title: 'പണം കൊടുത്തത് / Payments (${vendorPayments.length})',
                 icon: Icons.history_rounded,
               ),
             ],
@@ -1368,8 +1379,9 @@ class _PurchaseBillsDashboardViewState
   }
 
   Widget _buildVendorPaymentsTable() {
-    final payments =
-        PurchaseBillService.instance.getPaymentsForVendor(_selectedVendorKey);
+    final payments = PurchaseBillService.instance
+            .getVendorPaymentStatement(_selectedVendorKey)['payments']
+        as List<VendorPaymentRecord>;
     if (payments.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 40),
@@ -1417,11 +1429,14 @@ class _PurchaseBillsDashboardViewState
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 Text(
-                  'Payment Vouchers (${payments.length})',
+                  'പണം കൊടുത്ത തീയതികൾ (${payments.length})',
                   style: DashboardTypography.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -1456,6 +1471,12 @@ class _PurchaseBillsDashboardViewState
               columns: const [
                 DataColumn(
                     label: Text('DATE',
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: DashboardColors.textMuted))),
+                DataColumn(
+                    label: Text('TYPE',
                         style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1504,6 +1525,12 @@ class _PurchaseBillsDashboardViewState
                         DateFormat('dd MMM yyyy').format(p.paymentDate),
                         style: const TextStyle(
                             color: Colors.white, fontSize: 12.5))),
+                    DataCell(Text(PurchaseBillService.paymentKind(p),
+                        style: TextStyle(
+                            color: p.isReturn
+                                ? DashboardColors.neonPurple
+                                : Colors.white70,
+                            fontSize: 12))),
                     DataCell(Text(
                         p.transactionReference.isNotEmpty
                             ? p.transactionReference
@@ -1528,8 +1555,10 @@ class _PurchaseBillsDashboardViewState
                     )),
                     DataCell(Text(
                         '₹${NumberFormat('#,##0.00').format(p.amount)}',
-                        style: const TextStyle(
-                            color: DashboardColors.neonGreen,
+                        style: TextStyle(
+                            color: p.isReturn
+                                ? DashboardColors.neonPurple
+                                : DashboardColors.neonGreen,
                             fontSize: 13,
                             fontWeight: FontWeight.w700))),
                     DataCell(Text(p.notes ?? '—',
