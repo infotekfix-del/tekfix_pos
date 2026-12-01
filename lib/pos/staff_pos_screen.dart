@@ -25,6 +25,9 @@ class StaffPosScreen extends StatefulWidget {
   final VoidCallback onNavigateToAttendance;
   final RepairJob? serviceJob;
 
+  /// Owner phone: billing without attendance check-in.
+  final bool ownerMode;
+
   const StaffPosScreen({
     super.key,
     required this.shopId,
@@ -32,6 +35,7 @@ class StaffPosScreen extends StatefulWidget {
     required this.staffName,
     required this.onNavigateToAttendance,
     this.serviceJob,
+    this.ownerMode = false,
   });
 
   @override
@@ -1122,6 +1126,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.ownerMode) return _buildUnlockedPos(context, null);
     return StreamBuilder<AttendanceRecord?>(
       stream: _attendanceStream,
       builder: (context, snapshot) {
@@ -1244,7 +1249,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
     );
   }
 
-  Widget _buildUnlockedPos(BuildContext context, AttendanceRecord record) {
+  Widget _buildUnlockedPos(BuildContext context, AttendanceRecord? record) {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -1692,11 +1697,14 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
     );
   }
 
-  Widget _buildApprovalBadge(AttendanceRecord r) {
+  Widget _buildApprovalBadge(AttendanceRecord? r) {
     String text;
     Color color;
 
-    if (r.isApproved) {
+    if (r == null) {
+      text = 'Owner (ഉടമ)';
+      color = TekColors.success;
+    } else if (r.isApproved) {
       text = TekStrings.badgeApproved;
       color = TekColors.success;
     } else if (r.isRejected) {
@@ -1764,29 +1772,36 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: stockColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border:
-                          Border.all(color: stockColor.withValues(alpha: 0.4)),
-                    ),
-                    child: Text(
-                      stockText,
-                      style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.bold,
-                          color: stockColor),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: stockColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                            color: stockColor.withValues(alpha: 0.4)),
+                      ),
+                      child: Text(
+                        stockText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: stockColor),
+                      ),
                     ),
                   ),
-                  Text(
-                    it.category,
-                    style: const TextStyle(
-                        fontSize: 10, color: TekColors.textMuted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      it.category,
+                      style: const TextStyle(
+                          fontSize: 10, color: TekColors.textMuted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
