@@ -84,6 +84,7 @@ import 'expenses/expense_cleanup_dialog.dart';
 import 'rent/daily_rent_history_view.dart';
 import 'owner/owner_ledger_view.dart';
 import 'barcode/barcode_print_dialog.dart';
+import 'barcode/barcode_label_service.dart';
 import 'repairs/service_bill_dialog.dart';
 import 'migration/feature_upgrade_migration.dart';
 import 'crm/crm_app.dart';
@@ -1320,6 +1321,7 @@ Future<void> formDialog(
   String saveLabel = 'സേവ്',
 }) {
   String? error;
+  var saving = false; // a double tap must not save twice
   return showDialog(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -1351,11 +1353,17 @@ Future<void> formDialog(
               child: const Text('റദ്ദാക്കുക')),
           FilledButton(
             onPressed: () async {
-              final e = await onSave();
-              if (e == null) {
-                if (ctx.mounted) Navigator.pop(ctx);
-              } else {
-                set(() => error = e);
+              if (saving) return;
+              saving = true;
+              try {
+                final e = await onSave();
+                if (e == null) {
+                  if (ctx.mounted) Navigator.pop(ctx);
+                } else {
+                  set(() => error = e);
+                }
+              } finally {
+                saving = false;
               }
             },
             child: Text(saveLabel),
@@ -3223,7 +3231,7 @@ Future<void> showItemForm(BuildContext context,
     [dynamic key, Map<String, dynamic>? item]) async {
   final name = TextEditingController(text: '${item?['name'] ?? ''}');
   final barcode = TextEditingController(
-      text: '${item?['barcode'] ?? item?['code'] ?? item?['sku'] ?? ''}'.trim());
+      text: BarcodeLabelService.itemBarcodeOf(item ?? const {}));
   var autoPrint = Db.setting(kItemAutoBarcodePrint, 'true') != 'false';
   dynamic savedKey;
   var labelsToPrint = 0;
@@ -3257,7 +3265,8 @@ Future<void> showItemForm(BuildContext context,
   final convFactor =
       TextEditingController(text: '${item?['conversionFactor'] ?? 500}');
 
-  formDialog(
+  // Wait for Save: the label printing below needs the saved item.
+  await formDialog(
     context,
     title: item == null ? 'പുതിയ സാധനം ചേർക്കുക' : 'ഇനം മാറ്റുക',
     body: (set) => Column(
@@ -3364,14 +3373,23 @@ Future<void> showItemForm(BuildContext context,
             .any((e) => e.key != key && '${e.value['imei'] ?? ''}' == im);
         if (dup) return 'ഈ IMEI മുമ്പേ ചേർത്തിട്ടുണ്ട്';
       }
-      final bc = barcode.text.trim();
+      var bc = barcode.text.trim();
+      final labels = BarcodeLabelService.instance;
       if (bc.isNotEmpty) {
-        final low = bc.toLowerCase();
-        final dup = entriesOf(Db.items).any((e) =>
-            e.key != key &&
-            ['barcode', 'code', 'sku'].any(
-                (f) => '${e.value[f] ?? ''}'.trim().toLowerCase() == low));
-        if (dup) return 'ഈ ബാർകോഡ് മറ്റൊരു ഇനത്തിനുണ്ട്';
+        if (!BarcodeLabelService.isPrintableBarcode(bc)) {
+          return 'ബാർകോഡിൽ ഇംഗ്ലീഷ് അക്ഷരങ്ങളും അക്കങ്ങളും മാത്രം (സ്പേസ് പാടില്ല)';
+        }
+        final owner = labels.barcodeOwner(bc, exceptKey: key);
+        if (owner != null) {
+          return 'ഈ ബാർകോഡ് "${_m(Db.items.get(owner))['name'] ?? ''}" എന്ന ഇനത്തിനുണ്ട്';
+        }
+      } else if (!isMultiUnit &&
+          BarcodeLabelService.itemBarcodeOf(
+                  item == null ? const {} : _m(Db.items.get(key)))
+              .isEmpty) {
+        // Every item gets its own barcode so it can be scanned and printed.
+        bc = labels.generateUniqueBarcode();
+        barcode.text = bc;
       }
       final factor = int.tryParse(convFactor.text.trim()) ?? 500;
       final oldRec = item == null ? null : _m(Db.items.get(key));
@@ -3776,7 +3794,8 @@ class _ItemsViewState extends State<ItemsView> {
                                               itemKey: e.key,
                                               name: '${it['name'] ?? ''}',
                                               existingBarcode:
-                                                  '${it['barcode'] ?? it['code'] ?? it['sku'] ?? ''}',
+                                                  BarcodeLabelService
+                                                      .itemBarcodeOf(it),
                                               sellingPrice:
                                                   (it['sellingPrice'] as num?)
                                                           ?.toDouble() ??

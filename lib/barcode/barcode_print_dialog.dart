@@ -29,33 +29,24 @@ class BarcodePrintDialog extends StatefulWidget {
     final existingBarcodes = service.getAllExistingBarcodes();
 
     for (final it in bill.items) {
-      // 1. Look up item in Db.items to find existing barcode, selling price and MRP
+      // The item's own barcode always wins; the bill line SKU is only a
+      // suggestion for an item that has none yet.
       double? sellingPrice;
       double? mrp;
-      String barcode = it.sku.trim();
-
       if (it.itemKey != null && Db.items.containsKey(it.itemKey)) {
         final rec = tekM(Db.items.get(it.itemKey));
-        barcode =
-            '${rec['barcode'] ?? rec['code'] ?? rec['sku'] ?? barcode}'.trim();
         sellingPrice = (rec['sellingPrice'] as num?)?.toDouble() ??
             (rec['price'] as num?)?.toDouble();
         mrp = (rec['mrp'] as num?)?.toDouble();
       }
-
-      // Fallback from bill line item if available
       sellingPrice ??= (it.sellingPrice > 0 ? it.sellingPrice : null);
-
-      // If still empty, ensure permanent barcode in Db.items
-      if (barcode.isEmpty) {
-        barcode = await service.ensureItemHasBarcode(
-          it.itemKey,
-          defaultBarcode: it.sku.isNotEmpty ? it.sku : null,
-          sellingPrice: sellingPrice,
-          mrp: mrp,
-          existingBarcodes: existingBarcodes,
-        );
-      }
+      final barcode = await service.ensureItemHasBarcode(
+        it.itemKey,
+        defaultBarcode: it.sku.isNotEmpty ? it.sku : null,
+        sellingPrice: sellingPrice,
+        mrp: mrp,
+        existingBarcodes: existingBarcodes,
+      );
 
       labelItems.add(
         BarcodeLabelItem(
@@ -108,15 +99,14 @@ class BarcodePrintDialog extends StatefulWidget {
       effectiveMrp ??= (rec['mrp'] as num?)?.toDouble();
     }
 
-    String barcode = (existingBarcode ?? '').trim();
-    if (barcode.isEmpty) {
-      barcode = await service.ensureItemHasBarcode(
-        itemKey,
-        defaultBarcode: existingBarcode,
-        sellingPrice: effectiveSellingPrice,
-        mrp: effectiveMrp,
-      );
-    }
+    // A saved item prints its own barcode; [existingBarcode] is only used
+    // when it has none yet (or the item is not saved).
+    final barcode = await service.ensureItemHasBarcode(
+      itemKey,
+      defaultBarcode: existingBarcode,
+      sellingPrice: effectiveSellingPrice,
+      mrp: effectiveMrp,
+    );
 
     final item = BarcodeLabelItem(
       itemKey: itemKey,
@@ -161,16 +151,12 @@ class BarcodePrintDialog extends StatefulWidget {
       int quantity = (it['stock'] as num?)?.toInt() ?? 1;
       if (quantity <= 0) quantity = 1;
 
-      String barcode =
-          '${it['barcode'] ?? it['code'] ?? it['sku'] ?? ''}'.trim();
-      if (barcode.isEmpty) {
-        barcode = await service.ensureItemHasBarcode(
-          itemKey,
-          defaultBarcode: null,
-          sellingPrice: sellingPrice,
-          mrp: mrp,
-        );
-      }
+      final barcode = await service.ensureItemHasBarcode(
+        itemKey,
+        defaultBarcode: BarcodeLabelService.itemBarcodeOf(it),
+        sellingPrice: sellingPrice,
+        mrp: mrp,
+      );
 
       labelItems.add(
         BarcodeLabelItem(
@@ -244,21 +230,15 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
   Future<void> _handlePrint() async {
     final validItems = _items.where((it) => it.quantity > 0).toList();
     if (validItems.isEmpty) {
-      TekFeedback.error('No labels to print (Quantities are 0)');
+      TekFeedback.showError(context, 'No labels to print (Quantities are 0)');
       return;
     }
 
     setState(() => _isPrinting = true);
     try {
-      // 1. Ensure any edited barcodes are saved permanently in Db.items
+      // 1. An item without a barcode keeps the one printed on its label.
       for (final it in validItems) {
-        if (it.itemKey != null && it.barcode.trim().isNotEmpty) {
-          await _service.saveItemBarcode(
-            it.itemKey,
-            it.barcode.trim(),
-            price: it.sellingPrice,
-          );
-        }
+        await _service.saveItemBarcode(it.itemKey, it.barcode.trim());
       }
 
       // 2. Dispatch direct TSPL print job to TVS LP 46 Lite
@@ -269,18 +249,18 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
 
       if (mounted) {
         if (result.success) {
-          TekFeedback.success(
+          TekFeedback.showSuccess(context, 
             result.message.isNotEmpty
                 ? result.message
                 : 'Successfully sent $_totalLabelsCount labels to TVS LP 46 Lite.',
           );
           Navigator.of(context).pop();
         } else {
-          TekFeedback.error(result.message);
+          TekFeedback.showError(context, result.message);
         }
       }
     } catch (e) {
-      if (mounted) TekFeedback.error('Print Error: $e');
+      if (mounted) TekFeedback.showError(context, 'Print Error: $e');
     } finally {
       if (mounted) setState(() => _isPrinting = false);
     }
@@ -292,14 +272,14 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
       final res = await _service.calibratePrinter();
       if (mounted) {
         if (res.success) {
-          TekFeedback.success(
+          TekFeedback.showSuccess(context, 
               'TVS LP 46 Lite Gap Sensor calibrated successfully (GAPDETECT).');
         } else {
-          TekFeedback.error(res.message);
+          TekFeedback.showError(context, res.message);
         }
       }
     } catch (e) {
-      if (mounted) TekFeedback.error('Calibration error: $e');
+      if (mounted) TekFeedback.showError(context, 'Calibration error: $e');
     } finally {
       if (mounted) setState(() => _isCalibrating = false);
     }
@@ -320,14 +300,14 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
       );
       if (mounted) {
         if (res.success) {
-          TekFeedback.success(
+          TekFeedback.showSuccess(context, 
               'Test label printed successfully on ${_service.config.profile.shortName} sticker.');
         } else {
-          TekFeedback.error(res.message);
+          TekFeedback.showError(context, res.message);
         }
       }
     } catch (e) {
-      if (mounted) TekFeedback.error('Test print failed: $e');
+      if (mounted) TekFeedback.showError(context, 'Test print failed: $e');
     } finally {
       if (mounted) setState(() => _isPrinting = false);
     }
@@ -339,14 +319,14 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
       final res = await _service.printBorderTest();
       if (mounted) {
         if (res.success) {
-          TekFeedback.success(
+          TekFeedback.showSuccess(context, 
               'Border Test sent to printer. Verify even border on all 4 sides.');
         } else {
-          TekFeedback.error(res.message);
+          TekFeedback.showError(context, res.message);
         }
       }
     } catch (e) {
-      if (mounted) TekFeedback.error('Border test failed: $e');
+      if (mounted) TekFeedback.showError(context, 'Border test failed: $e');
     } finally {
       if (mounted) setState(() => _isPrinting = false);
     }

@@ -44,11 +44,11 @@ class TsplGenerator {
     PrinterConfig config = const PrinterConfig(),
     bool showPrice = true,
   }) {
-    final rawBarcode = item.barcode.trim();
+    final rawBarcode = tsplSafe(item.barcode).replaceAll(' ', '');
     // Primary code only (TKF... / IMEI) - no ITEM_... prefix
     final barcodeData = rawBarcode.isNotEmpty ? rawBarcode : 'TF000000';
-    final store = config.storeName.trim().isNotEmpty
-        ? config.storeName.trim()
+    final store = tsplSafe(config.storeName).isNotEmpty
+        ? tsplSafe(config.storeName)
         : 'TEKFIX DIGITAL';
 
     final buffer = StringBuffer();
@@ -75,7 +75,7 @@ class TsplGenerator {
 
     // 3. ITEM NAME (MAX 2 LINES, CLEAN WRAP)
     // Safe printable width: 272 dots for 38mm. Font "1" = 8 dots/char -> ~32 chars per line max.
-    final nameLines = _wrapName(item.name.trim(),
+    final nameLines = _wrapName(tsplSafe(item.name),
         maxCharsPerLine: config.printableWidthDots ~/ font1Advance,
         maxLines: 2);
     final hasTwoLines = nameLines.length > 1;
@@ -199,6 +199,14 @@ class TsplGenerator {
   /// The old estimate (length * 11 + 35) assumed one symbol per character,
   /// so numeric-heavy codes (TKF1794..., TF200601, IMEI) were centred for a
   /// much wider barcode than printed and landed off to one side.
+  /// Text the printer can take inside "...": printable ASCII only, and `"`
+  /// (which would end the string and break the whole job) becomes `'`.
+  static String tsplSafe(String s) => s
+      .replaceAll('"', "'")
+      .replaceAll(RegExp(r'[^ -~]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
   static int code128Modules(String data) {
     bool digit(int k) =>
         k < data.length &&
