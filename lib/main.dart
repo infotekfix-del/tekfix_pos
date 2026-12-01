@@ -3,14 +3,14 @@
 // (Dark-theme fixed: all text/background colors now follow the active theme)
 // =============================================================================
 import 'dart:async';
-import 'dart:io' show exit;
+import 'dart:io' show Platform, exit;
 import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -98,6 +98,7 @@ import 'crm/phone_utils.dart' show normalizePhone, phoneError;
 import 'repairs/job_intake.dart' show jobReadyMessage, jobReceivedMessage;
 import 'repairs/job_intake_actions.dart';
 import 'update/forced_update_gate.dart' show ForcedUpdateGate;
+import 'owner/owner_mobile_shell.dart' show OwnerMobileShell;
 import 'repairs/job_items.dart' show jobItemsOf, jobItemsTotal;
 import 'repairs/job_items_sheet.dart' show showJobItemsSheet;
 import 'pos/new_pos/pos_theme.dart';
@@ -1611,6 +1612,14 @@ class _AppShellState extends State<AppShell> {
           staffId: auth.uid,
           staffName: auth.name,
         ),
+      );
+    }
+    // Owner on an Android phone: phone-first owner app (☰ menu has every
+    // PC screen). The PC keeps the full desktop layout.
+    if (!kIsWeb && Platform.isAndroid) {
+      return ForcedUpdateGate(
+        child: OwnerMobileShell(
+            categories: getNavCategories(auth.shopId, isOwner: true)),
       );
     }
 
