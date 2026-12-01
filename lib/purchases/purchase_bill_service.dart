@@ -3222,6 +3222,77 @@ class PurchaseBillService {
     return list;
   }
 
+  /// What kind of money movement a payment record is, for the payment list.
+  static String paymentKind(VendorPaymentRecord p) {
+    if (p.isReturn) return 'റിട്ടേൺ (Return)';
+    if (p.isAdvance) return 'അഡ്വാൻസ് / വേറെ (Advance)';
+    if ((p.notes ?? '').contains('during purchase bill entry')) {
+      return 'ബിൽ ചേർത്തപ്പോൾ (At bill entry)';
+    }
+    return 'ബില്ലിന് പിന്നീട് (Bill payment)';
+  }
+
+  /// Every payment made to a vendor — paid while entering a purchase bill,
+  /// paid later against a bill, or paid on account / advance — plus returns,
+  /// newest first, with totals that match the vendor ledger:
+  /// opening + purchases − paid − returns = balance.
+  Map<String, dynamic> getVendorPaymentStatement(dynamic vendorKey) {
+    // Same rules as getVendorLedger: payments tied to a draft bill (older app
+    // versions) moved no money. Payments of deleted bills became advances.
+    final inactiveBills = <String>{};
+    int purchasesPaise = 0;
+    for (final k in _billsBox.keys) {
+      final raw = _billsBox.get(k);
+      if (raw is! Map) continue;
+      final v = raw['vendorKey'];
+      if (v != vendorKey && '$v' != '$vendorKey') continue;
+      final bill = PurchaseBill.fromMap(raw, k);
+      if (bill.isDraft || bill.isVoided) {
+        inactiveBills.add(bill.billNumber);
+      } else {
+        purchasesPaise += bill.grandTotalPaise;
+      }
+    }
+    if (Hive.isBoxOpen(boxPurchases)) {
+      for (final pk in Db.purchases.keys) {
+        final raw = Db.purchases.get(pk);
+        if (raw is! Map || raw['mode'] != 'Credit') continue;
+        final s = raw['supplierKey'];
+        if (s != vendorKey && '$s' != '$vendorKey') continue;
+        if ((raw['purchaseBillNumber']?.toString() ?? '').isNotEmpty) continue;
+        purchasesPaise += (((raw['total'] as num?)?.toDouble() ?? 0) * 100).round();
+      }
+    }
+
+    final payments = getPaymentsForVendor(vendorKey)
+        .where((p) =>
+            p.isAdvance || p.isReturn || !inactiveBills.contains(p.billNumber))
+        .toList();
+    int paidPaise = 0, returnsPaise = 0;
+    for (final p in payments) {
+      if (p.isReturn) {
+        returnsPaise += p.amountPaise;
+      } else {
+        paidPaise += p.amountPaise;
+      }
+    }
+    final hasParty =
+        Hive.isBoxOpen(boxParties) && Db.parties.get(vendorKey) is Map;
+    final balancePaise = hasParty
+        ? getVendorPayablePaise(vendorKey)
+        : purchasesPaise - paidPaise - returnsPaise;
+    return {
+      'payments': payments,
+      'totalPurchases': purchasesPaise / 100.0,
+      'totalPaid': paidPaise / 100.0,
+      'totalReturns': returnsPaise / 100.0,
+      // Balance entered at vendor creation / older Parties-screen payments.
+      'opening': (balancePaise - purchasesPaise + paidPaise + returnsPaise) / 100.0,
+      // Negative means we paid more than we owe (advance with the vendor).
+      'balance': balancePaise / 100.0,
+    };
+  }
+
   /// Computes summary metrics for a specific vendor: total bills, total purchases, total paid, and balance due
   Map<String, dynamic> getVendorSummary(dynamic vendorKey) {
     int billsCount = 0;
@@ -3266,7 +3337,9 @@ class PurchaseBillService {
     return {
       'billsCount': billsCount,
       'totalPurchases': totalPurchases,
-      'totalPaid': totalPaid,
+      // All money paid to the vendor, not only what was paid inside bills.
+      'totalPaid': getVendorPaymentStatement(vendorKey)['totalPaid'],
+      'billsPaid': totalPaid,
       'totalOutstanding': totalOutstanding,
       'billsOutstanding': billsOutstanding,
     };
