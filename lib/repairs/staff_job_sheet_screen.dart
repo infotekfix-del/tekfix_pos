@@ -85,6 +85,9 @@ Future<Map<String, dynamic>> createServiceJob({
   final jobId = await Db.nextJobId();
   final crmId = CustomerCrm.maybeInstance?.lookupByPhone(phone)?.id;
   final job = <String, dynamic>{
+    // Sync id up front: a job made while offline / before sync started is
+    // still uploaded exactly once.
+    '_id': CustomerCrm.newId(),
     'jobId': jobId,
     'customerName': name.trim(),
     'phone': normalizePhone(phone) ?? phone.trim(),

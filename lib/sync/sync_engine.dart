@@ -71,6 +71,13 @@ const _allCols = <_Col>[
       ownerOnlyRead: true, windowDays: 90, soft: true),
 ];
 
+/// Staff phone, record saved while sync was not running: true when it is only
+/// a local copy of shop data (re-downloaded instead of uploaded). Items are
+/// never created on staff phones; service jobs made on the phone carry
+/// `createdBy`, cached ones do not.
+bool staffLegacyIsCloudCopy(String box, Map rec) =>
+    box == boxItems || (box == boxServices && rec['createdBy'] == null);
+
 /// Collections whose Hive box is open (a missing optional box never breaks
 /// sync).
 List<_Col> get _cols => [
@@ -300,9 +307,17 @@ class SyncEngine extends ChangeNotifier {
     } else if (snap.exists || !_owner) {
       if (!snap.exists) return; // staff device waiting for the owner to seed
       if (hasLegacy) {
-        needsSeedDecision = true;
-        notifyListeners();
-        return;
+        if (!_owner) {
+          // Staff phones never stop and wait for a choice (the staff app has
+          // no screen for it, so sync used to stay stuck and the phone never
+          // received customer balances). Copies of shop data are downloaded
+          // again; work done on this phone is kept and uploaded.
+          await _resolveStaffLegacy();
+        } else {
+          needsSeedDecision = true;
+          notifyListeners();
+          return;
+        }
       }
       await _meta.put('seed_done', true);
     }
@@ -404,6 +419,43 @@ class SyncEngine extends ChangeNotifier {
     }
     _schedule();
     _refreshState();
+  }
+
+  /// Staff device with records that were saved while sync was not running.
+  ///  * items, and service jobs the staff app only cached from the cloud
+  ///    (no `createdBy`): local copies -> removed, the cloud copy is pulled.
+  ///  * owner-only collections staff never push (staff list, CRM settings):
+  ///    left as they are (offline staff login uses the staff box).
+  ///  * everything else (sales, credit, jobs made on the phone, stock moves,
+  ///    logs...): stamped and uploaded, so nothing done on the phone is lost.
+  Future<void> _resolveStaffLegacy() async {
+    var removed = 0, kept = 0;
+    for (final c in _cols) {
+      if (c.ownerOnlyPush) continue;
+      final box = Hive.box(c.box);
+      for (final k in box.keys.toList()) {
+        final rec = _asMap(box.get(k));
+        if (rec['_id'] != null) continue;
+        if (staffLegacyIsCloudCopy(c.box, rec)) {
+          await box.delete(k);
+          removed++;
+          continue;
+        }
+        final uid = _uuid.v4();
+        rec['_id'] = uid;
+        rec['_u'] = DateTime.now().millisecondsSinceEpoch;
+        rec['_by'] = DeviceInfo.id;
+        final kk = '${c.box}|$uid';
+        _hashes[kk] = _hash(rec);
+        _keyToUid['${c.box}|$k'] = uid;
+        _uidToKey[kk] = k;
+        await box.put(k, rec);
+        _enqueue(c.box, uid, 'upsert');
+        kept++;
+      }
+    }
+    debugPrint('[SyncEngine] staff device: $removed local copies re-downloaded, '
+        '$kept unsynced records uploaded');
   }
 
   void _stampLegacyAndQueue() {
