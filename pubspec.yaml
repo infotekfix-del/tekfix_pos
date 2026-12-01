@@ -1,7 +1,7 @@
 name: tekfix_erp_pos
 description: Tek Fix ERP & POS — offline-first retail billing and inventory app.
 publish_to: 'none'
-version: 1.0.37+37
+version: 1.0.38+38
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -38,6 +38,7 @@ dependencies:
   cloud_functions: ^7.0.1
   desktop_multi_window: 0.3.1
   pointycastle: ^4.0.0
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:

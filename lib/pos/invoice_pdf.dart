@@ -20,6 +20,11 @@ class ShopInfo {
   final String name, tagline, address, phone, email;
   final String whatsapp; // digits only, with country code, for the QR link
   final String? gstin;
+
+  /// Logo / signature the owner added in Settings (PNG). Null = the built-in
+  /// logo and no signature image.
+  final Uint8List? logoPng;
+  final Uint8List? signaturePng;
   const ShopInfo({
     this.name = 'TEKFIX DIGITAL',
     this.tagline = 'SALES · SERVICE · ACCESSORIES',
@@ -28,6 +33,8 @@ class ShopInfo {
     this.email = 'info@tekfixdigital.com',
     this.whatsapp = '917034093101',
     this.gstin,
+    this.logoPng,
+    this.signaturePng,
   });
 }
 
@@ -247,7 +254,11 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
     }
   }
 
-  final logo = await img('assets/logo.png');
+  final logo = shop.logoPng != null
+      ? pw.MemoryImage(shop.logoPng!)
+      : await img('assets/logo.png');
+  final signature =
+      shop.signaturePng != null ? pw.MemoryImage(shop.signaturePng!) : null;
   final seal = await img('assets/seal.png');
 
   pw.TextStyle t(double size,
@@ -351,7 +362,11 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           logo != null
-                              ? pw.Image(logo, height: 40)
+                              ? pw.Image(logo,
+                                  height: 40,
+                                  width: 160,
+                                  fit: pw.BoxFit.contain,
+                                  alignment: pw.Alignment.centerLeft)
                               : pw.Text(shop.name, style: t(20, font: bold)),
                           pw.SizedBox(height: 6),
                           pw.Text(shop.tagline,
@@ -665,7 +680,8 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                         style: t(7.8, color: _body))),
 
               // ── Signatures + seal
-              pw.SizedBox(height: seal != null ? 6 : 40),
+              pw.SizedBox(
+                  height: seal != null || signature != null ? 6 : 40),
               pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: pw.CrossAxisAlignment.end,
@@ -676,7 +692,10 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                     else
                       pw.SizedBox(),
                     pw.Column(children: [
-                      if (seal != null)
+                      if (signature != null)
+                        pw.Image(signature,
+                            width: 140, height: 50, fit: pw.BoxFit.contain)
+                      else if (seal != null)
                         pw.Opacity(
                             opacity: 0.85,
                             child: pw.Image(seal, width: 72, height: 72)),

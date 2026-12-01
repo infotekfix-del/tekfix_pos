@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../firebase_options.dart';
 import '../crm/phone_utils.dart';
+import '../scan/camera_scanner.dart';
 import '../main.dart' show Db, toast;
 import '../pos/pos_models.dart';
 import '../pos/pos_service.dart';
@@ -575,6 +576,15 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                   hintText: 'ബാർകോഡ് ഇവിടെ നൽകുക (Barcode)...',
                   prefixIcon: const Icon(Icons.barcode_reader,
                       color: Color(0xFF38BDF8)),
+                  suffixIcon: ScanButton(
+                    key: const ValueKey('orders-scan'),
+                    color: const Color(0xFF38BDF8),
+                    onScanned: (code) {
+                      _searchCtrl.text = code;
+                      setState(() => _searchQuery = code);
+                      Navigator.pop(ctx);
+                    },
+                  ),
                   filled: true,
                   fillColor: const Color(0xFF0F172A),
                   border: OutlineInputBorder(

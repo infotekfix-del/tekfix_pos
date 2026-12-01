@@ -98,6 +98,8 @@ import 'crm/phone_utils.dart' show normalizePhone, phoneError;
 import 'repairs/job_intake.dart' show jobReadyMessage, jobReceivedMessage;
 import 'repairs/job_intake_actions.dart';
 import 'update/forced_update_gate.dart' show ForcedUpdateGate;
+import 'settings/shop_branding.dart'
+    show BrandImage, ShopBrandingCard, brandImageBytes, syncBrandingFromCloud;
 import 'owner/owner_mobile_shell.dart' show OwnerMobileShell;
 import 'repairs/job_items.dart' show jobItemsOf, jobItemsTotal;
 import 'repairs/job_items_sheet.dart' show showJobItemsSheet;
@@ -7104,6 +7106,8 @@ class _SettingsViewState extends State<SettingsView> {
               ],
             ),
           ),
+          const SectionTitle('ലോഗോ & സിഗ്നേച്ചർ (Logo & Signature)'),
+          ShopBrandingCard(shopId: Db.setting('shop_id')),
           const SectionTitle('ഇൻവോയ്സ് & GST'),
           AppCard(
             child: Column(
@@ -7430,6 +7434,8 @@ Future<void> printInvoice(BuildContext context, Map invoice,
           email: shopEmail.isNotEmpty ? shopEmail : 'info@tekfixdigital.com',
           whatsapp: (shopPhone.isNotEmpty ? shopPhone : '917034093101').replaceAll(RegExp(r'\D'), ''),
           gstin: gstin.isNotEmpty ? gstin : null,
+          logoPng: brandImageBytes(BrandImage.logo),
+          signaturePng: brandImageBytes(BrandImage.signature),
         );
         await printA4Invoice(invData, shop: shop);
         return;
@@ -7516,7 +7522,12 @@ Future<void> printInvoice(BuildContext context, Map invoice,
       return '$base\nWarranty: $w$endStr';
     }
 
+    final brandLogo = brandImageBytes(BrandImage.logo);
     final header = <pw.Widget>[
+      if (brandLogo != null)
+        pw.Center(
+            child: pw.Image(pw.MemoryImage(brandLogo),
+                height: a4 ? 50 : 36, fit: pw.BoxFit.contain)),
       pw.Center(
           child: pw.Text(shopName,
               style: pw.TextStyle(

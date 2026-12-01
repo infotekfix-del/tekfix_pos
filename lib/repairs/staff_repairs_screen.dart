@@ -8,6 +8,8 @@ import '../pos/staff_pos_screen.dart';
 import '../theme/tek_tokens.dart';
 import 'repair_models.dart';
 import 'repair_service.dart';
+import '../main.dart' show Db, toast;
+import '../scan/camera_scanner.dart';
 import 'job_items.dart';
 import 'job_items_sheet.dart';
 import 'service_bill_dialog.dart';
@@ -70,6 +72,176 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  List<RepairJob> _lastJobs = const [];
+
+  /// Job-card sticker scanned: open that job.
+  void _openScannedJob(String code) {
+    var job = findJobByCode(_lastJobs, code);
+    if (job == null) {
+      // Not in the live list yet (e.g. just made offline): look locally.
+      final local = [
+        for (final k in Db.services.keys)
+          if (Db.services.get(k) is Map)
+            RepairJob.fromMap(
+                k, Map<String, dynamic>.from(Db.services.get(k) as Map))
+      ];
+      job = findJobByCode(local, code);
+    }
+    if (job == null) {
+      toast(context, 'ഈ ജോബ് കണ്ടില്ല ($code)', error: true);
+      return;
+    }
+    showJobQuickSheet(job);
+  }
+
+  /// One job's details with every action (also used after a scan).
+  Future<void> showJobQuickSheet(RepairJob job) {
+    final billed = _isJobBilled(job);
+    final items = jobItemsOf(job.toMap());
+    Widget row(String k, String v, {Color? color}) => v.trim().isEmpty
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 110,
+                child: Text(k,
+                    style: const TextStyle(
+                        color: TekColors.textMuted, fontSize: 13)),
+              ),
+              Expanded(
+                child: Text(v,
+                    style: TextStyle(
+                        color: color ?? TekColors.textPrimary,
+                        fontWeight: FontWeight.w600)),
+              ),
+            ]),
+          );
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: TekColors.bgCard,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) {
+        void then(Future<void> Function() f) {
+          Navigator.pop(ctx);
+          f();
+        }
+
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.72,
+          maxChildSize: 0.95,
+          builder: (ctx, scroll) => ListView(
+            key: ValueKey('job-quick-${job.id}'),
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+            children: [
+              Row(children: [
+                Expanded(
+                  child: Text('#${job.id}',
+                      style: const TextStyle(
+                          color: TekColors.primaryLight,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800)),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(job.status).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(job.status,
+                      style: TextStyle(
+                          color: _getStatusColor(job.status),
+                          fontWeight: FontWeight.w700)),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              row('കസ്റ്റമർ', job.customerName),
+              row('ഫോൺ', job.phone),
+              row('ഉപകരണം', '${job.productType} ${job.brandModel}'.trim()),
+              row('IMEI', job.serial),
+              row('പ്രശ്നം', job.complaint),
+              row('അവസ്ഥ', job.condition),
+              row('ആക്സസറീസ്', job.accessories),
+              row('എസ്റ്റിമേറ്റ്', '₹${job.estimatedCost.toStringAsFixed(0)}'),
+              if (job.advance > 0)
+                row('അഡ്വാൻസ്', '₹${job.advance.toStringAsFixed(0)}',
+                    color: TekColors.info),
+              if (items.isNotEmpty)
+                row('ഐറ്റങ്ങൾ',
+                    '${items.length} • ₹${jobItemsTotal(items).toStringAsFixed(0)}'),
+              if (!billed)
+                row('തരേണ്ടത്',
+                    '₹${jobAmountToCollect(job.toMap(), items).toStringAsFixed(0)}',
+                    color: TekColors.success),
+              row('ഡെലിവറി', job.expectedDelivery,
+                  color: job.isOverdue ? TekColors.error : null),
+              if (job.notes.isNotEmpty) row('കുറിപ്പ്', job.notes),
+              const SizedBox(height: 14),
+              if (!billed) ...[
+                FilledButton.icon(
+                  key: const ValueKey('job-quick-sale'),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: TekColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 13)),
+                  onPressed: () => then(() => _openServiceCheckout(job)),
+                  icon: const Icon(Icons.shopping_cart_rounded),
+                  label: const Text('Sale to Customer (ബിൽ)',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: const ValueKey('job-quick-items'),
+                  onPressed: () => then(() => _openJobItems(job)),
+                  icon: const Icon(Icons.add_shopping_cart_rounded),
+                  label: Text(items.isEmpty
+                      ? 'ഐറ്റം ചേർക്കുക (ബില്ലിന് മുമ്പ്)'
+                      : 'ഐറ്റങ്ങൾ മാറ്റുക'),
+                ),
+              ] else
+                OutlinedButton.icon(
+                  onPressed: () => then(() => _showInvoiceDetails(job)),
+                  icon: const Icon(Icons.receipt_rounded),
+                  label: Text('ബിൽ കാണുക${job.invoice != null ? ' (#${job.invoice})' : ''}'),
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('job-quick-status'),
+                onPressed: () => then(() => _showCompactStatusUpdateSheet(job)),
+                icon: const Icon(Icons.sync_alt_rounded),
+                label: const Text('സ്റ്റാറ്റസ് മാറ്റുക'),
+              ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _makePhoneCall(job.phone),
+                    icon: const Icon(Icons.call_rounded),
+                    label: const Text('വിളിക്കുക'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _sendWhatsAppMessage(job),
+                    icon: const Icon(Icons.chat_rounded,
+                        color: Color(0xFF25D366)),
+                    label: const Text('WhatsApp'),
+                  ),
+                ),
+              ]),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _makePhoneCall(String phone) async {
@@ -166,6 +338,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
           ],
         ),
         actions: [
+          ScanButton(
+            key: const ValueKey('repairs-scan'),
+            color: TekColors.primaryLight,
+            title: 'ജോബ് കാർഡ് സ്കാൻ ചെയ്യുക',
+            onScanned: _openScannedJob,
+          ),
           // Sort Menu
           PopupMenuButton<String>(
             tooltip: 'Sort Repairs',
@@ -189,6 +367,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
         stream: _repairsStream,
         builder: (context, snapshot) {
           final allJobs = snapshot.data ?? [];
+          _lastJobs = allJobs;
 
           // Compute Counts
           final activeCount = allJobs.where((j) => j.isActive).length;
@@ -494,6 +673,15 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
   // 2. Comprehensive Repair Job Card
   Widget _buildRepairCard(RepairJob job) {
+    // Tap anywhere on the card (outside its buttons) for the job's details.
+    return GestureDetector(
+      key: ValueKey('job-card-${job.id}'),
+      onTap: () => showJobQuickSheet(job),
+      child: _buildRepairCardBody(job),
+    );
+  }
+
+  Widget _buildRepairCardBody(RepairJob job) {
     final statusColor = _getStatusColor(job.status);
     final productIcon = _getProductIcon(job.productType);
 
@@ -519,7 +707,8 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              Expanded(
+                child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(7),
@@ -530,19 +719,24 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                     child: Icon(productIcon, size: 18, color: Colors.white),
                   ),
                   const SizedBox(width: 10),
-                  Column(
+                  Expanded(
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Text(
+                          Flexible(
+                            child: Text(
                             job.id,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: TekColors.textPrimary,
                               letterSpacing: 0.5,
                             ),
+                          ),
                           ),
                           const SizedBox(width: 4),
                           GestureDetector(
@@ -564,13 +758,18 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       ),
                       Text(
                         '${job.productType}${job.formattedCreatedAt.isNotEmpty ? ' • ${job.formattedCreatedAt}' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 10.5, color: TekColors.textSecondary),
                       ),
                     ],
                   ),
+                  ),
                 ],
               ),
+              ),
+              const SizedBox(width: 8),
 
               // Status Pill with Glowing Dot
               Container(
@@ -746,19 +945,25 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildAmountColumn(
-                    'Estimated Cost',
-                    '₹${job.estimatedCost.toStringAsFixed(0)}',
-                    TekColors.textPrimary),
+                Expanded(
+                  child: _buildAmountColumn(
+                      'Estimated Cost',
+                      '₹${job.estimatedCost.toStringAsFixed(0)}',
+                      TekColors.textPrimary),
+                ),
                 Container(width: 1, height: 26, color: TekColors.border),
-                _buildAmountColumn('Advance Paid',
-                    '₹${job.advance.toStringAsFixed(0)}', TekColors.info),
+                Expanded(
+                  child: _buildAmountColumn('Advance Paid',
+                      '₹${job.advance.toStringAsFixed(0)}', TekColors.info),
+                ),
                 Container(width: 1, height: 26, color: TekColors.border),
-                _buildAmountColumn(
-                  'Balance Due',
-                  '₹${job.balance.toStringAsFixed(0)}',
-                  job.balance > 0 ? TekColors.warning : TekColors.success,
-                  isBold: true,
+                Expanded(
+                  child: _buildAmountColumn(
+                    'Balance Due',
+                    '₹${job.balance.toStringAsFixed(0)}',
+                    job.balance > 0 ? TekColors.warning : TekColors.success,
+                    isBold: true,
+                  ),
                 ),
               ],
             ),

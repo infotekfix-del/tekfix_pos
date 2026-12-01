@@ -17,6 +17,8 @@ import '../crm/pos_customer_panel.dart';
 import '../crm/customer_history_screen.dart';
 import '../crm/customer_crm.dart';
 import '../crm/phone_utils.dart';
+import '../scan/camera_scanner.dart';
+import '../staff/staff_price_lookup.dart' show showItemDetailsSheet;
 
 class StaffPosScreen extends StatefulWidget {
   final String shopId;
@@ -165,6 +167,36 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
         ));
       });
     }
+  }
+
+  /// Camera scan in Sales: adds the item and shows its full details.
+  Future<void> _onScanned(List<PosItem> catalog, String code) async {
+    final it = findItemByCode(catalog, code);
+    if (it == null) {
+      setState(() {
+        _searchCtrl.text = code;
+        _searchQuery = code;
+      });
+      toast(context, 'ഈ ബാർകോഡ് സ്റ്റോക്കിൽ ഇല്ല ($code)', error: true);
+      return;
+    }
+    final before = _cart.where((c) => c.item.id == it.id).fold<int>(0, (s, c) => s + c.qty);
+    _addToCart(it);
+    final after = _cart.where((c) => c.item.id == it.id).fold<int>(0, (s, c) => s + c.qty);
+    if (!mounted) return;
+    await showItemDetailsSheet(
+      context,
+      it,
+      banner: after > before
+          ? 'ബില്ലിൽ ചേർത്തു ✓  (ഇപ്പോൾ $after എണ്ണം)'
+          : null,
+      actionLabel: 'അടുത്തത് സ്കാൻ ചെയ്യുക',
+      actionIcon: Icons.qr_code_scanner_rounded,
+      onAction: () async {
+        final next = await scanBarcode(context, title: 'ബില്ലിലേക്ക് സ്കാൻ ചെയ്യുക');
+        if (next != null && mounted) _onScanned(catalog, next);
+      },
+    );
   }
 
   void _updateCartQty(PosCartItem cartItem, int newQty) {
@@ -1484,7 +1516,12 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                             setState(() => _searchQuery = '');
                           },
                         )
-                      : null,
+                      : ScanButton(
+                          key: const ValueKey('pos-scan'),
+                          color: TekColors.primaryLight,
+                          title: 'ബില്ലിലേക്ക് സ്കാൻ ചെയ്യുക',
+                          onScanned: (code) => _onScanned(catalog, code),
+                        ),
                   filled: true,
                   fillColor: TekColors.bgSecondary,
                   contentPadding:

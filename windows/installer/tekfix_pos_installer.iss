@@ -3,7 +3,7 @@
 ; Supports silent in-app automatic upgrades, desktop shortcuts, and data preservation.
 
 #ifndef MyAppVersion
-#define MyAppVersion "1.0.37"
+#define MyAppVersion "1.0.38"
 #endif
 
 #define MyAppName "TekFix ERP"
