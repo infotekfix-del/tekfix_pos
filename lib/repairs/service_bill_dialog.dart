@@ -11,7 +11,6 @@ import '../main.dart'
 import '../pos/pos_models.dart';
 import '../pos/pos_service.dart';
 import '../staff/activity_log.dart';
-import '../sync/sync_engine.dart';
 import '../theme/tek_tokens.dart';
 import '../ui/dashboard/dashboard_tokens.dart';
 import '../ui/tek_feedback.dart';
@@ -812,19 +811,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
               if (part.isInventory && part.itemId != null) {
                 final snap = itemSnapshots[part.itemId!];
                 if (snap != null && snap.exists) {
-                  final ref = snap.reference;
-                  final curStock = (snap.data()?['stock'] ??
-                              snap.data()?['stockCount'] as num?)
-                          ?.toInt() ??
-                      0;
-                  final newStock =
-                      math.max<int>(0, curStock - (part.quantity as num).toInt());
-
-                  transaction.update(ref, {
-                    'stock': newStock,
-                    'stockCount': newStock,
-                    'updatedAt': FieldValue.serverTimestamp(),
-                  });
+                  // Stock itself is taken off locally below and sent once
+                  // by SyncEngine; writing it here too took it off twice.
 
                   // Inventory Log: shops/{shopId}/inventory_logs/{logId}
                   final logRef = shopDocRef.collection('inventory_logs').doc();
@@ -1068,10 +1056,6 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   math.max<int>(0, curStock - (part.quantity as num).toInt());
               cur['stock'] = newStock;
               await Db.items.put(k, cur);
-              if (part.itemId != null && part.itemId!.isNotEmpty) {
-                final lsKey = 'ls:items|${part.itemId}';
-                await SyncEngine.instance.setCounterBaseline(lsKey, newStock);
-              }
               await Db.stockMove(
                   k, part.name, -part.quantity, 'Service $_jobId Consumption');
               break;
