@@ -13,6 +13,7 @@ import 'purchase_bill_details_screen.dart';
 import 'purchase_bill_service.dart';
 import 'bill_import/bill_import_screen.dart';
 import 'purchase_models.dart';
+import 'supplier_payments_screen.dart';
 import 'vendor_ledger_screen.dart';
 
 class PurchaseBillsDashboardView extends StatefulWidget {
@@ -315,6 +316,44 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
+  /// 0 = purchase bills, 1 = supplier payments.
+  int _mainTab = 0;
+
+  Widget _buildMainTabs() {
+    Widget tab(int i, String label, IconData icon) {
+      final sel = _mainTab == i;
+      return InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => setState(() => _mainTab = i),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: sel ? DashboardColors.primaryBlue : DashboardColors.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: sel ? DashboardColors.neonBlue : DashboardColors.border),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon,
+                size: 18,
+                color: sel ? Colors.white : DashboardColors.textMuted),
+            const SizedBox(width: 8),
+            Text(label,
+                style: TextStyle(
+                    color: sel ? Colors.white : DashboardColors.textLight,
+                    fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
+          ]),
+        ),
+      );
+    }
+
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      tab(0, 'പർച്ചേസ് ബില്ലുകൾ (Bills)', Icons.receipt_long_rounded),
+      tab(1, 'സപ്ലയർ പേയ്മെന്റ് (Supplier Payments)',
+          Icons.payments_rounded),
+    ]);
+  }
+
   // ---------------------------------------------------------------------------
   // Build Main Dashboard
   // ---------------------------------------------------------------------------
@@ -332,6 +371,24 @@ class _PurchaseBillsDashboardViewState
     return ValueListenableBuilder(
       valueListenable: billsBox.listenable(),
       builder: (context, Box box, _) {
+        if (_mainTab == 1) {
+          return Container(
+            color: DashboardColors.bgDarkNavyStart,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  child: _buildMainTabs(),
+                ),
+                Expanded(
+                  child: SupplierPaymentsScreen(
+                      embedded: true, initialVendorKey: _selectedVendorKey),
+                ),
+              ],
+            ),
+          );
+        }
         final metrics = PurchaseBillService.instance.getDashboardMetrics();
         final vendors = PurchaseBillService.instance.getVendors();
 
@@ -366,7 +423,9 @@ class _PurchaseBillsDashboardViewState
               children: [
                 // 1. TOP HEADER & ACTION BUTTONS
                 _buildHeader(context),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
+                _buildMainTabs(),
+                const SizedBox(height: 16),
 
                 // 2. 9 KPI SUMMARY METRIC CARDS
                 _buildSummaryCards(metrics),
@@ -458,10 +517,10 @@ class _PurchaseBillsDashboardViewState
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          icon: const Icon(Icons.outbox_rounded, size: 18),
-          label: const Text('Record Advance Payment',
+          icon: const Icon(Icons.payments_rounded, size: 18),
+          label: const Text('സപ്ലയർക്ക് പണം കൊടുക്കുക (Pay Supplier)',
               style: TextStyle(fontWeight: FontWeight.w600)),
-          onPressed: _showRecordAdvancePaymentDialog,
+          onPressed: () => setState(() => _mainTab = 1),
         ),
         const SizedBox(width: 12),
 
@@ -1187,11 +1246,10 @@ class _PurchaseBillsDashboardViewState
                           borderRadius: BorderRadius.circular(10)),
                     ),
                     icon: const Icon(Icons.payment_rounded, size: 16),
-                    label: const Text('Record Payment',
+                    label: const Text('പണം കൊടുക്കുക (Pay)',
                         style: TextStyle(
                             fontWeight: FontWeight.w600, fontSize: 12)),
-                    onPressed: () => _showRecordAdvancePaymentDialog(
-                        preselectedVendorKey: _selectedVendorKey),
+                    onPressed: () => setState(() => _mainTab = 1),
                   ),
                   // New Bill for Vendor button
                   ElevatedButton.icon(
