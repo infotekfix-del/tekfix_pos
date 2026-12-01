@@ -261,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
             await Db.settings.put('approved_staff_emails', approvedList);
           }
 
-          if (mounted) context.read<AuthController>().notify();
+          if (mounted) await context.read<AuthController>().afterStaffLogin();
           return;
         } catch (e) {
           debugPrint('Error loading staff user doc: $e');
@@ -283,7 +283,7 @@ class _LoginScreenState extends State<LoginScreen> {
             }
           }
 
-          if (mounted) context.read<AuthController>().notify();
+          if (mounted) await context.read<AuthController>().afterStaffLogin();
           return;
         }
       }
@@ -343,7 +343,7 @@ class _LoginScreenState extends State<LoginScreen> {
           localStaff != null ? '${localStaff['name'] ?? 'Staff'}' : email);
       await Db.settings.put('staff_logged_email', email);
       await Db.settings.put('auth_role', 'staff');
-      if (mounted) context.read<AuthController>().notify();
+      if (mounted) await context.read<AuthController>().afterStaffLogin();
       return;
     }
 

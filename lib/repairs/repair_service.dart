@@ -77,6 +77,23 @@ class RepairService {
     }
   }
 
+  /// Local job + fresh cloud fields: keeps the sync id and every field the
+  /// RepairJob model does not carry (lock code, customer id, createdBy...).
+  static Map<String, dynamic> mergeCachedJob(
+      Map<String, dynamic> local, Map<String, dynamic> fromCloud) {
+    final next = <String, dynamic>{...local, ...fromCloud};
+    if (local['_id'] != null) next['_id'] = local['_id'];
+    return next;
+  }
+
+  static bool _sameJob(Map<String, dynamic> a, Map<String, dynamic> b) {
+    if (a.length != b.length) return false;
+    for (final e in b.entries) {
+      if ('${a[e.key]}' != '${e.value}') return false;
+    }
+    return true;
+  }
+
   void _syncAllToLocalCache(List<RepairJob> jobs) {
     try {
       // Build index map once in O(N)
@@ -92,9 +109,18 @@ class RepairService {
       for (final job in jobs) {
         final existingKey = keyMap[job.id];
         if (existingKey != null) {
-          Db.services.put(existingKey, job.toMap());
+          // Merge: keep the sync id and fields RepairJob does not carry
+          // (lock code, customer id, items...). Replacing the record made
+          // staff phones upload trimmed copies of jobs.
+          final cur = tekM(Db.services.get(existingKey));
+          final next = mergeCachedJob(cur, job.toMap());
+          if (!_sameJob(cur, next)) Db.services.put(existingKey, next);
         } else {
-          Db.services.add(job.toMap());
+          // Same id as the cloud record, so sync never sees it as a new job.
+          Db.services.add({
+            ...job.toMap(),
+            if (job.key is String && '${job.key}'.isNotEmpty) '_id': job.key,
+          });
         }
       }
     } catch (_) {}
@@ -189,7 +215,8 @@ class RepairService {
             .collection('shops')
             .doc(shopId)
             .collection('services')
-            .doc(jobId);
+            // Synced record's id when known (one cloud record per job).
+            .doc('${updatedPayload['_id'] ?? jobId}');
 
         await docRef.set(updatedPayload, SetOptions(merge: true));
 

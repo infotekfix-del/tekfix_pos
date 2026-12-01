@@ -58,6 +58,20 @@ class AuthController extends ChangeNotifier {
 
   void notify() => notifyListeners();
 
+  /// Staff login signs in to Firebase before it saves the shop id, so the
+  /// auth listener saw no shop and sync only started after an app restart
+  /// (staff phones then missed customer balances etc.). Called right after a
+  /// staff login is saved.
+  Future<void> afterStaffLogin() async {
+    final sid = Db.setting('shop_id');
+    if (sid.isNotEmpty) _shopId = sid;
+    try {
+      _user = FirebaseAuth.instance.currentUser ?? _user;
+    } catch (_) {}
+    await _loadProfile();
+    notifyListeners();
+  }
+
   /// Default initial password for the isolated staging owner account.
   static const String defaultStagingPassword = 'Staging@TekFix2026';
 

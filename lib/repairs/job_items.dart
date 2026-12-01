@@ -141,7 +141,9 @@ Future<Map<String, dynamic>> saveJobItems({
           .collection('shops')
           .doc(shopId)
           .collection('services')
-          .doc(jobId)
+          // The synced record's id when known, so the same job is never
+          // stored twice in the cloud.
+          .doc('${updated['_id'] ?? jobId}')
           // Whole job (like the status update), so a missing cloud copy is
           // never created half-empty.
           .set(updated, SetOptions(merge: true));
