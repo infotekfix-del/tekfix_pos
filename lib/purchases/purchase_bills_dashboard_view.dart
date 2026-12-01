@@ -336,13 +336,18 @@ class _PurchaseBillsDashboardViewState
         final vendors = PurchaseBillService.instance.getVendors();
 
         // Filter bills
-        final filteredBills = PurchaseBillService.instance.searchPurchaseBills(
-          query: _searchCtrl.text,
-          vendorKey: _selectedVendorKey,
-          status: _statusFilter,
-          startDate: _selectedDateRange?.start,
-          endDate: _selectedDateRange?.end,
-        );
+        // Deleted (voided) bills are hidden unless "Deleted" is chosen.
+        final filteredBills = PurchaseBillService.instance
+            .searchPurchaseBills(
+              query: _searchCtrl.text,
+              vendorKey: _selectedVendorKey,
+              status: _statusFilter,
+              startDate: _selectedDateRange?.start,
+              endDate: _selectedDateRange?.end,
+            )
+            .where((b) =>
+                _statusFilter == BillPaymentStatus.voided || !b.isVoided)
+            .toList();
 
         final totalPages = (filteredBills.length / _pageSize).ceil();
         final startIndex = _currentPage * _pageSize;
@@ -914,9 +919,13 @@ class _PurchaseBillsDashboardViewState
               BillPaymentStatus.partiallyPaid,
               BillPaymentStatus.unpaid,
               BillPaymentStatus.draft,
+              BillPaymentStatus.voided,
             ].map<DropdownMenuItem<String>>((s) {
               return DropdownMenuItem<String>(
-                  value: s, child: Text('Status: $s'));
+                  value: s,
+                  child: Text(s == BillPaymentStatus.voided
+                      ? 'Status: Deleted (ഡിലീറ്റ് ചെയ്തവ)'
+                      : 'Status: $s'));
             }).toList(),
             onChanged: (val) {
               if (val != null) {
@@ -1857,6 +1866,16 @@ class _PurchaseBillsDashboardViewState
                             );
                           },
                         ),
+
+                        // Delete (owner, not already deleted)
+                        if (!b.isVoided && AuthController.instance.isOwner)
+                          IconButton(
+                            key: ValueKey('bill-delete-${b.billNumber}'),
+                            icon: const Icon(Icons.delete_outline_rounded,
+                                color: DashboardColors.alertRed, size: 19),
+                            tooltip: 'ബിൽ ഡിലീറ്റ് ചെയ്യുക (Delete bill)',
+                            onPressed: () => _deleteBill(b),
+                          ),
                       ],
                     ),
                   ),
@@ -1867,6 +1886,84 @@ class _PurchaseBillsDashboardViewState
         ),
       ),
     );
+  }
+
+  /// Deletes one bill (owner): stock and supplier balance are reversed,
+  /// money already paid stays as an advance with the supplier. The bill is
+  /// kept as "Deleted" for the record.
+  Future<void> _deleteBill(PurchaseBill b) async {
+    final reason = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF0C1236),
+        title: const Text('ബിൽ ഡിലീറ്റ് ചെയ്യണോ?',
+            style: TextStyle(color: Colors.white)),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${b.billNumber} • ${b.vendorName}\n'
+                'Supplier bill: ${b.vendorInvoiceNumber} • '
+                '₹${b.grandTotal.toStringAsFixed(2)}',
+                style: const TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                '• ഈ ബില്ലിലെ സാധനങ്ങൾ സ്റ്റോക്കിൽ നിന്ന് കുറയും.\n'
+                '• സപ്ലയർക്ക് കൊടുക്കാനുള്ള ബാക്കി കുറയും.\n'
+                '• കൊടുത്ത പണം സപ്ലയറുടെ അഡ്വാൻസായി നിൽക്കും.\n'
+                '• ബിൽ "Deleted" ആയി രേഖയിൽ സൂക്ഷിക്കും.',
+                style: TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('bill-delete-reason'),
+                controller: reason,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'കാരണം (ഉദാ: ഡബിൾ എൻട്രി)',
+                  labelStyle: TextStyle(color: Colors.white70),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('വേണ്ട',
+                  style: TextStyle(color: Colors.white70))),
+          FilledButton(
+            key: const ValueKey('bill-delete-confirm'),
+            style: FilledButton.styleFrom(
+                backgroundColor: DashboardColors.alertRed),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('ഡിലീറ്റ് ചെയ്യുക'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final auth = AuthController.instance;
+    try {
+      await PurchaseBillService.instance.deletePurchaseBill(
+        b.key,
+        reason: reason.text.trim().isEmpty
+            ? 'Deleted from bills list'
+            : reason.text.trim(),
+        staffId: auth.uid,
+        staffName: auth.name.isNotEmpty ? auth.name : 'Owner',
+      );
+      TekFeedback.success('ബിൽ ${b.billNumber} ഡിലീറ്റ് ചെയ്തു');
+      if (mounted) setState(() {});
+    } catch (e) {
+      TekFeedback.error('ഡിലീറ്റ് ചെയ്യാനായില്ല: $e');
+    }
   }
 
   Widget _buildBillsCardList(List<PurchaseBill> bills) {
@@ -2064,6 +2161,15 @@ class _PurchaseBillsDashboardViewState
                         });
                       },
                     ),
+                    if (!b.isVoided && AuthController.instance.isOwner)
+                      IconButton(
+                        key: ValueKey('bill-delete-card-${b.billNumber}'),
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.delete_outline_rounded,
+                            color: DashboardColors.alertRed, size: 20),
+                        tooltip: 'ബിൽ ഡിലീറ്റ് ചെയ്യുക (Delete bill)',
+                        onPressed: () => _deleteBill(b),
+                      ),
                   ],
                 ),
               ],

@@ -99,7 +99,7 @@ import 'repairs/job_intake.dart' show jobReadyMessage, jobReceivedMessage;
 import 'repairs/job_intake_actions.dart';
 import 'update/forced_update_gate.dart' show ForcedUpdateGate;
 import 'settings/shop_branding.dart'
-    show BrandImage, ShopBrandingCard, brandImageBytes, syncBrandingFromCloud;
+    show BrandImage, ShopBrandingCard, brandImageBytes;
 import 'owner/owner_mobile_shell.dart' show OwnerMobileShell;
 import 'repairs/job_items.dart' show jobItemsOf, jobItemsTotal;
 import 'repairs/job_items_sheet.dart' show showJobItemsSheet;
@@ -3201,9 +3201,33 @@ class _SaleViewState extends State<SaleView> {
 // -----------------------------------------------------------------------------
 // 3. ITEMS & STOCK
 // -----------------------------------------------------------------------------
-void showItemForm(BuildContext context,
-    [dynamic key, Map<String, dynamic>? item]) {
+/// Setting: print barcode labels when an item is saved (on by default).
+const kItemAutoBarcodePrint = 'item_auto_barcode_print';
+
+/// Labels to print after saving an item: the whole stock for a new item,
+/// only the added pieces when stock is increased. None for consumables
+/// (sheets etc.) or when the option is off.
+int barcodeLabelsToPrint({
+  required bool isNew,
+  required int oldStock,
+  required int newStock,
+  required bool enabled,
+  bool isMultiUnit = false,
+}) {
+  if (!enabled || isMultiUnit) return 0;
+  final n = isNew ? newStock : newStock - oldStock;
+  return n > 0 ? n : 0;
+}
+
+Future<void> showItemForm(BuildContext context,
+    [dynamic key, Map<String, dynamic>? item]) async {
   final name = TextEditingController(text: '${item?['name'] ?? ''}');
+  final barcode = TextEditingController(
+      text: '${item?['barcode'] ?? item?['code'] ?? item?['sku'] ?? ''}'.trim());
+  var autoPrint = Db.setting(kItemAutoBarcodePrint, 'true') != 'false';
+  dynamic savedKey;
+  var labelsToPrint = 0;
+  double savedPrice = 0;
   final category = TextEditingController(text: '${item?['category'] ?? ''}');
   final imei = TextEditingController(text: '${item?['imei'] ?? ''}');
   final cost = TextEditingController(text: _numText(item?['costPrice']));
@@ -3239,6 +3263,7 @@ void showItemForm(BuildContext context,
     body: (set) => Column(
       children: [
         tf(name, 'ഇനത്തിന്റെ പേര് *'),
+        tf(barcode, 'ബാർകോഡ് (ഒഴിച്ചിട്ടാൽ തനിയെ ഉണ്ടാക്കും)'),
         tf(category, 'വിഭാഗം (Mobile / Accessory / Spare...)'),
         tf(imei, 'IMEI / Serial (optional)'),
         DropdownButtonFormField<String>(
@@ -3309,6 +3334,22 @@ void showItemForm(BuildContext context,
                   isMultiUnit ? 'Low-stock alert (Sheets)' : 'Low-stock alert',
                   number: true)),
         ]),
+        if (!isMultiUnit)
+          SwitchListTile(
+            key: const ValueKey('item-auto-barcode'),
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.qr_code_2_rounded),
+            title: const Text('സേവ് ചെയ്താൽ ബാർകോഡ് പ്രിന്റ് ചെയ്യുക'),
+            subtitle: Text(item == null
+                ? 'എണ്ണം (Stock) അത്രയും ലേബലുകൾ തനിയെ വരും'
+                : 'സ്റ്റോക്ക് കൂട്ടിയാൽ കൂടിയ എണ്ണത്തിന് മാത്രം'),
+            value: autoPrint,
+            onChanged: (v) {
+              set(() => autoPrint = v);
+              // Remembered for next time (on / off).
+              Db.settings.put(kItemAutoBarcodePrint, v ? 'true' : 'false');
+            },
+          ),
       ],
     ),
     onSave: () async {
@@ -3323,9 +3364,26 @@ void showItemForm(BuildContext context,
             .any((e) => e.key != key && '${e.value['imei'] ?? ''}' == im);
         if (dup) return 'ഈ IMEI മുമ്പേ ചേർത്തിട്ടുണ്ട്';
       }
+      final bc = barcode.text.trim();
+      if (bc.isNotEmpty) {
+        final low = bc.toLowerCase();
+        final dup = entriesOf(Db.items).any((e) =>
+            e.key != key &&
+            ['barcode', 'code', 'sku'].any(
+                (f) => '${e.value[f] ?? ''}'.trim().toLowerCase() == low));
+        if (dup) return 'ഈ ബാർകോഡ് മറ്റൊരു ഇനത്തിനുണ്ട്';
+      }
       final factor = int.tryParse(convFactor.text.trim()) ?? 500;
+      final oldRec = item == null ? null : _m(Db.items.get(key));
       final payload = {
+        // Keep fields this form does not show (sync id, mrp, model...).
+        ...?oldRec,
         'name': name.text.trim(),
+        if (bc.isNotEmpty) 'barcode': bc,
+        if (bc.isNotEmpty && '${oldRec?['code'] ?? ''}'.trim().isEmpty)
+          'code': bc,
+        if (bc.isNotEmpty && '${oldRec?['sku'] ?? ''}'.trim().isEmpty)
+          'sku': bc,
         'category': category.text.trim(),
         'imei': im,
         'costPrice': c,
@@ -3349,8 +3407,17 @@ void showItemForm(BuildContext context,
         if (isMultiUnit) 'conversionFactor': factor > 0 ? factor : 500,
         if (isMultiUnit) 'purchaseRate': (factor > 0 ? factor : 500) * c,
       };
+      labelsToPrint = barcodeLabelsToPrint(
+        isNew: item == null,
+        oldStock: item == null ? 0 : _i(oldRec?['stock']),
+        newStock: st,
+        enabled: autoPrint,
+        isMultiUnit: isMultiUnit,
+      );
+      savedPrice = s;
       if (item == null) {
         final newKey = await Db.items.add(payload);
+        savedKey = newKey;
         await Db.logAction(
             action: 'Product Added',
             entity: 'Product',
@@ -3358,6 +3425,7 @@ void showItemForm(BuildContext context,
             newValue: payload);
         await Db.stockMove(newKey, '${payload['name']}', st, 'Opening stock');
       } else {
+        savedKey = key;
         final oldItem = _m(Db.items.get(key));
         await Db.items.put(key, payload);
         await Db.logAction(
@@ -3382,6 +3450,18 @@ void showItemForm(BuildContext context,
       return null;
     },
   );
+  // Saved: print the barcode labels for the pieces added.
+  if (savedKey != null && labelsToPrint > 0 && context.mounted) {
+    final rec = _m(Db.items.get(savedKey));
+    await BarcodePrintDialog.showForSingleProduct(
+      context,
+      itemKey: savedKey,
+      name: '${rec['name'] ?? name.text.trim()}',
+      existingBarcode: barcode.text.trim().isEmpty ? null : barcode.text.trim(),
+      sellingPrice: savedPrice > 0 ? savedPrice : null,
+      initialQuantity: labelsToPrint,
+    );
+  }
 }
 
 class ItemsView extends StatefulWidget {

@@ -483,26 +483,91 @@ class PurchaseBillService {
   /// Checks if a vendor invoice number already exists for this vendor
   PurchaseBill? checkDuplicateInvoice(
       String vendorInvoiceNumber, dynamic vendorKey) {
-    if (vendorInvoiceNumber.trim().isEmpty || vendorKey == null) return null;
-    final queryInv = vendorInvoiceNumber.trim().toLowerCase();
+    if (vendorKey == null) return null;
+    return findDuplicateBill(
+        vendorInvoiceNumber: vendorInvoiceNumber, vendorKey: vendorKey);
+  }
 
+  /// "INV 0012", "inv-0012" and "INV/0012" are the same bill number.
+  static String normalizeInvoiceNo(String s) =>
+      s.trim().toUpperCase().replaceAll(RegExp(r'[\s\-_/\\.]'), '');
+
+  static String _normName(String s) =>
+      s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// A saved (not draft, not voided) bill with the same supplier bill number
+  /// from the same supplier (same vendor record or same name). The bill being
+  /// edited is excluded via [excludeKey] / [excludeBillNumber].
+  PurchaseBill? findDuplicateBill({
+    required String vendorInvoiceNumber,
+    dynamic vendorKey,
+    String vendorName = '',
+    dynamic excludeKey,
+    String? excludeBillNumber,
+  }) {
+    final inv = normalizeInvoiceNo(vendorInvoiceNumber);
+    if (inv.isEmpty || !_billsBox.isOpen) return null;
+    final name = _normName(vendorName);
     for (final k in _billsBox.keys) {
       final raw = _billsBox.get(k);
-      if (raw is Map) {
-        if (raw['isVoided'] == true || raw['paymentStatus'] == 'voided') {
-          continue;
-        }
-        final inv =
-            raw['vendorInvoiceNumber']?.toString().trim().toLowerCase();
-        final vKey = raw['vendorKey'];
-        if (inv == queryInv &&
-            (vKey == vendorKey || '$vKey' == '$vendorKey')) {
-          return PurchaseBill.fromMap(raw, k);
-        }
+      if (raw is! Map) continue;
+      if (raw['isVoided'] == true ||
+          '${raw['paymentStatus'] ?? ''}'.toLowerCase() == 'voided' ||
+          raw['isDraft'] == true ||
+          '${raw['paymentStatus'] ?? ''}'.toLowerCase() == 'draft') {
+        continue;
       }
+      if (excludeKey != null && (k == excludeKey || '$k' == '$excludeKey')) {
+        continue;
+      }
+      if (excludeBillNumber != null &&
+          excludeBillNumber.isNotEmpty &&
+          '${raw['billNumber'] ?? ''}' == excludeBillNumber) {
+        continue;
+      }
+      if (normalizeInvoiceNo('${raw['vendorInvoiceNumber'] ?? ''}') != inv) {
+        continue;
+      }
+      final vKey = raw['vendorKey'];
+      final sameVendor = (vendorKey == null && name.isEmpty) ||
+          (vendorKey != null && vKey != null && '$vKey' == '$vendorKey') ||
+          (name.isNotEmpty && _normName('${raw['vendorName'] ?? ''}') == name);
+      if (sameVendor) return PurchaseBill.fromMap(raw, k);
     }
     return null;
   }
+
+  /// Throws when the same supplier bill is already saved (no double entry).
+  void assertNotDuplicateBill({
+    required String vendorInvoiceNumber,
+    dynamic vendorKey,
+    String vendorName = '',
+    dynamic excludeKey,
+    String? excludeBillNumber,
+  }) {
+    final dup = findDuplicateBill(
+      vendorInvoiceNumber: vendorInvoiceNumber,
+      vendorKey: vendorKey,
+      vendorName: vendorName,
+      excludeKey: excludeKey,
+      excludeBillNumber: excludeBillNumber,
+    );
+    if (dup != null) {
+      throw DuplicatePurchaseBillException(
+        'ഈ ബിൽ നമ്പർ "${vendorInvoiceNumber.trim()}" '
+        '${dup.vendorName} -ന്റെ പേരിൽ ഇതിനകം ചേർത്തിട്ടുണ്ട് '
+        '(${dup.billNumber}). ഡബിൾ എൻട്രി അനുവദിക്കില്ല.\n'
+        '(This supplier bill is already entered as ${dup.billNumber}.)',
+        dup,
+      );
+    }
+  }
+
+  /// Bills being saved right now (stops a double tap saving twice).
+  final Set<String> _savingInvoices = {};
+
+  String _savingKey(String inv, dynamic vendorKey, String vendorName) =>
+      '${vendorKey ?? _normName(vendorName)}|${normalizeInvoiceNo(inv)}';
 
   // ---------------------------------------------------------------------------
   // 3. WARRANTY DURATION CALCULATOR
@@ -559,6 +624,69 @@ class PurchaseBillService {
   // ---------------------------------------------------------------------------
 
   Future<PurchaseBill> confirmPurchaseBill({
+    required String billNumber,
+    required String vendorInvoiceNumber,
+    required dynamic vendorKey,
+    required String vendorName,
+    required String vendorPhone,
+    String? vendorGst,
+    String? vendorAddress,
+    required DateTime purchaseDate,
+    required List<PurchaseBillItem> items,
+    double otherCharges = 0.0,
+    double initialPaidAmount = 0.0,
+    String initialPaymentMethod = 'Cash',
+    String? initialPaymentReference,
+    BillAttachment? attachment,
+    Uint8List? attachmentBytes,
+    required String staffId,
+    required String staffName,
+    String? notes,
+    double? invoiceExtractedTotal,
+    String? shopId,
+    String entrySource = 'bill_upload',
+  }) async {
+    assertNotDuplicateBill(
+      vendorInvoiceNumber: vendorInvoiceNumber,
+      vendorKey: vendorKey,
+      vendorName: vendorName,
+      excludeBillNumber: billNumber,
+    );
+    final lock = _savingKey(vendorInvoiceNumber, vendorKey, vendorName);
+    if (vendorInvoiceNumber.trim().isNotEmpty && !_savingInvoices.add(lock)) {
+      throw DuplicatePurchaseBillException(
+          'ഈ ബിൽ ഇപ്പോൾ സേവ് ചെയ്തുകൊണ്ടിരിക്കുന്നു (already saving).', null);
+    }
+    try {
+      return await _confirmPurchaseBillImpl(
+        billNumber: billNumber,
+        vendorInvoiceNumber: vendorInvoiceNumber,
+        vendorKey: vendorKey,
+        vendorName: vendorName,
+        vendorPhone: vendorPhone,
+        vendorGst: vendorGst,
+        vendorAddress: vendorAddress,
+        purchaseDate: purchaseDate,
+        items: items,
+        otherCharges: otherCharges,
+        initialPaidAmount: initialPaidAmount,
+        initialPaymentMethod: initialPaymentMethod,
+        initialPaymentReference: initialPaymentReference,
+        attachment: attachment,
+        attachmentBytes: attachmentBytes,
+        staffId: staffId,
+        staffName: staffName,
+        notes: notes,
+        invoiceExtractedTotal: invoiceExtractedTotal,
+        shopId: shopId,
+        entrySource: entrySource,
+      );
+    } finally {
+      _savingInvoices.remove(lock);
+    }
+  }
+
+  Future<PurchaseBill> _confirmPurchaseBillImpl({
     required String billNumber,
     required String vendorInvoiceNumber,
     required dynamic vendorKey,
@@ -1310,6 +1438,13 @@ class PurchaseBillService {
     if (items.isEmpty) {
       throw Exception('Purchase bill must have at least one item');
     }
+    assertNotDuplicateBill(
+      vendorInvoiceNumber: vendorInvoiceNumber,
+      vendorKey: vendorKey,
+      vendorName: vendorName,
+      excludeKey: originalBill.key,
+      excludeBillNumber: originalBill.billNumber,
+    );
 
     final billNumber = originalBill.billNumber;
     final billId =
@@ -1782,6 +1917,15 @@ class PurchaseBillService {
     }
     if (items.isEmpty) {
       throw Exception('Purchase bill must have at least one item');
+    }
+    if (!isDraft) {
+      assertNotDuplicateBill(
+        vendorInvoiceNumber: vendorInvoiceNumber,
+        vendorKey: vendorKey,
+        vendorName: vendorName,
+        excludeKey: key,
+        excludeBillNumber: billNumber,
+      );
     }
 
     final now = DateTime.now();
@@ -3301,4 +3445,13 @@ class PurchaseBillService {
       return true;
     }).toList();
   }
+}
+
+/// Thrown when the same supplier bill would be entered twice.
+class DuplicatePurchaseBillException implements Exception {
+  final String message;
+  final PurchaseBill? existing;
+  DuplicatePurchaseBillException(this.message, this.existing);
+  @override
+  String toString() => message;
 }
