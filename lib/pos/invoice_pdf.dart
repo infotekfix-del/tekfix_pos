@@ -144,9 +144,8 @@ class InvoiceData {
           (m['sellingPrice'] as num?)?.toDouble() ??
           (m['rate'] as num?)?.toDouble() ??
           0.0;
-      final sn = m['imei']?.toString() ??
-          m['serialNo']?.toString() ??
-          m['barcode']?.toString();
+      // Only a real IMEI / serial number; a product barcode is not an S/N.
+      final sn = m['imei']?.toString() ?? m['serialNo']?.toString();
 
       int? wMonths;
       final wStr = m['warranty']?.toString() ?? '';
@@ -363,8 +362,8 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                         children: [
                           logo != null
                               ? pw.Image(logo,
-                                  height: 40,
-                                  width: 160,
+                                  height: 60,
+                                  width: 240,
                                   fit: pw.BoxFit.contain,
                                   alignment: pw.Alignment.centerLeft)
                               : pw.Text(shop.name, style: t(20, font: bold)),
@@ -694,7 +693,7 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                     pw.Column(children: [
                       if (signature != null)
                         pw.Image(signature,
-                            width: 140, height: 50, fit: pw.BoxFit.contain)
+                            width: 170, height: 72, fit: pw.BoxFit.contain)
                       else if (seal != null)
                         pw.Opacity(
                             opacity: 0.85,

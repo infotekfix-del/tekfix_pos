@@ -41,20 +41,78 @@ Uint8List? brandImageBytes(BrandImage k) {
   }
 }
 
-/// PNG no wider than [maxWidth] (keeps transparency, e.g. a signature).
+/// Area of [img] that has content: not transparent and not near-white.
+/// Null when the whole image is blank.
+Future<ui.Rect?> contentBounds(ui.Image img) async {
+  final data = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+  if (data == null) return null;
+  final w = img.width, h = img.height;
+  var minX = w, minY = h, maxX = -1, maxY = -1;
+  for (var y = 0; y < h; y++) {
+    final row = y * w * 4;
+    for (var x = 0; x < w; x++) {
+      final i = row + x * 4;
+      final a = data.getUint8(i + 3);
+      if (a < 24) continue; // transparent
+      final r = data.getUint8(i), g = data.getUint8(i + 1), b = data.getUint8(i + 2);
+      if (r > 232 && g > 232 && b > 232) continue; // white / paper
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return null;
+  return ui.Rect.fromLTRB(
+      minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
+}
+
+/// PNG with empty margins cut off (so the logo prints large) and no wider
+/// than [maxWidth]. Keeps transparency (e.g. a signature).
 Future<Uint8List> shrinkToPng(Uint8List bytes, int maxWidth) async {
-  final probe = await ui.instantiateImageCodec(bytes);
-  final frame = await probe.getNextFrame();
-  final w = frame.image.width;
-  frame.image.dispose();
-  final codec = w > maxWidth
-      ? await ui.instantiateImageCodec(bytes, targetWidth: maxWidth)
-      : await ui.instantiateImageCodec(bytes);
-  final img = (await codec.getNextFrame()).image;
-  final data = await img.toByteData(format: ui.ImageByteFormat.png);
-  img.dispose();
+  final src = (await (await ui.instantiateImageCodec(bytes)).getNextFrame()).image;
+  var crop = await contentBounds(src) ??
+      ui.Rect.fromLTWH(0, 0, src.width.toDouble(), src.height.toDouble());
+  // A little breathing room around the content.
+  final pad = (crop.longestSide * 0.03).clamp(2.0, 24.0);
+  crop = ui.Rect.fromLTRB(
+    (crop.left - pad).clamp(0.0, src.width.toDouble()),
+    (crop.top - pad).clamp(0.0, src.height.toDouble()),
+    (crop.right + pad).clamp(0.0, src.width.toDouble()),
+    (crop.bottom + pad).clamp(0.0, src.height.toDouble()),
+  );
+  final scale = crop.width > maxWidth ? maxWidth / crop.width : 1.0;
+  final outW = (crop.width * scale).round().clamp(1, 100000);
+  final outH = (crop.height * scale).round().clamp(1, 100000);
+  final rec = ui.PictureRecorder();
+  ui.Canvas(rec).drawImageRect(
+    src,
+    crop,
+    ui.Rect.fromLTWH(0, 0, outW.toDouble(), outH.toDouble()),
+    ui.Paint()..filterQuality = ui.FilterQuality.high,
+  );
+  final out = await rec.endRecording().toImage(outW, outH);
+  src.dispose();
+  final data = await out.toByteData(format: ui.ImageByteFormat.png);
+  out.dispose();
   if (data == null) throw const FormatException('Image could not be read');
   return data.buffer.asUint8List();
+}
+
+const _trimmedFlag = 'brand_trimmed_v1';
+
+/// Images saved before margins were trimmed are trimmed once, here and (on
+/// the owner's device) in the cloud.
+Future<void> ensureBrandImagesTrimmed({String shopId = ''}) async {
+  if (Db.settings.get(_trimmedFlag) == true) return;
+  for (final k in BrandImage.values) {
+    final b = brandImageBytes(k);
+    if (b == null) continue;
+    try {
+      await saveBrandImage(k, b, shopId: shopId);
+    } catch (_) {}
+  }
+  await Db.settings.put(_trimmedFlag, true);
 }
 
 bool _cloud(String shopId) =>
@@ -80,6 +138,7 @@ Future<String?> saveBrandImage(BrandImage k, Uint8List bytes,
   }
   final b64 = base64Encode(png);
   await Db.settings.put(k.settingKey, b64);
+  await Db.settings.put(_trimmedFlag, true);
   if (_cloud(shopId)) {
     try {
       await _doc(shopId).set({
@@ -121,11 +180,13 @@ Future<void> syncBrandingFromCloud(String shopId) async {
         if (snap.exists) await Db.settings.delete(k.settingKey);
       } else if (v != Db.settings.get(k.settingKey)) {
         await Db.settings.put(k.settingKey, v);
+        await Db.settings.delete(_trimmedFlag);
       }
     }
   } catch (e) {
     debugPrint('syncBrandingFromCloud: $e');
   }
+  await ensureBrandImagesTrimmed(shopId: shopId);
 }
 
 /// Settings card: logo and signature slots with Browse / Remove.
@@ -143,7 +204,9 @@ class _ShopBrandingCardState extends State<ShopBrandingCard> {
   @override
   void initState() {
     super.initState();
-    syncBrandingFromCloud(widget.shopId).then((_) {
+    syncBrandingFromCloud(widget.shopId)
+        .then((_) => ensureBrandImagesTrimmed(shopId: widget.shopId))
+        .then((_) {
       if (mounted) setState(() {});
     });
   }
