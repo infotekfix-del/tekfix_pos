@@ -203,15 +203,47 @@ class BarcodeLabelService extends ChangeNotifier {
   // 2. UNIQUE BARCODE GENERATION & PERMANENT DB STORAGE
   // ---------------------------------------------------------------------------
 
-  /// Pre-scans and caches all existing barcodes in an in-memory Set for O(1) checks.
+  /// The code an item scans as: the first non-empty of barcode, code, SKU.
+  /// (`barcode ?? code ?? sku` stopped at an empty string and skipped the
+  /// real code, so different screens printed different barcodes.)
+  static String itemBarcodeOf(Map m) {
+    for (final f in const ['barcode', 'code', 'sku']) {
+      final v = '${m[f] ?? ''}'.trim();
+      if (v.isNotEmpty) return v;
+    }
+    return '';
+  }
+
+  /// A Code 128 label can hold printable ASCII only; `"` would end the
+  /// printer command.
+  static bool isPrintableBarcode(String s) =>
+      s.isNotEmpty && RegExp(r'^[!-~]+$').hasMatch(s) && !s.contains('"');
+
+  /// Another item (not [exceptKey]) that already uses [code] as its
+  /// barcode, code or SKU, or null.
+  dynamic barcodeOwner(String code, {dynamic exceptKey}) {
+    final low = code.trim().toLowerCase();
+    if (low.isEmpty || !Db.items.isOpen) return null;
+    for (final k in Db.items.keys) {
+      if ('$k' == '$exceptKey') continue;
+      final m = tekM(Db.items.get(k));
+      for (final f in const ['barcode', 'code', 'sku']) {
+        if ('${m[f] ?? ''}'.trim().toLowerCase() == low) return k;
+      }
+    }
+    return null;
+  }
+
+  /// Every barcode / code / SKU already used, lower-case.
   Set<String> getAllExistingBarcodes() {
     final set = <String>{};
     if (Db.items.isOpen) {
       for (final k in Db.items.keys) {
         final m = tekM(Db.items.get(k));
-        final b =
-            '${m['barcode'] ?? m['code'] ?? m['sku'] ?? ''}'.trim().toLowerCase();
-        if (b.isNotEmpty) set.add(b);
+        for (final f in const ['barcode', 'code', 'sku']) {
+          final b = '${m[f] ?? ''}'.trim().toLowerCase();
+          if (b.isNotEmpty) set.add(b);
+        }
       }
     }
     return set;
@@ -248,21 +280,22 @@ class BarcodeLabelService extends ChangeNotifier {
     Set<String>? existingBarcodes,
   }) async {
     if (itemKey == null || !Db.items.containsKey(itemKey)) {
-      return defaultBarcode?.trim().isNotEmpty == true
-          ? defaultBarcode!.trim()
+      final d = defaultBarcode?.trim() ?? '';
+      return isPrintableBarcode(d)
+          ? d
           : generateUniqueBarcode(existingBarcodes: existingBarcodes);
     }
 
     final raw = tekM(Db.items.get(itemKey));
-    String existing =
-        '${raw['barcode'] ?? raw['code'] ?? raw['sku'] ?? ''}'.trim();
+    final existing = itemBarcodeOf(raw);
+    if (existing.isNotEmpty) return existing;
 
-    if (existing.isNotEmpty) {
-      return existing;
-    }
-
-    final newBarcode = defaultBarcode?.trim().isNotEmpty == true
-        ? defaultBarcode!.trim()
+    // A suggested code (e.g. the bill line SKU) is used only when it can be
+    // printed and no other item scans as it.
+    final suggested = defaultBarcode?.trim() ?? '';
+    final newBarcode = isPrintableBarcode(suggested) &&
+            barcodeOwner(suggested, exceptKey: itemKey) == null
+        ? suggested
         : generateUniqueBarcode(existingBarcodes: existingBarcodes);
 
     final updated = Map<String, dynamic>.from(raw);
@@ -288,31 +321,18 @@ class BarcodeLabelService extends ChangeNotifier {
     return newBarcode;
   }
 
-  /// Permanently updates the barcode of an item in Db.items.
-  Future<void> saveItemBarcode(
-    dynamic itemKey,
-    String barcode, {
-    double? price,
-    double? mrp,
-  }) async {
+  /// Stores [barcode] on an item that has none yet. Never replaces an
+  /// existing barcode and never touches prices.
+  Future<void> saveItemBarcode(dynamic itemKey, String barcode) async {
     if (itemKey == null || !Db.items.containsKey(itemKey)) return;
     final raw = tekM(Db.items.get(itemKey));
-    final updated = Map<String, dynamic>.from(raw);
-    updated['barcode'] = barcode.trim();
-    if ((updated['code'] ?? '').toString().trim().isEmpty) {
-      updated['code'] = barcode.trim();
+    if (itemBarcodeOf(raw).isNotEmpty || !isPrintableBarcode(barcode.trim())) {
+      return;
     }
-    final effective = (price != null && price > 0)
-        ? price
-        : ((mrp != null && mrp > 0) ? mrp : null);
-    if (effective != null) {
-      updated['price'] = effective;
-      updated['sellingPrice'] = effective;
-    }
-    if (mrp != null && mrp > 0) {
-      updated['mrp'] = mrp;
-    }
-    await Db.items.put(itemKey, updated);
+    if (barcodeOwner(barcode, exceptKey: itemKey) != null) return;
+    await Db.items.put(itemKey, Map<String, dynamic>.from(raw)
+      ..['barcode'] = barcode.trim()
+      ..['code'] = '${raw['code'] ?? ''}'.trim().isEmpty ? barcode.trim() : raw['code']);
   }
 
   // ---------------------------------------------------------------------------
