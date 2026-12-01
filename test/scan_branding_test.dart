@@ -91,6 +91,41 @@ void main() {
     });
   });
 
+  testWidgets('logo with big empty margins is trimmed to the logo itself',
+      (t) async {
+    await t.runAsync(() async {
+      // 1000x1000 white page with a 200x80 logo in the middle.
+      final rec = ui.PictureRecorder();
+      final c = ui.Canvas(rec);
+      c.drawRect(const ui.Rect.fromLTWH(0, 0, 1000, 1000),
+          ui.Paint()..color = const ui.Color(0xFFFFFFFF));
+      c.drawRect(const ui.Rect.fromLTWH(400, 460, 200, 80),
+          ui.Paint()..color = const ui.Color(0xFF112233));
+      final img = await rec.endRecording().toImage(1000, 1000);
+      final png = (await img.toByteData(format: ui.ImageByteFormat.png))!
+          .buffer
+          .asUint8List();
+      final out = await shrinkToPng(png, 600);
+      final f = await (await ui.instantiateImageCodec(out)).getNextFrame();
+      expect(f.image.width, inInclusiveRange(200, 240));
+      expect(f.image.height, inInclusiveRange(80, 120));
+    });
+  });
+
+  test('a product barcode is not printed as S/N; an IMEI is', () {
+    final d = InvoiceData.fromMap({
+      'invoice': 'INV-2',
+      'createdAt': DateTime(2026, 12, 1).toIso8601String(),
+      'items': [
+        {'name': 'PHOTO STAT', 'qty': 1, 'price': 5.0, 'barcode': '1'},
+        {'name': 'Phone', 'qty': 1, 'price': 9999.0, 'imei': '356789012345678'},
+      ],
+      'total': 10004.0,
+    });
+    expect(d.lines[0].serialNo, isNull);
+    expect(d.lines[1].serialNo, '356789012345678');
+  });
+
   testWidgets('tapping a job card opens its details at phone size', (t) async {
     await t.runAsync(() async {
       await Db.services.clear();
