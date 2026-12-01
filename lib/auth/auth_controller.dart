@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../settings/shop_branding.dart' show syncBrandingFromCloud;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import '../firebase_options.dart';
@@ -202,6 +203,8 @@ class AuthController extends ChangeNotifier {
         await SyncEngine.instance
             .start(shopId: _shopId, uid: u.uid, isOwner: isOwner);
         PresenceService.instance.start();
+        // Shop logo / signature for bills printed on this device.
+        unawaited(syncBrandingFromCloud(_shopId));
       } else if (d != null) {
         error = 'ഈ അക്കൗണ്ട് ഡിസേബിൾ ചെയ്തിരിക്കുന്നു (Account disabled)';
         await signOut();
