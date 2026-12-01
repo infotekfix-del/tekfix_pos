@@ -3293,6 +3293,82 @@ class PurchaseBillService {
     };
   }
 
+  /// Active (not draft / deleted) bills of a vendor that still have a balance,
+  /// oldest first.
+  List<PurchaseBill> getUnpaidBills(dynamic vendorKey) {
+    final list = <PurchaseBill>[];
+    for (final k in _billsBox.keys) {
+      final raw = _billsBox.get(k);
+      if (raw is! Map) continue;
+      final v = raw['vendorKey'];
+      if (v != vendorKey && '$v' != '$vendorKey') continue;
+      final b = PurchaseBill.fromMap(raw, k);
+      if (b.isDraft || b.isVoided || b.balanceDuePaise <= 0) continue;
+      list.add(b);
+    }
+    list.sort((a, b) => a.purchaseDate.compareTo(b.purchaseDate));
+    return list;
+  }
+
+  /// Pays a supplier in one go. With [billKey] the money goes to that bill;
+  /// otherwise to the oldest unpaid bills first. Whatever is left over (or
+  /// everything, with [advanceOnly]) is kept as an advance / on-account
+  /// payment, which still reduces what we owe. Returns bill number -> amount
+  /// ('ADVANCE' for the remainder).
+  Future<Map<String, double>> payVendor({
+    required dynamic vendorKey,
+    required String vendorName,
+    required double amount,
+    required DateTime paymentDate,
+    required String paymentMethod,
+    String transactionReference = '',
+    String? notes,
+    required String staffId,
+    required String staffName,
+    dynamic billKey,
+    bool advanceOnly = false,
+  }) async {
+    int leftPaise = (amount * 100).round();
+    if (leftPaise <= 0) throw Exception('Amount must be greater than zero');
+    final done = <String, double>{};
+    if (!advanceOnly) {
+      final bills = getUnpaidBills(vendorKey)
+          .where((b) => billKey == null || '${b.key}' == '$billKey');
+      for (final b in bills) {
+        if (leftPaise <= 0) break;
+        final payPaise =
+            leftPaise < b.balanceDuePaise ? leftPaise : b.balanceDuePaise;
+        await recordBillPayment(
+          billKey: b.key,
+          amount: payPaise / 100.0,
+          paymentDate: paymentDate,
+          paymentMethod: paymentMethod,
+          transactionReference: transactionReference,
+          notes: notes,
+          staffId: staffId,
+          staffName: staffName,
+        );
+        done[b.billNumber] = payPaise / 100.0;
+        leftPaise -= payPaise;
+      }
+    }
+    if (leftPaise > 0) {
+      await recordAdvancePayment(
+        vendorKey: vendorKey,
+        vendorName: vendorName,
+        amount: leftPaise / 100.0,
+        paymentDate: paymentDate,
+        paymentMethod: paymentMethod,
+        transactionReference: transactionReference,
+        notes: (notes ?? '').trim().isEmpty ? null : notes,
+        staffId: staffId,
+        staffName: staffName,
+      );
+      done['ADVANCE'] = leftPaise / 100.0;
+    }
+    return done;
+  }
+
   /// Computes summary metrics for a specific vendor: total bills, total purchases, total paid, and balance due
   Map<String, dynamic> getVendorSummary(dynamic vendorKey) {
     int billsCount = 0;
