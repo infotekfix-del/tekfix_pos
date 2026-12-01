@@ -207,7 +207,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
@@ -220,7 +220,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                   const TextStyle(fontWeight: FontWeight.bold)),
                           Text('${order.createdDate} ${order.createdTime}',
                               style: TextStyle(
-                                  color: Colors.grey.shade700, fontSize: 12)),
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -254,7 +254,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade300),
+                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -292,7 +292,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                   ].join(' | '),
                                   style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.grey.shade700),
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant),
                                 ),
                               if (p.remarks.isNotEmpty)
                                 Text(
@@ -737,7 +737,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                                   '• Staff: ${o.staffName}',
                                                   style: TextStyle(
                                                     fontSize: 12.5,
-                                                    color: Colors.grey.shade800,
+                                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                     fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
@@ -748,7 +748,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                               '${o.createdDate} at ${o.createdTime} • ${o.totalTypes} Types (${o.totalQuantity} Pcs)',
                                               style: TextStyle(
                                                 fontSize: 12,
-                                                color: Colors.grey.shade600,
+                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                               ),
                                             ),
                                           ],
@@ -807,7 +807,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                         materialTapTargetSize:
                                             MaterialTapTargetSize.shrinkWrap,
                                         visualDensity: VisualDensity.compact,
-                                        backgroundColor: Colors.grey.shade100,
+                                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                                         label: Text(
                                           '${p.name} (${p.quantity} ${p.unit})',
                                           style: const TextStyle(fontSize: 11),
@@ -841,7 +841,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.grey.shade800),
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     ),
                                   ],
                                   if (o.generalRemarks.isNotEmpty) ...[
@@ -851,7 +851,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                       style: TextStyle(
                                           fontSize: 11.5,
                                           fontStyle: FontStyle.italic,
-                                          color: Colors.grey.shade700),
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     ),
                                   ],
                                   const SizedBox(height: 8),
