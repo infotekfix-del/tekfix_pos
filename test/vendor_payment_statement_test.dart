@@ -131,16 +131,16 @@ void main() {
       ));
       await t.pump();
       expect(find.text('Sun Traders'), findsWidgets);
-      expect(find.textContaining('പണം കൊടുക്കുക'), findsWidgets);
-      await t.tap(find.text('പണം കൊടുക്കുക (Pay)'));
+      await t.tap(find.text('പണം കൊടുക്കുക'));
       await t.pumpAndSettle();
-      expect(find.textContaining('Oldest bills first'), findsOneWidget);
-      await t.tap(find.text('റദ്ദാക്കുക'));
+      expect(find.text('Oldest bills first'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
       await t.pumpAndSettle();
-      await t.scrollUntilVisible(
-          find.textContaining('Payment history'), 300,
+      await t.scrollUntilVisible(find.text('Payments'), 300,
           scrollable: find.byType(Scrollable).last);
-      expect(find.textContaining('Payment history'), findsOneWidget);
+      await t.tap(find.text('Payments'));
+      await t.pump();
+      expect(find.text('Bill payment'), findsWidgets);
       expect(t.takeException(), isNull);
     }
     t.view.resetPhysicalSize();

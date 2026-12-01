@@ -1,5 +1,5 @@
-// സപ്ലയർ പേയ്മെന്റ്: every supplier's purchases, payments (at bill entry,
-// later, advance), returns and balance, with a Pay button.
+// Supplier payments: what each supplier is owed, how it was paid (at bill
+// entry, later, advance), unpaid bills by age, and a Pay action.
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
@@ -12,9 +12,137 @@ import 'purchase_bill_service.dart';
 import 'purchase_models.dart';
 import 'vendor_ledger_screen.dart';
 
-final _money = NumberFormat('#,##0.00');
-String _rs(num v) => '₹${_money.format(v)}';
-final _day = DateFormat('dd MMM yyyy');
+// ---------------------------------------------------------------------------
+// Look
+// ---------------------------------------------------------------------------
+
+const _bg = DashboardColors.bgDarkNavyStart;
+const _card = DashboardColors.surface;
+const _cardAlt = DashboardColors.surfaceAlt;
+const _line = DashboardColors.border;
+const _text = DashboardColors.textWhite;
+const _muted = DashboardColors.textMuted;
+const _accent = DashboardColors.neonBlue;
+const _primary = DashboardColors.primaryBlue;
+const _green = DashboardColors.neonGreen;
+const _amber = DashboardColors.neonOrange;
+const _red = DashboardColors.neonPink;
+const _sky = Color(0xFF38BDF8);
+
+final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
+String _rs(num v) => _inr.format(v);
+final _d = DateFormat('dd MMM yyyy');
+final _dShort = DateFormat('dd MMM');
+
+TextStyle _t(double size,
+        {FontWeight w = FontWeight.w400,
+        Color c = _text,
+        bool num = false,
+        double? ls}) =>
+    DashboardTypography.inter(
+            fontSize: size, fontWeight: w, color: c, letterSpacing: ls)
+        .copyWith(
+            fontFeatures: num ? const [FontFeature.tabularFigures()] : null);
+
+TextStyle _caps(Color c) => _t(11, w: FontWeight.w600, c: c, ls: 0.6);
+
+BoxDecoration _panel({Color color = _card, double r = 14}) => BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(r),
+      border: Border.all(color: _line),
+    );
+
+/// Short label + colour for a payment record.
+(String, Color) _kind(VendorPaymentRecord p) {
+  if (p.isReturn) return ('Return', DashboardColors.neonPurple);
+  if (p.isAdvance) return ('Advance', _sky);
+  if ((p.notes ?? '').contains('during purchase bill entry')) {
+    return ('At bill entry', _accent);
+  }
+  return ('Bill payment', _green);
+}
+
+Color _ageColor(int days) => days > 60
+    ? _red
+    : days > 30
+        ? _amber
+        : _muted;
+
+// ---------------------------------------------------------------------------
+// Data
+// ---------------------------------------------------------------------------
+
+class _Sup {
+  final dynamic key;
+  final String name, phone;
+  final double balance, paid;
+  final DateTime? lastPaid;
+  final int dueBills, oldestDays;
+  _Sup(this.key, this.name, this.phone, this.balance, this.paid, this.lastPaid,
+      this.dueBills, this.oldestDays);
+}
+
+class _Data {
+  final sups = <_Sup>[];
+  double totalDue = 0, overdue = 0, paidMonth = 0, advance = 0;
+  int suppliersDue = 0, overdueBills = 0, paymentsMonth = 0;
+  final aging = [0.0, 0.0, 0.0, 0.0]; // 0-30, 31-60, 61-90, 90+
+  final recent = <(VendorPaymentRecord, String)>[];
+
+  _Data() {
+    final svc = PurchaseBillService.instance;
+    final now = DateTime.now();
+    for (final v in svc.getVendors()) {
+      final key = v['key'];
+      final name = '${v['name']}';
+      final st = svc.getVendorPaymentStatement(key);
+      final bal = st['balance'] as double;
+      final pays = st['payments'] as List<VendorPaymentRecord>;
+      final unpaid = svc.getUnpaidBills(key);
+      var oldest = 0;
+      for (final b in unpaid) {
+        final days = now.difference(b.purchaseDate).inDays;
+        if (days > oldest) oldest = days;
+        aging[days > 90
+            ? 3
+            : days > 60
+                ? 2
+                : days > 30
+                    ? 1
+                    : 0] += b.balanceDue;
+        if (days > 30) {
+          overdue += b.balanceDue;
+          overdueBills++;
+        }
+      }
+      DateTime? last;
+      for (final p in pays) {
+        if (p.isReturn) continue;
+        last ??= p.paymentDate;
+        if (p.paymentDate.year == now.year && p.paymentDate.month == now.month) {
+          paidMonth += p.amount;
+          paymentsMonth++;
+        }
+        recent.add((p, name));
+      }
+      if (bal > 0) {
+        totalDue += bal;
+        suppliersDue++;
+      } else if (bal < 0) {
+        advance -= bal;
+      }
+      sups.add(_Sup(key, name, '${v['phone']}', bal,
+          st['totalPaid'] as double, last, unpaid.length, oldest));
+    }
+    sups.sort((a, b) => b.balance.compareTo(a.balance));
+    recent.sort((a, b) => b.$1.paymentDate.compareTo(a.$1.paymentDate));
+    if (recent.length > 8) recent.removeRange(8, recent.length);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Screen
+// ---------------------------------------------------------------------------
 
 class SupplierPaymentsScreen extends StatefulWidget {
   /// Inside the Purchase Bills screen (no app bar of its own).
@@ -28,10 +156,9 @@ class SupplierPaymentsScreen extends StatefulWidget {
 }
 
 class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
-  final _svc = PurchaseBillService.instance;
   final _search = TextEditingController();
   dynamic _sel;
-  bool _onlyDue = false;
+  bool _dueOnly = true;
 
   @override
   void initState() {
@@ -45,282 +172,533 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
     super.dispose();
   }
 
-  List<_Row> _rows() {
+  List<_Sup> _visible(_Data d) {
     final q = _search.text.trim().toLowerCase();
-    final rows = <_Row>[];
-    for (final v in _svc.getVendors()) {
-      final name = '${v['name']}';
-      final phone = '${v['phone']}';
-      if (q.isNotEmpty &&
-          !name.toLowerCase().contains(q) &&
-          !phone.contains(q)) {
-        continue;
-      }
-      final st = _svc.getVendorPaymentStatement(v['key']);
-      final bal = st['balance'] as double;
-      if (_onlyDue && bal <= 0) continue;
-      final pays = (st['payments'] as List<VendorPaymentRecord>)
-          .where((p) => !p.isReturn);
-      rows.add(_Row(v['key'], name, phone, bal, st['totalPaid'] as double,
-          pays.isEmpty ? null : pays.first.paymentDate));
-    }
-    rows.sort((a, b) => b.balance.compareTo(a.balance));
-    return rows;
+    return d.sups
+        .where((s) => !_dueOnly || s.balance > 0)
+        .where((s) =>
+            q.isEmpty || s.name.toLowerCase().contains(q) || s.phone.contains(q))
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final body = ListenableBuilder(
-      listenable: Listenable.merge([
-        Hive.box(boxPurchaseBills).listenable(),
-        Hive.box(boxVendorPayments).listenable(),
-        Hive.box(boxParties).listenable(),
-      ]),
-      builder: (context, _) => LayoutBuilder(builder: (context, c) {
-        final rows = _rows();
-        final wide = c.maxWidth >= 900;
-        if (wide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(width: 360, child: _list(rows)),
-              const VerticalDivider(width: 1, color: DashboardColors.border),
-              Expanded(
-                child: _sel == null
-                    ? const _Hint()
-                    : _Detail(
-                        key: ValueKey('$_sel'),
-                        vendorKey: _sel,
-                        onPay: _pay,
-                      ),
-              ),
-            ],
-          );
-        }
-        if (_sel != null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _sel = null),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('എല്ലാ സപ്ലയർമാരും'),
+    final body = ColoredBox(
+      color: _bg,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([
+          Hive.box(boxPurchaseBills).listenable(),
+          Hive.box(boxVendorPayments).listenable(),
+          Hive.box(boxParties).listenable(),
+        ]),
+        builder: (context, _) => LayoutBuilder(builder: (context, c) {
+          final d = _Data();
+          final wide = c.maxWidth >= 1000;
+          if (_sel != null && !wide) {
+            return _Detail(
+              key: ValueKey('$_sel'),
+              vendorKey: _sel,
+              onBack: () => setState(() => _sel = null),
+            );
+          }
+          if (!wide) {
+            return ListView(
+              padding: const EdgeInsets.all(14),
+              children: [
+                _Kpis(d: d, columns: 2),
+                const SizedBox(height: 14),
+                Container(
+                  decoration: _panel(),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(children: [
+                    _listHeader(d),
+                    for (final s in _visible(d)) _row(s),
+                    if (_visible(d).isEmpty) _emptyList(),
+                  ]),
                 ),
-              ),
-              Expanded(
-                  child: _Detail(
-                      key: ValueKey('$_sel'), vendorKey: _sel, onPay: _pay)),
-            ],
+                const SizedBox(height: 14),
+                _Overview(d: d, compact: true),
+              ],
+            );
+          }
+          final rows = _visible(d);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Kpis(d: d, columns: 4),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        width: 360,
+                        decoration: _panel(),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(children: [
+                          _listHeader(d),
+                          Expanded(
+                            child: rows.isEmpty
+                                ? _emptyList()
+                                : ListView.builder(
+                                    itemCount: rows.length,
+                                    itemBuilder: (_, i) => _row(rows[i]),
+                                  ),
+                          ),
+                        ]),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Container(
+                          decoration: _panel(),
+                          clipBehavior: Clip.antiAlias,
+                          child: _sel == null
+                              ? SingleChildScrollView(
+                                  padding: const EdgeInsets.all(22),
+                                  child: _Overview(d: d),
+                                )
+                              : _Detail(
+                                  key: ValueKey('$_sel'),
+                                  vendorKey: _sel,
+                                  onBack: () => setState(() => _sel = null),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           );
-        }
-        return _list(rows);
-      }),
+        }),
+      ),
     );
     if (widget.embedded) return body;
     return Scaffold(
-      backgroundColor: DashboardColors.bgDarkNavyStart,
+      backgroundColor: _bg,
       appBar: AppBar(
-        backgroundColor: DashboardColors.surface,
-        title: const Text('സപ്ലയർ പേയ്മെന്റ് (Supplier Payments)'),
+        backgroundColor: _card,
+        foregroundColor: _text,
+        title: Text('Supplier Payments',
+            style: _t(17, w: FontWeight.w700)),
       ),
       body: body,
     );
   }
 
-  Widget _list(List<_Row> rows) {
-    final totalDue =
-        rows.fold<double>(0, (s, r) => s + (r.balance > 0 ? r.balance : 0));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: DashboardColors.alertOrange.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: DashboardColors.alertOrange.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.account_balance_wallet_rounded,
-                    color: DashboardColors.alertOrange),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text('എല്ലാ സപ്ലയർമാർക്കും ഇനി കൊടുക്കാനുള്ളത്',
-                      style: TextStyle(
-                          color: DashboardColors.textLight, fontSize: 12.5)),
-                ),
-                Text(_rs(totalDue),
-                    style: const TextStyle(
-                        color: DashboardColors.alertOrange,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800)),
-              ],
+  Widget _listHeader(_Data d) {
+    final dueCount = d.sups.where((s) => s.balance > 0).length;
+    Widget seg(String label, bool on) => Expanded(
+          child: GestureDetector(
+            onTap: () => setState(() => _dueOnly = on),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: _dueOnly == on ? _cardAlt : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                    color: _dueOnly == on ? _line : Colors.transparent),
+              ),
+              alignment: Alignment.center,
+              child: Text(label,
+                  style: _t(12.5,
+                      w: FontWeight.w600,
+                      c: _dueOnly == on ? _text : _muted)),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: _line))),
+      child: Column(children: [
+        Row(children: [
+          Text('Suppliers', style: _t(15, w: FontWeight.w700)),
+          const SizedBox(width: 8),
+          Text('${d.sups.length}', style: _t(13, c: _muted, num: true)),
+        ]),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 38,
           child: TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            style: const TextStyle(color: Colors.white),
+            style: _t(13.5),
             decoration: InputDecoration(
-              isDense: true,
-              hintText: 'സപ്ലയർ തിരയുക (name / phone)',
-              hintStyle: const TextStyle(color: DashboardColors.textMuted),
-              prefixIcon: const Icon(Icons.search_rounded,
-                  color: DashboardColors.textMuted),
+              hintText: 'Search name or phone',
+              hintStyle: _t(13.5, c: _muted),
+              prefixIcon:
+                  const Icon(Icons.search_rounded, size: 18, color: _muted),
               filled: true,
-              fillColor: DashboardColors.surfaceAlt,
+              fillColor: _bg,
+              contentPadding: EdgeInsets.zero,
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none),
+                  borderRadius: BorderRadius.circular(9),
+                  borderSide: const BorderSide(color: _line)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(9),
+                  borderSide: const BorderSide(color: _line)),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Wrap(spacing: 8, children: [
-            ChoiceChip(
-              label: const Text('എല്ലാം'),
-              selected: !_onlyDue,
-              onSelected: (_) => setState(() => _onlyDue = false),
-            ),
-            ChoiceChip(
-              label: const Text('കൊടുക്കാനുള്ളവർ മാത്രം'),
-              selected: _onlyDue,
-              onSelected: (_) => setState(() => _onlyDue = true),
-            ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+              color: _bg, borderRadius: BorderRadius.circular(10)),
+          child: Row(children: [
+            seg('To pay · $dueCount', true),
+            seg('All · ${d.sups.length}', false),
           ]),
         ),
-        const SizedBox(height: 6),
-        Expanded(
-          child: rows.isEmpty
-              ? const Center(
-                  child: Text('സപ്ലയർമാർ ഇല്ല',
-                      style: TextStyle(color: DashboardColors.textMuted)))
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 20),
-                  itemCount: rows.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 6),
-                  itemBuilder: (_, i) => _rowTile(rows[i]),
-                ),
-        ),
-      ],
+      ]),
     );
   }
 
-  Widget _rowTile(_Row r) {
-    final sel = '${r.key}' == '$_sel';
-    final (label, color) = _balanceLabel(r.balance);
+  Widget _emptyList() => Padding(
+        padding: const EdgeInsets.all(28),
+        child: Center(
+          child: Text(
+              _dueOnly ? 'Nothing to pay. All settled.' : 'No suppliers found',
+              style: _t(13, c: _muted)),
+        ),
+      );
+
+  Widget _row(_Sup s) {
+    final sel = '${s.key}' == '$_sel';
+    final String status;
+    final Color statusColor;
+    if (s.balance > 0) {
+      status = s.oldestDays > 30
+          ? '${s.dueBills} bill${s.dueBills == 1 ? '' : 's'} · ${s.oldestDays}d old'
+          : s.dueBills > 0
+              ? '${s.dueBills} bill${s.dueBills == 1 ? '' : 's'} due'
+              : 'Opening balance';
+      statusColor = s.oldestDays > 30 ? _ageColor(s.oldestDays) : _muted;
+    } else if (s.balance < 0) {
+      status = 'Advance';
+      statusColor = _green;
+    } else {
+      status = 'Settled';
+      statusColor = _muted;
+    }
     return Material(
-      color: sel
-          ? DashboardColors.accentBg
-          : DashboardColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      color: sel ? _accent.withValues(alpha: 0.08) : Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => setState(() => _sel = r.key),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: color.withValues(alpha: 0.15),
-                child: Text(
-                    r.name.isEmpty ? '?' : r.name[0].toUpperCase(),
-                    style:
-                        TextStyle(color: color, fontWeight: FontWeight.w800)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(r.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14)),
-                    Text(
-                      [
-                        'കൊടുത്തത് ${_rs(r.paid)}',
-                        if (r.lastPaid != null)
-                          'അവസാനം ${_day.format(r.lastPaid!)}',
-                      ].join(' · '),
+        onTap: () => setState(() => _sel = sel ? null : s.key),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                  color: sel ? _accent : Colors.transparent, width: 3),
+              bottom: const BorderSide(color: _line, width: 0.6),
+            ),
+          ),
+          child: Row(children: [
+            _Initials(s.name, size: 36),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: DashboardColors.textMuted, fontSize: 11.5),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(r.balance == 0 ? '—' : _rs(r.balance.abs()),
-                      style: TextStyle(
-                          color: color,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14)),
-                  Text(label,
-                      style: TextStyle(color: color, fontSize: 10.5)),
+                      style: _t(14, w: FontWeight.w600)),
+                  const SizedBox(height: 3),
+                  Text(
+                      s.lastPaid == null
+                          ? 'No payments yet'
+                          : 'Last paid ${_dShort.format(s.lastPaid!)}',
+                      style: _t(12, c: _muted)),
                 ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(s.balance == 0 ? '—' : _rs(s.balance.abs()),
+                    style: _t(14,
+                        w: FontWeight.w700,
+                        c: s.balance < 0
+                            ? _green
+                            : s.balance == 0
+                                ? _muted
+                                : _text,
+                        num: true)),
+                const SizedBox(height: 3),
+                Text(status, style: _t(11.5, c: statusColor)),
+              ],
+            ),
+          ]),
         ),
       ),
     );
   }
+}
 
-  Future<void> _pay(dynamic vendorKey, {PurchaseBill? bill}) async {
-    final res = await showDialog<Map<String, double>>(
-      context: context,
-      builder: (_) => _PayDialog(vendorKey: vendorKey, bill: bill),
+class _Initials extends StatelessWidget {
+  final String name;
+  final double size;
+  const _Initials(this.name, {this.size = 36});
+  @override
+  Widget build(BuildContext context) {
+    final parts =
+        name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    final ini = parts.isEmpty
+        ? '?'
+        : (parts.length == 1
+                ? parts.first.substring(0, 1)
+                : '${parts[0][0]}${parts[1][0]}')
+            .toUpperCase();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _cardAlt,
+        borderRadius: BorderRadius.circular(size * 0.3),
+        border: Border.all(color: _line),
+      ),
+      child: Text(ini,
+          style: _t(size * 0.36, w: FontWeight.w700, c: DashboardColors.textLight)),
     );
-    if (res == null || !mounted) return;
-    final parts = res.entries
-        .map((e) =>
-            '${e.key == 'ADVANCE' ? 'അഡ്വാൻസ്' : e.key}: ${_rs(e.value)}')
-        .join(', ');
-    toast(context, 'പണം കൊടുത്തത് രേഖപ്പെടുത്തി — $parts');
-    setState(() {});
   }
 }
 
-(String, Color) _balanceLabel(double bal) {
-  if (bal > 0) return ('ഇനി കൊടുക്കാൻ', DashboardColors.alertOrange);
-  if (bal < 0) return ('അഡ്വാൻസ് ഉണ്ട്', DashboardColors.neonGreen);
-  return ('തീർന്നു', DashboardColors.textMuted);
-}
+// ---------------------------------------------------------------------------
+// KPI tiles
+// ---------------------------------------------------------------------------
 
-class _Row {
-  final dynamic key;
-  final String name, phone;
-  final double balance, paid;
-  final DateTime? lastPaid;
-  _Row(this.key, this.name, this.phone, this.balance, this.paid,
-      this.lastPaid);
-}
+class _Kpis extends StatelessWidget {
+  final _Data d;
+  final int columns;
+  const _Kpis({required this.d, required this.columns});
 
-class _Hint extends StatelessWidget {
-  const _Hint();
   @override
-  Widget build(BuildContext context) => const Center(
-        child: Text('ഇടതു വശത്ത് നിന്ന് ഒരു സപ്ലയറെ തിരഞ്ഞെടുക്കുക',
-            style: TextStyle(color: DashboardColors.textMuted)),
+  Widget build(BuildContext context) {
+    final full = columns == 4; // phones get the short captions only
+    final tiles = [
+      _Kpi(Icons.account_balance_wallet_outlined, 'BALANCE DUE', d.totalDue,
+          '${full ? 'ഇനി കൊടുക്കാനുള്ളത് · ' : ''}${d.suppliersDue} suppliers',
+          _text),
+      _Kpi(Icons.schedule_rounded, full ? 'OVERDUE 30+ DAYS' : 'OVERDUE',
+          d.overdue, '${d.overdueBills} bills over 30 days',
+          d.overdue > 0 ? _amber : _text),
+      _Kpi(Icons.north_east_rounded, full ? 'PAID THIS MONTH' : 'THIS MONTH',
+          d.paidMonth,
+          '${full ? 'ഈ മാസം കൊടുത്തത് · ' : ''}${d.paymentsMonth} payments',
+          _text),
+      _Kpi(Icons.savings_outlined, full ? 'ADVANCE WITH SUPPLIERS' : 'ADVANCE',
+          d.advance, full ? 'അഡ്വാൻസ് കൊടുത്തത്' : 'Paid in advance', _text),
+    ];
+    if (columns == 4) {
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(child: tiles[i]),
+            ],
+          ],
+        ),
+      );
+    }
+    return Column(children: [
+      for (var r = 0; r < 2; r++) ...[
+        if (r > 0) const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: tiles[r * 2]),
+            const SizedBox(width: 10),
+            Expanded(child: tiles[r * 2 + 1]),
+          ]),
+        ),
+      ],
+    ]);
+  }
+}
+
+class _Kpi extends StatelessWidget {
+  final IconData icon;
+  final String label, caption;
+  final double value;
+  final Color valueColor;
+  const _Kpi(this.icon, this.label, this.value, this.caption, this.valueColor);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: _panel(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(icon, size: 15, color: _muted),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _caps(_muted)),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(_rs(value),
+                style: _t(22, w: FontWeight.w700, c: valueColor, num: true)),
+          ),
+          const SizedBox(height: 4),
+          Text(caption,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: _t(11.5, c: _muted)),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Overview (no supplier picked)
+// ---------------------------------------------------------------------------
+
+class _Overview extends StatelessWidget {
+  final _Data d;
+  final bool compact;
+  const _Overview({required this.d, this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final maxAge = d.aging.fold<double>(0, (m, v) => v > m ? v : m);
+    const ageLabels = ['0–30 days', '31–60 days', '61–90 days', '90+ days'];
+    const ageColors = [_accent, _amber, Color(0xFFF97316), _red];
+
+    final aging = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle('Unpaid bills by age', 'ബില്ലുകൾ എത്ര പഴയത്'),
+        const SizedBox(height: 14),
+        for (var i = 0; i < 4; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(children: [
+              SizedBox(
+                  width: 92, child: Text(ageLabels[i], style: _t(12.5, c: _muted))),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Stack(children: [
+                    Container(height: 8, color: _cardAlt),
+                    FractionallySizedBox(
+                      widthFactor: maxAge == 0 ? 0 : d.aging[i] / maxAge,
+                      child: Container(height: 8, color: ageColors[i]),
+                    ),
+                  ]),
+                ),
+              ),
+              SizedBox(
+                width: 120,
+                child: Text(_rs(d.aging[i]),
+                    textAlign: TextAlign.right,
+                    style: _t(13,
+                        w: FontWeight.w600,
+                        c: d.aging[i] == 0 ? _muted : _text,
+                        num: true)),
+              ),
+            ]),
+          ),
+      ],
+    );
+
+    final recent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionTitle('Recent payments', 'അവസാനം കൊടുത്തവ'),
+        const SizedBox(height: 8),
+        if (d.recent.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text('No payments recorded yet', style: _t(13, c: _muted)),
+          ),
+        for (final (p, name) in d.recent)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: _line, width: 0.6))),
+            child: Row(children: [
+              SizedBox(
+                  width: 62,
+                  child: Text(_dShort.format(p.paymentDate),
+                      style: _t(12.5, c: _muted, num: true))),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _t(13.5, w: FontWeight.w600)),
+                    Text('${p.paymentMethod} · ${_kind(p).$1}',
+                        style: _t(12, c: _muted)),
+                  ],
+                ),
+              ),
+              Text(_rs(p.amount),
+                  style: _t(13.5, w: FontWeight.w600, num: true)),
+            ]),
+          ),
+      ],
+    );
+
+    if (compact) {
+      return Column(children: [
+        Container(
+            padding: const EdgeInsets.all(16), decoration: _panel(), child: aging),
+        const SizedBox(height: 14),
+        Container(
+            padding: const EdgeInsets.all(16), decoration: _panel(), child: recent),
+      ]);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Overview', style: _t(20, w: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('Pick a supplier on the left to see their bills, payments and to pay.',
+            style: _t(13, c: _muted)),
+        const SizedBox(height: 26),
+        aging,
+        const SizedBox(height: 26),
+        recent,
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title, ml;
+  const _SectionTitle(this.title, this.ml);
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(title, style: _t(15, w: FontWeight.w700)),
+          const SizedBox(width: 8),
+          Flexible(
+              child: Text(ml,
+                  overflow: TextOverflow.ellipsis, style: _t(12, c: _muted))),
+        ],
       );
 }
 
@@ -328,334 +706,589 @@ class _Hint extends StatelessWidget {
 // One supplier
 // ---------------------------------------------------------------------------
 
-class _Detail extends StatelessWidget {
+class _Detail extends StatefulWidget {
   final dynamic vendorKey;
-  final Future<void> Function(dynamic vendorKey, {PurchaseBill? bill}) onPay;
-  const _Detail({super.key, required this.vendorKey, required this.onPay});
+  final VoidCallback onBack;
+  const _Detail({super.key, required this.vendorKey, required this.onBack});
+  @override
+  State<_Detail> createState() => _DetailState();
+}
+
+class _DetailState extends State<_Detail> {
+  int _tab = 0; // 0 bills, 1 payments
+
+  Future<void> _pay({PurchaseBill? bill}) async {
+    final res = await showDialog<Map<String, double>>(
+      context: context,
+      builder: (_) => _PayDialog(vendorKey: widget.vendorKey, bill: bill),
+    );
+    if (res == null || !mounted) return;
+    final total = res.values.fold<double>(0, (s, v) => s + v);
+    toast(context, 'Payment of ${_rs(total)} saved');
+    setState(() => _tab = 1);
+  }
 
   @override
   Widget build(BuildContext context) {
     final svc = PurchaseBillService.instance;
     final v = svc.getVendors().cast<Map<String, dynamic>?>().firstWhere(
-        (e) => '${e?['key']}' == '$vendorKey',
+        (e) => '${e?['key']}' == '${widget.vendorKey}',
         orElse: () => null);
-    if (v == null) return const _Hint();
-    final st = svc.getVendorPaymentStatement(vendorKey);
+    if (v == null) {
+      return Center(child: Text('Supplier not found', style: _t(13, c: _muted)));
+    }
+    final name = '${v['name']}';
+    final phone = '${v['phone']}';
+    final st = svc.getVendorPaymentStatement(widget.vendorKey);
     final pays = st['payments'] as List<VendorPaymentRecord>;
-    final unpaid = svc.getUnpaidBills(vendorKey);
+    final unpaid = svc.getUnpaidBills(widget.vendorKey);
     final bal = st['balance'] as double;
     final opening = st['opening'] as double;
-    final (balLabel, balColor) = _balanceLabel(bal);
+    final returns = st['totalReturns'] as double;
 
-    double sumKind(bool Function(VendorPaymentRecord) f) =>
-        pays.where(f).fold(0.0, (s, p) => s + p.amount);
-    final atEntry = sumKind((p) =>
-        !p.isReturn &&
-        !p.isAdvance &&
-        (p.notes ?? '').contains('during purchase bill entry'));
-    final advance = sumKind((p) => p.isAdvance && !p.isReturn);
-    final later = (st['totalPaid'] as double) - atEntry - advance;
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Header
-        Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('${v['name']}',
-                    style: DashboardTypography.poppins(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white)),
-                if ('${v['phone']}'.isNotEmpty)
-                  Text('📞 ${v['phone']}',
-                      style: const TextStyle(
-                          color: DashboardColors.textMuted, fontSize: 12.5)),
-              ],
+    return LayoutBuilder(builder: (context, c) {
+      final wide = c.maxWidth >= 720;
+      final pad = wide ? 24.0 : 14.0;
+      return ListView(
+        padding: EdgeInsets.fromLTRB(pad, wide ? 20 : 8, pad, 28),
+        children: [
+          if (!wide || MediaQuery.sizeOf(context).width < 1000)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: widget.onBack,
+                style: TextButton.styleFrom(
+                    foregroundColor: _muted, padding: EdgeInsets.zero),
+                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                label: Text('All suppliers', style: _t(13, c: _muted)),
+              ),
             ),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen,
-                  foregroundColor: Colors.black,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                ),
-                onPressed: () => onPay(vendorKey),
-                icon: const Icon(Icons.payments_rounded),
-                label: const Text('പണം കൊടുക്കുക (Pay)',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: DashboardColors.neonPurple,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                ),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => VendorLedgerScreen(
-                          vendorKey: vendorKey, vendorName: '${v['name']}')),
-                ),
-                icon: const Icon(Icons.menu_book_rounded, size: 18),
-                label: const Text('ലെഡ്ജർ'),
-              ),
-            ]),
+          _header(name, phone, wide),
+          const SizedBox(height: 18),
+          _balanceStrip(st, bal, returns, wide),
+          const SizedBox(height: 14),
+          _paidBreakdown(pays, opening),
+          const SizedBox(height: 22),
+          _tabs(unpaid.length, pays.length),
+          const SizedBox(height: 4),
+          if (_tab == 0) _billsTable(unpaid, wide) else _paysTable(pays, wide),
+        ],
+      );
+    });
+  }
+
+  Widget _header(String name, String phone, bool wide) {
+    final statementBtn = OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: DashboardColors.textLight,
+          side: const BorderSide(color: _line),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => VendorLedgerScreen(
+                  vendorKey: widget.vendorKey, vendorName: name)),
+        ),
+        icon: const Icon(Icons.description_outlined, size: 17),
+        label: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('Statement',
+                style: _t(13.5,
+                    w: FontWeight.w600, c: DashboardColors.textLight))),
+      );
+    final payBtn = FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: _primary,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        onPressed: () => _pay(),
+        icon: const Icon(Icons.add_rounded, size: 19, color: Colors.white),
+        label: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('പണം കൊടുക്കുക',
+                style: _t(14, w: FontWeight.w700, c: Colors.white))),
+      );
+    final actions = Row(mainAxisSize: MainAxisSize.min, children: [
+      statementBtn,
+      const SizedBox(width: 10),
+      payBtn,
+    ]);
+    final id = Row(children: [
+      _Initials(name, size: 46),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _t(20, w: FontWeight.w700)),
+            const SizedBox(height: 3),
+            Text(phone.isEmpty ? 'Supplier' : 'Supplier · $phone',
+                style: _t(13, c: _muted)),
           ],
         ),
-        const SizedBox(height: 14),
+      ),
+    ]);
+    if (wide) {
+      return Row(children: [Expanded(child: id), actions]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      id,
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(child: payBtn),
+        const SizedBox(width: 10),
+        statementBtn,
+      ]),
+    ]);
+  }
 
-        // Big balance
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: balColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: balColor.withValues(alpha: 0.5)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  bal < 0
-                      ? 'അഡ്വാൻസ് ഉണ്ട് (we paid extra)'
-                      : 'ഇനി കൊടുക്കാനുള്ളത് (Balance to pay)',
-                  style: const TextStyle(
-                      color: DashboardColors.textLight, fontSize: 13.5),
-                ),
-              ),
-              Text(bal == 0 ? '₹0.00 ✓' : _rs(bal.abs()),
-                  style: TextStyle(
-                      color: balColor,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // How the balance is made
-        _Card(
-          title: 'കണക്ക് (How the balance comes)',
-          child: Column(children: [
-            if (opening != 0)
-              _line('പഴയ ബാക്കി (Opening balance)', opening),
-            _line('ആകെ വാങ്ങിയത് (Purchases)', st['totalPurchases'] as double),
-            _line('ആകെ കൊടുത്തത് (Paid)', -(st['totalPaid'] as double),
-                color: DashboardColors.neonGreen),
-            Padding(
-              padding: const EdgeInsets.only(left: 14),
-              child: Column(children: [
-                _line('• ബിൽ ചേർത്തപ്പോൾ കൊടുത്തത്', atEntry,
-                    small: true),
-                _line('• ബില്ലിന് പിന്നീട് കൊടുത്തത്', later, small: true),
-                _line('• അഡ്വാൻസ് / വേറെ കൊടുത്തത്', advance, small: true),
+  Widget _balanceStrip(
+      Map<String, dynamic> st, double bal, double returns, bool wide) {
+    final cells = <Widget>[
+      _stat('PURCHASES', 'ആകെ വാങ്ങിയത്', st['totalPurchases'] as double, _text),
+      _stat('PAID', 'കൊടുത്തത്', st['totalPaid'] as double, _text),
+      if (returns > 0) _stat('RETURNS', 'റിട്ടേൺ', returns, _text),
+      _stat(
+          bal < 0 ? 'ADVANCE' : 'BALANCE DUE',
+          bal < 0 ? 'അഡ്വാൻസ് ഉണ്ട്' : 'ഇനി കൊടുക്കാനുള്ളത്',
+          bal.abs(),
+          bal > 0
+              ? _amber
+              : bal < 0
+                  ? _green
+                  : _text,
+          big: true),
+    ];
+    return Container(
+      decoration: _panel(color: _bg, r: 12),
+      child: wide
+          ? IntrinsicHeight(
+              child: Row(children: [
+                for (var i = 0; i < cells.length; i++) ...[
+                  if (i > 0) const VerticalDivider(width: 1, color: _line),
+                  Expanded(child: cells[i]),
+                ],
               ]),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cells.last,
+                const Divider(height: 1, color: _line),
+                IntrinsicHeight(
+                  child: Row(children: [
+                    for (var i = 0; i < cells.length - 1; i++) ...[
+                      if (i > 0) const VerticalDivider(width: 1, color: _line),
+                      Expanded(child: cells[i]),
+                    ],
+                  ]),
+                ),
+              ],
             ),
-            if ((st['totalReturns'] as double) > 0)
-              _line('റിട്ടേൺ (Returns)', -(st['totalReturns'] as double),
-                  color: DashboardColors.neonPurple),
-            const Divider(color: DashboardColors.border),
-            _line(balLabel, bal.abs(), color: balColor, bold: true),
-          ]),
+    );
+  }
+
+  Widget _stat(String label, String ml, double v, Color color,
+          {bool big = false}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: _caps(_muted)),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(_rs(v),
+                  style: _t(big ? 21 : 17,
+                      w: FontWeight.w700, c: color, num: true)),
+            ),
+            const SizedBox(height: 2),
+            Text(ml,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _t(11.5, c: _muted)),
+          ],
+        ),
+      );
+
+  Widget _paidBreakdown(List<VendorPaymentRecord> pays, double opening) {
+    final sums = <String, double>{
+      'At bill entry': 0,
+      'Bill payment': 0,
+      'Advance': 0,
+    };
+    for (final p in pays) {
+      if (p.isReturn) continue;
+      final k = _kind(p).$1;
+      sums[k] = (sums[k] ?? 0) + p.amount;
+    }
+    final total = sums.values.fold<double>(0, (s, v) => s + v);
+    const colors = {
+      'At bill entry': _accent,
+      'Bill payment': _green,
+      'Advance': _sky,
+    };
+    const ml = {
+      'At bill entry': 'ബിൽ ചേർത്തപ്പോൾ',
+      'Bill payment': 'പിന്നീട് കൊടുത്തത്',
+      'Advance': 'അഡ്വാൻസ് / വേറെ',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('HOW IT WAS PAID', style: _caps(_muted)),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 8,
+            child: total == 0
+                ? Container(color: _cardAlt)
+                : Row(children: [
+                    for (final e in sums.entries)
+                      if (e.value > 0)
+                        Expanded(
+                          flex: (e.value / total * 1000).round().clamp(1, 1000),
+                          child: Container(color: colors[e.key]),
+                        ),
+                  ]),
+          ),
         ),
         const SizedBox(height: 12),
-
-        // Unpaid bills
-        _Card(
-          title: 'കൊടുക്കാനുള്ള ബില്ലുകൾ (Unpaid bills) — ${unpaid.length}',
-          child: unpaid.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Text('എല്ലാ ബില്ലുകളും അടച്ചു ✓',
-                      style: TextStyle(color: DashboardColors.neonGreen)),
-                )
-              : Column(
+        Wrap(spacing: 22, runSpacing: 10, children: [
+          for (final e in sums.entries)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                      color: colors[e.key], shape: BoxShape.circle)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final b in unpaid)
-                      _billTile(context, b),
+                    Text(_rs(e.value),
+                        style: _t(13.5, w: FontWeight.w600, num: true)),
+                    Text('${e.key} · ${ml[e.key]}',
+                        overflow: TextOverflow.ellipsis,
+                        style: _t(11.5, c: _muted)),
                   ],
                 ),
-        ),
-        const SizedBox(height: 12),
-
-        // Payment history
-        _Card(
-          title: 'പണം കൊടുത്ത ചരിത്രം (Payment history) — ${pays.length}',
-          child: pays.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Text('ഇതുവരെ പണം കൊടുത്തിട്ടില്ല',
-                      style: TextStyle(color: DashboardColors.textMuted)),
-                )
-              : Column(children: [for (final p in pays) _payTile(p)]),
-        ),
-        const SizedBox(height: 30),
+              ),
+            ]),
+          if (opening != 0)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.info_outline_rounded, size: 14, color: _muted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text('Opening balance ${_rs(opening)} included',
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(12, c: _muted)),
+              ),
+            ]),
+        ]),
       ],
     );
   }
 
-  Widget _line(String label, double v,
-      {Color? color, bool bold = false, bool small = false}) {
-    final style = TextStyle(
-      color: color ?? (small ? DashboardColors.textMuted : DashboardColors.textLight),
-      fontSize: small ? 12 : (bold ? 15 : 13.5),
-      fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(children: [
-        Expanded(child: Text(label, style: style)),
-        Text(v < 0 ? '− ${_rs(-v)}' : _rs(v), style: style),
+  Widget _tabs(int bills, int pays) {
+    Widget tab(int i, String label, int n) {
+      final on = _tab == i;
+      return InkWell(
+        onTap: () => setState(() => _tab = i),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
+          margin: const EdgeInsets.only(right: 26),
+          decoration: BoxDecoration(
+            border: Border(
+                bottom: BorderSide(
+                    color: on ? _accent : Colors.transparent, width: 2)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(label,
+                style: _t(14, w: FontWeight.w600, c: on ? _text : _muted)),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+              decoration: BoxDecoration(
+                  color: on ? _accent.withValues(alpha: 0.18) : _cardAlt,
+                  borderRadius: BorderRadius.circular(20)),
+              child: Text('$n',
+                  style: _t(11.5,
+                      w: FontWeight.w700, c: on ? _accent : _muted, num: true)),
+            ),
+          ]),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: _line))),
+      child: Wrap(children: [
+        tab(0, 'Unpaid bills', bills),
+        tab(1, 'Payments', pays),
       ]),
     );
   }
 
-  Widget _billTile(BuildContext context, PurchaseBill b) {
-    final days = DateTime.now().difference(b.purchaseDate).inDays;
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: DashboardColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  b.vendorInvoiceNumber.isNotEmpty
-                      ? 'ബിൽ ${b.vendorInvoiceNumber} (${b.billNumber})'
-                      : b.billNumber,
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  '${_day.format(b.purchaseDate)} · $days ദിവസം · '
-                  'ആകെ ${_rs(b.grandTotal)} · കൊടുത്തത് ${_rs(b.paidAmount)}',
-                  style: const TextStyle(
-                      color: DashboardColors.textMuted, fontSize: 11.5),
-                ),
-              ],
-            ),
+  Widget _th(String s, {int flex = 1, bool right = false}) => Expanded(
+        flex: flex,
+        child: Text(s,
+            textAlign: right ? TextAlign.right : TextAlign.left,
+            style: _caps(_muted)),
+      );
+
+  Widget _empty(IconData icon, String msg) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 36),
+        child: Column(children: [
+          Icon(icon, color: _muted, size: 30),
+          const SizedBox(height: 10),
+          Text(msg, style: _t(13, c: _muted)),
+        ]),
+      );
+
+  Widget _billsTable(List<PurchaseBill> bills, bool wide) {
+    if (bills.isEmpty) {
+      return _empty(Icons.check_circle_outline_rounded,
+          'All bills are paid · എല്ലാ ബില്ലുകളും അടച്ചു');
+    }
+    final now = DateTime.now();
+    Widget ageChip(int days) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: _ageColor(days).withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
           ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(_rs(b.balanceDue),
-                  style: const TextStyle(
-                      color: DashboardColors.alertOrange,
-                      fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              SizedBox(
-                height: 30,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: DashboardColors.neonGreen,
-                    side: const BorderSide(color: DashboardColors.neonGreen),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  onPressed: () => onPay(vendorKey, bill: b),
-                  child: const Text('Pay'),
+          child: Text('${days}d',
+              style: _t(11.5, w: FontWeight.w600, c: _ageColor(days), num: true)),
+        );
+    String billNo(PurchaseBill b) =>
+        b.vendorInvoiceNumber.isNotEmpty ? b.vendorInvoiceNumber : b.billNumber;
+    Widget payBtn(PurchaseBill b) => TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: _accent,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(0, 34),
+          ),
+          onPressed: () => _pay(bill: b),
+          child: Text('Pay', style: _t(13, w: FontWeight.w700, c: _accent)),
+        );
+
+    if (!wide) {
+      return Column(children: [
+        for (final b in bills)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: _line, width: 0.6))),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(billNo(b),
+                            overflow: TextOverflow.ellipsis,
+                            style: _t(14, w: FontWeight.w600)),
+                      ),
+                      const SizedBox(width: 8),
+                      ageChip(now.difference(b.purchaseDate).inDays),
+                    ]),
+                    const SizedBox(height: 3),
+                    Text(
+                        '${_d.format(b.purchaseDate)} · Total ${_rs(b.grandTotal)}',
+                        style: _t(12, c: _muted)),
+                  ],
                 ),
               ),
-            ],
+              Text(_rs(b.balanceDue),
+                  style: _t(14, w: FontWeight.w700, num: true)),
+              payBtn(b),
+            ]),
           ),
-        ],
+      ]);
+    }
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
+        child: Row(children: [
+          _th('BILL', flex: 3),
+          _th('DATE', flex: 2),
+          _th('AGE'),
+          _th('TOTAL', flex: 2, right: true),
+          _th('PAID', flex: 2, right: true),
+          _th('DUE', flex: 2, right: true),
+          const SizedBox(width: 70),
+        ]),
       ),
-    );
-  }
-
-  Widget _payTile(VendorPaymentRecord p) {
-    final c = p.isReturn
-        ? DashboardColors.neonPurple
-        : (p.isAdvance ? DashboardColors.neonBlue : DashboardColors.neonGreen);
-    final ref = p.transactionReference.trim();
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: DashboardColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(10),
-        border: Border(left: BorderSide(color: c, width: 3)),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 78,
-            child: Text(_day.format(p.paymentDate),
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600)),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(PurchaseBillService.paymentKind(p),
-                    style: TextStyle(color: c, fontSize: 12)),
-                Text(
-                  [
-                    if (!p.isReturn) p.paymentMethod,
-                    if (p.billNumber.isNotEmpty && p.billNumber != 'ADVANCE')
-                      p.billNumber,
-                    if (ref.isNotEmpty && !ref.startsWith('Payment for'))
-                      'Ref: $ref',
-                  ].join(' · '),
-                  style: const TextStyle(
-                      color: DashboardColors.textMuted, fontSize: 11.5),
-                ),
-              ],
+      for (final b in bills)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: _line, width: 0.6))),
+          child: Row(children: [
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(billNo(b),
+                      overflow: TextOverflow.ellipsis,
+                      style: _t(13.5, w: FontWeight.w600)),
+                  if (b.vendorInvoiceNumber.isNotEmpty)
+                    Text(b.billNumber, style: _t(11.5, c: _muted)),
+                ],
+              ),
             ),
-          ),
-          Text(_rs(p.amount),
-              style: TextStyle(
-                  color: c, fontWeight: FontWeight.w800, fontSize: 14)),
-        ],
-      ),
-    );
+            Expanded(
+                flex: 2,
+                child: Text(_d.format(b.purchaseDate),
+                    style: _t(13, c: DashboardColors.textLight, num: true))),
+            Expanded(
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ageChip(now.difference(b.purchaseDate).inDays))),
+            Expanded(
+                flex: 2,
+                child: Text(_rs(b.grandTotal),
+                    textAlign: TextAlign.right,
+                    style: _t(13, c: DashboardColors.textLight, num: true))),
+            Expanded(
+                flex: 2,
+                child: Text(_rs(b.paidAmount),
+                    textAlign: TextAlign.right,
+                    style: _t(13, c: _muted, num: true))),
+            Expanded(
+                flex: 2,
+                child: Text(_rs(b.balanceDue),
+                    textAlign: TextAlign.right,
+                    style: _t(13.5, w: FontWeight.w700, num: true))),
+            SizedBox(
+                width: 70,
+                child: Align(alignment: Alignment.centerRight, child: payBtn(b))),
+          ]),
+        ),
+    ]);
   }
-}
 
-class _Card extends StatelessWidget {
-  final String title;
-  final Widget child;
-  const _Card({required this.title, required this.child});
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: DashboardColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: DashboardColors.border),
+  Widget _paysTable(List<VendorPaymentRecord> pays, bool wide) {
+    if (pays.isEmpty) {
+      return _empty(Icons.receipt_long_outlined,
+          'No payments yet · ഇതുവരെ കൊടുത്തിട്ടില്ല');
+    }
+    String refOf(VendorPaymentRecord p) {
+      final r = p.transactionReference.trim();
+      return r.isEmpty || r.startsWith('Payment for') ? '' : r;
+    }
+
+    String billOf(VendorPaymentRecord p) =>
+        p.billNumber.isEmpty || p.billNumber == 'ADVANCE' ? '—' : p.billNumber;
+    Widget kind(VendorPaymentRecord p) {
+      final (label, color) = _kind(p);
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 8),
+        Flexible(
+            child: Text(label,
+                overflow: TextOverflow.ellipsis,
+                style: _t(13, c: DashboardColors.textLight))),
+      ]);
+    }
+
+    if (!wide) {
+      return Column(children: [
+        for (final p in pays)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: _line, width: 0.6))),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    kind(p),
+                    const SizedBox(height: 3),
+                    Text(
+                      [
+                        _d.format(p.paymentDate),
+                        if (!p.isReturn) p.paymentMethod,
+                        if (billOf(p) != '—') billOf(p),
+                        if (refOf(p).isNotEmpty) refOf(p),
+                      ].join(' · '),
+                      style: _t(12, c: _muted),
+                    ),
+                  ],
+                ),
+              ),
+              Text((p.isReturn ? '− ' : '') + _rs(p.amount),
+                  style: _t(14, w: FontWeight.w700, num: true)),
+            ]),
+          ),
+      ]);
+    }
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
+        child: Row(children: [
+          _th('DATE', flex: 2),
+          _th('TYPE', flex: 3),
+          _th('METHOD', flex: 2),
+          _th('BILL', flex: 2),
+          _th('REFERENCE', flex: 3),
+          _th('AMOUNT', flex: 2, right: true),
+        ]),
+      ),
+      for (final p in pays)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: _line, width: 0.6))),
+          child: Row(children: [
+            Expanded(
+                flex: 2,
+                child: Text(_d.format(p.paymentDate),
+                    style: _t(13, c: DashboardColors.textLight, num: true))),
+            Expanded(flex: 3, child: kind(p)),
+            Expanded(
+                flex: 2,
+                child: Text(p.isReturn ? '—' : p.paymentMethod,
+                    style: _t(13, c: DashboardColors.textLight))),
+            Expanded(
+                flex: 2,
+                child: Text(billOf(p),
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(13, c: _muted))),
+            Expanded(
+                flex: 3,
+                child: Text(refOf(p).isEmpty ? '—' : refOf(p),
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(13, c: _muted))),
+            Expanded(
+                flex: 2,
+                child: Text((p.isReturn ? '− ' : '') + _rs(p.amount),
+                    textAlign: TextAlign.right,
+                    style: _t(13.5, w: FontWeight.w700, num: true))),
+          ]),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14)),
-            const SizedBox(height: 8),
-            child,
-          ],
-        ),
-      );
+    ]);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -675,8 +1308,8 @@ class _PayDialogState extends State<_PayDialog> {
   final _amount = TextEditingController();
   final _ref = TextEditingController();
   final _notes = TextEditingController();
-  // 'auto' = oldest bills first, 'advance', or a bill key.
-  late String _target;
+  late String _mode; // auto | bill | advance
+  String? _billKey;
   String _method = 'Cash';
   DateTime _date = DateTime.now();
   bool _saving = false;
@@ -694,9 +1327,14 @@ class _PayDialogState extends State<_PayDialog> {
         (e) => '${e?['key']}' == '${widget.vendorKey}',
         orElse: () => null);
     _vendorName = '${v?['name'] ?? ''}';
-    _target = widget.bill != null ? '${widget.bill!.key}' : 'auto';
-    final pre = widget.bill?.balanceDue ?? (_balance > 0 ? _balance : 0);
-    if (pre > 0) _amount.text = pre.toStringAsFixed(2);
+    if (widget.bill != null) {
+      _mode = 'bill';
+      _billKey = '${widget.bill!.key}';
+      _amount.text = widget.bill!.balanceDue.toStringAsFixed(2);
+    } else {
+      _mode = _unpaid.isEmpty ? 'advance' : 'auto';
+      _billKey = _unpaid.isEmpty ? null : '${_unpaid.first.key}';
+    }
   }
 
   @override
@@ -707,30 +1345,40 @@ class _PayDialogState extends State<_PayDialog> {
     super.dispose();
   }
 
-  double get _amt => double.tryParse(_amount.text.trim()) ?? 0;
+  double get _amt => double.tryParse(_amount.text.replaceAll(',', '').trim()) ?? 0;
 
-  /// What will happen with the typed amount, in words.
-  String _preview() {
+  PurchaseBill? get _chosenBill => _unpaid
+      .cast<PurchaseBill?>()
+      .firstWhere((b) => '${b!.key}' == _billKey, orElse: () => null);
+
+  double get _fullAmount => _mode == 'bill'
+      ? (_chosenBill?.balanceDue ?? 0)
+      : (_balance > 0 ? _balance : 0);
+
+  String _billNo(PurchaseBill b) =>
+      b.vendorInvoiceNumber.isNotEmpty ? b.vendorInvoiceNumber : b.billNumber;
+
+  /// How the typed amount will be recorded.
+  List<(String, double, bool)> _allocation() {
     var left = (_amt * 100).round();
-    if (left <= 0) return '';
-    final out = <String>[];
-    if (_target != 'advance') {
+    final out = <(String, double, bool)>[];
+    if (left <= 0) return out;
+    if (_mode != 'advance') {
       for (final b in _unpaid) {
-        if (_target != 'auto' && '${b.key}' != _target) continue;
+        if (_mode == 'bill' && '${b.key}' != _billKey) continue;
         if (left <= 0) break;
         final p = left < b.balanceDuePaise ? left : b.balanceDuePaise;
-        out.add('${b.vendorInvoiceNumber.isNotEmpty ? b.vendorInvoiceNumber : b.billNumber}: ${_rs(p / 100)}'
-            '${p == b.balanceDuePaise ? ' (മുഴുവൻ)' : ''}');
+        out.add(('Bill ${_billNo(b)}', p / 100, p == b.balanceDuePaise));
         left -= p;
       }
     }
-    if (left > 0) out.add('അഡ്വാൻസ് / വേറെ: ${_rs(left / 100)}');
-    return out.join('\n');
+    if (left > 0) out.add(('Advance (no bill)', left / 100, false));
+    return out;
   }
 
   Future<void> _save() async {
     if (_amt <= 0) {
-      toast(context, 'തുക ചേർക്കുക', error: true);
+      toast(context, 'Enter the amount · തുക ചേർക്കുക', error: true);
       return;
     }
     setState(() => _saving = true);
@@ -746,8 +1394,8 @@ class _PayDialogState extends State<_PayDialog> {
         notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
         staffId: auth.uid,
         staffName: auth.name.isNotEmpty ? auth.name : 'Owner',
-        billKey: _target == 'auto' || _target == 'advance' ? null : _target,
-        advanceOnly: _target == 'advance',
+        billKey: _mode == 'bill' ? _billKey : null,
+        advanceOnly: _mode == 'advance',
       );
       if (mounted) Navigator.pop(context, res);
     } catch (e) {
@@ -757,157 +1405,320 @@ class _PayDialogState extends State<_PayDialog> {
     }
   }
 
+  InputDecoration _dec(String hint, {Widget? prefix}) => InputDecoration(
+        hintText: hint,
+        hintStyle: _t(13.5, c: _muted),
+        prefixIcon: prefix,
+        filled: true,
+        fillColor: _bg,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: _line)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: _line)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: _accent)),
+      );
+
+  Widget _label(String s) => Padding(
+        padding: const EdgeInsets.only(bottom: 8, top: 18),
+        child: Text(s, style: _caps(_muted)),
+      );
+
+  Widget _option(String mode, String title, String sub) {
+    final on = _mode == mode;
+    return GestureDetector(
+      onTap: () => setState(() => _mode = mode),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+        decoration: BoxDecoration(
+          color: on ? _accent.withValues(alpha: 0.08) : _bg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: on ? _accent : _line),
+        ),
+        child: Row(children: [
+          Icon(on ? Icons.radio_button_checked : Icons.radio_button_off,
+              size: 18, color: on ? _accent : _muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: _t(13.5, w: FontWeight.w600)),
+                Text(sub, style: _t(12, c: _muted)),
+              ],
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final preview = _preview();
-    InputDecoration dec(String label, IconData icon) => InputDecoration(
-          labelText: label,
-          labelStyle: const TextStyle(color: DashboardColors.textMuted),
-          prefixIcon: Icon(icon, color: DashboardColors.neonBlue, size: 20),
-          filled: true,
-          fillColor: Colors.white.withValues(alpha: 0.05),
-          isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        );
-    return AlertDialog(
-      backgroundColor: DashboardColors.surface,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
-      title: Text('$_vendorName — പണം കൊടുക്കുക',
-          style: const TextStyle(color: Colors.white, fontSize: 17)),
-      content: SizedBox(
-        width: 460,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _balance >= 0
-                    ? 'ഇനി കൊടുക്കാനുള്ളത്: ${_rs(_balance)}'
-                    : 'ഇപ്പോൾ അഡ്വാൻസ് ഉണ്ട്: ${_rs(-_balance)}',
-                style: const TextStyle(
-                    color: DashboardColors.alertOrange,
-                    fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _amount,
-                autofocus: true,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(color: Colors.white, fontSize: 18),
-                onChanged: (_) => setState(() {}),
-                decoration: dec('തുക (Amount ₹) *', Icons.currency_rupee),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: _target,
-                isExpanded: true,
-                dropdownColor: DashboardColors.surfaceAlt,
-                style: const TextStyle(color: Colors.white),
-                decoration: dec('എന്തിന് (Pay towards)', Icons.receipt_long),
-                items: [
-                  const DropdownMenuItem(
-                      value: 'auto',
-                      child: Text('പഴയ ബില്ലുകൾ ആദ്യം (Oldest bills first)')),
-                  for (final b in _unpaid)
-                    DropdownMenuItem(
-                      value: '${b.key}',
-                      child: Text(
-                        '${b.vendorInvoiceNumber.isNotEmpty ? b.vendorInvoiceNumber : b.billNumber}'
-                        ' · ${_day.format(b.purchaseDate)} · ബാക്കി ${_rs(b.balanceDue)}',
-                        overflow: TextOverflow.ellipsis,
+    final alloc = _allocation();
+    final narrow = MediaQuery.sizeOf(context).width < 560;
+    return Dialog(
+      backgroundColor: _card,
+      insetPadding: EdgeInsets.symmetric(
+          horizontal: narrow ? 10 : 40, vertical: narrow ? 16 : 32),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: _line)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 18, 10, 14),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Record payment', style: _t(18, w: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(
+                          '$_vendorName · ${_balance >= 0 ? 'due ${_rs(_balance)}' : 'advance ${_rs(-_balance)}'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _t(13, c: _muted)),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: _saving ? null : () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, color: _muted),
+                ),
+              ]),
+            ),
+            const Divider(height: 1, color: _line),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _label('AMOUNT · തുക'),
+                    TextField(
+                      controller: _amount,
+                      autofocus: true,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: _t(24, w: FontWeight.w700, num: true),
+                      onChanged: (_) => setState(() {}),
+                      decoration: _dec('0.00',
+                          prefix: Padding(
+                            padding: const EdgeInsets.only(left: 14, right: 6),
+                            child: Text('₹',
+                                style: _t(22, w: FontWeight.w600, c: _muted)),
+                          )).copyWith(
+                        prefixIconConstraints:
+                            const BoxConstraints(minWidth: 0, minHeight: 0),
+                        suffixIcon: _fullAmount > 0
+                            ? Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: TextButton(
+                                  onPressed: () => setState(() => _amount.text =
+                                      _fullAmount.toStringAsFixed(2)),
+                                  child: Text('Full ${_rs(_fullAmount)}',
+                                      style: _t(12.5,
+                                          w: FontWeight.w600, c: _accent)),
+                                ),
+                              )
+                            : null,
                       ),
                     ),
-                  const DropdownMenuItem(
-                      value: 'advance',
-                      child: Text('അഡ്വാൻസ് / ബില്ലില്ലാതെ (Advance)')),
-                ],
-                onChanged: (v) => setState(() => _target = v ?? 'auto'),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final m in const [
-                    'Cash',
-                    'UPI',
-                    'Bank Transfer',
-                    'Cheque',
-                    'Card',
-                    'Other'
-                  ])
-                    ChoiceChip(
-                      label: Text(m),
-                      selected: _method == m,
-                      onSelected: (_) => setState(() => _method = m),
+                    _label('APPLY TO · എന്തിന്'),
+                    if (_unpaid.isNotEmpty) ...[
+                      _option('auto', 'Oldest bills first',
+                          'Clears ${_unpaid.length} unpaid bill${_unpaid.length == 1 ? '' : 's'} from the oldest'),
+                      _option('bill', 'A specific bill', 'Choose one bill'),
+                      if (_mode == 'bill')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8, left: 28),
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _billKey,
+                            isExpanded: true,
+                            dropdownColor: _cardAlt,
+                            style: _t(13.5),
+                            decoration: _dec(''),
+                            items: [
+                              for (final b in _unpaid)
+                                DropdownMenuItem(
+                                  value: '${b.key}',
+                                  child: Text(
+                                    '${_billNo(b)} · ${_dShort.format(b.purchaseDate)} · due ${_rs(b.balanceDue)}',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => _billKey = v),
+                          ),
+                        ),
+                    ],
+                    _option('advance', 'Advance / on account',
+                        'Not for a bill · ബില്ലില്ലാതെ'),
+                    _label('PAID BY'),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      for (final m in const [
+                        'Cash',
+                        'UPI',
+                        'Bank Transfer',
+                        'Cheque',
+                        'Card',
+                        'Other'
+                      ])
+                        GestureDetector(
+                          onTap: () => setState(() => _method = m),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 120),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _method == m
+                                  ? _accent.withValues(alpha: 0.12)
+                                  : _bg,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                  color: _method == m ? _accent : _line),
+                            ),
+                            child: Text(m == 'Bank Transfer' ? 'Bank' : m,
+                                style: _t(13,
+                                    w: FontWeight.w600,
+                                    c: _method == m ? _text : _muted)),
+                          ),
+                        ),
+                    ]),
+                    _label('DATE & REFERENCE'),
+                    Flex(
+                      direction: narrow ? Axis.vertical : Axis.horizontal,
+                      crossAxisAlignment: narrow
+                          ? CrossAxisAlignment.stretch
+                          : CrossAxisAlignment.center,
+                      children: [
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _text,
+                          side: const BorderSide(color: _line),
+                          backgroundColor: _bg,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 15),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () async {
+                          final d = await showDatePicker(
+                            context: context,
+                            initialDate: _date,
+                            firstDate: DateTime(2020),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 1)),
+                          );
+                          if (d != null) setState(() => _date = d);
+                        },
+                        icon: const Icon(Icons.event_outlined,
+                            size: 17, color: _muted),
+                        label: Text(_d.format(_date), style: _t(13.5)),
+                      ),
+                      const SizedBox(width: 10, height: 10),
+                      if (narrow)
+                        TextField(
+                          controller: _ref,
+                          style: _t(13.5),
+                          decoration: _dec('UPI / cheque / ref no.'),
+                        )
+                      else
+                        Expanded(
+                          child: TextField(
+                            controller: _ref,
+                            style: _t(13.5),
+                            decoration: _dec('UPI / cheque / ref no.'),
+                          ),
+                        ),
+                    ]),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _notes,
+                      style: _t(13.5),
+                      decoration: _dec('Note (optional)'),
                     ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final d = await showDatePicker(
-                    context: context,
-                    initialDate: _date,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime.now().add(const Duration(days: 1)),
-                  );
-                  if (d != null) setState(() => _date = d);
-                },
-                icon: const Icon(Icons.event_rounded, size: 18),
-                label: Text('തീയതി: ${_day.format(_date)}'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _ref,
-                style: const TextStyle(color: Colors.white),
-                decoration: dec('UPI / ചെക്ക് / Ref നമ്പർ', Icons.tag),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _notes,
-                style: const TextStyle(color: Colors.white),
-                decoration: dec('കുറിപ്പ് (Note)', Icons.notes),
-              ),
-              if (preview.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: DashboardColors.neonGreen.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text('ഇങ്ങനെ രേഖപ്പെടുത്തും:\n$preview',
-                      style: const TextStyle(
-                          color: DashboardColors.textLight, fontSize: 12.5)),
+                    if (alloc.isNotEmpty) ...[
+                      _label('WILL BE RECORDED AS'),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                        decoration: _panel(color: _bg, r: 10),
+                        child: Column(children: [
+                          for (final (label, amt, full) in alloc)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(children: [
+                                Expanded(
+                                    child: Text(label,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: _t(13.5,
+                                            c: DashboardColors.textLight))),
+                                if (full)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 10),
+                                    child: Text('fully paid',
+                                        style: _t(11.5,
+                                            w: FontWeight.w600, c: _green)),
+                                  ),
+                                Text(_rs(amt),
+                                    style: _t(13.5,
+                                        w: FontWeight.w700, num: true)),
+                              ]),
+                            ),
+                        ]),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ],
-          ),
+              ),
+            ),
+            const Divider(height: 1, color: _line),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Row(children: [
+                TextButton(
+                  onPressed: _saving ? null : () => Navigator.pop(context),
+                  child: Text('Cancel', style: _t(14, c: _muted)),
+                ),
+                const Spacer(),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _primary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                  onPressed: _saving ? null : _save,
+                  child: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white))
+                      : Text(
+                          _amt > 0 ? 'Save payment · ${_rs(_amt)}' : 'Save payment',
+                          style: _t(14, w: FontWeight.w700, c: Colors.white)),
+                ),
+              ]),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('റദ്ദാക്കുക'),
-        ),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(
-              backgroundColor: DashboardColors.neonGreen,
-              foregroundColor: Colors.black),
-          onPressed: _saving ? null : _save,
-          icon: _saving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.check_rounded),
-          label: const Text('സേവ് ചെയ്യുക',
-              style: TextStyle(fontWeight: FontWeight.w800)),
-        ),
-      ],
     );
   }
 }
