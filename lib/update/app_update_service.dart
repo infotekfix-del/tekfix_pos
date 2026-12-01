@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -171,6 +173,96 @@ class AppUpdateService {
     }
   }
 
+  /// Official GitHub "latest release" (public repo). Every published release
+  /// reaches phones without anyone editing app_config/version.
+  static const githubLatestApi =
+      'https://api.github.com/repos/infotekfix-del/tekfix_pos/releases/latest';
+
+  /// Reads a GitHub release JSON. Returns null when it has no APK or the
+  /// link is not the official release location.
+  static AppUpdateInfo? infoFromGithubRelease(Map<String, dynamic> j) {
+    final tag = '${j['tag_name'] ?? ''}'.trim();
+    final ver = tag.startsWith('v') ? tag.substring(1) : tag;
+    if (ver.isEmpty || j['draft'] == true || j['prerelease'] == true) {
+      return null;
+    }
+    String apk = '';
+    String win = '';
+    for (final a in (j['assets'] as List?) ?? const []) {
+      if (a is! Map) continue;
+      final name = '${a['name'] ?? ''}'.toLowerCase();
+      final url = '${a['browser_download_url'] ?? ''}';
+      if (name.endsWith('.apk') && AppUpdateInfo.isTrustedUpdateUrl(url)) {
+        apk = url;
+      } else if (name.endsWith('.zip') && AppUpdateInfo.isTrustedUpdateUrl(url)) {
+        win = url;
+      }
+    }
+    if (apk.isEmpty) return null;
+    final body = '${j['body'] ?? ''}'.trim();
+    return AppUpdateInfo(
+      latestVersion: ver,
+      latestBuildNumber: 0,
+      apkUrl: apk,
+      windowsUrl: win.isEmpty ? null : win,
+      releaseNotes: body.isEmpty
+          ? 'പുതിയ ഫീച്ചറുകളും പരിഹാരങ്ങളും ഉൾപ്പെടുത്തിയിട്ടുണ്ട്.'
+          : (body.length > 1200 ? '${body.substring(0, 1200)}…' : body),
+      isMandatory: true,
+    );
+  }
+
+  /// Newest version on GitHub, or null (offline / no APK / error).
+  Future<AppUpdateInfo?> fetchGithubLatest(
+      {Duration timeout = const Duration(seconds: 6)}) async {
+    try {
+      final res = await http.get(Uri.parse(githubLatestApi), headers: {
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'TekFix-App',
+      }).timeout(timeout);
+      if (res.statusCode != 200) return null;
+      final j = jsonDecode(res.body);
+      return j is Map<String, dynamic> ? infoFromGithubRelease(j) : null;
+    } catch (e) {
+      debugPrint('AppUpdateService: GitHub check failed: $e');
+      return null;
+    }
+  }
+
+  /// For staff phones: a newer version than the one installed, taken from
+  /// GitHub (always current) or app_config/version, whichever is newer.
+  /// Always mandatory. Null when up to date or nothing could be checked.
+  Future<AppUpdateInfo?> checkRequiredUpdate() async {
+    try {
+      final pkg = await PackageInfo.fromPlatform();
+      final current = pkg.version.split('-').first;
+      final results = await Future.wait([
+        fetchGithubLatest(),
+        checkUpdateAvailable().catchError((_) => null),
+      ]);
+      AppUpdateInfo? best;
+      for (final r in results) {
+        if (r == null || r.apkUrl.isEmpty) continue;
+        if (!isVersionGreater(r.latestVersion, current)) continue;
+        if (best == null || isVersionGreater(r.latestVersion, best.latestVersion)) {
+          best = r;
+        }
+      }
+      if (best == null) return null;
+      return AppUpdateInfo(
+        latestVersion: best.latestVersion,
+        latestBuildNumber: best.latestBuildNumber,
+        apkUrl: best.apkUrl,
+        windowsUrl: best.windowsUrl,
+        releaseNotes: best.releaseNotes,
+        isMandatory: true,
+      );
+    } catch (e) {
+      debugPrint('AppUpdateService: required update check failed: $e');
+      return null;
+    }
+  }
+
   /// Publishes or updates the in-app release config in Cloud Firestore (`app_config/version`).
   Future<void> publishUpdateConfig({
     required String latestVersion,
@@ -277,10 +369,14 @@ class AppUpdateDialog extends StatefulWidget {
   final AppUpdateInfo updateInfo;
   final String currentVersion;
 
+  /// Shown by the staff forced-update gate: never closable, on any platform.
+  final bool forced;
+
   const AppUpdateDialog({
     super.key,
     required this.updateInfo,
     required this.currentVersion,
+    this.forced = false,
   });
 
   @override
@@ -508,10 +604,12 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDesktop = !kIsWeb && !Platform.isAndroid;
-    final isMandatory = !isDesktop && widget.updateInfo.isMandatory;
+    final isMandatory =
+        widget.forced || (!isDesktop && widget.updateInfo.isMandatory);
+    final canDismiss = !widget.forced && (isDesktop || !isMandatory);
 
     return PopScope(
-      canPop: (isDesktop || !isMandatory) && !_isDownloading,
+      canPop: canDismiss && !_isDownloading,
       child: Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         elevation: 12,
@@ -547,7 +645,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 4,
                           children: [
                             const Text(
                               'ആപ്പ് അപ്ഡേറ്റ് (App Update)',
@@ -591,7 +691,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       ],
                     ),
                   ),
-                  if ((isDesktop || !isMandatory) && !_isDownloading)
+                  if (canDismiss && !_isDownloading)
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 20),
                       tooltip: 'Close',
@@ -720,7 +820,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   ],
 
                   // Dismiss button if not mandatory or on desktop and not currently downloading
-                  if ((isDesktop || !isMandatory) && !_isDownloading) ...[
+                  if (canDismiss && !_isDownloading) ...[
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: const Text('പിന്നീട് (Later)'),

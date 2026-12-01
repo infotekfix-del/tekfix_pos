@@ -11,6 +11,7 @@ import '../attendance/staff_attendance_screen.dart';
 import '../main.dart' show AppShell, Db;
 import '../theme/tek_tokens.dart';
 import '../update/app_update_service.dart';
+import '../update/forced_update_gate.dart';
 import '../utils/tek_helpers.dart';
 import '../firebase_options.dart';
 import '../security/staging_identity_service.dart';
@@ -59,10 +60,13 @@ class _AuthGateState extends State<AuthGate> {
     // Role-based authorization gate:
     // If staff session is detected, route strictly to StaffAttendanceScreen.
     if (a.isStaffLoggedIn || (a.signedIn && a.role == Role.staff)) {
-      return StaffAttendanceScreen(
-        shopId: a.shopId,
-        staffId: a.uid,
-        staffName: a.name,
+      // Staff phones open only on the latest version.
+      return ForcedUpdateGate(
+        child: StaffAttendanceScreen(
+          shopId: a.shopId,
+          staffId: a.uid,
+          staffName: a.name,
+        ),
       );
     }
 

@@ -29,9 +29,42 @@ class MainActivity : FlutterActivity() {
     private val SMS_CHANNEL = "com.example.tekfix_pos/sms"
     private val KEYSTORE_CHANNEL = "com.example.tekfix_pos/keystore"
     private val SMS_PERMISSION_REQUEST = 1001
+    private val UPDATES_CHANNEL = "com.example.tekfix_pos/updates"
+    private val NOTIFICATION_PERMISSION_REQUEST = 1002
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // ---------------------------------------------------------------------
+        // APP UPDATES: hourly background check + "new update" notification
+        // ---------------------------------------------------------------------
+        try {
+            UpdateCheckWorker.schedule(applicationContext)
+        } catch (e: Exception) {
+            // WorkManager unavailable: the in-app check still forces updates.
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UPDATES_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "enableUpdateNotifications" -> {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        ActivityCompat.requestPermissions(
+                            this,
+                            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                            NOTIFICATION_PERMISSION_REQUEST
+                        )
+                    }
+                    try {
+                        UpdateCheckWorker.schedule(applicationContext)
+                    } catch (e: Exception) {
+                    }
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
 
         // ---------------------------------------------------------------------
         // SMS CHANNEL
