@@ -97,6 +97,7 @@ import 'pos/whatsapp_invoice_message.dart';
 import 'crm/phone_utils.dart' show normalizePhone, phoneError;
 import 'repairs/job_intake.dart' show jobReadyMessage, jobReceivedMessage;
 import 'repairs/job_intake_actions.dart';
+import 'update/forced_update_gate.dart' show ForcedUpdateGate;
 import 'repairs/job_items.dart' show jobItemsOf, jobItemsTotal;
 import 'repairs/job_items_sheet.dart' show showJobItemsSheet;
 import 'pos/new_pos/pos_theme.dart';
@@ -1603,10 +1604,13 @@ class _AppShellState extends State<AppShell> {
       return _buildAutoLockScreen(context, auth);
     }
     if (!owner) {
-      return StaffAttendanceScreen(
-        shopId: auth.shopId,
-        staffId: auth.uid,
-        staffName: auth.name,
+      // Staff phones open only on the latest version.
+      return ForcedUpdateGate(
+        child: StaffAttendanceScreen(
+          shopId: auth.shopId,
+          staffId: auth.uid,
+          staffName: auth.name,
+        ),
       );
     }
 
