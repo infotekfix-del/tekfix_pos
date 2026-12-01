@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../main.dart' show Db, tekM;
+import '../owner/owner_finance_service.dart';
+import '../rent/rent_service.dart';
 import '../storage/storage_bridge.dart';
 import '../storage/supabase_storage_bridge_client.dart';
 import 'expense_models.dart';
@@ -243,6 +245,37 @@ class ExpenseService {
     final resolvedShopId =
         shopId.isNotEmpty ? shopId : Db.setting('shop_id', 'tekfix');
 
+    // Rent and owner-salary expenses belong to their own records. Voiding
+    // only the expense gave the money back here and again when the rent /
+    // withdrawal itself was voided, so they are voided through their owner.
+    const rentPrefix = 'EXP_RENT_', ownerPrefix = 'EXP_OWN_SAL_';
+    if (expenseId.startsWith(rentPrefix) || expenseId.startsWith(ownerPrefix)) {
+      final cur = Db.expenses.get(expenseId);
+      if (cur is Map && cur['isVoided'] == true) {
+        throw StateError('This expense has already been voided');
+      }
+      if (expenseId.startsWith(rentPrefix)) {
+        await RentService.instance.voidRentPayment(
+          shopId: resolvedShopId,
+          dateKey: expenseId.substring(rentPrefix.length),
+          voidedByUid: voidedByUid,
+          voidedByName: voidedByName,
+          voidReason: effectiveReason,
+        );
+      } else {
+        await OwnerFinanceService.instance.voidWithdrawal(
+          shopId: resolvedShopId,
+          withdrawalId: expenseId.substring(ownerPrefix.length),
+          voidedByUid: voidedByUid,
+          voidedByName: voidedByName,
+          voidReason: effectiveReason,
+        );
+      }
+      final after = Db.expenses.get(expenseId);
+      return ExpenseItem.fromMap(
+          after is Map ? tekM(after) : <String, dynamic>{}, expenseId);
+    }
+
     // Retrieve current expense record
     Map<String, dynamic>? currentMap;
     final localRaw = Db.expenses.get(expenseId);
@@ -272,8 +305,10 @@ class ExpenseService {
         (((currentMap['amountPaise'] as num?)?.toDouble() ?? 0.0) / 100.0);
     final int amountPaise =
         (currentMap['amountPaise'] as num?)?.toInt() ?? (amount * 100).round();
-    final mode =
-        (currentMap['paymentMode']?.toString() ?? 'CASH').toUpperCase();
+    // Staff salary expenses save the account as 'mode'.
+    final mode = (currentMap['paymentMode'] ?? currentMap['mode'] ?? 'CASH')
+        .toString()
+        .toUpperCase();
     final title = currentMap['title']?.toString() ?? 'Expense';
 
     final now = DateTime.now();

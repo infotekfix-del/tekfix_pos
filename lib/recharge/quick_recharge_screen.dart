@@ -2468,6 +2468,8 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
       final raw = Db.recharges.get(t.rechargeId);
       if (raw is Map) {
         final map = Map<String, dynamic>.from(raw);
+        // Already cancelled here: the due was taken off then.
+        final wasCancelled = '${map['status']}'.toUpperCase() == 'FAILED';
         map['status'] = 'FAILED';
         map['notes'] = '${map['notes'] ?? ''} [Cancelled: wrong entry]'.trim();
         map['updatedAt'] = DateTime.now().toIso8601String();
@@ -2475,7 +2477,8 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
         RechargeService.instance.registerConfirmedRecharge(map, t.rechargeId);
         // A Credit/Due entry had added the amount to the customer's due.
         final partyKey = map['partyKey'];
-        if ((map['paymentMode']?.toString() ?? '') == 'Credit / Due' &&
+        if (!wasCancelled &&
+            (map['paymentMode']?.toString() ?? '') == 'Credit / Due' &&
             partyKey != null &&
             Db.parties.containsKey(partyKey)) {
           await Db.adjustParty(partyKey, -t.amount);

@@ -196,7 +196,8 @@ class ExpenseCleanupService {
     for (final docId in duplicateDocIdsToDelete) {
       if (Db.expenses.containsKey(docId)) {
         final raw = Db.expenses.get(docId);
-        if (raw is Map) {
+        // A voided duplicate already had its money given back.
+        if (raw is Map && raw['isVoided'] != true) {
           final amt = (raw['amount'] as num?)?.toDouble() ?? 0.0;
           final mode = (raw['paymentMode'] ?? raw['mode'] ?? 'CASH').toString();
           // Restore money locally

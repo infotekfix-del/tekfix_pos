@@ -9,7 +9,6 @@ import '../firebase_options.dart';
 import '../main.dart' show Db;
 import '../utils/tek_helpers.dart';
 import '../inventory/consumables_service.dart';
-import '../sync/sync_engine.dart';
 import 'pos_models.dart';
 import '../crm/customer_crm.dart';
 import '../crm/customer_models.dart';
@@ -374,25 +373,13 @@ class PosService {
                 .doc(invoiceId);
             transaction.set(orderRef, invoice.toMap());
 
-            // 3b. Decrement live stock atomically and log stock movements
+            // 3b. Stock: the local stock change below is sent once by
+            // SyncEngine (with its timestamp, so every device gets it).
+            // Writing it here as well took the stock off twice in the cloud.
             for (final line in cartItems) {
-              if (line.item.id.startsWith('service_'))
-                continue; // Skip pure service charge
-              final itemRef = FirebaseFirestore.instance
-                  .collection('shops')
-                  .doc(shopId)
-                  .collection('items')
-                  .doc(line.item.id);
-
+              if (line.item.id.startsWith('service_')) continue;
               final snap = itemSnapshots[line.item.id];
               if (snap != null && snap.exists) {
-                final curStock = (snap.data()?['stock'] as num?)?.toInt() ?? 0;
-                final newStock = math.max(0, curStock - line.qty);
-                transaction.update(itemRef, {
-                  'stock': newStock,
-                  'updatedAt': FieldValue.serverTimestamp(),
-                });
-
                 final moveRef = FirebaseFirestore.instance
                     .collection('shops')
                     .doc(shopId)
@@ -471,9 +458,6 @@ class PosService {
             final newStock = math.max(0, curStock - line.qty);
             cur['stock'] = newStock;
             await Db.items.put(k, cur);
-            // Sync baseline so SyncEngine does not send a duplicate decrement
-            final lsKey = 'ls:items|${line.item.id}';
-            await SyncEngine.instance.setCounterBaseline(lsKey, newStock);
             await Db.stockMove(
                 k, line.item.name, -line.qty, 'POS Sale $invoiceId',
                 date: effectiveSaleDate.toIso8601String());
@@ -504,7 +488,10 @@ class PosService {
 
       final paidPaise = ((payment.cashAmount + payment.upiAmount + payment.cardAmount) * 100).round();
       final totalPaise = (total * 100).round();
-      final duePaise = math.max(0, totalPaise - paidPaise);
+      // A service job's advance was already received when the job was taken,
+      // so it is not still owed by the customer.
+      final advancePaise = (serviceAdvanceApplied * 100).round();
+      final duePaise = math.max(0, totalPaise - advancePaise - paidPaise);
       final due = duePaise / 100.0;
 
       final billData = <String, dynamic>{
@@ -515,6 +502,9 @@ class PosService {
         'customerName': invoice.customerName,
         'customerPhone': invoice.customerPhone,
         if (crmCustomer != null) ...CustomerCrm.saleFields(crmCustomer),
+        // Needed to take the due off the customer if the bill is cancelled.
+        if (crmCustomer != null) 'partyKey': crmCustomer.key,
+        if (crmCustomer != null) 'partyId': crmCustomer.id,
         '_id': CustomerCrm.newId(),
         'items': lineMaps,
         'subtotal': subtotal,
@@ -589,6 +579,10 @@ class PosService {
       }
       if (payment.upiAmount > 0) {
         await Db.moveMoney('UPI', payment.upiAmount, 'Sale $invoiceId');
+      }
+      // Card money goes to the bank (it was counted as paid but never added).
+      if (payment.cardAmount > 0) {
+        await Db.moveMoney('Card', payment.cardAmount, 'Sale $invoiceId');
       }
 
       return invoice;

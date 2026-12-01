@@ -324,6 +324,24 @@ class Db {
         });
   }
 
+  /// Moves money between Bank and Cash in Hand (bank withdrawal or deposit).
+  /// It is neither income nor expense, and the counter drawer counted in the
+  /// Daily Register does not change ('transfer' entries are not counted).
+  static Future<void> transferMoney(
+      {required bool toCash,
+      required double amount,
+      String note = '',
+      String? date}) async {
+    final a = _r2(amount);
+    if (a <= 0) throw ArgumentError('Amount must be more than zero');
+    final label = toCash ? 'Bank → Cash in Hand' : 'Cash in Hand → Bank';
+    final n = note.trim().isEmpty ? label : '$label · ${note.trim()}';
+    await moveMoney(toCash ? 'Bank' : 'Cash', -a, n,
+        date: date, category: 'transfer');
+    await moveMoney(toCash ? 'Cash' : 'Bank', a, n,
+        date: date, category: 'transfer');
+  }
+
   static Future<void> adjustParty(dynamic key, double delta) async {
     if (key == null) return;
     final raw = parties.get(key);
@@ -375,14 +393,21 @@ class Db {
     }
   }
 
+  /// The customer (party) a bill's due was added to. Phone / staff bills
+  /// saved only the CRM customerId, which is the party's uid.
+  static dynamic billPartyKey(Map<String, dynamic> s) =>
+      refKey(parties, s, 'partyKey', 'partyId') ??
+      keyByUid(parties, s['customerId']);
+
   static Future<void> _refundSale(Map<String, dynamic> s, String note) async {
     final cash = _billCash(s);
     final upi = _d(s['upi']);
+    final card = _d(s['card']);
     if (cash > 0) await moveMoney('Cash', -cash, '$note ${s['invoice']}');
     if (upi > 0) await moveMoney('UPI', -upi, '$note ${s['invoice']}');
+    if (card > 0) await moveMoney('Card', -card, '$note ${s['invoice']}');
     if (_d(s['due']) > 0) {
-      await adjustParty(
-          refKey(parties, s, 'partyKey', 'partyId'), -_d(s['due']));
+      await adjustParty(billPartyKey(s), -_d(s['due']));
     }
   }
 
@@ -2561,8 +2586,6 @@ class _SaleViewState extends State<SaleView> {
         final it = _m(Db.items.get(line['key']));
         it['stock'] = math.max(0, _i(it['stock']) - _i(line['qty']));
         await Db.items.put(line['key'], it);
-        final lsKey = 'ls:items|${line['key']}';
-        await SyncEngine.instance.setCounterBaseline(lsKey, it['stock']);
         await Db.stockMove(
             line['key'], '${it['name']}', -_i(line['qty']), 'Sale $invoice',
             date: saleDateUtc.toIso8601String());
@@ -4641,6 +4664,16 @@ class _PurchaseTab extends StatelessWidget {
 
   Future<void> _delete(
       BuildContext context, dynamic key, Map<String, dynamic> p) async {
+    // A line of a purchase bill: deleting it here undid money and stock for
+    // a bill that still exists. Delete the whole bill in Purchase Bills.
+    if ('${p['purchaseBillNumber'] ?? ''}'.isNotEmpty) {
+      toast(
+          context,
+          'ഇത് പർച്ചേസ് ബിൽ ${p['purchaseBillNumber']} ന്റെ ഭാഗമാണ്. '
+          'Purchase Bills-ൽ നിന്ന് ആ ബിൽ ഡിലീറ്റ് ചെയ്യുക.',
+          error: true);
+      return;
+    }
     if (!await guardedDelete(context,
         'ഈ പർച്ചേസ് ഡിലീറ്റ് ചെയ്താൽ സ്റ്റോക്കും പണവും തിരിച്ചാക്കും.')) {
       return;
@@ -5511,6 +5544,73 @@ class CashBankView extends StatelessWidget {
     note.dispose();
   }
 
+  /// Bank → Cash in Hand (withdrawal) or Cash in Hand → Bank (deposit).
+  Future<void> _transfer(BuildContext context) async {
+    final amount = TextEditingController();
+    final note = TextEditingController();
+    var toCash = true;
+    await formDialog(
+      context,
+      title: 'ബാങ്ക് ↔ ക്യാഷ് മാറ്റുക (Transfer)',
+      saveLabel: 'മാറ്റുക',
+      body: (set) {
+        final from = toCash ? Db.bankBalance : Db.cash;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                    value: true,
+                    icon: Icon(Icons.south_west_rounded),
+                    label: Text('ബാങ്ക് → ക്യാഷ്')),
+                ButtonSegment(
+                    value: false,
+                    icon: Icon(Icons.north_east_rounded),
+                    label: Text('ക്യാഷ് → ബാങ്ക്')),
+              ],
+              selected: {toCash},
+              onSelectionChanged: (v) => set(() => toCash = v.first),
+            ),
+            const SizedBox(height: 12),
+            Text(
+                toCash
+                    ? 'ബാങ്കിൽ ഇപ്പോൾ: ${rs(Db.bankBalance)}  •  ക്യാഷ് ഇൻ ഹാൻഡ്: ${rs(Db.cash)}'
+                    : 'ക്യാഷ് ഇൻ ഹാൻഡ്: ${rs(Db.cash)}  •  ബാങ്കിൽ ഇപ്പോൾ: ${rs(Db.bankBalance)}',
+                style: const TextStyle(fontSize: 12.5)),
+            const SizedBox(height: 10),
+            tf(amount, 'തുക ₹', number: true),
+            if (from > 0)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () =>
+                      set(() => amount.text = _r2(from).toStringAsFixed(2)),
+                  child: Text('മുഴുവനും മാറ്റുക (${rs(from)})'),
+                ),
+              ),
+            tf(note, 'കുറിപ്പ് (optional)'),
+          ],
+        );
+      },
+      onSave: () async {
+        final value = _r2(double.tryParse(amount.text.trim()) ?? 0);
+        if (value <= 0) return 'ശരിയായ തുക നൽകുക';
+        final from = toCash ? Db.bankBalance : Db.cash;
+        if (value > _r2(from)) {
+          return toCash
+              ? 'ബാങ്കിൽ ${rs(from)} മാത്രമേ ഉള്ളൂ'
+              : 'ക്യാഷ് ഇൻ ഹാൻഡിൽ ${rs(from)} മാത്രമേ ഉള്ളൂ';
+        }
+        await Db.transferMoney(
+            toCash: toCash, amount: value, note: note.text.trim());
+        return null;
+      },
+    );
+    amount.dispose();
+    note.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -5548,6 +5648,12 @@ class CashBankView extends StatelessWidget {
                         icon: const Icon(Icons.remove),
                         label: const Text('പണം ചെലവ്'))),
               ]),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => _transfer(context),
+                icon: const Icon(Icons.swap_horiz_rounded),
+                label: const Text('ബാങ്ക് ↔ ക്യാഷ് ഇൻ ഹാൻഡ് മാറ്റുക'),
+              ),
               const SectionTitle('ഇടപാടുകളുടെ ചരിത്രം (Transactions)'),
               if (log.isEmpty)
                 const AppCard(
