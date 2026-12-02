@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/auth_controller.dart';
-import '../main.dart' show boxParties, boxPurchaseBills, boxVendorPayments, toast;
+import '../main.dart'
+    show Db, boxParties, boxPurchaseBills, boxVendorPayments, toast;
+import '../spares/spare_groups.dart';
 import '../ui/dashboard/dashboard_tokens.dart';
 import 'purchase_bill_service.dart';
 import 'purchase_models.dart';
@@ -89,11 +91,17 @@ class _Data {
   final aging = [0.0, 0.0, 0.0, 0.0]; // 0-30, 31-60, 61-90, 90+
   final recent = <(VendorPaymentRecord, String)>[];
 
-  _Data() {
+  /// [group]: kItemGroupSpare for spare-parts vendors only, null for all.
+  _Data([String? group]) {
     final svc = PurchaseBillService.instance;
     final now = DateTime.now();
     for (final v in svc.getVendors()) {
       final key = v['key'];
+      if (group != null) {
+        final raw = Db.parties.get(key);
+        final spare = raw is Map && isSpareVendor(raw);
+        if (spare != (group == kItemGroupSpare)) continue;
+      }
       final name = '${v['name']}';
       final st = svc.getVendorPaymentStatement(key);
       final bal = st['balance'] as double;
@@ -148,8 +156,18 @@ class SupplierPaymentsScreen extends StatefulWidget {
   /// Inside the Purchase Bills screen (no app bar of its own).
   final bool embedded;
   final dynamic initialVendorKey;
+
+  /// kItemGroupSpare: only spare-parts vendors (Spares screen).
+  final String? vendorGroup;
+
+  /// Extra button in the supplier list header.
+  final Widget? listAction;
   const SupplierPaymentsScreen(
-      {super.key, this.embedded = false, this.initialVendorKey});
+      {super.key,
+      this.embedded = false,
+      this.initialVendorKey,
+      this.vendorGroup,
+      this.listAction});
 
   @override
   State<SupplierPaymentsScreen> createState() => _SupplierPaymentsScreenState();
@@ -158,7 +176,8 @@ class SupplierPaymentsScreen extends StatefulWidget {
 class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
   final _search = TextEditingController();
   dynamic _sel;
-  bool _dueOnly = true;
+  // Spares tab lists every spare vendor; Supplier Payments starts on "To pay".
+  late bool _dueOnly = widget.vendorGroup == null;
 
   @override
   void initState() {
@@ -192,7 +211,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
           Hive.box(boxParties).listenable(),
         ]),
         builder: (context, _) => LayoutBuilder(builder: (context, c) {
-          final d = _Data();
+          final d = _Data(widget.vendorGroup);
           final wide = c.maxWidth >= 1000;
           if (_sel != null && !wide) {
             return _Detail(
@@ -316,9 +335,18 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
           border: Border(bottom: BorderSide(color: _line))),
       child: Column(children: [
         Row(children: [
-          Text('Suppliers', style: _t(15, w: FontWeight.w700)),
+          Flexible(
+            child: Text(
+                widget.vendorGroup == kItemGroupSpare
+                    ? 'Spare vendors'
+                    : 'Suppliers',
+                overflow: TextOverflow.ellipsis,
+                style: _t(15, w: FontWeight.w700)),
+          ),
           const SizedBox(width: 8),
           Text('${d.sups.length}', style: _t(13, c: _muted, num: true)),
+          const Spacer(),
+          if (widget.listAction != null) widget.listAction!,
         ]),
         const SizedBox(height: 10),
         SizedBox(
@@ -832,6 +860,8 @@ class _DetailState extends State<_Detail> {
             const SizedBox(height: 3),
             Text(phone.isEmpty ? 'Supplier' : 'Supplier · $phone',
                 style: _t(13, c: _muted)),
+            const SizedBox(height: 4),
+            _spareToggle(),
           ],
         ),
       ),
@@ -848,6 +878,34 @@ class _DetailState extends State<_Detail> {
         statementBtn,
       ]),
     ]);
+  }
+
+  /// Marks this supplier as a spare-parts vendor (Spares screen).
+  Widget _spareToggle() {
+    final raw = Db.parties.get(widget.vendorKey);
+    final on = raw is Map && isSpareVendor(raw);
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () async {
+        await setVendorSpare(widget.vendorKey, !on);
+        if (mounted) setState(() {});
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(
+          color: on ? _amber.withValues(alpha: 0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: on ? _amber : _line),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(on ? Icons.check_rounded : Icons.add_rounded,
+              size: 14, color: on ? _amber : _muted),
+          const SizedBox(width: 4),
+          Text(on ? 'Spare vendor' : 'Mark as spare vendor',
+              style: _t(11.5, w: FontWeight.w600, c: on ? _amber : _muted)),
+        ]),
+      ),
+    );
   }
 
   Widget _balanceStrip(

@@ -1,3 +1,4 @@
+import '../../spares/spares_view.dart';
 import '../../reports/profit_loss_view.dart';
 import 'dart:io' show Platform;
 import 'package:firebase_core/firebase_core.dart';
@@ -121,6 +122,9 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
         break;
       case 'Purchase Bills':
         _navigateTo(const PurchaseBillsDashboardView(), item);
+        break;
+      case 'Spares':
+        _navigateTo(const SparesView(), item);
         break;
       case 'Expenses':
         _navigateTo(ExpenseManagementScreen(shopId: shopId), item);

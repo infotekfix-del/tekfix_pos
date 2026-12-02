@@ -85,6 +85,8 @@ import 'rent/daily_rent_history_view.dart';
 import 'owner/owner_ledger_view.dart';
 import 'barcode/barcode_print_dialog.dart';
 import 'barcode/barcode_label_service.dart';
+import 'spares/spare_groups.dart';
+import 'spares/spares_view.dart';
 import 'repairs/service_bill_dialog.dart';
 import 'migration/feature_upgrade_migration.dart';
 import 'crm/crm_app.dart';
@@ -1435,6 +1437,7 @@ List<NavCategory> getNavCategories(String shopId, {bool isOwner = false}) => [
                 QuickRechargeScreen()),
           const AppModule(
               'Items / Stock', Icons.inventory_2_rounded, ItemsView()),
+          const AppModule('Spares', Icons.build_circle_rounded, SparesView()),
           const AppModule(
               'Services / Repairs', Icons.build_circle_rounded, ServicesView()),
           const AppModule('Customer Returns', Icons.assignment_return_rounded,
@@ -3251,7 +3254,16 @@ int barcodeLabelsToPrint({
 }
 
 Future<void> showItemForm(BuildContext context,
-    [dynamic key, Map<String, dynamic>? item]) async {
+        [dynamic key, Map<String, dynamic>? item]) =>
+    _showItemForm(context, key, item, false);
+
+/// New item that is a spare part (from the Spares screen).
+Future<void> showSpareItemForm(BuildContext context) =>
+    _showItemForm(context, null, null, true);
+
+Future<void> _showItemForm(BuildContext context, dynamic key,
+    Map<String, dynamic>? item, bool defaultSpare) async {
+  var isSpare = item == null ? defaultSpare : isSpareItem(item);
   final name = TextEditingController(text: '${item?['name'] ?? ''}');
   final barcode = TextEditingController(
       text: BarcodeLabelService.itemBarcodeOf(item ?? const {}));
@@ -3297,6 +3309,15 @@ Future<void> showItemForm(BuildContext context,
         tf(name, 'ഇനത്തിന്റെ പേര് *'),
         tf(barcode, 'ബാർകോഡ് (ഒഴിച്ചിട്ടാൽ തനിയെ ഉണ്ടാക്കും)'),
         tf(category, 'വിഭാഗം (Mobile / Accessory / Spare...)'),
+        SwitchListTile(
+          key: const ValueKey('item-is-spare'),
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.build_circle_outlined),
+          title: const Text('സ്പെയർ പാർട്ട് (Spare part)'),
+          subtitle: const Text('ഓഫ് ആണെങ്കിൽ ആക്സസറി (Accessory)'),
+          value: isSpare,
+          onChanged: (v) => set(() => isSpare = v),
+        ),
         tf(imei, 'IMEI / Serial (optional)'),
         DropdownButtonFormField<String>(
           initialValue:
@@ -3426,6 +3447,7 @@ Future<void> showItemForm(BuildContext context,
         if (bc.isNotEmpty && '${oldRec?['sku'] ?? ''}'.trim().isEmpty)
           'sku': bc,
         'category': category.text.trim(),
+        'itemGroup': isSpare ? kItemGroupSpare : kItemGroupAccessory,
         'imei': im,
         'costPrice': c,
         'sellingPrice': s,
@@ -3507,7 +3529,17 @@ Future<void> showItemForm(BuildContext context,
 
 class ItemsView extends StatefulWidget {
   final bool initialLowOnly;
-  const ItemsView({super.key, this.initialLowOnly = false});
+
+  /// kItemGroupSpare / kItemGroupAccessory, or null for all items.
+  final String? initialGroup;
+
+  /// Inside another screen (Spares): no app bar of its own.
+  final bool embedded;
+  const ItemsView(
+      {super.key,
+      this.initialLowOnly = false,
+      this.initialGroup,
+      this.embedded = false});
 
   @override
   State<ItemsView> createState() => _ItemsViewState();
@@ -3516,23 +3548,45 @@ class ItemsView extends StatefulWidget {
 class _ItemsViewState extends State<ItemsView> {
   String _q = '';
   late bool _lowOnly = widget.initialLowOnly;
+  late String? _group = widget.initialGroup;
   final Set<dynamic> _selectedKeys = {};
+
+  bool _inGroup(Map it, String? g) =>
+      g == null || (g == kItemGroupSpare) == isSpareItem(it);
+
+  Widget _groupChip(String label, String? g, int n) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          label: Text('$label ($n)'),
+          selected: _group == g,
+          onSelected: (_) => setState(() {
+            _group = g;
+            _selectedKeys.clear();
+          }),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar:
-          const TekAppBar(title: Text('ഇനങ്ങൾ & സ്റ്റോക്ക് (Items & Stock)')),
+      appBar: widget.embedded
+          ? null
+          : const TekAppBar(title: Text('ഇനങ്ങൾ & സ്റ്റോക്ക് (Items & Stock)')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showItemForm(context),
+        heroTag: widget.embedded ? 'spare-item-fab' : null,
+        onPressed: () => _group == kItemGroupSpare
+            ? showSpareItemForm(context)
+            : showItemForm(context),
         icon: const Icon(Icons.add),
         label: const Text('ഇനം ചേർക്കുക'),
       ),
       body: ValueListenableBuilder(
         valueListenable: Db.items.listenable(),
         builder: (ctx, box, _) {
-          final all = entriesOf(Db.items);
+          final every = entriesOf(Db.items);
+          final spareCount = every.where((e) => isSpareItem(e.value)).length;
+          final all = every.where((e) => _inGroup(e.value, _group)).toList();
           double stockVal = 0;
           int units = 0;
           for (final e in all) {
@@ -3588,6 +3642,18 @@ class _ItemsViewState extends State<ItemsView> {
                       onSelected: (v) => setState(() => _lowOnly = v),
                     ),
                   ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    _groupChip('എല്ലാം', null, every.length),
+                    _groupChip('ആക്സസറീസ്', kItemGroupAccessory,
+                        every.length - spareCount),
+                    _groupChip('സ്പെയർ', kItemGroupSpare, spareCount),
+                  ]),
                 ),
               ),
               // Batch Actions Bar for Barcode Printing
@@ -3696,6 +3762,31 @@ class _ItemsViewState extends State<ItemsView> {
                             },
                           ),
                           const SizedBox(width: 4),
+                          PopupMenuButton<bool>(
+                            tooltip: 'സ്പെയർ / ആക്സസറി ആക്കുക',
+                            icon: const Icon(Icons.build_circle_outlined,
+                                size: 20),
+                            onSelected: (spare) async {
+                              final n = _selectedKeys.length;
+                              await setItemsSpare(_selectedKeys, spare);
+                              if (!context.mounted) return;
+                              setState(() => _selectedKeys.clear());
+                              toast(
+                                  context,
+                                  spare
+                                      ? '$n ഇനങ്ങൾ സ്പെയർ ആക്കി'
+                                      : '$n ഇനങ്ങൾ ആക്സസറി ആക്കി');
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                  value: true,
+                                  child: Text('സ്പെയർ ആക്കുക (Mark as Spare)')),
+                              PopupMenuItem(
+                                  value: false,
+                                  child: Text(
+                                      'ആക്സസറി ആക്കുക (Mark as Accessory)')),
+                            ],
+                          ),
                           IconButton(
                             icon: const Icon(Icons.clear, size: 18),
                             tooltip: 'Clear selection',
@@ -3752,9 +3843,36 @@ class _ItemsViewState extends State<ItemsView> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text('${it['name']}',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w700)),
+                                      Row(children: [
+                                        Flexible(
+                                          child: Text('${it['name']}',
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                  fontWeight:
+                                                      FontWeight.w700)),
+                                        ),
+                                        if (_group == null &&
+                                            isSpareItem(it)) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets
+                                                .symmetric(
+                                                horizontal: 6, vertical: 1),
+                                            decoration: BoxDecoration(
+                                              color: Colors.orange
+                                                  .withValues(alpha: 0.15),
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                            child: const Text('SPARE',
+                                                style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.w700,
+                                                    color: Colors.orange)),
+                                          ),
+                                        ],
+                                      ]),
                                       if ('${it['category'] ?? ''}'
                                               .isNotEmpty ||
                                           '${it['imei'] ?? ''}'.isNotEmpty)
@@ -3907,6 +4025,7 @@ void showPartyForm(BuildContext context,
           ? '${party!['customIntervalDays']}'
           : '');
   // Customer CRM fields (Phase 5): consent, opt-out, birthday
+  var spareVendor = party != null && isSpareVendor(party);
   bool waOptIn = party?['whatsappOptIn'] != false;
   bool doNotMessage = party?['doNotMessage'] == true;
   String birthday = '${party?['birthday'] ?? ''}';
@@ -3936,6 +4055,16 @@ void showPartyForm(BuildContext context,
                 ? 'ഇപ്പോഴത്തെ കൊടുക്കാനുള്ള തുക ₹'
                 : 'ഇപ്പോഴത്തെ കിട്ടാനുള്ള തുക ₹',
             number: true),
+        if (type == 'Supplier')
+          SwitchListTile(
+            key: const ValueKey('party-spare-vendor'),
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.build_circle_outlined),
+            title: const Text('സ്പെയർ ഷോപ്പ് (Spare parts vendor)'),
+            subtitle: const Text('ഇവരിൽ നിന്ന് വാങ്ങുന്ന പുതിയ ഇനങ്ങൾ സ്പെയർ ആകും'),
+            value: spareVendor,
+            onChanged: (v) => set(() => spareVendor = v),
+          ),
         if (type == 'Customer') ...[
           const Divider(),
           SwitchListTile(
@@ -4009,11 +4138,22 @@ void showPartyForm(BuildContext context,
     onSave: () async {
       if (name.text.trim().isEmpty) return 'പേര് നൽകുക';
       final amt = double.tryParse(balance.text.trim()) ?? 0.0;
+      // The form shows the balance without its sign: an unchanged amount
+      // keeps the saved balance (an advance stays an advance).
+      final oldBal = _d(party?['balance']);
+      final unchanged = party != null &&
+          '${party['type']}' == type &&
+          _r2(amt.abs()) == _r2(oldBal.abs());
       final payload = {
+        // Keep fields this form does not show (sync id, GST, address...).
+        ...?party,
         'name': name.text.trim(),
         'phone': phone.text.trim(),
         'type': type,
-        'balance': type == 'Supplier' ? -amt.abs() : amt,
+        'balance': unchanged
+            ? oldBal
+            : (type == 'Supplier' ? -amt.abs() : amt),
+        'vendorGroup': type == 'Supplier' && spareVendor ? kItemGroupSpare : null,
         'remindersDisabled': remindersDisabled,
         'promisedDate': promisedDate,
         'customIntervalDays': int.tryParse(customInterval.text.trim()),
