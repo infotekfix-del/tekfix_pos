@@ -31,6 +31,35 @@ String? cashFlowCategory(Map<dynamic, dynamic> e) {
   return null;
 }
 
+/// Cash given back from the drawer on [dateKey] (yyyy-MM-dd) for sales
+/// returns and cancelled bills, from the cash log. A bill cancelled on the
+/// day it was sold is left out: the cancelled bill is deleted, so its sale
+/// cash is not in that day's bills either.
+double cashRefundsFromLog(Iterable<dynamic> log, String dateKey) {
+  bool today(Map e) =>
+      (e['account'] ?? '').toString() == 'Cash' &&
+      (e['date'] ?? '').toString().startsWith(dateKey);
+  final soldToday = <String>{
+    for (final e in log)
+      if (e is Map && today(e) && '${e['note'] ?? ''}'.startsWith('Sale '))
+        '${e['note']}'.substring(5).trim(),
+  };
+  var paise = 0;
+  for (final e in log) {
+    if (e is! Map || !today(e)) continue;
+    final amt = (((e['amount'] as num?) ?? 0) * 100).round();
+    if (amt >= 0) continue;
+    final note = '${e['note'] ?? ''}';
+    if (note.startsWith('Sales return ')) {
+      paise += -amt;
+    } else if (note.startsWith('Cancelled ') &&
+        !soldToday.contains(note.substring(10).trim())) {
+      paise += -amt;
+    }
+  }
+  return paise / 100.0;
+}
+
 /// One day's drawer cash from the categories above (rupees, paise-exact).
 class OtherCashFlows {
   /// Not counted (owner rule 2026-11-23): vendors are paid from Cash in Hand,
