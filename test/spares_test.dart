@@ -138,4 +138,59 @@ void main() {
     expect(t.takeException(), isNull);
     t.view.resetPhysicalSize();
   });
+
+  testWidgets('spare parts added as normal items can be moved to Spares',
+      (t) async {
+    late dynamic glass, cover;
+    await t.runAsync(() async {
+      await Db.items.clear();
+      glass = await Db.items
+          .add({'name': 'Vivo Y20 Touch Glass', 'category': 'Mobile', 'stock': 4});
+      cover = await Db.items
+          .add({'name': 'Silicon Cover', 'category': 'Accessory', 'stock': 9});
+    });
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    await t.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthController>.value(
+            value: AuthController.instance),
+        ChangeNotifierProvider<SyncEngine>.value(value: SyncEngine.instance),
+      ],
+      child: const MaterialApp(home: SparesView()),
+    ));
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('move-items-to-spares')));
+    await t.pumpAndSettle();
+    await t.enterText(
+        find.byKey(const ValueKey('move-spares-search')), 'touch');
+    await t.pump();
+    expect(find.text('Silicon Cover'), findsNothing);
+    await t.tap(find.text('Vivo Y20 Touch Glass'));
+    await t.pump();
+    await t.runAsync(() async {
+      await t.tap(find.text('1 എണ്ണം മാറ്റുക'));
+      await Future.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pumpAndSettle();
+    expect(isSpareItem(Db.items.get(glass) as Map), isTrue);
+    expect((Db.items.get(glass) as Map)['stock'], 4); // stock moves with it
+    expect(isSpareItem(Db.items.get(cover) as Map), isFalse);
+
+    // Items / Stock on a phone: the selection bar with the move button fits.
+    await t.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthController>.value(
+            value: AuthController.instance),
+        ChangeNotifierProvider<SyncEngine>.value(value: SyncEngine.instance),
+      ],
+      child: const MaterialApp(home: ItemsView()),
+    ));
+    await t.pump();
+    await t.tap(find.byType(Checkbox).first); // select all
+    await t.pump();
+    expect(find.byKey(const ValueKey('items-move-group')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    t.view.resetPhysicalSize();
+  });
 }
