@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -37,47 +35,14 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
   final _dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
   final _shortDateFormat = DateFormat('dd MMM yyyy');
   PurchaseBill? _currentBill;
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _billSub;
-
+  // The bill comes from Hive (kept current by SyncEngine). It used to
+  // follow the cloud doc purchase_bills/<billNumber>, a copy written
+  // without its items, so the screen showed "Purchased Items (0)" and had
+  // nothing to print barcodes for.
   @override
   void initState() {
     super.initState();
     _currentBill = widget.bill;
-    _subscribeToLiveFirestore();
-  }
-
-  void _subscribeToLiveFirestore() {
-    if (Firebase.apps.isEmpty) return;
-    final bNum = widget.bill?.billNumber ?? widget.billKey?.toString();
-    if (bNum == null || bNum.isEmpty) return;
-    final billId = widget.billKey?.toString() ?? bNum.replaceAll('/', '_');
-    final sId = Db.setting('shop_id', 'tekfix');
-
-    try {
-      _billSub = FirebaseFirestore.instance
-          .collection('shops')
-          .doc(sId)
-          .collection('purchase_bills')
-          .doc(billId)
-          .snapshots()
-          .listen((snap) {
-        if (snap.exists && snap.data() != null && mounted) {
-          setState(() {
-            _currentBill = PurchaseBill.fromMap(snap.data()!, snap.id);
-          });
-        }
-      }, onError: (e) {
-        debugPrint('[PurchaseBillDetailsScreen] Live stream notice: $e');
-      });
-    } catch (e) {
-      debugPrint('[PurchaseBillDetailsScreen] Live stream init notice: $e');
-    }
-  }
-
-  @override
-  void dispose() {
-    _billSub?.cancel();
-    super.dispose();
   }
 
   Future<void> _editBill(PurchaseBill bill) async {
