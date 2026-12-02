@@ -56,6 +56,8 @@ class DailyRegisterService {
         }
       }
       if (dt == null) return false;
+      // Bills are saved in UTC: after-midnight bills belong to the local day.
+      dt = dt.toLocal();
       return dt.year == targetDate.year &&
           dt.month == targetDate.month &&
           dt.day == targetDate.day;

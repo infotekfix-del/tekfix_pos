@@ -295,7 +295,7 @@ class ReturnService {
       final customerName = sale['customerName']?.toString() ?? 'Customer';
       final customerKey = sale['partyKey'];
       final createdAt =
-          DateTime.tryParse(sale['createdAt']?.toString() ?? '') ??
+          DateTime.tryParse(sale['createdAt']?.toString() ?? '')?.toLocal() ??
               DateTime.now();
       final items = sale['items'];
 

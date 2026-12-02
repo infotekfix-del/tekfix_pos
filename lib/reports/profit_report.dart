@@ -24,7 +24,8 @@ DateTime? _date(dynamic v) {
     final d = (v as dynamic).toDate();
     if (d is DateTime) return d;
   } catch (_) {}
-  return DateTime.tryParse('$v');
+  // Local time, so the daily figures follow the shop's day (bills are UTC).
+  return DateTime.tryParse('$v')?.toLocal();
 }
 
 String _dayKey(DateTime d) =>

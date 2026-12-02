@@ -348,7 +348,7 @@ class _CampaignsTabState extends State<_CampaignsTab> {
         itemBuilder: (_, i) {
           final c = list[i];
           final r = widget.m.report('${c['_id']}');
-          final at = DateTime.tryParse('${c['createdAt']}');
+          final at = DateTime.tryParse('${c['createdAt']}')?.toLocal();
           return AppCard(
             margin: const EdgeInsets.only(bottom: 10),
             onTap: () async {

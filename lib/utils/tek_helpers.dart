@@ -7,7 +7,10 @@ double tekD(dynamic v) {
 
 int tekI(dynamic v) => v is num ? v.toInt() : (int.tryParse('${v ?? ''}') ?? 0);
 double tekR2(double v) => (v * 100).round() / 100;
-DateTime tekDt(dynamic v) => DateTime.tryParse('${v ?? ''}') ?? DateTime.now();
+/// Saved dates are often UTC ('...Z'); days and times are shown and
+/// grouped in the shop's local time.
+DateTime tekDt(dynamic v) =>
+    (DateTime.tryParse('${v ?? ''}') ?? DateTime.now()).toLocal();
 
 Map<String, dynamic> tekM(dynamic v) {
   if (v is Map) {

@@ -88,7 +88,7 @@ class _StaffTrackingViewState extends State<StaffTrackingView> {
             a.sales += _n(s['total']);
             a.cash += c;
             a.upi += u;
-            final t = DateTime.tryParse('${s['createdAt']}');
+            final t = DateTime.tryParse('${s['createdAt']}')?.toLocal();
             if (t != null && (a.last == null || t.isAfter(a.last!))) {
               a.last = t;
             }

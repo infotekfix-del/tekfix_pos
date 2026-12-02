@@ -139,7 +139,7 @@ String _lineRef(Map line) {
 
 DateTime? _saleDate(Map s) {
   for (final f in const ['saleDate', 'createdAt', 'date']) {
-    final d = DateTime.tryParse('${s[f] ?? ''}');
+    final d = DateTime.tryParse('${s[f] ?? ''}')?.toLocal();
     if (d != null) return d;
   }
   return null;
