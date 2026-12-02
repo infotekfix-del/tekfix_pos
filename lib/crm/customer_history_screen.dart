@@ -574,7 +574,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: muted)),
               Text(
-                  '${_fmtDay(DateTime.tryParse('${e.value['createdAt'] ?? ''}'))}'
+                  '${_fmtDay(DateTime.tryParse('${e.value['createdAt'] ?? ''}')?.toLocal())}'
                   '${e.value['warrantyEnd'] != null ? ' • Warranty till ${_fmtDay(DateTime.tryParse('${e.value['warrantyEnd']}'))}' : ''}',
                   style: TextStyle(fontSize: 12, color: muted)),
             ],

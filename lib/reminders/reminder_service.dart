@@ -431,7 +431,8 @@ class ReminderService {
       final s = saleEntry.value;
       if (_isReturned(s)) continue;
 
-      final saleDate = DateTime.tryParse('${s['createdAt']}') ?? now;
+      final saleDate =
+          DateTime.tryParse('${s['createdAt']}')?.toLocal() ?? now;
       final customerName = '${s['customerName'] ?? 'Customer'}';
       final customerPhone = '${s['customerPhone'] ?? ''}'.trim();
       final items = (s['items'] as List?) ?? [];

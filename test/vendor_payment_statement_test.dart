@@ -45,7 +45,7 @@ void main() {
             {bool adv = false, bool ret = false, String? notes}) =>
         {
           'paymentId': id, 'billNumber': bill, 'vendorKey': v,
-          'amount': amt, 'paymentDate': day, 'paymentMethod': 'Cash',
+          'amount': amt, 'paymentDate': day, 'paymentMethod': ret ? 'Credit Note' : 'Cash',
           'isAdvance': adv, 'isReturn': ret, 'notes': notes,
         };
     await pays.add(pay('P1', 'PB-1', 300, '2026-11-01',

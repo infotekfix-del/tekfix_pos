@@ -3062,6 +3062,21 @@ class PurchaseBillService {
             runningBalance: 0.0,
             notes: notes,
           ));
+          // Returned goods paid back in cash / bank: the money we got back
+          // undoes that credit (the vendor balance does not change).
+          if (isCashBackReturn(pay)) {
+            entries.add(VendorLedgerEntry(
+              id: 'REFUND_${pay.paymentId}',
+              date: pay.paymentDate,
+              type: 'Refund Received',
+              reference: pay.paymentId,
+              vendorInvoiceNumber: null,
+              debit: pay.amount,
+              credit: 0.0,
+              runningBalance: 0.0,
+              notes: 'Refund received (${pay.paymentMethod})',
+            ));
+          }
         }
       }
     }
@@ -3170,6 +3185,12 @@ class PurchaseBillService {
     return list;
   }
 
+  /// A purchase return the vendor settled by paying cash / bank back (not a
+  /// credit note), so it does not change what we owe.
+  static bool isCashBackReturn(VendorPaymentRecord p) =>
+      p.isReturn &&
+      const {'Cash', 'Bank Transfer', 'UPI'}.contains(p.paymentMethod);
+
   /// What kind of money movement a payment record is, for the payment list.
   static String paymentKind(VendorPaymentRecord p) {
     if (p.isReturn) return 'റിട്ടേൺ (Return)';
@@ -3220,6 +3241,8 @@ class PurchaseBillService {
     for (final p in payments) {
       if (p.isReturn) {
         returnsPaise += p.amountPaise;
+        // Money the vendor paid back for returned goods counts against paid.
+        if (isCashBackReturn(p)) paidPaise -= p.amountPaise;
       } else {
         paidPaise += p.amountPaise;
       }
