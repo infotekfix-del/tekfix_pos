@@ -239,6 +239,7 @@ class DailyRegisterService {
     OtherCashFlows otherCash = OtherCashFlows.zero,
     CashDenominations denominations = const CashDenominations(),
     CashHandoverSplit handoverSplit = const CashHandoverSplit(),
+    Iterable<dynamic>? cashLog,
     bool isBackdated = false,
     String closingStatus = '',
     String closedByStaffId = '',
@@ -260,14 +261,24 @@ class DailyRegisterService {
     final Map<String, _CatAccumulator> categoryMap = {};
     final Map<String, _ItemAccumulator> productMap = {};
 
+    // Drawer refunds = cash actually given back that day (cash log). The old
+    // way took a returned bill's full total off the drawer although its sale
+    // cash was not counted (and even when it was paid by UPI), and missed
+    // refunds of bills sold on earlier days.
+    try {
+      final log = cashLog ?? (Db.bank.get('txn_log') as List?) ?? const [];
+      calculatedRefunds +=
+          cashRefundsFromLog(log, DateFormat('yyyy-MM-dd').format(date));
+    } catch (_) {}
+
     for (final s in sales) {
-      final isRet = s['status'] == 'RETURNED';
+      final isRet = s['status'] == 'RETURNED' || s['returned'] == true;
       if (isRet) {
-        calculatedRefunds += (s['total'] as num?)?.toDouble() ?? 0.0;
+        // Its money still came in when it was sold; the refund is above.
+        totalCash += (s['cash'] as num?)?.toDouble() ?? 0.0;
+        totalUpi += (s['upi'] as num?)?.toDouble() ?? 0.0;
+        totalCard += (s['card'] as num?)?.toDouble() ?? 0.0;
         continue;
-      }
-      if (s['refundAmount'] != null) {
-        calculatedRefunds += (s['refundAmount'] as num?)?.toDouble() ?? 0.0;
       }
 
       totalOrdersCount++;
