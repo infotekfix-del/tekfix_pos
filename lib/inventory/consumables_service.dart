@@ -1,7 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
-import '../firebase_options.dart';
 import '../main.dart' show Db;
 
 /// Represents the unit conversion and costing metadata for a consumable item.
@@ -247,28 +243,8 @@ class ConsumablesService {
       );
     }
 
-    // Sync to Firestore if shopId is provided
-    if (shopId != null && shopId.isNotEmpty && Firebase.apps.isNotEmpty && !DefaultFirebaseOptions.isUatMode) {
-      try {
-        final query = await FirebaseFirestore.instance
-            .collection('shops')
-            .doc(shopId)
-            .collection('items')
-            .where('isMultiUnit', isEqualTo: true)
-            .limit(1)
-            .get();
-
-        if (query.docs.isNotEmpty) {
-          final doc = query.docs.first;
-          await doc.reference.update({
-            'stock': FieldValue.increment(-sheetsToDeduct),
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-        }
-      } catch (e) {
-        debugPrint('Consumable Firestore sync notice: $e');
-      }
-    }
+    // The cloud gets this change from SyncEngine (local stock above);
+    // a direct increment here took the sheets off twice.
 
     return newStock;
   }

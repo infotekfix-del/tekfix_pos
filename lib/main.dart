@@ -87,6 +87,7 @@ import 'barcode/barcode_print_dialog.dart';
 import 'barcode/barcode_label_service.dart';
 import 'spares/spare_groups.dart';
 import 'spares/spares_view.dart';
+import 'inventory/stock_check.dart';
 import 'repairs/service_bill_dialog.dart';
 import 'migration/feature_upgrade_migration.dart';
 import 'crm/crm_app.dart';
@@ -3572,7 +3573,21 @@ class _ItemsViewState extends State<ItemsView> {
     return Scaffold(
       appBar: widget.embedded
           ? null
-          : const TekAppBar(title: Text('ഇനങ്ങൾ & സ്റ്റോക്ക് (Items & Stock)')),
+          : TekAppBar(
+              title: const Text('ഇനങ്ങൾ & സ്റ്റോക്ക് (Items & Stock)'),
+              actions: [
+                if (AuthController.instance.isOwner)
+                  TextButton.icon(
+                    key: const ValueKey('open-stock-check'),
+                    onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const StockCheckView())),
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: const Text('സ്റ്റോക്ക് പരിശോധന'),
+                  ),
+              ],
+            ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: widget.embedded ? 'spare-item-fab' : null,
         onPressed: () => _group == kItemGroupSpare
