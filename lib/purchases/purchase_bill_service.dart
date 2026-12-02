@@ -9,6 +9,7 @@ import '../inventory/consumables_service.dart';
 import '../storage/storage_bridge.dart';
 import '../storage/supabase_storage_bridge_client.dart';
 import 'purchase_models.dart';
+import '../spares/spare_groups.dart';
 import '../auth/auth_controller.dart';
 
 class PurchaseBillService {
@@ -911,6 +912,7 @@ class PurchaseBillService {
               ? line.sku
               : 'TKF${DateTime.now().millisecondsSinceEpoch}${items.indexOf(line)}';
           final newItem = <String, dynamic>{
+            ...spareGroupFor(vendorKey),
             'name': line.name,
             'category': line.category.isNotEmpty ? line.category : 'General',
             'brand': line.brand,
@@ -1616,6 +1618,7 @@ class PurchaseBillService {
           // Brand new item added during bill edit
           final fresh = newItemMap[k]!;
           final newItem = <String, dynamic>{
+            ...spareGroupFor(vendorKey),
             'name': fresh.name,
             'category': fresh.category.isNotEmpty ? fresh.category : 'General',
             'brand': fresh.brand,
@@ -2104,6 +2107,7 @@ class PurchaseBillService {
             final effCost = line.purchaseRate / factor;
 
             final newItem = <String, dynamic>{
+            ...spareGroupFor(vendorKey),
               'name': line.name,
               'category': line.category.isNotEmpty
                   ? line.category
@@ -2132,6 +2136,7 @@ class PurchaseBillService {
                 ? line.sku
                 : 'TKF${DateTime.now().millisecondsSinceEpoch}';
             final newItem = <String, dynamic>{
+            ...spareGroupFor(vendorKey),
               'name': line.name,
               'category': line.category.isNotEmpty ? line.category : 'General',
               'brand': line.brand,
