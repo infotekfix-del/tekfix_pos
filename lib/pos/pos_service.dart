@@ -128,65 +128,16 @@ class PosService {
 
   final Set<String> _inFlightInvoices = {};
 
-  /// Real-time stream of catalog products with live stock tracking from Firestore
-  Stream<List<PosItem>> streamCatalogItems(String shopId) {
-    if (shopId.isEmpty || DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) {
-      return Stream.value(getCatalogItems());
+  /// Catalog with live stock, from the items SyncEngine keeps up to date.
+  /// It used to read the cloud collection directly and write every cloud
+  /// doc back into Db.items: cloud-only copies (old purchase-bill docs,
+  /// deleted items) came back as extra items, and each write looked like a
+  /// local stock change that SyncEngine pushed again, so stock drifted.
+  Stream<List<PosItem>> streamCatalogItems(String shopId) async* {
+    yield getCatalogItems();
+    await for (final _ in Db.items.watch()) {
+      yield getCatalogItems();
     }
-
-    return FirebaseFirestore.instance
-        .collection('shops')
-        .doc(shopId)
-        .collection('items')
-        .snapshots()
-        .map((snapshot) {
-      if (snapshot.docs.isEmpty) {
-        return getCatalogItems();
-      }
-
-      final list = <PosItem>[];
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final item = PosItem.fromMap(doc.id, data);
-        list.add(item);
-      }
-      _cacheAllLocalItems(list);
-      return list;
-    }).handleError((e) {
-      debugPrint(
-          'Error streaming catalog items: $e. Falling back to local cache.');
-      return getCatalogItems();
-    });
-  }
-
-  void _cacheAllLocalItems(List<PosItem> items) {
-    try {
-      final keyMap = <String, dynamic>{};
-      for (final k in Db.items.keys) {
-        final cur = tekM(Db.items.get(k));
-        final id = cur['_id']?.toString() ?? '$k';
-        if (id.isNotEmpty) keyMap[id] = k;
-      }
-      for (final it in items) {
-        final matchKey = keyMap[it.id];
-        final payload = {
-          '_id': it.id,
-          'name': it.name,
-          'sku': it.sku,
-          'barcode': it.barcode,
-          'category': it.category,
-          'sellingPrice': it.sellingPrice,
-          'minPrice': it.minPrice,
-          'stock': it.stock,
-          'lowStockLevel': it.lowStockLevel,
-        };
-        if (matchKey != null) {
-          Db.items.put(matchKey, payload);
-        } else {
-          Db.items.add(payload);
-        }
-      }
-    } catch (_) {}
   }
 
   /// Loads products from Hive / Firestore (Cost price is NEVER exposed).

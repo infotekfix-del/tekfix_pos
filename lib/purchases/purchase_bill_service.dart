@@ -1096,75 +1096,18 @@ class PurchaseBillService {
           }
 
           // WRITE PHASE
-          final resolvedItemMap = <PurchaseBillItem, String>{};
-
-          for (final it in items) {
-            if (it.isNewProduct ||
-                it.matchedProductId == null ||
-                it.matchedProductId!.isEmpty) {
-              final newProdRef = firestore
-                  .collection('shops')
-                  .doc(sId)
-                  .collection('items')
-                  .doc();
-              final newProdId = newProdRef.id;
-              resolvedItemMap[it] = newProdId;
-
-              final autoBarcode = it.sku.isNotEmpty
-                  ? it.sku
-                  : 'TKF${DateTime.now().millisecondsSinceEpoch}${items.indexOf(it)}';
-
-              final prodPayload = <String, dynamic>{
-                'id': newProdId,
-                'name': it.name,
-                'normalizedName': normalizeProductName(it.name),
-                'brand': it.brand,
-                'model': it.model,
-                'category': it.category.isNotEmpty ? it.category : 'General',
-                'sku': autoBarcode,
-                'barcode': autoBarcode,
-                'stock': it.quantity,
-                'currentStock': it.quantity,
-                'lastPurchaseRatePaise': it.purchaseRatePaise,
-                'sellingPricePaise': it.sellingPricePaise,
-                'costPrice': it.purchaseRate,
-                'sellingPrice': it.sellingPrice,
-                'warrantyDuration': it.warrantyDuration,
-                'hasWarranty': it.hasWarranty,
-                'imeiRequired': it.imeiRequired,
-                'isMultiUnit': it.isMultiUnit,
-                'purchaseUnit': it.purchaseUnit,
-                'baseUnit': it.baseUnit,
-                'conversionFactor': it.conversionFactor,
-                'createdAt': FieldValue.serverTimestamp(),
-                'updatedAt': FieldValue.serverTimestamp(),
-              };
-
-              transaction.set(newProdRef, prodPayload);
-            } else {
-              final pId = it.matchedProductId!;
-              resolvedItemMap[it] = pId;
-              final pRef = existingProductRefs[pId]!;
-              final snap = productSnapshots[pId];
-
-              final int oldStock =
-                  (snap?.data()?['currentStock'] as num?)?.toInt() ??
-                      ((snap?.data()?['stock'] as num?)?.toInt() ?? 0);
-
-              final updateMap = <String, dynamic>{
-                'currentStock': oldStock + it.quantity,
-                'stock': oldStock + it.quantity,
-                'lastPurchaseRatePaise': it.purchaseRatePaise,
-                'costPrice': it.purchaseRate,
-                if (it.sellingPrice > 0)
-                  'sellingPricePaise': it.sellingPricePaise,
-                if (it.sellingPrice > 0) 'sellingPrice': it.sellingPrice,
-                'updatedAt': FieldValue.serverTimestamp(),
-              };
-
-              transaction.set(pRef, updateMap, SetOptions(merge: true));
-            }
-          }
+          // Items and their stock are NOT written here: they are saved
+          // locally and SyncEngine uploads them once. Writing them here as
+          // well added every purchase to the cloud stock twice, and new
+          // products got a second cloud copy that phones showed as an extra
+          // item with stock.
+          final resolvedItemMap = <PurchaseBillItem, String>{
+            for (final it in items)
+              if (!it.isNewProduct &&
+                  it.matchedProductId != null &&
+                  it.matchedProductId!.isNotEmpty)
+                it: it.matchedProductId!,
+          };
 
           // Stock Units
           for (final entry in allImeis.entries) {
