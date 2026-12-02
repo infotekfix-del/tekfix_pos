@@ -2,7 +2,7 @@
 // accessories (owner request 2026-12-02).
 import 'package:flutter/material.dart';
 
-import '../main.dart' show Db, ItemsView, toast;
+import '../main.dart' show Db, ItemsView, tekM, toast;
 import '../purchases/purchase_bill_service.dart';
 import '../purchases/supplier_payments_screen.dart';
 import '../ui/sync_status_icon.dart' show TekAppBar;
@@ -16,9 +16,26 @@ class SparesView extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: const TekAppBar(
-          title: Text('സ്പെയർ പാർട്ട്സ് (Spares)'),
-          bottom: TabBar(tabs: [
+        appBar: TekAppBar(
+          title: const Text('സ്പെയർ പാർട്ട്സ് (Spares)'),
+          actions: [
+            Builder(
+              builder: (c) => MediaQuery.sizeOf(c).width < 600
+                  ? IconButton(
+                      key: const ValueKey('move-items-to-spares'),
+                      tooltip: 'ഐറ്റങ്ങളിൽ നിന്ന് സ്പെയറിലേക്ക് മാറ്റുക',
+                      onPressed: () => pickItemsToSpares(c),
+                      icon: const Icon(Icons.move_down_rounded),
+                    )
+                  : TextButton.icon(
+                      key: const ValueKey('move-items-to-spares'),
+                      onPressed: () => pickItemsToSpares(c),
+                      icon: const Icon(Icons.move_down_rounded, size: 18),
+                      label: const Text('ഐറ്റങ്ങളിൽ നിന്ന് മാറ്റുക'),
+                    ),
+            ),
+          ],
+          bottom: const TabBar(tabs: [
             Tab(
                 icon: Icon(Icons.build_circle_outlined),
                 text: 'സ്പെയർ ഐറ്റംസ്'),
@@ -49,6 +66,103 @@ class SparesView extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Spare parts that were added as normal items: tick them to move them to
+/// the spare stock (their stock count stays the same).
+Future<void> pickItemsToSpares(BuildContext context) async {
+  final items = [
+    for (final k in Db.items.keys)
+      if (Db.items.get(k) case final Map m when !isSpareItem(m))
+        (k, tekM(m)),
+  ]..sort((a, b) => '${a.$2['name']}'
+      .toLowerCase()
+      .compareTo('${b.$2['name']}'.toLowerCase()));
+  final picked = <dynamic>{};
+  var q = '';
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) {
+        final shown = items
+            .where((e) =>
+                '${e.$2['name']} ${e.$2['category'] ?? ''} ${e.$2['model'] ?? ''}'
+                    .toLowerCase()
+                    .contains(q))
+            .toList();
+        final allShown =
+            shown.isNotEmpty && shown.every((e) => picked.contains(e.$1));
+        return AlertDialog(
+          title: const Text('സ്പെയറിലേക്ക് മാറ്റുക (Move to Spares)'),
+          content: SizedBox(
+            width: 480,
+            height: 520,
+            child: Column(children: [
+              const Text(
+                  'നോർമൽ ഐറ്റങ്ങളിൽ ചേർത്ത സ്പെയർ പാർട്ടുകൾ തിരഞ്ഞെടുക്കുക. സ്റ്റോക്ക് അതുപോലെ തന്നെ സ്പെയറിലേക്ക് മാറും.',
+                  style: TextStyle(fontSize: 12.5)),
+              const SizedBox(height: 8),
+              TextField(
+                key: const ValueKey('move-spares-search'),
+                autofocus: true,
+                decoration: const InputDecoration(
+                    hintText: 'പേര് / മോഡൽ / വിഭാഗം തിരയുക',
+                    prefixIcon: Icon(Icons.search)),
+                onChanged: (v) => set(() => q = v.trim().toLowerCase()),
+              ),
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: allShown,
+                title: Text('കാണുന്നവ എല്ലാം (${shown.length})'),
+                onChanged: (on) => set(() => on == true
+                    ? picked.addAll(shown.map((e) => e.$1))
+                    : picked.removeAll(shown.map((e) => e.$1))),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: shown.isEmpty
+                    ? const Center(child: Text('ഐറ്റങ്ങൾ ഇല്ല'))
+                    : ListView(children: [
+                        for (final (k, m) in shown)
+                          CheckboxListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: picked.contains(k),
+                            title: Text('${m['name']}',
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text([
+                              if ('${m['category'] ?? ''}'.isNotEmpty)
+                                '${m['category']}',
+                              'Stock ${m['stock'] ?? 0}',
+                            ].join(' • ')),
+                            onChanged: (on) => set(() =>
+                                on == true ? picked.add(k) : picked.remove(k)),
+                          ),
+                      ]),
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('റദ്ദാക്കുക')),
+            FilledButton(
+                onPressed:
+                    picked.isEmpty ? null : () => Navigator.pop(ctx, true),
+                child: Text('${picked.length} എണ്ണം മാറ്റുക')),
+          ],
+        );
+      },
+    ),
+  );
+  if (ok != true || picked.isEmpty) return;
+  await setItemsSpare(picked, true);
+  if (context.mounted) {
+    toast(context, '${picked.length} ഐറ്റങ്ങൾ സ്പെയറിലേക്ക് മാറ്റി');
   }
 }
 

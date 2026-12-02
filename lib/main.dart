@@ -3689,7 +3689,8 @@ class _ItemsViewState extends State<ItemsView> {
                             : DashboardColors.glassBorder,
                       ),
                     ),
-                    child: Row(
+                    child: Column(children: [
+                     Row(
                       children: [
                         Checkbox(
                           value: _selectedKeys.isEmpty
@@ -3714,7 +3715,8 @@ class _ItemsViewState extends State<ItemsView> {
                           },
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        Expanded(
+                          child: Text(
                           _selectedKeys.isEmpty
                               ? 'Select All (${list.length})'
                               : '${_selectedKeys.length} / ${list.length} selected',
@@ -3727,9 +3729,24 @@ class _ItemsViewState extends State<ItemsView> {
                                 : FontWeight.normal,
                             fontSize: 13,
                           ),
-                        ),
-                        const Spacer(),
-                        if (_selectedKeys.isNotEmpty) ...[
+                        )),
+                        if (_selectedKeys.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            tooltip: 'Clear selection',
+                            onPressed: () =>
+                                setState(() => _selectedKeys.clear()),
+                          ),
+                      ],
+                     ),
+                     if (_selectedKeys.isNotEmpty)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: DashboardColors.neonGreen,
@@ -3776,11 +3793,21 @@ class _ItemsViewState extends State<ItemsView> {
                               );
                             },
                           ),
-                          const SizedBox(width: 4),
                           PopupMenuButton<bool>(
+                            key: const ValueKey('items-move-group'),
                             tooltip: 'സ്പെയർ / ആക്സസറി ആക്കുക',
-                            icon: const Icon(Icons.build_circle_outlined,
-                                size: 20),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 6),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.move_down_rounded, size: 18),
+                                SizedBox(width: 4),
+                                Text('സ്പെയറിലേക്ക് മാറ്റുക',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600)),
+                              ]),
+                            ),
                             onSelected: (spare) async {
                               final n = _selectedKeys.length;
                               await setItemsSpare(_selectedKeys, spare);
@@ -3802,15 +3829,10 @@ class _ItemsViewState extends State<ItemsView> {
                                       'ആക്സസറി ആക്കുക (Mark as Accessory)')),
                             ],
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            tooltip: 'Clear selection',
-                            onPressed: () =>
-                                setState(() => _selectedKeys.clear()),
-                          ),
-                        ],
-                      ],
-                    ),
+                          ],
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
               Expanded(
