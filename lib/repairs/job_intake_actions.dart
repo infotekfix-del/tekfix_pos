@@ -7,12 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../barcode/barcode_label_service.dart';
 import '../crm/phone_utils.dart';
 import '../main.dart' show Db, toast;
-import '../pos/whatsapp_invoice_message.dart';
 import '../reminders/reminder_service.dart';
 import 'job_intake.dart';
 
@@ -112,8 +110,8 @@ Future<String?> printJobLabel(Map job, {int copies = 1}) async {
 
 Future<bool> _whatsApp(String phone, String msg) async {
   try {
-    return await launchUrl(whatsAppInvoiceUri(phone, msg),
-        mode: LaunchMode.externalApplication);
+    // WhatsApp Business on Android, the WhatsApp app on PC.
+    return await ReminderService.instance.sendWhatsApp(phone, msg);
   } catch (_) {
     return false;
   }

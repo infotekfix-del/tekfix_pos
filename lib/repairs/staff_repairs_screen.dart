@@ -11,6 +11,8 @@ import 'repair_service.dart';
 import '../main.dart' show Db, toast;
 import '../scan/camera_scanner.dart';
 import 'job_items.dart';
+import 'job_intake.dart' show jobReadyMessage, jobReceivedMessage;
+import '../reminders/reminder_service.dart';
 import 'job_items_sheet.dart';
 import 'service_bill_dialog.dart';
 import 'staff_job_sheet_screen.dart';
@@ -254,17 +256,14 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
   }
 
   Future<void> _sendWhatsAppMessage(RepairJob job) async {
-    final clean = job.phone.replaceAll(RegExp(r'[^0-9]'), '');
-    if (clean.isEmpty) return;
-    final phone = clean.startsWith('91') ? clean : '91$clean';
-    final text = 'നമസ്കാരം ${job.customerName},\n'
-        'TEKFIX-ൽ നൽകിയ നിങ്ങളുടെ ${job.brandModel} (Job ID: ${job.id}) സർവീസ് സ്റ്റാറ്റസ്: *${job.status}*.\n'
-        'ബാക്കി തുക: ₹${job.balance.toStringAsFixed(0)}.\n'
-        'കൂടുതൽ വിവരങ്ങൾക്ക് വിളിക്കുക.';
-    final uri =
-        Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    // Same branded messages as the PC (received / ready).
+    final m = job.toMap();
+    final text =
+        job.status == 'Ready' ? jobReadyMessage(m) : jobReceivedMessage(m);
+    if (!await ReminderService.instance.sendWhatsApp(job.phone, text) &&
+        mounted) {
+      toast(context, 'ശരിയായ ഫോൺ നമ്പർ അല്ല / WhatsApp തുറക്കാൻ പറ്റിയില്ല',
+          error: true);
     }
   }
 
@@ -1259,17 +1258,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
             style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xFF22C55E))),
             onPressed: () {
-              final text = 'നമസ്കാരം ${job.customerName},\n'
-                  'TEKFIX സർവീസ് ഇൻവോയ്സ് (#${invoice.invoiceId}):\n'
-                  'ഡിവൈസ്: ${job.brandModel}\n'
-                  'ആകെ തുക: ₹${invoice.total.toStringAsFixed(2)}\n'
-                  'നന്ദി!';
-              final clean = job.phone.replaceAll(RegExp(r'[^0-9]'), '');
-              final phone = clean.startsWith('91') ? clean : '91$clean';
-              launchUrl(
-                  Uri.parse(
-                      'https://wa.me/$phone?text=${Uri.encodeComponent(text)}'),
-                  mode: LaunchMode.externalApplication);
+              final text = 'പ്രിയ ${job.customerName},\n\n'
+                  'TEKFIX DIGITAL-ൽ നിന്നുള്ള നിങ്ങളുടെ സർവീസ് ഇൻവോയ്സ് (#${invoice.invoiceId}).\n'
+                  'ഉപകരണം: ${job.brandModel}\n'
+                  'ആകെ തുക: ₹${invoice.total.toStringAsFixed(2)}\n\n'
+                  'ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!\nTEKFIX DIGITAL';
+              ReminderService.instance.sendWhatsApp(job.phone, text);
             },
             icon: const Icon(Icons.chat_bubble_rounded,
                 size: 16, color: Color(0xFF22C55E)),
@@ -1475,19 +1469,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () {
-                        final text = 'നമസ്കാരം ${job.customerName},\n'
-                            'TEKFIX സർവീസ് ഇൻവോയ്സ് (#$invId):\n'
-                            'ഡിവൈസ്: ${job.brandModel}\n'
-                            'ആകെ തുക: ₹${total.toStringAsFixed(2)} (PAID)\n'
-                            'നന്ദി!';
-                        final clean =
-                            job.phone.replaceAll(RegExp(r'[^0-9]'), '');
-                        final phone =
-                            clean.startsWith('91') ? clean : '91$clean';
-                        launchUrl(
-                            Uri.parse(
-                                'https://wa.me/$phone?text=${Uri.encodeComponent(text)}'),
-                            mode: LaunchMode.externalApplication);
+                        final text = 'പ്രിയ ${job.customerName},\n\n'
+                            'TEKFIX DIGITAL-ൽ നിന്നുള്ള നിങ്ങളുടെ സർവീസ് രസീത് (#$invId).\n'
+                            'ഉപകരണം: ${job.brandModel}\n'
+                            'ആകെ തുക: ₹${total.toStringAsFixed(2)} (PAID)\n\n'
+                            'ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!\nTEKFIX DIGITAL';
+                        ReminderService.instance.sendWhatsApp(job.phone, text);
                       },
                       icon: const Icon(Icons.chat_bubble_rounded,
                           size: 16, color: Color(0xFF22C55E)),
