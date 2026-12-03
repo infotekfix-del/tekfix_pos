@@ -21,7 +21,6 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8057,9 +8056,9 @@ Future<void> _openWhatsApp(
     toast(context, 'ഫോൺ നമ്പർ ഇല്ല', error: true);
     return;
   }
-  final url = Uri.https('wa.me', '/$number', {'text': message});
   try {
-    final ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    // WhatsApp Business on Android, the WhatsApp app on PC.
+    final ok = await ReminderService.instance.sendWhatsApp(number, message);
     if (!ok && context.mounted) {
       toast(context, 'WhatsApp തുറക്കാൻ പറ്റിയില്ല', error: true);
     }
@@ -8073,17 +8072,48 @@ Future<void> _openWhatsApp(
 /// Branded TEKFIX DIGITAL invoice message (lib/pos/whatsapp_invoice_message.dart).
 /// Reads the stored invoice only; totals and payments are never recalculated.
 Future<void> sendInvoiceWhatsApp(BuildContext context, Map invoice) async {
-  final r = await openWhatsAppInvoice(
-    invoice,
-    launcher: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
-    // After-Sales Follow-ups -> Settings -> Google review URL
-    reviewUrl: Db.setting('google_review_url'),
-  );
-  if (!context.mounted) return;
-  if (r == WhatsAppInvoiceResult.noPhone) {
-    toast(context, 'ഫോൺ നമ്പർ ഇല്ല', error: true);
-  } else if (r == WhatsAppInvoiceResult.launchFailed) {
-    toast(context, 'WhatsApp തുറക്കാൻ പറ്റിയില്ല', error: true);
+  var phone = '${invoice['customerPhone'] ?? ''}';
+  // Bills sent later from history may have no phone saved on the bill:
+  // use the linked customer's phone, else ask for it.
+  if (waPhoneNumber(phone).isEmpty) {
+    final pk = Db.billPartyKey(_m(invoice));
+    phone = pk == null ? '' : '${_m(Db.parties.get(pk))['phone'] ?? ''}';
+  }
+  if (waPhoneNumber(phone).isEmpty) {
+    final ctrl = TextEditingController();
+    phone = await showDialog<String>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(
+                '${invoice['customerName'] ?? 'Customer'} — ഫോൺ നമ്പർ'),
+            content: TextField(
+              controller: ctrl,
+              autofocus: true,
+              keyboardType: TextInputType.phone,
+              decoration:
+                  const InputDecoration(hintText: '10 അക്ക മൊബൈൽ നമ്പർ'),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c),
+                  child: const Text('Cancel')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(c, ctrl.text.trim()),
+                  child: const Text('Send')),
+            ],
+          ),
+        ) ??
+        '';
+    if (!context.mounted || phone.isEmpty) return;
+  }
+  final msg = buildWhatsAppInvoiceMessage(invoice,
+      // After-Sales Follow-ups -> Settings -> Google review URL
+      reviewUrl: Db.setting('google_review_url'));
+  // Shop messages go from WhatsApp Business (Android) / WhatsApp app (PC).
+  if (!await ReminderService.instance.sendWhatsApp(phone, msg) &&
+      context.mounted) {
+    toast(context, 'ശരിയായ ഫോൺ നമ്പർ അല്ല / WhatsApp തുറക്കാൻ പറ്റിയില്ല',
+        error: true);
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'whatsapp_invoice_message.dart' show waPhoneNumber;
 import '../main.dart' show Db, toast, printInvoice, sendInvoiceWhatsApp;
 import '../returns/customer_returns_screen.dart';
 import '../theme/tek_tokens.dart';
@@ -1382,7 +1383,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                           size: 18, color: Color(0xFF22C55E)),
                       tooltip: 'WhatsApp',
                       onPressed: () =>
-                          launchUrl(Uri.parse('https://wa.me/91$custPhone')),
+                          launchUrl(Uri.parse('https://wa.me/${waPhoneNumber(custPhone)}')),
                     ),
                   ],
                 ],

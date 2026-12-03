@@ -520,9 +520,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                 label: const Text('A4 PDF'),
               ),
               OutlinedButton.icon(
-                onPressed: '${s['customerPhone'] ?? ''}'.isEmpty
-                    ? null
-                    : () => sendInvoiceWhatsApp(ctx, s),
+                onPressed: () => sendInvoiceWhatsApp(ctx, s),
                 icon: const Icon(Icons.chat_rounded),
                 label: const Text('WhatsApp bill'),
               ),
