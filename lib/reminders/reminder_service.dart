@@ -128,18 +128,31 @@ class ReminderService {
     return res ?? false;
   }
 
-  /// Opens WhatsApp with prefilled message via wa.me URL.
+  /// Opens the chat in WhatsApp Business with the message filled in.
+  /// Android: forces the com.whatsapp.w4b app (falls back to WhatsApp only
+  /// if Business is not installed). Windows: opens the desktop app directly
+  /// via whatsapp:// (link it to the shop's Business number).
   Future<bool> sendWhatsApp(String phone, String message) async {
     var p = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    if (p.startsWith('0')) p = p.substring(1);
-    if (!p.startsWith('91') && p.length == 10) p = '91$p';
+    if (p.length == 11 && p.startsWith('0')) p = p.substring(1);
+    if (p.length == 10) p = '91$p';
+    if (p.length < 12) return false;
 
-    final uri =
-        Uri.parse('https://wa.me/$p?text=${Uri.encodeComponent(message)}');
-    if (await canLaunchUrl(uri)) {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        final ok = await _smsChannel.invokeMethod<bool>(
+            'openWhatsAppBusiness', {'phone': p, 'message': message});
+        if (ok == true) return true;
+      } catch (_) {}
     }
-    return false;
+    final q = 'phone=$p&text=${Uri.encodeComponent(message)}';
+    if (!kIsWeb && Platform.isWindows) {
+      try {
+        if (await launchUrl(Uri.parse('whatsapp://send?$q'))) return true;
+      } catch (_) {}
+    }
+    return launchUrl(Uri.parse('https://api.whatsapp.com/send?$q'),
+        mode: LaunchMode.externalApplication);
   }
 
   /// Opens device SMS app intent with pre-filled message text.
@@ -175,21 +188,40 @@ class ReminderService {
   }
 
   // ---- Template Formatting -------------------------------------------------
+  /// Polite, professional due reminder (owner request 2026-12-03).
+  static const String defaultReminderTemplate = 'പ്രിയ {customer_name},\n\n'
+      '{shop_name}-ൽ നിന്നുള്ള ഒരു സ്നേഹപൂർവ്വമായ ഓർമ്മപ്പെടുത്തൽ.\n\n'
+      'നിങ്ങളുടെ അക്കൗണ്ടിൽ ₹{balance} ബാക്കി തുകയായി കാണുന്നു. '
+      'നിങ്ങളുടെ സൗകര്യപ്രദമായ സമയത്ത് ഈ തുക അടച്ചുതീർക്കണമെന്ന് വിനീതമായി അഭ്യർത്ഥിക്കുന്നു.\n\n'
+      'ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ ഈ സന്ദേശം ദയവായി അവഗണിക്കുക. '
+      'എന്തെങ്കിലും സംശയങ്ങൾക്ക് {shop_phone} എന്ന നമ്പറിൽ ബന്ധപ്പെടാം.\n\n'
+      'നന്ദി,\n{shop_name}';
+
+  /// Old blunt defaults that got saved by opening Settings; treat as unset.
+  static const _oldReminderTemplates = {
+    'നമസ്കാരം {customer_name}, TEKFIX MOBILE HUB-ൽ നിങ്ങളുടെ ബാക്കി തുക ₹{balance} ആണ് ({last_sale_date}). ദയവായി ഉടൻ അടയ്ക്കുക. {shop_phone}',
+    'നമസ്കാരം {customer_name}, TEKFIX DIGITAL-ൽ നിങ്ങളുടെ ബാക്കി തുക ₹{balance} ആണ് ({last_sale_date}). ദയവായി ഉടൻ അടയ്ക്കുക. {shop_phone}',
+  };
+
+  /// The template in use: the owner's own edit, else [defaultReminderTemplate].
+  String get reminderTemplate {
+    final t = Db.setting('reminders_msg_template', '').trim();
+    return t.isEmpty || _oldReminderTemplates.contains(t)
+        ? defaultReminderTemplate
+        : t;
+  }
+
   String buildReminderMessage({
     required String customerName,
     required double balance,
-    required String lastSaleDate,
+    String lastSaleDate = '',
   }) {
-    final tpl = Db.setting(
-      'reminders_msg_template',
-      'നമസ്കാരം {customer_name}, TEKFIX MOBILE HUB-ൽ നിങ്ങളുടെ ബാക്കി തുക ₹{balance} ആണ് ({last_sale_date}). ദയവായി ഉടൻ അടയ്ക്കുക. {shop_phone}',
-    );
-    final shopName = Db.setting('shop_name', 'TEKFIX MOBILE HUB');
-    final shopPhone = Db.setting('shop_phone', '9876543210');
+    final shopName = Db.setting('shop_name', 'TEKFIX DIGITAL');
+    final shopPhone = Db.setting('shop_phone', '7034093101');
 
-    return tpl
-        .replaceAll('{customer_name}', customerName)
-        .replaceAll('{balance}', rs(balance).replaceAll('₹', ''))
+    return reminderTemplate
+        .replaceAll('{customer_name}', customerName.trim())
+        .replaceAll('{balance}', rs(balance.abs()).replaceAll('₹', ''))
         .replaceAll('{last_sale_date}', lastSaleDate)
         .replaceAll('{shop_name}', shopName)
         .replaceAll('{shop_phone}', shopPhone);
