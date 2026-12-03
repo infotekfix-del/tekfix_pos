@@ -12,6 +12,7 @@ import '../main.dart' show Db, toast;
 import '../scan/camera_scanner.dart';
 import 'job_items.dart';
 import 'job_intake.dart' show jobReadyMessage, jobReceivedMessage;
+import 'job_sheet_pdf.dart' show printJobSheet, jobRecordById;
 import '../reminders/reminder_service.dart';
 import 'job_items_sheet.dart';
 import 'service_bill_dialog.dart';
@@ -236,6 +237,21 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                     icon: const Icon(Icons.chat_rounded,
                         color: Color(0xFF25D366)),
                     label: const Text('WhatsApp'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      // Full record: RepairJob drops brand, photos, consents...
+                      final err = await printJobSheet(
+                          jobRecordById(job.id) ?? job.toMap());
+                      if (err != null && mounted) {
+                        toast(context, err, error: true);
+                      }
+                    },
+                    icon: const Icon(Icons.description_outlined),
+                    label: const Text('A4'),
                   ),
                 ),
               ]),
