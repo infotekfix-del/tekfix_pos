@@ -9,6 +9,7 @@ import 'package:hive/hive.dart';
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db, AppCard, askPin, boxParties, boxSales;
 import 'customer_crm.dart';
+import 'phone_utils.dart';
 import 'customer_migration.dart';
 import 'crm_messaging.dart';
 import 'crm_permissions.dart';
@@ -244,4 +245,45 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
             ),
     );
   }
+}
+
+/// Customer name for a phone number, for auto-filling forms: the CRM index
+/// first, then parties, past service jobs and past bills (newest first).
+/// Null when the number is incomplete or unknown.
+String? customerNameForPhone(String raw) {
+  final ph = normalizePhone(raw);
+  if (ph == null) return null;
+  final c = CustomerCrm.maybeInstance?.lookupByPhone(ph);
+  if (c != null && c.name.trim().isNotEmpty) return c.name.trim();
+  String? named(dynamic n) {
+    final s = '${n ?? ''}'.trim();
+    final l = s.toLowerCase();
+    return s.isEmpty || l == 'null' || l.startsWith('walk') || l == 'customer'
+        ? null
+        : s;
+  }
+
+  for (final p in Db.parties.values) {
+    if (p is Map && normalizePhone('${p['phone'] ?? ''}') == ph) {
+      final n = named(p['name']);
+      if (n != null) return n;
+    }
+  }
+  String? latest(Iterable values, String phoneKey) {
+    String? best;
+    var at = '';
+    for (final v in values) {
+      if (v is! Map || normalizePhone('${v[phoneKey] ?? ''}') != ph) continue;
+      final n = named(v['customerName']);
+      final t = '${v['createdAt'] ?? ''}';
+      if (n != null && t.compareTo(at) >= 0) {
+        best = n;
+        at = t;
+      }
+    }
+    return best;
+  }
+
+  return latest(Db.services.values, 'phone') ??
+      latest(Db.sales.values, 'customerPhone');
 }
