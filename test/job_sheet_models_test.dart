@@ -42,7 +42,7 @@ void main() {
       'dataLossConsent': true, 'altPhone': '9447001122',
       'screenCondition': 'Cracked', 'bodyCondition': 'Scratched', 'power': 'ON',
       'technician': 'Shahal', 'warrantyDays': 30, 'simCard': 'No', 'memoryCard': 'Yes', 'deadRiskConsent': true,
-    }, photos: [img, img, img]);
+    }, photos: [img, img, img, img]);
     expect(bytes.length, greaterThan(1000));
     final out = Platform.environment['JOB_SHEET_OUT'];
     if (out != null) File(out).writeAsBytesSync(bytes);
