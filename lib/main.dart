@@ -5969,11 +5969,18 @@ class _ServicesViewState extends State<ServicesView> {
     Map<String, dynamic>? saved;
     // Known customer: typing the phone number fills in the name.
     String? crmCustomerId = old?['customerId'] as String?;
+    String? autoName;
     void onPhone() {
       final c = CustomerCrm.maybeInstance?.lookupByPhone(phone.text);
       crmCustomerId = c?.id ?? (old?['customerId'] as String?);
-      if (c != null && name.text.trim().isEmpty) name.text = c.name;
+      // Fill the name (or replace one we filled for another number).
+      final n = customerNameForPhone(phone.text);
+      if (n != null &&
+          (name.text.trim().isEmpty || name.text == autoName)) {
+        name.text = autoName = n;
+      }
     }
+
 
     phone.addListener(onPhone);
     await formDialog(

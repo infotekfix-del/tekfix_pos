@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../crm/crm_app.dart' show customerNameForPhone;
 import '../crm/customer_crm.dart';
 import '../crm/phone_utils.dart';
 import '../main.dart' show Db, toast;
@@ -201,10 +202,14 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
     _phone.addListener(_onPhone);
   }
 
+  String? _autoName;
+
   void _onPhone() {
-    final c = CustomerCrm.maybeInstance?.lookupByPhone(_phone.text);
-    if (c != null && _name.text.trim().isEmpty) {
-      setState(() => _name.text = c.name);
+    // Fill the name (or replace one we filled for another number).
+    final n = customerNameForPhone(_phone.text);
+    if (n != null &&
+        (_name.text.trim().isEmpty || _name.text == _autoName)) {
+      setState(() => _name.text = _autoName = n);
     }
   }
 
