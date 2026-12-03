@@ -174,6 +174,14 @@ class SyncEngine extends ChangeNotifier {
   SyncState get state => _state;
   int get pending => _boxesOpen ? _outbox.length : 0;
 
+  /// Records the cloud refused (permission-denied): "box|id -> time error".
+  Map<String, String> get rejected => !_boxesOpen
+      ? const {}
+      : {
+          for (final k in _meta.keys)
+            if ('$k'.startsWith('rej:')) '$k'.substring(4): '${_meta.get(k)}'
+        };
+
   /// Sets the optimistic baseline for a counter field (e.g. stock) when it was
   /// already updated in a direct Firestore transaction, preventing double decrement.
   Future<void> setCounterBaseline(String key, dynamic value) async {
@@ -693,6 +701,9 @@ class SyncEngine extends ChangeNotifier {
           rethrow;
         }
         await _meta.putAll(donePh);
+        for (final pk in donePh.keys) {
+          if (pk.startsWith('ph:')) await _meta.delete('rej:${pk.substring(3)}');
+        }
         for (final k in keys) {
           // keep entries that were edited again while the batch was in flight
           if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
@@ -851,11 +862,15 @@ class SyncEngine extends ChangeNotifier {
           await _meta.put(lsKey, _num(rec[col.counter]));
         }
         await _meta.put('ph:$kk', h);
+        await _meta.delete('rej:$kk');
         if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
       } catch (e) {
         if (_isPermDenied(e)) {
           debugPrint(
               '[SyncEngine] Permission denied for write $kk -> dropping.');
+          // Keep a note so it is visible (sync sheet) and retried on the
+          // next start (_buildIndex re-queues records never uploaded).
+          await _meta.put('rej:$kk', '${DateTime.now().toIso8601String()} $e');
           await _outbox.delete(k);
           droppedCount++;
         }
@@ -1083,6 +1098,11 @@ class SyncEngine extends ChangeNotifier {
   /// an immediate resilient synchronization pass.
   Future<void> recoverSyncQueue() async {
     lastError = null;
+    // Retry records the cloud refused before.
+    for (final kk in rejected.keys) {
+      final i = kk.indexOf('|');
+      if (i > 0) _enqueueRaw(kk.substring(0, i), kk.substring(i + 1), 'upsert');
+    }
     _online = true;
     _refreshState();
     if (_boxesOpen && _outbox.isNotEmpty) {

@@ -84,6 +84,19 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
               Text('Pending uploads: ${e.pending}'),
               Text(
                   'Last synced: ${e.lastSyncAt == null ? '—' : dtFormat.format(e.lastSyncAt!)}'),
+              if (e.rejected.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                    'ക്ലൗഡ് സ്വീകരിക്കാത്തവ (Not accepted by cloud): ${e.rejected.length}',
+                    style: TextStyle(
+                        color: Colors.red.shade700,
+                        fontWeight: FontWeight.w700)),
+                for (final r in e.rejected.entries.take(3))
+                  Text('${r.key}\n${r.value}',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11)),
+              ],
               if (e.needsSeedDecision) ...[
                 const SizedBox(height: 12),
                 const Text(
