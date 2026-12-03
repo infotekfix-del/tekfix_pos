@@ -39,6 +39,13 @@ class RepairService {
       // Single-pass background cache update to Hive for offline resilience (O(N) instead of O(N^2))
       _syncAllToLocalCache(list);
 
+      // Jobs saved on this device that are not in the cloud yet (offline,
+      // or the upload failed) must still show, or they look lost.
+      final inCloud = {for (final j in list) j.id};
+      for (final j in _getLocalRepairs()) {
+        if (!inCloud.contains(j.id)) list.add(j);
+      }
+
       // Sort newest first
       list.sort((a, b) {
         final dtA = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
