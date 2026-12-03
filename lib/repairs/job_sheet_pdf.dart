@@ -129,10 +129,10 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                   for (final r in shown)
                     pw.TableRow(children: [
                       pw.Padding(
-                          padding: const pw.EdgeInsets.symmetric(vertical: 2),
+                          padding: const pw.EdgeInsets.symmetric(vertical: 1.3),
                           child: pw.Text(r[0], style: t(8, color: _muted))),
                       pw.Padding(
-                          padding: const pw.EdgeInsets.symmetric(vertical: 2),
+                          padding: const pw.EdgeInsets.symmetric(vertical: 1.3),
                           child: pw.Text(r[1], style: t(8.8, font: semi))),
                     ]),
                 ],
@@ -180,10 +180,31 @@ Future<Uint8List> buildJobSheetPdf(Map job,
             ]),
       );
 
+  pw.Widget slipRows(List<List<String>> rows) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          for (final r in rows)
+            if (r[1].isNotEmpty)
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 1),
+                child: pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.SizedBox(
+                          width: 62,
+                          child: pw.Text(r[0], style: t(8, color: _muted))),
+                      pw.Expanded(
+                          child: pw.Text(r[1],
+                              maxLines: 2, style: t(9, font: semi))),
+                    ]),
+              ),
+        ],
+      );
+
   pw.Widget patternGrid() => pw.Container(
-        width: 48,
-        height: 48,
-        padding: const pw.EdgeInsets.all(6),
+        width: 40,
+        height: 40,
+        padding: const pw.EdgeInsets.all(5),
         decoration:
             pw.BoxDecoration(border: pw.Border.all(color: _rule, width: .8)),
         child: pw.Column(
@@ -210,14 +231,14 @@ Future<Uint8List> buildJobSheetPdf(Map job,
           pw.TextSpan(text: '$no  $head  ', style: t(7.6, font: bold)),
           pw.TextSpan(
               text: body,
-              style: t(7.4, color: const PdfColor.fromInt(0xFF333333))),
+              style: t(7.1, color: const PdfColor.fromInt(0xFF333333))),
         ])),
       );
 
   pw.Widget signLine(String label, {pw.Widget? above}) => pw.Expanded(
         child: pw.Column(children: [
           pw.SizedBox(
-              height: 58,
+              height: 38,
               child: above == null
                   ? null
                   : pw.Align(
@@ -265,8 +286,8 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                         children: [
                           logo != null
                               ? pw.Image(logo,
-                                  height: 40,
-                                  width: 150,
+                                  height: 34,
+                                  width: 130,
                                   fit: pw.BoxFit.contain,
                                   alignment: pw.Alignment.centerLeft)
                               : pw.Column(
@@ -288,7 +309,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                                     style: t(8.5, font: semi)),
                               ]),
                         ]),
-                    pw.SizedBox(height: 6),
+                    pw.SizedBox(height: 5),
                     // ---- title
                     pw.Container(
                       padding: const pw.EdgeInsets.only(bottom: 8),
@@ -305,7 +326,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                                     pw.CrossAxisAlignment.start,
                                 children: [
                                   pw.Text('SERVICE JOB SHEET',
-                                      style: t(19, font: bold)),
+                                      style: t(17, font: bold)),
                                   pw.SizedBox(height: 3),
                                   pw.Text(
                                       [
@@ -350,20 +371,20 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                             ['SIM / Memory', simMem],
                           ])),
                         ]),
-                    pw.SizedBox(height: 6),
+                    pw.SizedBox(height: 5),
                     panel('PROBLEM & CONDITION', [
                       ['Complaint', _s(job['complaint'])],
                       ['Condition', cond],
                       ['Remarks', _s(job['condition'])],
                       ['Technician', _s(job['technician'])],
                     ]),
-                    pw.SizedBox(height: 6),
+                    pw.SizedBox(height: 5),
                     pw.Row(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Container(
                             width: 200,
-                            height: 54,
+                            height: 42,
                             padding: const pw.EdgeInsets.all(6),
                             decoration: pw.BoxDecoration(
                                 border: pw.Border.all(color: _rule, width: .8)),
@@ -375,15 +396,12 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                                         crossAxisAlignment:
                                             pw.CrossAxisAlignment.start,
                                         children: [
-                                          pw.Text('PASSWORD / PIN',
+                                          pw.Text('PASSWORD / PIN / PATTERN',
                                               style: t(7, font: bold, color: _red)),
                                           pw.SizedBox(height: 3),
                                           pw.Text(
                                               lock.isEmpty ? '-' : lock,
                                               style: t(10, font: bold)),
-                                          pw.Spacer(),
-                                          pw.Text('Pattern (draw):',
-                                              style: t(7, color: _muted)),
                                         ]),
                                   ),
                                   patternGrid(),
@@ -392,7 +410,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                           pw.SizedBox(width: 8),
                           pw.Expanded(
                             child: pw.Container(
-                              height: 54,
+                              height: 42,
                               padding: const pw.EdgeInsets.all(6),
                               decoration: pw.BoxDecoration(
                                   border:
@@ -414,14 +432,18 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                         ]),
                     // ---- photos (only those taken)
                     if (shots.isNotEmpty) ...[
-                      pw.SizedBox(height: 6),
-                      pw.Row(children: [
+                      pw.SizedBox(height: 5),
+                      // Photos take whatever height is left, so the page
+                      // never overflows (long complaint, all 4 photos...).
+                      pw.Expanded(
+                          child: pw.Row(
+                              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                              children: [
                         for (var i = 0; i < 4; i++) ...[
                           if (i > 0) pw.SizedBox(width: 6),
                           pw.Expanded(
                             child: i < shots.length
                                 ? pw.Container(
-                                    height: 80,
                                     padding: const pw.EdgeInsets.all(3),
                                     decoration: pw.BoxDecoration(
                                         border: pw.Border.all(
@@ -431,16 +453,16 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                                 : pw.SizedBox(),
                           ),
                         ],
-                      ]),
+                      ])),
                     ],
-                    pw.SizedBox(height: 6),
+                    pw.SizedBox(height: 5),
                     pw.Row(children: [
                       for (var i = 0; i < amounts.length; i++) ...[
                         if (i > 0) pw.SizedBox(width: 6),
                         amounts[i],
                       ],
                     ]),
-                    pw.SizedBox(height: 6),
+                    pw.SizedBox(height: 5),
                     pw.Container(
                       padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 3),
                       decoration: pw.BoxDecoration(
@@ -455,7 +477,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                                 'RISK AGREED: For water-damaged, dead or broken devices, the device may stop working completely during service.'),
                           ]),
                     ),
-                    pw.SizedBox(height: 6),
+                    pw.SizedBox(height: 5),
                     // ---- terms
                     pw.Container(
                       padding: const pw.EdgeInsets.fromLTRB(9, 7, 9, 4),
@@ -479,7 +501,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                                 'service stated on the bill.'),
                           ]),
                     ),
-                    pw.Spacer(),
+                    if (shots.isEmpty) pw.Spacer() else pw.SizedBox(height: 8),
                     // ---- signatures
                     pw.Text(
                         'I confirm the details above are correct and authorise the repair.',
@@ -496,7 +518,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                               above: seal == null
                                   ? null
                                   : pw.Image(seal,
-                                      height: 58, fit: pw.BoxFit.contain)),
+                                      height: 38, fit: pw.BoxFit.contain)),
                         ]),
                   ]),
             ),
@@ -532,69 +554,105 @@ Future<Uint8List> buildJobSheetPdf(Map job,
           ),
           pw.Padding(
             padding: const pw.EdgeInsets.fromLTRB(36, 6, 36, 6),
-            child: pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.center,
+            child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                 children: [
-                  pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  // slip header: shop | barcode + Job ID
+                  pw.Row(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        if (logo != null)
-                          pw.Image(logo, height: 24, width: 90,
-                              fit: pw.BoxFit.contain,
-                              alignment: pw.Alignment.centerLeft)
-                        else
-                          pw.Text(kJobSheetShopName, style: t(12, font: bold)),
-                        pw.SizedBox(height: 3),
-                        pw.Text('CUSTOMER CLAIM SLIP',
-                            style: t(8, font: bold, color: _red)),
-                        pw.Text('Ph / WhatsApp: $kJobSheetPhone',
-                            style: t(7.5, color: _muted)),
+                        pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
+                              if (logo != null)
+                                pw.Image(logo,
+                                    height: 24,
+                                    width: 90,
+                                    fit: pw.BoxFit.contain,
+                                    alignment: pw.Alignment.centerLeft)
+                              else
+                                pw.Text(kJobSheetShopName,
+                                    style: t(14, font: bold)),
+                              pw.SizedBox(height: 3),
+                              pw.Text('CUSTOMER CLAIM SLIP',
+                                  style: t(11, font: bold, color: _red)),
+                              pw.Text('Phone / WhatsApp: $kJobSheetPhone',
+                                  style: t(8, color: _muted)),
+                            ]),
+                        pw.Column(children: [
+                          pw.BarcodeWidget(
+                              barcode: pw.Barcode.code128(),
+                              data: jobId.isEmpty ? '-' : jobId,
+                              width: 150,
+                              height: 26,
+                              drawText: false),
+                          pw.SizedBox(height: 2),
+                          pw.Text('JOB ID: $jobId',
+                              style: t(12, font: bold, color: _red)),
+                        ]),
                       ]),
-                  pw.SizedBox(width: 16),
-                  pw.Column(children: [
-                    pw.BarcodeWidget(
-                        barcode: pw.Barcode.code128(),
-                        data: jobId.isEmpty ? '-' : jobId,
-                        width: 120,
-                        height: 26,
-                        drawText: false),
-                    pw.SizedBox(height: 2),
-                    pw.Text('JOB ID: $jobId',
-                        style: t(9.5, font: bold, color: _red)),
-                  ]),
-                  pw.SizedBox(width: 16),
-                  pw.Expanded(
-                    child: pw.Column(
+                  pw.SizedBox(height: 6),
+                  pw.Container(
+                    padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 5),
+                    decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: _rule, width: .8)),
+                    child: pw.Row(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          for (final r in [
+                          pw.Expanded(
+                              child: slipRows([
                             ['Customer', _s(job['customerName'])],
+                            ['Mobile', _s(job['phone'])],
                             ['Device', [_s(job['brand']), model].where((x) => x.isNotEmpty).join(' ')],
-                            ['Received', created == null ? '' : _date.format(created)],
+                            ['IMEI', _s(job['serial'])],
+                            ['Accessories', _s(job['accessories'])],
+                          ])),
+                          pw.SizedBox(width: 12),
+                          pw.Expanded(
+                              child: slipRows([
+                            ['Received', created == null ? '' : _dateTime.format(created)],
                             ['Expected', due == null ? '' : _date.format(due)],
+                            ['Estimate', m.estimate > 0 ? _rs(m.estimate) : 'After inspection'],
+                            ['Advance', m.advance > 0 ? _rs(m.advance) : ''],
                             ['Balance', m.estimate > 0 ? _rs(m.balance) : ''],
-                          ])
-                            if (r[1].isNotEmpty)
-                              pw.Row(children: [
-                                pw.SizedBox(
-                                    width: 52,
-                                    child: pw.Text(r[0],
-                                        style: t(7.5, color: _muted))),
-                                pw.Expanded(
-                                    child: pw.Text(r[1],
-                                        maxLines: 1, style: t(8, font: semi))),
-                              ]),
+                          ])),
                         ]),
+                  ),
+                  pw.SizedBox(height: 5),
+                  pw.Container(
+                    padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 5),
+                    decoration: const pw.BoxDecoration(
+                        color: _redTint,
+                        border: pw.Border(
+                            left: pw.BorderSide(color: _red, width: 3))),
+                    child: pw.RichText(
+                        maxLines: 3,
+                        text: pw.TextSpan(children: [
+                          pw.TextSpan(
+                              text: 'Complaint:  ',
+                              style: t(8.5, font: bold, color: _red)),
+                          pw.TextSpan(
+                              text: _s(job['complaint']).isEmpty
+                                  ? '-'
+                                  : _s(job['complaint']),
+                              style: t(9.5, font: semi)),
+                          if (cond.isNotEmpty)
+                            pw.TextSpan(
+                                text: '      ($cond)',
+                                style: t(8, color: _muted)),
+                        ])),
                   ),
                 ]),
           ),
           pw.Container(
             color: _ink,
             padding:
-                const pw.EdgeInsets.symmetric(horizontal: 36, vertical: 4),
+                const pw.EdgeInsets.symmetric(horizontal: 36, vertical: 5),
             child: pw.Text(
-                'Bring this slip to collect your device within 90 days of the ready message.',
-                style: t(7, color: PdfColors.grey300)),
+                'Please bring this slip to collect your device within 90 days of our "ready" message.  '
+                'Thank you for choosing $kJobSheetShopName.',
+                style: t(7.5, color: PdfColors.grey300)),
           ),
         ]),
   ));
