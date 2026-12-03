@@ -5955,7 +5955,10 @@ class _ServicesViewState extends State<ServicesView> {
     final notes = TextEditingController(text: '${old?['notes'] ?? ''}');
     final lock = TextEditingController(text: '${old?['lockCode'] ?? ''}');
     var photos = jobPhotos(old);
+    var cond = jobConditionOf(old);
+    final altPhone = TextEditingController(text: '${old?['altPhone'] ?? ''}');
     var consent = old?['dataLossConsent'] == true;
+    var deadRisk = old?['deadRiskConsent'] == true;
     String status = '${old?['status'] ?? 'Received'}';
     String advanceMode = 'Cash';
     final billed = old?['billCreated'] == true;
@@ -5985,6 +5988,7 @@ class _ServicesViewState extends State<ServicesView> {
         const SizedBox(height: 10),
         tf(phone, 'Phone Number * (ഫോൺ നമ്പർ)', phone: true),
         tf(name, 'Customer Name *'),
+        tf(altPhone, 'Alternative Number (optional)', phone: true),
         Row(children: [
           Expanded(child: tf(product, 'Product Type')),
           const SizedBox(width: 8),
@@ -6011,11 +6015,16 @@ class _ServicesViewState extends State<ServicesView> {
         tf(lock,
             'Phone Lock / Password / Pattern (സ്റ്റിക്കറിലും മെസ്സേജിലും വരില്ല)'),
         tf(complaint, 'Customer Complaint *', lines: 2),
-        tf(condition, 'Device Condition / Existing Damage', lines: 2),
+        JobConditionPicker(value: cond, onChanged: (v) => set(() => cond = v)),
+        tf(condition, 'Existing Damage Remarks', lines: 2),
         JobPhotosField(
             photos: photos, onChanged: (v) => set(() => photos = v)),
         DataLossConsentTile(
             value: consent, onChanged: (v) => set(() => consent = v)),
+        DataLossConsentTile(
+            text: kDeadRiskConsentText,
+            value: deadRisk,
+            onChanged: (v) => set(() => deadRisk = v)),
         tf(accessories, 'Accessories Received (cover, charger, SIM tray...)'),
         tf(technician, 'Technician Name'),
         Row(children: [
@@ -6120,7 +6129,12 @@ class _ServicesViewState extends State<ServicesView> {
           'complaint': complaint.text.trim(),
           'condition': condition.text.trim(),
           'photos': photos,
+          ...cond,
+          'altPhone': altPhone.text.trim().isEmpty
+              ? ''
+              : (normalizePhone(altPhone.text) ?? altPhone.text.trim()),
           'dataLossConsent': consent,
+          'deadRiskConsent': deadRisk,
           'accessories': accessories.text.trim(),
           'technician': technician.text.trim(),
           'estimatedCost': est,

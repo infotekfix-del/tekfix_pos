@@ -1,9 +1,11 @@
 // A4 service job sheet / customer receipt, printed when a device is received.
-// Layout and wording follow the owner's spec (2026-12-03): blue and white,
-// one page, 2 x 2 device photo slots, 90-day collection and original job
-// sheet terms. Known job details are filled in; the rest are left blank to
-// write by hand. English only: the PDF engine cannot shape Malayalam.
-// The phone lock code is never printed.
+// Red and white like the A4 invoice, with the shop logo and the authorised
+// seal from Settings -> Branding. Everything is filled from the app: only
+// rows that have a value are printed, no blank fields to write by hand
+// (except signatures, the pattern and the delivery note). The bottom strip
+// is a tear-off claim slip for the customer; the lock code is printed only on
+// the upper part, which the shop keeps. English only: the PDF engine cannot
+// shape Malayalam.
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -12,76 +14,26 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../main.dart' show shopInfoFromSettings;
+import '../pos/invoice_pdf.dart' show ShopInfo;
 import 'job_intake.dart' show jobMoney;
 import 'job_photos.dart' show jobPhotos, jobPhotoBytes;
 
 const kJobSheetShopName = 'TEKFIX DIGITAL';
-const kJobSheetShopType = 'Mobile Phone Service & Accessories';
+const kJobSheetShopType = 'MOBILE PHONE SERVICE & ACCESSORIES';
 const kJobSheetAddress =
     'Main Road, Near Post Office, Irumbuzhi, Malappuram, Kerala – 676509';
 const kJobSheetPhone = '70340 93101';
 
-const _navy = PdfColor.fromInt(0xFF0B2E59);
-const _blue = PdfColor.fromInt(0xFF1E5AA8);
-const _tint = PdfColor.fromInt(0xFFEEF4FB);
-const _line = PdfColor.fromInt(0xFFB9C9DD);
-const _ink = PdfColor.fromInt(0xFF1A1A1A);
-const _muted = PdfColor.fromInt(0xFF5B6675);
+const _ink = PdfColor.fromInt(0xFF111111);
+const _red = PdfColor.fromInt(0xFFE31E24);
+const _redTint = PdfColor.fromInt(0xFFFDF1F1);
+const _muted = PdfColor.fromInt(0xFF6B6B6B);
+const _rule = PdfColor.fromInt(0xFFE3E3E3);
 
 final _date = DateFormat('dd MMM yyyy');
 final _dateTime = DateFormat('dd MMM yyyy, hh:mm a');
 final _money = NumberFormat('#,##,##0.00', 'en_IN');
-
-const kJobComplaints = [
-  'Display', 'Touch', 'Battery', 'Charging', 'Network', 'Software',
-  'Camera', 'Speaker / Microphone', 'Water Damage', 'Power Issue', 'Other',
-];
-const kJobAccessories = [
-  'SIM Card', 'Memory Card', 'Back Cover', 'Charger', 'Cable', 'Other',
-];
-
-/// Words in the typed complaint that tick each box.
-const _complaintWords = {
-  'Display': ['display', 'screen', 'lcd', 'glass'],
-  'Touch': ['touch'],
-  'Battery': ['battery'],
-  'Charging': ['charging', 'charge'],
-  'Network': ['network', 'signal', 'sim not', 'no service'],
-  'Software': ['software', 'hang', 'restart', 'update', 'dead boot', 'logo'],
-  'Camera': ['camera'],
-  'Speaker / Microphone': ['speaker', 'mic', 'sound', 'audio'],
-  'Water Damage': ['water', 'liquid'],
-  'Power Issue': ['power', 'dead', 'not on', 'switch'],
-};
-const _accessoryWords = {
-  'SIM Card': ['sim'],
-  'Memory Card': ['memory', 'sd card'],
-  'Back Cover': ['cover', 'case'],
-  'Charger': ['charger', 'adapter'],
-  'Cable': ['cable', 'usb'],
-};
-
-Set<String> jobSheetComplaintTicks(String complaint) {
-  final c = complaint.toLowerCase();
-  final out = {
-    for (final e in _complaintWords.entries)
-      if (e.value.any(c.contains)) e.key
-  };
-  if (c.trim().isNotEmpty && out.isEmpty) out.add('Other');
-  return out;
-}
-
-Set<String> jobSheetAccessoryTicks(String accessories) {
-  final a = accessories.toLowerCase();
-  // "sim tray" is not a SIM card.
-  final s = a.replaceAll('sim tray', '');
-  final out = {
-    for (final e in _accessoryWords.entries)
-      if (e.value.any(s.contains)) e.key
-  };
-  if (a.trim().isNotEmpty && out.isEmpty) out.add('Other');
-  return out;
-}
 
 String _s(dynamic v) => '${v ?? ''}'.replaceAll(RegExp(r'\s+'), ' ').trim();
 String _rs(int paise) => '₹ ${_money.format(paise / 100)}';
@@ -94,13 +46,29 @@ Future<pw.Font> _font(String n) async {
   }
 }
 
-/// Builds the one-page sheet. [photos] are the device photo images in slot
-/// order (front, back, left, right); missing ones print as empty boxes.
+Future<pw.MemoryImage?> _asset(String path) async {
+  try {
+    return pw.MemoryImage((await rootBundle.load(path)).buffer.asUint8List());
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Builds the one-page sheet. [photos]: device photos in order (front,
+/// back, left, right); only existing ones are printed.
 Future<Uint8List> buildJobSheetPdf(Map job,
-    {List<pw.ImageProvider?> photos = const []}) async {
+    {List<pw.ImageProvider?> photos = const [],
+    ShopInfo shop = const ShopInfo()}) async {
   final regular = await _font('Inter-Regular');
   final semi = await _font('Inter-SemiBold');
   final bold = await _font('Inter-Bold');
+  // Logo: the one set in Settings, else the bundled one. Seal: the bundled
+  // authorised seal (assets/seal.png), else the Settings signature.
+  final logo = shop.logoPng != null
+      ? pw.MemoryImage(shop.logoPng!)
+      : await _asset('assets/logo.png');
+  final seal = await _asset('assets/seal.png') ??
+      (shop.signaturePng == null ? null : pw.MemoryImage(shop.signaturePng!));
 
   pw.TextStyle t(double size, {pw.Font? font, PdfColor color = _ink}) =>
       pw.TextStyle(font: font ?? regular, fontSize: size, color: color);
@@ -109,397 +77,538 @@ Future<Uint8List> buildJobSheetPdf(Map job,
   final created = DateTime.tryParse('${job['createdAt'] ?? ''}')?.toLocal();
   final due = DateTime.tryParse('${job['expectedDelivery'] ?? ''}');
   final m = jobMoney(job);
-  final brand = _s(job['brand']);
   final model =
       _s(job['model']).isNotEmpty ? _s(job['model']) : _s(job['brandModel']);
-  final complaint = _s(job['complaint']);
-  final accessories = _s(job['accessories']);
   final warrantyDays = int.tryParse('${job['warrantyDays'] ?? ''}') ?? 0;
-  final complaintTicks = jobSheetComplaintTicks(complaint);
-  final accessoryTicks = jobSheetAccessoryTicks(accessories);
+  final shots = [for (final p in photos) if (p != null) p];
+  final lock = _s(job['lockCode']);
+  final simMem = _s(job['simCard']).isEmpty && _s(job['memoryCard']).isEmpty
+      ? ''
+      : 'SIM: ${_s(job['simCard']).isEmpty ? '-' : _s(job['simCard'])}   ·   '
+          'Memory card: ${_s(job['memoryCard']).isEmpty ? '-' : _s(job['memoryCard'])}';
+  final workDone = [
+    for (final p in (job['parts'] as List?) ?? const [])
+      if (p is Map && _s(p['name']).isNotEmpty) _s(p['name']),
+  ].join(', ');
+  final cond = [
+    if (_s(job['screenCondition']).isNotEmpty)
+      'Screen: ${_s(job['screenCondition'])}',
+    if (_s(job['bodyCondition']).isNotEmpty)
+      'Body: ${_s(job['bodyCondition'])}',
+    if (_s(job['power']).isNotEmpty) 'Power: ${_s(job['power'])}',
+  ].join('   ·   ');
 
-  // ---- small building blocks
-  pw.Widget box(bool on) => pw.Container(
-        width: 7.5,
-        height: 7.5,
-        margin: const pw.EdgeInsets.only(right: 3),
-        alignment: pw.Alignment.center,
-        decoration: pw.BoxDecoration(
-            border: pw.Border.all(color: _navy, width: .7)),
-        child: on
-            ? pw.Text('X', style: t(6.2, font: bold, color: _navy))
-            : null,
-      );
-
-  pw.Widget check(String label, bool on) => pw.Padding(
-        padding: const pw.EdgeInsets.only(right: 7, bottom: 3),
-        child: pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
-          box(on),
-          pw.Text(label, style: t(7.6)),
-        ]),
-      );
-
-  /// "Label: value" with a writing line under the value.
-  pw.Widget field(String label, String value, {double minW = 0}) => pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.end,
-        children: [
-          pw.Text('$label: ', style: t(7.8, color: _muted)),
-          pw.Expanded(
-            child: pw.Container(
-              constraints: pw.BoxConstraints(minWidth: minW),
-              padding: const pw.EdgeInsets.only(bottom: 1.5, left: 2),
+  // ---- building blocks
+  pw.Widget panel(String title, List<List<String>> rows) {
+    final shown = rows.where((r) => r[1].isNotEmpty).toList();
+    return pw.Container(
+      decoration:
+          pw.BoxDecoration(border: pw.Border.all(color: _rule, width: .8)),
+      child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            pw.Container(
+              padding: const pw.EdgeInsets.fromLTRB(8, 4, 8, 4),
               decoration: const pw.BoxDecoration(
-                  border: pw.Border(
-                      bottom: pw.BorderSide(color: _line, width: .7))),
-              child: pw.Text(value.isEmpty ? ' ' : value,
-                  maxLines: 2, style: t(8.6, font: semi)),
+                  color: _redTint,
+                  border:
+                      pw.Border(left: pw.BorderSide(color: _red, width: 3))),
+              child: pw.Text(title, style: t(8, font: bold, color: _red)),
             ),
-          ),
-        ],
-      );
-
-  pw.Widget cell(pw.Widget child, {double h = 15.5}) => pw.Container(
-        height: h,
-        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        alignment: pw.Alignment.bottomLeft,
-        child: child,
-      );
-
-  pw.Widget row(List<pw.Widget> cells, {double h = 15.5, List<int>? flex}) =>
-      pw.Row(children: [
-        for (var i = 0; i < cells.length; i++)
-          pw.Expanded(
-              flex: flex?[i] ?? 1, child: cell(cells[i], h: h)),
-      ]);
-
-  pw.Widget section(String no, String title, List<pw.Widget> children) =>
-      pw.Container(
-        margin: const pw.EdgeInsets.only(top: 4),
-        decoration:
-            pw.BoxDecoration(border: pw.Border.all(color: _line, width: .7)),
-        child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-            children: [
-              pw.Container(
-                color: _tint,
-                padding:
-                    const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                child: pw.Row(children: [
-                  pw.Text('$no  ', style: t(7.5, font: bold, color: _blue)),
-                  pw.Text(title, style: t(7.5, font: bold, color: _navy)),
-                ]),
+            pw.Padding(
+              padding: const pw.EdgeInsets.fromLTRB(8, 4, 8, 5),
+              child: pw.Table(
+                columnWidths: const {
+                  0: pw.FixedColumnWidth(78),
+                  1: pw.FlexColumnWidth(),
+                },
+                children: [
+                  for (final r in shown)
+                    pw.TableRow(children: [
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 2),
+                          child: pw.Text(r[0], style: t(8, color: _muted))),
+                      pw.Padding(
+                          padding: const pw.EdgeInsets.symmetric(vertical: 2),
+                          child: pw.Text(r[1], style: t(8.8, font: semi))),
+                    ]),
+                ],
               ),
-              ...children,
-              pw.SizedBox(height: 2),
-            ]),
-      );
-
-  pw.Widget photoSlot(String label, pw.ImageProvider? img) => pw.Container(
-        height: 52,
-        decoration:
-            pw.BoxDecoration(border: pw.Border.all(color: _line, width: .7)),
-        child: pw.Stack(children: [
-          if (img != null)
-            pw.Positioned.fill(
-                child: pw.Padding(
-                    padding: const pw.EdgeInsets.fromLTRB(3, 13, 3, 3),
-                    child: pw.Image(img, fit: pw.BoxFit.contain))),
-          pw.Positioned(
-            left: 0,
-            top: 0,
-            child: pw.Container(
-              color: _tint,
-              padding:
-                  const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-              child: pw.Text(label, style: t(7, font: semi, color: _navy)),
             ),
-          ),
-        ]),
-      );
-
-  pw.Widget signature(String label) => pw.Expanded(
-        child: pw.Padding(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 6),
-          child: pw.Column(children: [
-            pw.SizedBox(height: 13),
-            pw.Container(height: .7, color: _muted),
-            pw.SizedBox(height: 2),
-            pw.Text(label, style: t(7.2, color: _muted)),
           ]),
+    );
+  }
+
+  pw.Widget amount(String label, String value, {bool strong = false}) =>
+      pw.Expanded(
+        child: pw.Container(
+          padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          decoration: pw.BoxDecoration(
+              color: strong ? _red : null,
+              border: pw.Border.all(color: strong ? _red : _rule, width: .8)),
+          child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(label,
+                    style: t(7.2, color: strong ? PdfColors.white : _muted)),
+                pw.SizedBox(height: 2),
+                pw.Text(value,
+                    style: t(10,
+                        font: bold, color: strong ? PdfColors.white : _ink)),
+              ]),
         ),
       );
 
-  pw.Widget term(String head, String body) => pw.Padding(
+  pw.Widget consent(bool on, String text) => pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 2.5),
+        child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Container(
+                width: 8,
+                height: 8,
+                margin: const pw.EdgeInsets.only(right: 5, top: .5),
+                alignment: pw.Alignment.center,
+                decoration: pw.BoxDecoration(
+                    border: pw.Border.all(color: _ink, width: .7)),
+                child: on ? pw.Text('X', style: t(6.5, font: bold)) : null,
+              ),
+              pw.Expanded(child: pw.Text(text, style: t(7.6, font: semi))),
+            ]),
+      );
+
+  pw.Widget patternGrid() => pw.Container(
+        width: 48,
+        height: 48,
+        padding: const pw.EdgeInsets.all(6),
+        decoration:
+            pw.BoxDecoration(border: pw.Border.all(color: _rule, width: .8)),
+        child: pw.Column(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              for (var r = 0; r < 3; r++)
+                pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (var c = 0; c < 3; c++)
+                        pw.Container(
+                            width: 5,
+                            height: 5,
+                            decoration: const pw.BoxDecoration(
+                                color: _ink, shape: pw.BoxShape.circle)),
+                    ]),
+            ]),
+      );
+
+  pw.Widget term(String no, String head, String body) => pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 3),
         child: pw.RichText(
             text: pw.TextSpan(children: [
-          pw.TextSpan(text: '$head  ', style: t(7.4, font: bold, color: _navy)),
-          pw.TextSpan(text: body, style: t(7.2)),
+          pw.TextSpan(text: '$no  $head  ', style: t(7.6, font: bold)),
+          pw.TextSpan(
+              text: body,
+              style: t(7.4, color: const PdfColor.fromInt(0xFF333333))),
         ])),
       );
 
-  pw.ImageProvider? photo(int i) => i < photos.length ? photos[i] : null;
+  pw.Widget signLine(String label, {pw.Widget? above}) => pw.Expanded(
+        child: pw.Column(children: [
+          pw.SizedBox(
+              height: 58,
+              child: above == null
+                  ? null
+                  : pw.Align(
+                      alignment: pw.Alignment.bottomCenter, child: above)),
+          pw.Container(height: .8, color: _muted),
+          pw.SizedBox(height: 3),
+          pw.Text(label,
+              textAlign: pw.TextAlign.center, style: t(8, color: _muted)),
+        ]),
+      );
 
-  final doc = pw.Document(
-      title: 'Job Sheet ${jobId.isEmpty ? '' : jobId}',
-      author: kJobSheetShopName);
+  final amounts = <pw.Widget>[
+    if (m.estimate > 0) amount('ESTIMATE', _rs(m.estimate)),
+    if (m.advance > 0) amount('ADVANCE PAID', _rs(m.advance)),
+    if (m.estimate > 0)
+      amount('BALANCE', _rs(m.balance), strong: true)
+    else
+      amount('ESTIMATE', 'After inspection'),
+    if (warrantyDays > 0) amount('SERVICE WARRANTY', '$warrantyDays days'),
+  ];
+
+  final doc =
+      pw.Document(title: 'Job Sheet $jobId', author: kJobSheetShopName);
   doc.addPage(pw.Page(
     pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.fromLTRB(28, 18, 28, 14),
+    margin: pw.EdgeInsets.zero,
     theme: pw.ThemeData.withFont(base: regular, bold: bold),
     build: (ctx) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
-          // ---- Header
-          pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.end,
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      pw.Text(kJobSheetShopName,
-                          style: t(21, font: bold, color: _navy)),
-                      pw.Text(kJobSheetShopType.toUpperCase(),
-                          style: t(7.5, font: semi, color: _blue)),
+          pw.Row(children: [
+            pw.Expanded(flex: 28, child: pw.Container(height: 5, color: _red)),
+            pw.Expanded(flex: 72, child: pw.Container(height: 5, color: _ink)),
+          ]),
+          pw.Expanded(
+            child: pw.Padding(
+              padding: const pw.EdgeInsets.fromLTRB(36, 16, 36, 8),
+              child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                  children: [
+                    // ---- shop
+                    pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                        children: [
+                          logo != null
+                              ? pw.Image(logo,
+                                  height: 40,
+                                  width: 150,
+                                  fit: pw.BoxFit.contain,
+                                  alignment: pw.Alignment.centerLeft)
+                              : pw.Column(
+                                  crossAxisAlignment:
+                                      pw.CrossAxisAlignment.start,
+                                  children: [
+                                      pw.Text(kJobSheetShopName,
+                                          style: t(20, font: bold)),
+                                      pw.Text(kJobSheetShopType,
+                                          style: t(7, color: _red)),
+                                    ]),
+                          pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.end,
+                              children: [
+                                pw.Text(kJobSheetAddress,
+                                    style: t(7.8, color: _muted)),
+                                pw.SizedBox(height: 2),
+                                pw.Text('Phone / WhatsApp: $kJobSheetPhone',
+                                    style: t(8.5, font: semi)),
+                              ]),
+                        ]),
+                    pw.SizedBox(height: 6),
+                    // ---- title
+                    pw.Container(
+                      padding: const pw.EdgeInsets.only(bottom: 8),
+                      decoration: const pw.BoxDecoration(
+                          border: pw.Border(
+                              bottom: pw.BorderSide(color: _ink, width: 1.2))),
+                      child: pw.Row(
+                          crossAxisAlignment: pw.CrossAxisAlignment.end,
+                          mainAxisAlignment:
+                              pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Column(
+                                crossAxisAlignment:
+                                    pw.CrossAxisAlignment.start,
+                                children: [
+                                  pw.Text('SERVICE JOB SHEET',
+                                      style: t(19, font: bold)),
+                                  pw.SizedBox(height: 3),
+                                  pw.Text(
+                                      [
+                                        if (created != null)
+                                          'Received: ${_dateTime.format(created)}',
+                                        if (due != null)
+                                          'Expected delivery: ${_date.format(due)}',
+                                      ].join('     '),
+                                      style: t(8.5, color: _muted)),
+                                ]),
+                            pw.Column(children: [
+                              pw.BarcodeWidget(
+                                  barcode: pw.Barcode.code128(),
+                                  data: jobId.isEmpty ? '-' : jobId,
+                                  width: 140,
+                                  height: 30,
+                                  drawText: false),
+                              pw.SizedBox(height: 3),
+                              pw.Text('JOB ID: $jobId',
+                                  style: t(10, font: bold, color: _red)),
+                            ]),
+                          ]),
+                    ),
+                    pw.SizedBox(height: 10),
+                    // ---- customer | device
+                    pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Expanded(
+                              child: panel('CUSTOMER', [
+                            ['Name', _s(job['customerName'])],
+                            ['Mobile', _s(job['phone'])],
+                            ['Alternative', _s(job['altPhone'])],
+                          ])),
+                          pw.SizedBox(width: 8),
+                          pw.Expanded(
+                              child: panel('DEVICE', [
+                            ['Brand', _s(job['brand'])],
+                            ['Model', model],
+                            ['IMEI', _s(job['serial'])],
+                            ['Accessories', _s(job['accessories'])],
+                            ['SIM / Memory', simMem],
+                          ])),
+                        ]),
+                    pw.SizedBox(height: 6),
+                    panel('PROBLEM & CONDITION', [
+                      ['Complaint', _s(job['complaint'])],
+                      ['Condition', cond],
+                      ['Remarks', _s(job['condition'])],
+                      ['Technician', _s(job['technician'])],
                     ]),
-                pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.end,
-                    children: [
-                      pw.Text(kJobSheetAddress, style: t(7.8, color: _muted)),
-                      pw.SizedBox(height: 2),
-                      pw.Text('Contact: $kJobSheetPhone',
-                          style: t(8.5, font: semi)),
+                    pw.SizedBox(height: 6),
+                    pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Container(
+                            width: 200,
+                            height: 54,
+                            padding: const pw.EdgeInsets.all(6),
+                            decoration: pw.BoxDecoration(
+                                border: pw.Border.all(color: _rule, width: .8)),
+                            child: pw.Row(
+                                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                                children: [
+                                  pw.Expanded(
+                                    child: pw.Column(
+                                        crossAxisAlignment:
+                                            pw.CrossAxisAlignment.start,
+                                        children: [
+                                          pw.Text('PASSWORD / PIN',
+                                              style: t(7, font: bold, color: _red)),
+                                          pw.SizedBox(height: 3),
+                                          pw.Text(
+                                              lock.isEmpty ? '-' : lock,
+                                              style: t(10, font: bold)),
+                                          pw.Spacer(),
+                                          pw.Text('Pattern (draw):',
+                                              style: t(7, color: _muted)),
+                                        ]),
+                                  ),
+                                  patternGrid(),
+                                ]),
+                          ),
+                          pw.SizedBox(width: 8),
+                          pw.Expanded(
+                            child: pw.Container(
+                              height: 54,
+                              padding: const pw.EdgeInsets.all(6),
+                              decoration: pw.BoxDecoration(
+                                  border:
+                                      pw.Border.all(color: _rule, width: .8)),
+                              child: pw.Column(
+                                  crossAxisAlignment:
+                                      pw.CrossAxisAlignment.start,
+                                  children: [
+                                    pw.Text(
+                                        'WORK DONE / PARTS REPLACED (at delivery)',
+                                        style: t(7, font: bold, color: _red)),
+                                    pw.SizedBox(height: 3),
+                                    if (workDone.isNotEmpty)
+                                      pw.Text(workDone,
+                                          maxLines: 3, style: t(8.5)),
+                                  ]),
+                            ),
+                          ),
+                        ]),
+                    // ---- photos (only those taken)
+                    if (shots.isNotEmpty) ...[
+                      pw.SizedBox(height: 6),
+                      pw.Row(children: [
+                        for (var i = 0; i < 4; i++) ...[
+                          if (i > 0) pw.SizedBox(width: 6),
+                          pw.Expanded(
+                            child: i < shots.length
+                                ? pw.Container(
+                                    height: 80,
+                                    padding: const pw.EdgeInsets.all(3),
+                                    decoration: pw.BoxDecoration(
+                                        border: pw.Border.all(
+                                            color: _rule, width: .8)),
+                                    child: pw.Image(shots[i],
+                                        fit: pw.BoxFit.contain))
+                                : pw.SizedBox(),
+                          ),
+                        ],
+                      ]),
+                    ],
+                    pw.SizedBox(height: 6),
+                    pw.Row(children: [
+                      for (var i = 0; i < amounts.length; i++) ...[
+                        if (i > 0) pw.SizedBox(width: 6),
+                        amounts[i],
+                      ],
                     ]),
-              ]),
-          pw.SizedBox(height: 6),
-          pw.Container(
-            color: _navy,
-            padding: const pw.EdgeInsets.symmetric(vertical: 5),
-            alignment: pw.Alignment.center,
-            child: pw.Text('MOBILE SERVICE JOB SHEET  /  CUSTOMER RECEIPT',
-                style: t(10, font: bold, color: PdfColors.white)),
+                    pw.SizedBox(height: 6),
+                    pw.Container(
+                      padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 3),
+                      decoration: pw.BoxDecoration(
+                          color: _redTint,
+                          border: pw.Border.all(color: _rule, width: .8)),
+                      child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            consent(job['dataLossConsent'] == true,
+                                'DATA: Data on the device may be lost during repair; the customer will keep a backup.'),
+                            consent(job['deadRiskConsent'] == true,
+                                'RISK AGREED: For water-damaged, dead or broken devices, the device may stop working completely during service.'),
+                          ]),
+                    ),
+                    pw.SizedBox(height: 6),
+                    // ---- terms
+                    pw.Container(
+                      padding: const pw.EdgeInsets.fromLTRB(9, 7, 9, 4),
+                      decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: _red, width: .9)),
+                      child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text('TERMS & CONDITIONS',
+                                style: t(8, font: bold, color: _red)),
+                            pw.SizedBox(height: 4),
+                            term('1.', 'COLLECTION WITHIN 90 DAYS:',
+                                'Please collect the device within 90 days of being told it is ready. After that, '
+                                '$kJobSheetShopName is not responsible for its storage, safety or condition, to the '
+                                'extent permitted by law. We will make reasonable efforts to contact you.'),
+                            term('2.', 'CLAIM SLIP REQUIRED:',
+                                'Bring the customer claim slip (below) when collecting the device. If it is lost, '
+                                'valid identity and proof of ownership are needed, subject to shop approval.'),
+                            term('3.', 'GENERAL:',
+                                'No extra work or charge without your approval. Warranty covers only the parts / '
+                                'service stated on the bill.'),
+                          ]),
+                    ),
+                    pw.Spacer(),
+                    // ---- signatures
+                    pw.Text(
+                        'I confirm the details above are correct and authorise the repair.',
+                        style: t(7.8, color: _muted)),
+                    pw.SizedBox(height: 4),
+                    pw.Row(
+                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                        children: [
+                          signLine('Customer Signature'),
+                          pw.SizedBox(width: 40),
+                          signLine('Received Back – Sign & Date'),
+                          pw.SizedBox(width: 40),
+                          signLine('For $kJobSheetShopName',
+                              above: seal == null
+                                  ? null
+                                  : pw.Image(seal,
+                                      height: 58, fit: pw.BoxFit.contain)),
+                        ]),
+                  ]),
+            ),
           ),
-
-          // ---- 01 Customer
-          section('01', 'CUSTOMER INFORMATION', [
-            row([
-              field('Customer Name', _s(job['customerName'])),
-              field('Mobile Number', _s(job['phone'])),
-            ], flex: [3, 2]),
-            row([
-              field('Alternative Contact Number', _s(job['altPhone'])),
-              field('Job Sheet No.', jobId),
-            ], flex: [3, 2]),
-            row([
-              field('Date & Time',
-                  created == null ? '' : _dateTime.format(created)),
-              field('Expected Delivery', due == null ? '' : _date.format(due)),
-            ], flex: [3, 2]),
-          ]),
-
-          // ---- 02 Device
-          section('02', 'DEVICE INFORMATION', [
-            row([
-              field('Brand', brand),
-              field('Model', model),
-              field('IMEI No. (optional)', _s(job['serial'])),
-            ], flex: [2, 2, 3]),
-          ]),
-
-          // ---- 03 Complaint
-          section('03', 'CUSTOMER COMPLAINT', [
-            pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(6, 5, 6, 0),
-              child: pw.Wrap(children: [
-                for (final c in kJobComplaints)
-                  check(c, complaintTicks.contains(c)),
-              ]),
-            ),
-            row([field('Complaint details', complaint)], h: 19),
-          ]),
-
-          // ---- 04 Physical condition
-          section('04', 'PHYSICAL CONDITION', [
-            pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(6, 5, 6, 0),
-              child: pw.Row(children: [
-                pw.Expanded(
-                    child: pw.Row(children: [
-                  pw.Text('Screen:  ', style: t(7.8, color: _muted)),
-                  check('Good', false),
-                  check('Cracked', false),
-                  check('Scratched', false),
-                ])),
-                pw.Expanded(
-                    child: pw.Row(children: [
-                  pw.Text('Body:  ', style: t(7.8, color: _muted)),
-                  check('Good', false),
-                  check('Dented', false),
-                  check('Scratched', false),
-                ])),
-                pw.Row(children: [
-                  pw.Text('Power:  ', style: t(7.8, color: _muted)),
-                  check('ON', false),
-                  check('OFF', false),
-                ]),
-              ]),
-            ),
-            row([field('Existing Damage Remarks', _s(job['condition']))],
-                h: 18),
-          ]),
-
-          // ---- 05 Photos (2 x 2)
-          section('05', 'DEVICE PHOTOS', [
-            pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(6, 5, 6, 2),
-              child: pw.Column(children: [
-                pw.Row(children: [
-                  pw.Expanded(child: photoSlot('Photo 1 – Front View', photo(0))),
-                  pw.SizedBox(width: 6),
-                  pw.Expanded(child: photoSlot('Photo 2 – Back View', photo(1))),
-                ]),
-                pw.SizedBox(height: 6),
-                pw.Row(children: [
-                  pw.Expanded(
-                      child: photoSlot('Photo 3 – Left Side View', photo(2))),
-                  pw.SizedBox(width: 6),
-                  pw.Expanded(
-                      child: photoSlot('Photo 4 – Right Side View', photo(3))),
-                ]),
-              ]),
-            ),
-          ]),
-
-          // ---- 06 Accessories
-          section('06', 'ACCESSORIES RECEIVED', [
-            pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(6, 5, 6, 0),
-              child: pw.Row(children: [
-                for (final a in kJobAccessories)
-                  check(a, accessoryTicks.contains(a)),
-                pw.Expanded(
-                    child: field('Details',
-                        accessoryTicks.contains('Other') ? accessories : '')),
-              ]),
-            ),
-          ]),
-
-          // ---- 07 Diagnosis & repair
-          section('07', 'DIAGNOSIS & REPAIR DETAILS', [
-            row([
-              field('Technician Name', _s(job['technician'])),
-              field('Warranty Period',
-                  warrantyDays > 0 ? '$warrantyDays days' : ''),
-            ]),
-            row([field('Fault Diagnosed', '')]),
-            row([field('Repair Work Performed', '')]),
-            row([field('Parts Replaced', '')]),
-            row([
-              field('Estimated Amount', m.estimate > 0 ? _rs(m.estimate) : ''),
-              field('Advance Payment', m.advance > 0 ? _rs(m.advance) : ''),
-              field('Balance Amount',
-                  m.estimate > 0 && m.advance > 0 ? _rs(m.balance) : ''),
-              field('Final Amount', ''),
-            ]),
-          ]),
-
-          // ---- 08 Authorization
-          section('08', 'CUSTOMER AUTHORIZATION', [
-            pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(6, 4, 6, 1),
-              child: pw.Text(
-                  'I confirm that the device details and the complaint stated above are correct, and I authorize '
-                  '$kJobSheetShopName to carry out the agreed repair. Any additional repair or charge requires my '
-                  'approval. I have been advised to back up my important data before service.',
-                  style: t(7.4)),
-            ),
-            pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(6, 2, 6, 0),
-              child: pw.Row(children: [
-                check('Data backup advised',
-                    job['dataLossConsent'] == true),
-                check('Repair estimate agreed', false),
-              ]),
-            ),
-          ]),
-
-          // ---- Terms
-          pw.Container(
-            margin: const pw.EdgeInsets.only(top: 5),
-            padding: const pw.EdgeInsets.fromLTRB(7, 5, 7, 2),
-            decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: _navy, width: 1)),
-            child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text('IMPORTANT TERMS & CONDITIONS',
-                      style: t(8, font: bold, color: _navy)),
-                  pw.SizedBox(height: 3),
-                  term('A. DEVICE COLLECTION – 90 DAYS:',
-                      'The customer must collect the repaired or unrepaired device within 90 days (3 months) from the '
-                      'date of notification that the device is ready for collection. $kJobSheetShopName will not accept '
-                      'responsibility for storage, safety, condition or deterioration of devices left beyond this period, '
-                      'to the extent permitted by applicable law. The shop will make reasonable efforts to notify the customer.'),
-                  term('B. ORIGINAL JOB SHEET IS REQUIRED:',
-                      'The original job sheet / service receipt must be presented when collecting the mobile phone. The '
-                      'device will not normally be handed over without the original job sheet. If the job sheet is lost, '
-                      'the customer must provide valid identity and ownership verification, subject to shop approval.'),
-                  term('C. ADDITIONAL CONDITIONS:',
-                      '(1) Customers are responsible for backing up their personal data.  (2) Pre-existing physical or '
-                      'liquid damage must be recorded.  (3) No additional repair work without customer approval.  '
-                      '(4) Repair warranty applies only to the specific parts or services mentioned on the receipt.  '
-                      '(5) Applicable warranty exclusions will be communicated clearly.'),
-                ]),
-          ),
-
-          // ---- Signatures
-          pw.Container(
-            margin: const pw.EdgeInsets.only(top: 5),
-            decoration:
-                pw.BoxDecoration(border: pw.Border.all(color: _line, width: .7)),
-            padding: const pw.EdgeInsets.only(bottom: 4),
-            child: pw.Column(children: [
-              pw.Row(children: [
-                signature('Customer Signature'),
-                signature('Received By'),
-                signature('Technician Signature'),
-              ]),
-              pw.Container(
-                margin: const pw.EdgeInsets.fromLTRB(6, 4, 6, 0),
-                padding: const pw.EdgeInsets.only(top: 3),
-                decoration: const pw.BoxDecoration(
-                    border:
-                        pw.Border(top: pw.BorderSide(color: _line, width: .7))),
-                child: pw.Row(children: [
-                  pw.Text('DEVICE DELIVERY CONFIRMATION  ',
-                      style: t(7.4, font: bold, color: _navy)),
-                  pw.Text('I have received my device back in good order.',
-                      style: t(7.2)),
-                ]),
+          // ---- tear-off claim slip (customer keeps this part)
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 20),
+            child: pw.Row(children: [
+              pw.Expanded(
+                  child: pw.Container(
+                      height: .1,
+                      decoration: const pw.BoxDecoration(
+                          border: pw.Border(
+                              top: pw.BorderSide(
+                                  color: _muted,
+                                  width: .8,
+                                  style: pw.BorderStyle.dashed))))),
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 6),
+                child: pw.Text('CUT HERE  -  CUSTOMER COPY',
+                    style: t(6.5, font: semi, color: _muted)),
               ),
-              pw.Row(children: [
-                signature('Customer Signature at Collection'),
-                signature('Delivery Date & Time'),
-                signature('Delivered By'),
-              ]),
+              pw.Expanded(
+                  child: pw.Container(
+                      height: .1,
+                      decoration: const pw.BoxDecoration(
+                          border: pw.Border(
+                              top: pw.BorderSide(
+                                  color: _muted,
+                                  width: .8,
+                                  style: pw.BorderStyle.dashed))))),
             ]),
+          ),
+          pw.Padding(
+            padding: const pw.EdgeInsets.fromLTRB(36, 6, 36, 6),
+            child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        if (logo != null)
+                          pw.Image(logo, height: 24, width: 90,
+                              fit: pw.BoxFit.contain,
+                              alignment: pw.Alignment.centerLeft)
+                        else
+                          pw.Text(kJobSheetShopName, style: t(12, font: bold)),
+                        pw.SizedBox(height: 3),
+                        pw.Text('CUSTOMER CLAIM SLIP',
+                            style: t(8, font: bold, color: _red)),
+                        pw.Text('Ph / WhatsApp: $kJobSheetPhone',
+                            style: t(7.5, color: _muted)),
+                      ]),
+                  pw.SizedBox(width: 16),
+                  pw.Column(children: [
+                    pw.BarcodeWidget(
+                        barcode: pw.Barcode.code128(),
+                        data: jobId.isEmpty ? '-' : jobId,
+                        width: 120,
+                        height: 26,
+                        drawText: false),
+                    pw.SizedBox(height: 2),
+                    pw.Text('JOB ID: $jobId',
+                        style: t(9.5, font: bold, color: _red)),
+                  ]),
+                  pw.SizedBox(width: 16),
+                  pw.Expanded(
+                    child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          for (final r in [
+                            ['Customer', _s(job['customerName'])],
+                            ['Device', [_s(job['brand']), model].where((x) => x.isNotEmpty).join(' ')],
+                            ['Received', created == null ? '' : _date.format(created)],
+                            ['Expected', due == null ? '' : _date.format(due)],
+                            ['Balance', m.estimate > 0 ? _rs(m.balance) : ''],
+                          ])
+                            if (r[1].isNotEmpty)
+                              pw.Row(children: [
+                                pw.SizedBox(
+                                    width: 52,
+                                    child: pw.Text(r[0],
+                                        style: t(7.5, color: _muted))),
+                                pw.Expanded(
+                                    child: pw.Text(r[1],
+                                        maxLines: 1, style: t(8, font: semi))),
+                              ]),
+                        ]),
+                  ),
+                ]),
+          ),
+          pw.Container(
+            color: _ink,
+            padding:
+                const pw.EdgeInsets.symmetric(horizontal: 36, vertical: 4),
+            child: pw.Text(
+                'Bring this slip to collect your device within 90 days of the ready message.',
+                style: t(7, color: PdfColors.grey300)),
           ),
         ]),
   ));
   return doc.save();
 }
 
-/// Downloads the job's photos (best effort) and opens the print dialog.
-/// Returns null or an error text.
+/// Loads the job's photos and the shop logo / seal, then opens the print
+/// dialog. Returns null or an error text.
 Future<String?> printJobSheet(Map job) async {
   try {
     final images = <pw.ImageProvider?>[];
-    for (final url in jobPhotos(job).take(4)) {
-      final b = await jobPhotoBytes(url); // null: deleted after 3 months
+    for (final id in jobPhotos(job).take(4)) {
+      final b = await jobPhotoBytes(id); // null: deleted after 3 months
       images.add(b == null ? null : pw.MemoryImage(b));
     }
-    final bytes = await buildJobSheetPdf(job, photos: images);
+    final bytes = await buildJobSheetPdf(job,
+        photos: images, shop: shopInfoFromSettings());
     await Printing.layoutPdf(
         name: 'Job Sheet ${job['jobId']}',
         format: PdfPageFormat.a4,

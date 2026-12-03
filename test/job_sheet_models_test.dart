@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:tekfix_erp_pos/repairs/device_models.dart';
 import 'package:tekfix_erp_pos/repairs/job_sheet_pdf.dart';
 
@@ -26,16 +27,10 @@ void main() {
     expect(joinBrandModel('', 'Old Phone'), 'Old Phone');
   });
 
-  test('complaint and accessory boxes tick from the typed text', () {
-    expect(jobSheetComplaintTicks('Display broken, touch not working'),
-        {'Display', 'Touch'});
-    expect(jobSheetComplaintTicks('Back panel'), {'Other'});
-    expect(jobSheetAccessoryTicks('Cover, SIM tray'), {'Back Cover'});
-    expect(jobSheetAccessoryTicks('SIM card, charger'), {'SIM Card', 'Charger'});
-    expect(jobSheetAccessoryTicks(''), isEmpty);
-  });
-
-  test('A4 job sheet builds, without the lock code', () async {
+  test('A4 job sheet builds', () async {
+    final img = pw.MemoryImage(
+        File('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
+            .readAsBytesSync());
     final bytes = await buildJobSheetPdf({
       'jobId': 'JOB-0042', 'customerName': 'Rahul K', 'phone': '9876543210',
       'productType': 'Mobile', 'brand': 'Samsung', 'model': 'Galaxy A20',
@@ -44,10 +39,11 @@ void main() {
       'condition': 'Back panel scratches', 'accessories': 'Cover, SIM tray',
       'estimatedCost': 2500, 'advance': 500,
       'expectedDelivery': '2026-12-05', 'createdAt': '2026-12-03T11:30:00',
-      'dataLossConsent': true,
-    });
+      'dataLossConsent': true, 'altPhone': '9447001122',
+      'screenCondition': 'Cracked', 'bodyCondition': 'Scratched', 'power': 'ON',
+      'technician': 'Shahal', 'warrantyDays': 30, 'simCard': 'No', 'memoryCard': 'Yes', 'deadRiskConsent': true,
+    }, photos: [img, img, img]);
     expect(bytes.length, greaterThan(1000));
-    expect(String.fromCharCodes(bytes).contains('SECRET-1234'), isFalse);
     final out = Platform.environment['JOB_SHEET_OUT'];
     if (out != null) File(out).writeAsBytesSync(bytes);
   });

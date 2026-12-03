@@ -74,6 +74,21 @@ String jobReceivedMessage(Map job, {bool? emoji, DateTime? now}) {
   if (serial.isNotEmpty) b.writeln('*IMEI / Serial:* $serial');
   b.writeln('*പരാതി:* ${_one(job['complaint'])}');
   if (acc.isNotEmpty) b.writeln('*ആക്സസറീസ്:* $acc');
+  final cond = [
+    if (_one(job['screenCondition']).isNotEmpty)
+      'Screen ${_one(job['screenCondition'])}',
+    if (_one(job['bodyCondition']).isNotEmpty)
+      'Body ${_one(job['bodyCondition'])}',
+    if (_one(job['power']).isNotEmpty) 'Power ${_one(job['power'])}',
+  ].join(', ');
+  if (cond.isNotEmpty) b.writeln('*ഉപകരണത്തിന്റെ അവസ്ഥ:* $cond');
+  final damage = _one(job['condition']);
+  if (damage.isNotEmpty) b.writeln('*നിലവിലുള്ള കേടുപാട്:* $damage');
+  final sim = _one(job['simCard']), mem = _one(job['memoryCard']);
+  if (sim.isNotEmpty || mem.isNotEmpty) {
+    b.writeln('*SIM കാർഡ്:* ${sim.isEmpty ? '-' : sim}  |  '
+        '*മെമ്മറി കാർഡ്:* ${mem.isEmpty ? '-' : mem}');
+  }
   b
     ..writeln()
     ..writeln(kWaRule);
@@ -92,10 +107,15 @@ String jobReceivedMessage(Map job, {bool? emoji, DateTime? now}) {
     ..writeln(kWaRule)
     ..writeln()
     ..writeln('▸ എസ്റ്റിമേറ്റ് പരിശോധനയ്ക്ക് ശേഷം മാറാം; മാറ്റമുണ്ടെങ്കിൽ ഞങ്ങൾ വിളിച്ച് അറിയിക്കും.')
-    ..writeln('▸ ഉപകരണം തിരികെ വാങ്ങുമ്പോൾ ഈ Job ID കാണിക്കുക.');
+    ..writeln('▸ ഉപകരണം തിരികെ വാങ്ങുമ്പോൾ കടയിൽ നിന്ന് തന്ന Claim Slip (അല്ലെങ്കിൽ ഈ Job ID) കാണിക്കുക.')
+    ..writeln('▸ ഉപകരണം റെഡി ആയി എന്ന് അറിയിച്ച് 90 ദിവസത്തിനുള്ളിൽ വാങ്ങുക.');
   if (job['dataLossConsent'] == true) {
     b.writeln(
         '▸ റിപ്പയർ സമയത്ത് ഫോണിലെ ഡാറ്റ നഷ്ടപ്പെടാം എന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്; പ്രധാന ഡാറ്റയുടെ ബാക്കപ്പ് സൂക്ഷിക്കുക.');
+  }
+  if (job['deadRiskConsent'] == true) {
+    b.writeln(
+        '▸ സർവീസിനിടെ ഫോൺ പൂർണ്ണമായും ഡെഡ് ആകാൻ സാധ്യതയുണ്ടെന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്.');
   }
   b
     ..writeln()
