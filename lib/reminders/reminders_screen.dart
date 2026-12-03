@@ -151,10 +151,7 @@ class _RemindersScreenState extends State<RemindersScreen>
     bool debugMode = ReminderService.instance.isDebugMode;
 
     final templateCtrl = TextEditingController(
-      text: Db.setting(
-        'reminders_msg_template',
-        'നമസ്കാരം {customer_name}, TEKFIX DIGITAL-ൽ നിങ്ങളുടെ ബാക്കി തുക ₹{balance} ആണ് ({last_sale_date}). ദയവായി ഉടൻ അടയ്ക്കുക. {shop_phone}',
-      ),
+      text: ReminderService.instance.reminderTemplate,
     );
 
     showModalBottomSheet(
@@ -257,7 +254,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                   const SizedBox(height: 6),
                   TextField(
                     controller: templateCtrl,
-                    maxLines: 3,
+                    maxLines: 8,
                     style: const TextStyle(
                         color: TekColors.textPrimary, fontSize: 13),
                     decoration: InputDecoration(

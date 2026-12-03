@@ -8088,8 +8088,15 @@ Future<void> sendInvoiceWhatsApp(BuildContext context, Map invoice) async {
 }
 
 Future<void> sendDueReminder(BuildContext context, Map party) async {
-  final msg = 'നമസ്കാരം ${party['name']},\n'
-      '${Db.setting('shop_name', 'TEKFIX')}-ൽ നിങ്ങളുടെ ₹${_numText(_d(party['balance']))} കുടിശ്ശിക ബാക്കിയുണ്ട്. '
-      'ദയവായി അടയ്ക്കുക. നന്ദി!';
-  await _openWhatsApp(context, '${party['phone'] ?? ''}', msg);
+  final phone = '${party['phone'] ?? ''}';
+  if (_waNumber(phone).isEmpty) {
+    toast(context, 'ഫോൺ നമ്പർ ഇല്ല', error: true);
+    return;
+  }
+  final msg = ReminderService.instance.buildReminderMessage(
+      customerName: '${party['name'] ?? ''}', balance: _d(party['balance']));
+  if (!await ReminderService.instance.sendWhatsApp(phone, msg) &&
+      context.mounted) {
+    toast(context, 'WhatsApp Business തുറക്കാൻ പറ്റിയില്ല', error: true);
+  }
 }

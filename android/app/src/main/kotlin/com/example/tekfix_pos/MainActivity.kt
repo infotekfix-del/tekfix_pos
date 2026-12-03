@@ -103,6 +103,25 @@ class MainActivity : FlutterActivity() {
                         result.error("SMS_ERROR", e.localizedMessage ?: "Failed to send SMS", null)
                     }
                 }
+                "openWhatsAppBusiness" -> {
+                    // Due reminders must go from the shop's WhatsApp Business.
+                    val phone = call.argument<String>("phone") ?: ""
+                    val message = call.argument<String>("message") ?: ""
+                    val uri = Uri.parse(
+                        "https://api.whatsapp.com/send?phone=$phone&text=" + Uri.encode(message)
+                    )
+                    var opened = false
+                    for (pkg in listOf("com.whatsapp.w4b", "com.whatsapp")) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            opened = true
+                            break
+                        } catch (e: Exception) {
+                        }
+                    }
+                    result.success(opened)
+                }
                 "hasSmsPermission" -> {
                     val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
                     result.success(granted)
