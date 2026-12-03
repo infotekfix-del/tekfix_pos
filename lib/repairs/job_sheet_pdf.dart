@@ -6,7 +6,10 @@
 // is a tear-off claim slip for the customer; the lock code is printed only on
 // the upper part, which the shop keeps. English only: the PDF engine cannot
 // shape Malayalam.
+import 'dart:io' show Platform;
 import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
@@ -14,7 +17,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-import '../main.dart' show shopInfoFromSettings;
+import '../main.dart' show Db, shopInfoFromSettings;
 import '../pos/invoice_pdf.dart' show ShopInfo;
 import 'job_intake.dart' show jobMoney;
 import 'job_photos.dart' show jobPhotos, jobPhotoBytes;
@@ -598,6 +601,14 @@ Future<Uint8List> buildJobSheetPdf(Map job,
   return doc.save();
 }
 
+/// The full saved job (all fields) for [jobId], or null.
+Map? jobRecordById(String jobId) {
+  for (final v in Db.services.values) {
+    if (v is Map && '${v['jobId']}' == jobId) return v;
+  }
+  return null;
+}
+
 /// Loads the job's photos and the shop logo / seal, then opens the print
 /// dialog. Returns null or an error text.
 Future<String?> printJobSheet(Map job) async {
@@ -609,6 +620,15 @@ Future<String?> printJobSheet(Map job) async {
     }
     final bytes = await buildJobSheetPdf(job,
         photos: images, shop: shopInfoFromSettings());
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      // Phones: Android's print dialog only finds Wi-Fi printers that have a
+      // print-service plugin, so share the PDF instead; the share sheet lists
+      // the printer's own app (HP Smart, Epson iPrint, Mopria...), WhatsApp,
+      // Drive, etc.
+      await Printing.sharePdf(
+          bytes: bytes, filename: 'JobSheet_${_s(job['jobId'])}.pdf');
+      return null;
+    }
     await Printing.layoutPdf(
         name: 'Job Sheet ${job['jobId']}',
         format: PdfPageFormat.a4,
