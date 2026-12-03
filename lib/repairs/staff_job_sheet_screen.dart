@@ -73,7 +73,10 @@ Future<Map<String, dynamic>> createServiceJob({
   int warrantyDays = 0,
   String notes = '',
   List<String> photos = const [],
+  Map<String, String> conditionChecks = const {},
+  String altPhone = '',
   bool dataLossConsent = false,
+  bool deadRiskConsent = false,
   required String staffName,
   DateTime? now,
 }) async {
@@ -106,7 +109,12 @@ Future<Map<String, dynamic>> createServiceJob({
     'complaint': complaint.trim(),
     'condition': condition.trim(),
     'photos': photos,
+    ...conditionChecks,
+    'altPhone': altPhone.trim().isEmpty
+        ? ''
+        : (normalizePhone(altPhone) ?? altPhone.trim()),
     'dataLossConsent': dataLossConsent,
+    'deadRiskConsent': deadRiskConsent,
     'accessories': accessories.trim(),
     'technician': technician.trim(),
     'estimatedCost': est,
@@ -180,7 +188,10 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
       ? false
       : jobPrintSheetDefault();
   List<String> _photos = [];
+  Map<String, String> _cond = jobConditionOf(null);
+  final _altPhone = TextEditingController();
   bool _consent = false;
+  bool _deadRisk = false;
   String? _error;
   bool _saving = false;
 
@@ -204,6 +215,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
       _phone,
       _name,
       _brand,
+      _altPhone,
       _model,
       _complaint,
       _lock,
@@ -266,7 +278,10 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
         warrantyDays: int.tryParse(_warranty.text.trim()) ?? 0,
         notes: _notes.text,
         photos: _photos,
+        conditionChecks: _cond,
+        altPhone: _altPhone.text,
         dataLossConsent: _consent,
+        deadRiskConsent: _deadRisk,
         staffName: widget.staffName,
       );
       await saveJobIntakeDefaults(_notify, _printLabel,
@@ -498,6 +513,14 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
               childrenPadding: const EdgeInsets.only(bottom: 8),
               children: [
                 TextField(
+                  controller: _altPhone,
+                  keyboardType: TextInputType.phone,
+                  style: staffText,
+                  decoration: staffInput('മറ്റൊരു ഫോൺ നമ്പർ (optional)',
+                      icon: Icons.phone_forwarded_rounded),
+                ),
+                const SizedBox(height: 10),
+                TextField(
                   controller: _serial,
                   style: staffText,
                   decoration: staffInput('IMEI / Serial',
@@ -549,11 +572,18 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
             ),
           ),
           const SizedBox(height: 8),
+          JobConditionPicker(
+              value: _cond, onChanged: (v) => setState(() => _cond = v)),
+          const SizedBox(height: 6),
           JobPhotosField(
               photos: _photos,
               onChanged: (v) => setState(() => _photos = v)),
           DataLossConsentTile(
               value: _consent, onChanged: (v) => setState(() => _consent = v)),
+          DataLossConsentTile(
+              text: kDeadRiskConsentText,
+              value: _deadRisk,
+              onChanged: (v) => setState(() => _deadRisk = v)),
           const SizedBox(height: 12),
           JobIntakeOptions(
             notify: _notify,

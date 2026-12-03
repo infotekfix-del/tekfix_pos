@@ -241,12 +241,77 @@ class _JobPhoto extends StatelessWidget {
   }
 }
 
+const kScreenConditions = ['Good', 'Cracked', 'Scratched'];
+const kBodyConditions = ['Good', 'Dented', 'Scratched'];
+const kPowerStates = ['ON', 'OFF'];
+const kYesNo = ['Yes', 'No'];
+const kDeadRiskConsentText =
+    'വാട്ടർ ഡാമേജ് / ഡെഡ് / പൊട്ടിയ ഫോൺ: സർവീസിനിടെ ഫോൺ പൂർണ്ണമായും ഡെഡ് ആകാൻ സാധ്യതയുണ്ടെന്ന് കസ്റ്റമർ സമ്മതിച്ചു (Risk agreed)';
+
+/// Screen / body / power at intake, picked with chips (printed on the
+/// job sheet). [value] keys: screenCondition, bodyCondition, power.
+class JobConditionPicker extends StatelessWidget {
+  final Map<String, String> value;
+  final ValueChanged<Map<String, String>> onChanged;
+  const JobConditionPicker(
+      {super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    Widget line(String label, String key, List<String> opts) => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            SizedBox(
+                width: 56, child: Text(label, style: TextStyle(color: muted))),
+            Expanded(
+              child: Wrap(spacing: 6, runSpacing: 4, children: [
+                for (final o in opts)
+                  ChoiceChip(
+                    label: Text(o),
+                    visualDensity: VisualDensity.compact,
+                    selected: value[key] == o,
+                    onSelected: (on) =>
+                        onChanged({...value, key: on ? o : ''}),
+                  ),
+              ]),
+            ),
+          ]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('ഉപകരണത്തിന്റെ അവസ്ഥ (Condition)',
+          style: TextStyle(fontWeight: FontWeight.w700, color: muted)),
+      const SizedBox(height: 4),
+      line('Screen', 'screenCondition', kScreenConditions),
+      line('Body', 'bodyCondition', kBodyConditions),
+      line('Power', 'power', kPowerStates),
+      line('SIM card', 'simCard', kYesNo),
+      line('Memory', 'memoryCard', kYesNo),
+    ]);
+  }
+}
+
+Map<String, String> jobConditionOf(Map? job) => {
+      for (final k in [
+        'screenCondition',
+        'bodyCondition',
+        'power',
+        'simCard',
+        'memoryCard'
+      ])
+        k: '${job?[k] ?? ''}',
+    };
+
 /// The consent tick box.
 class DataLossConsentTile extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
+  final String text;
   const DataLossConsentTile(
-      {super.key, required this.value, required this.onChanged});
+      {super.key,
+      required this.value,
+      required this.onChanged,
+      this.text = kDataLossConsentText});
 
   @override
   Widget build(BuildContext context) => CheckboxListTile(
@@ -254,6 +319,6 @@ class DataLossConsentTile extends StatelessWidget {
         controlAffinity: ListTileControlAffinity.leading,
         value: value,
         onChanged: (v) => onChanged(v ?? false),
-        title: const Text(kDataLossConsentText, style: TextStyle(fontSize: 13)),
+        title: Text(text, style: const TextStyle(fontSize: 13)),
       );
 }

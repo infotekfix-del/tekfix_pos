@@ -32,6 +32,16 @@ void main() {
     expect(jobReceivedMessage(job, emoji: false), contains('ഡാറ്റ നഷ്ടപ്പെടാം'));
     expect(jobReceivedMessage({...job, 'dataLossConsent': false}, emoji: false),
         isNot(contains('ഡാറ്റ നഷ്ടപ്പെടാം')));
+    final msg = jobReceivedMessage({
+      ...job,
+      'screenCondition': 'Cracked', 'power': 'ON', 'simCard': 'No',
+      'memoryCard': 'Yes', 'deadRiskConsent': true, 'lockCode': '4321',
+    }, emoji: false);
+    expect(msg, contains('Screen Cracked, Power ON'));
+    expect(msg, contains('*SIM കാർഡ്:* No'));
+    expect(msg, contains('Claim Slip'));
+    expect(msg, contains('ഡെഡ് ആകാൻ'));
+    expect(msg, isNot(contains('4321'))); // lock code never on WhatsApp
   });
 
   test('photos older than 3 months are deleted once a day', () async {
