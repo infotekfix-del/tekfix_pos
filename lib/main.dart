@@ -100,6 +100,9 @@ import 'pos/whatsapp_invoice_message.dart';
 import 'crm/phone_utils.dart' show normalizePhone, phoneError;
 import 'repairs/job_intake.dart' show jobReadyMessage, jobReceivedMessage;
 import 'repairs/job_intake_actions.dart';
+import 'repairs/job_photos.dart';
+import 'repairs/device_models.dart';
+import 'repairs/job_sheet_pdf.dart';
 import 'update/forced_update_gate.dart' show ForcedUpdateGate;
 import 'settings/shop_branding.dart'
     show BrandImage, ShopBrandingCard, brandImageBytes;
@@ -5931,7 +5934,10 @@ class _ServicesViewState extends State<ServicesView> {
     final phone = TextEditingController(text: '${old?['phone'] ?? ''}');
     final product =
         TextEditingController(text: '${old?['productType'] ?? 'Mobile'}');
-    final model = TextEditingController(text: '${old?['brandModel'] ?? ''}');
+    // Old jobs only have the combined 'brandModel'.
+    final brand = TextEditingController(text: '${old?['brand'] ?? ''}');
+    final model = TextEditingController(
+        text: '${old?['model'] ?? old?['brandModel'] ?? ''}');
     final serial = TextEditingController(text: '${old?['serial'] ?? ''}');
     final complaint = TextEditingController(text: '${old?['complaint'] ?? ''}');
     final condition = TextEditingController(text: '${old?['condition'] ?? ''}');
@@ -5948,12 +5954,15 @@ class _ServicesViewState extends State<ServicesView> {
         TextEditingController(text: '${old?['warrantyDays'] ?? 0}');
     final notes = TextEditingController(text: '${old?['notes'] ?? ''}');
     final lock = TextEditingController(text: '${old?['lockCode'] ?? ''}');
+    var photos = jobPhotos(old);
+    var consent = old?['dataLossConsent'] == true;
     String status = '${old?['status'] ?? 'Received'}';
     String advanceMode = 'Cash';
     final billed = old?['billCreated'] == true;
     // Intake options (new jobs): customer message + device sticker.
     var notify = jobNotifyDefault();
     var printLabel = jobPrintLabelDefault();
+    var printSheet = jobPrintSheetDefault();
     Map<String, dynamic>? saved;
     // Known customer: typing the phone number fills in the name.
     String? crmCustomerId = old?['customerId'] as String?;
@@ -5979,13 +5988,34 @@ class _ServicesViewState extends State<ServicesView> {
         Row(children: [
           Expanded(child: tf(product, 'Product Type')),
           const SizedBox(width: 8),
-          Expanded(child: tf(model, 'Brand & Model'))
+          Expanded(
+              child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SuggestField(
+                controller: brand,
+                options: (q) => brandSuggestions(q, jobs: _jobMaps()),
+                decoration: const InputDecoration(
+                    labelText: 'Brand (ഉദാ: Samsung)')),
+          )),
         ]),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: SuggestField(
+              controller: model,
+              options: (q) =>
+                  modelSuggestions(brand.text, q, jobs: _jobMaps()),
+              decoration: const InputDecoration(
+                  labelText: 'Model (ഉദാ: Galaxy A20)')),
+        ),
         tf(serial, 'IMEI / Serial Number'),
         tf(lock,
             'Phone Lock / Password / Pattern (സ്റ്റിക്കറിലും മെസ്സേജിലും വരില്ല)'),
         tf(complaint, 'Customer Complaint *', lines: 2),
         tf(condition, 'Device Condition / Existing Damage', lines: 2),
+        JobPhotosField(
+            photos: photos, onChanged: (v) => set(() => photos = v)),
+        DataLossConsentTile(
+            value: consent, onChanged: (v) => set(() => consent = v)),
         tf(accessories, 'Accessories Received (cover, charger, SIM tray...)'),
         tf(technician, 'Technician Name'),
         Row(children: [
@@ -6047,6 +6077,8 @@ class _ServicesViewState extends State<ServicesView> {
             printLabel: printLabel,
             onNotify: (v) => set(() => notify = v),
             onPrintLabel: (v) => set(() => printLabel = v),
+            printSheet: printSheet,
+            onPrintSheet: (v) => set(() => printSheet = v),
           ),
       ]),
       onSave: () async {
@@ -6081,10 +6113,14 @@ class _ServicesViewState extends State<ServicesView> {
           if (crmCustomerId != null) 'customerId': crmCustomerId,
           'lockCode': lock.text.trim(),
           'productType': product.text.trim(),
-          'brandModel': model.text.trim(),
+          'brand': brand.text.trim(),
+          'model': model.text.trim(),
+          'brandModel': joinBrandModel(brand.text, model.text),
           'serial': serial.text.trim(),
           'complaint': complaint.text.trim(),
           'condition': condition.text.trim(),
+          'photos': photos,
+          'dataLossConsent': consent,
           'accessories': accessories.text.trim(),
           'technician': technician.text.trim(),
           'estimatedCost': est,
@@ -6151,10 +6187,11 @@ class _ServicesViewState extends State<ServicesView> {
     final job = saved;
     if (job != null && context.mounted) {
       if (old == null) {
-        await saveJobIntakeDefaults(notify, printLabel);
+        await saveJobIntakeDefaults(notify, printLabel,
+            printSheet: printSheet);
         if (context.mounted) {
           await runJobIntakeActions(context, job,
-              notify: notify, printLabel: printLabel);
+              notify: notify, printLabel: printLabel, printSheet: printSheet);
         }
       } else if (status == 'Ready' && '${old['status']}' != 'Ready') {
         await offerReadyMessage(context, job);
@@ -6445,6 +6482,16 @@ class _ServicesViewState extends State<ServicesView> {
                                       icon: const Icon(Icons.qr_code_2_rounded,
                                           size: 16),
                                       label: const Text('Label')),
+                                  OutlinedButton.icon(
+                                      onPressed: () async {
+                                        final err = await printJobSheet(j);
+                                        if (err != null && context.mounted) {
+                                          toast(context, err, error: true);
+                                        }
+                                      },
+                                      icon: const Icon(Icons.description_outlined,
+                                          size: 16),
+                                      label: const Text('Job Sheet (A4)')),
                                   if (status == 'Ready' &&
                                       j['billCreated'] == true)
                                     OutlinedButton.icon(
@@ -7794,6 +7841,27 @@ String _lineName(Map line) {
   return imei.isEmpty ? '${line['name']}' : '${line['name']} (IMEI: $imei)';
 }
 
+/// Shop header for A4 documents (invoice, job sheet) from Settings.
+ShopInfo shopInfoFromSettings() {
+  final shopName = Db.setting('shop_name', 'TEKFIX');
+  final shopAddress = Db.setting('shop_address');
+  final shopPhone = Db.setting('shop_phone');
+  final shopEmail = Db.setting('shop_email');
+  final gstin = Db.setting('gstin');
+  return ShopInfo(
+    name: shopName.isNotEmpty ? shopName : 'TEKFIX DIGITAL',
+    tagline: 'SALES · SERVICE · ACCESSORIES',
+    address: shopAddress.isNotEmpty ? shopAddress : 'Trumbuzhi, Kerala 676509',
+    phone: shopPhone.isNotEmpty ? shopPhone : '+91 70340 93101',
+    email: shopEmail.isNotEmpty ? shopEmail : 'info@tekfixdigital.com',
+    whatsapp: (shopPhone.isNotEmpty ? shopPhone : '917034093101')
+        .replaceAll(RegExp(r'\D'), ''),
+    gstin: gstin.isNotEmpty ? gstin : null,
+    logoPng: brandImageBytes(BrandImage.logo),
+    signaturePng: brandImageBytes(BrandImage.signature),
+  );
+}
+
 Future<void> printInvoice(BuildContext context, Map invoice,
     {required bool a4}) async {
   try {
@@ -7807,18 +7875,7 @@ Future<void> printInvoice(BuildContext context, Map invoice,
     if (a4) {
       try {
         final invData = InvoiceData.fromMap(invoice);
-        final shop = ShopInfo(
-          name: shopName.isNotEmpty ? shopName : 'TEKFIX DIGITAL',
-          tagline: 'SALES · SERVICE · ACCESSORIES',
-          address: shopAddress.isNotEmpty ? shopAddress : 'Trumbuzhi, Kerala 676509',
-          phone: shopPhone.isNotEmpty ? shopPhone : '+91 70340 93101',
-          email: shopEmail.isNotEmpty ? shopEmail : 'info@tekfixdigital.com',
-          whatsapp: (shopPhone.isNotEmpty ? shopPhone : '917034093101').replaceAll(RegExp(r'\D'), ''),
-          gstin: gstin.isNotEmpty ? gstin : null,
-          logoPng: brandImageBytes(BrandImage.logo),
-          signaturePng: brandImageBytes(BrandImage.signature),
-        );
-        await printA4Invoice(invData, shop: shop);
+        await printA4Invoice(invData, shop: shopInfoFromSettings());
         return;
       } catch (e) {
         debugPrint('[printInvoice] Premium A4 generator notice: $e');
@@ -8043,6 +8100,9 @@ Future<void> printInvoice(BuildContext context, Map invoice,
     }
   }
 }
+
+/// Past service jobs (brand/model suggestions learn from them).
+Iterable<Map> _jobMaps() => Db.services.values.whereType<Map>();
 
 String _waNumber(String phone) {
   final clean = phone.replaceAll(RegExp(r'\D'), '');

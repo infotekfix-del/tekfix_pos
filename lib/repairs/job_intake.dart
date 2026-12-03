@@ -92,7 +92,12 @@ String jobReceivedMessage(Map job, {bool? emoji, DateTime? now}) {
     ..writeln(kWaRule)
     ..writeln()
     ..writeln('▸ എസ്റ്റിമേറ്റ് പരിശോധനയ്ക്ക് ശേഷം മാറാം; മാറ്റമുണ്ടെങ്കിൽ ഞങ്ങൾ വിളിച്ച് അറിയിക്കും.')
-    ..writeln('▸ ഉപകരണം തിരികെ വാങ്ങുമ്പോൾ ഈ Job ID കാണിക്കുക.')
+    ..writeln('▸ ഉപകരണം തിരികെ വാങ്ങുമ്പോൾ ഈ Job ID കാണിക്കുക.');
+  if (job['dataLossConsent'] == true) {
+    b.writeln(
+        '▸ റിപ്പയർ സമയത്ത് ഫോണിലെ ഡാറ്റ നഷ്ടപ്പെടാം എന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്; പ്രധാന ഡാറ്റയുടെ ബാക്കപ്പ് സൂക്ഷിക്കുക.');
+  }
+  b
     ..writeln()
     ..writeln('${ic.phone} *കസ്റ്റമർ കെയർ:* $kWaCustomerCare')
     ..write('_നന്ദി!_');

@@ -10,6 +10,7 @@ import '../firebase_options.dart';
 import '../main.dart' show Db;
 import '../security/staging_identity_service.dart';
 import '../staff/presence_service.dart';
+import '../repairs/job_photos.dart' show purgeOldJobPhotos;
 import '../sync/sync_engine.dart';
 import 'new_account_alert_service.dart';
 
@@ -205,6 +206,8 @@ class AuthController extends ChangeNotifier {
         PresenceService.instance.start();
         // Shop logo / signature for bills printed on this device.
         unawaited(syncBrandingFromCloud(_shopId));
+        // Owner device only: delete job photos older than 3 months.
+        if (isOwner) unawaited(purgeOldJobPhotos().catchError((_) => 0));
       } else if (d != null) {
         error = 'ഈ അക്കൗണ്ട് ഡിസേബിൾ ചെയ്തിരിക്കുന്നു (Account disabled)';
         await signOut();

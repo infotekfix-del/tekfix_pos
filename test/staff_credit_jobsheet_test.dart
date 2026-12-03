@@ -191,7 +191,11 @@ void main() {
     await t.enterText(find.byKey(const ValueKey('job-phone')), '9846012345');
     await t.enterText(find.byKey(const ValueKey('job-name')), 'Anu');
     await t.enterText(find.byKey(const ValueKey('job-model')), 'Redmi Note 12');
-    await t.ensureVisible(find.byKey(const ValueKey('job-problem-Display')));
+    FocusManager.instance.primaryFocus?.unfocus(); // close model suggestions
+    await t.pump();
+    await t.scrollUntilVisible(
+        find.byKey(const ValueKey('job-problem-Display')), 200,
+        scrollable: find.byType(Scrollable).first);
     await t.tap(find.byKey(const ValueKey('job-problem-Display')));
     await t.pump();
     // Do not open WhatsApp in the test.
