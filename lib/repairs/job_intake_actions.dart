@@ -13,12 +13,14 @@ import '../crm/phone_utils.dart';
 import '../main.dart' show Db, toast;
 import '../reminders/reminder_service.dart';
 import 'job_intake.dart';
+import 'job_sheet_pdf.dart';
 
 /// How the customer is told about the job.
 enum JobNotify { whatsapp, sms, none }
 
 const _kNotifySetting = 'job_notify_channel';
 const _kLabelSetting = 'job_print_label';
+const _kSheetSetting = 'job_print_sheet';
 
 /// SMS straight from the app needs an Android phone (SIM). On Windows only
 /// WhatsApp is offered.
@@ -34,9 +36,15 @@ JobNotify jobNotifyDefault() {
 bool jobPrintLabelDefault() =>
     '${Db.setting(_kLabelSetting, 'true')}' != 'false';
 
-Future<void> saveJobIntakeDefaults(JobNotify n, bool printLabel) async {
+/// A4 job sheet for the customer: on unless turned off before.
+bool jobPrintSheetDefault() =>
+    '${Db.setting(_kSheetSetting, 'true')}' != 'false';
+
+Future<void> saveJobIntakeDefaults(JobNotify n, bool printLabel,
+    {bool? printSheet}) async {
   await Db.settings.put(_kNotifySetting, n.name);
   await Db.settings.put(_kLabelSetting, '$printLabel');
+  if (printSheet != null) await Db.settings.put(_kSheetSetting, '$printSheet');
 }
 
 // ------------------------------------------------------------------ label
@@ -161,9 +169,15 @@ Future<String?> sendJobMessage(Map job, JobNotify via,
 /// After a new job is saved: sticker first (the device is still on the
 /// counter), then the customer message.
 Future<void> runJobIntakeActions(BuildContext context, Map job,
-    {required JobNotify notify, required bool printLabel}) async {
+    {required JobNotify notify,
+    required bool printLabel,
+    bool printSheet = false}) async {
   if (printLabel) {
     final e = await printJobLabel(job);
+    if (e != null && context.mounted) toast(context, e, error: true);
+  }
+  if (printSheet) {
+    final e = await printJobSheet(job);
     if (e != null && context.mounted) toast(context, e, error: true);
   }
   final e = await sendJobMessage(job, notify);
@@ -207,12 +221,16 @@ class JobIntakeOptions extends StatelessWidget {
   final bool printLabel;
   final ValueChanged<JobNotify> onNotify;
   final ValueChanged<bool> onPrintLabel;
+  final bool printSheet;
+  final ValueChanged<bool>? onPrintSheet;
   const JobIntakeOptions({
     super.key,
     required this.notify,
     required this.printLabel,
     required this.onNotify,
     required this.onPrintLabel,
+    this.printSheet = false,
+    this.onPrintSheet,
   });
 
   @override
@@ -245,6 +263,15 @@ class JobIntakeOptions extends StatelessWidget {
         onChanged: (v) => onPrintLabel(v ?? false),
         title: const Text('ബാർകോഡ് സ്റ്റിക്കർ പ്രിന്റ് ചെയ്യുക (Print device label)'),
       ),
+      if (onPrintSheet != null)
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: printSheet,
+          onChanged: (v) => onPrintSheet!(v ?? false),
+          title: const Text(
+              'കസ്റ്റമർക്ക് A4 ജോബ് ഷീറ്റ് പ്രിന്റ് ചെയ്യുക (Print job sheet)'),
+        ),
     ]);
   }
 }

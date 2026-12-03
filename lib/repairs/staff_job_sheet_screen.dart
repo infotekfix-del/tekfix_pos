@@ -15,6 +15,8 @@ import '../pos/daily_register_models.dart' show kCashCatServiceAdvance;
 import '../staff/staff_ui.dart';
 import '../theme/tek_tokens.dart';
 import 'job_intake_actions.dart';
+import 'job_photos.dart';
+import 'device_models.dart';
 
 double _r2(double v) => (v * 100).round() / 100;
 
@@ -58,6 +60,7 @@ Future<Map<String, dynamic>> createServiceJob({
   required String productType,
   required String model,
   required String complaint,
+  String brand = '',
   String serial = '',
   String lockCode = '',
   String condition = '',
@@ -69,6 +72,8 @@ Future<Map<String, dynamic>> createServiceJob({
   String expectedDelivery = '',
   int warrantyDays = 0,
   String notes = '',
+  List<String> photos = const [],
+  bool dataLossConsent = false,
   required String staffName,
   DateTime? now,
 }) async {
@@ -94,10 +99,14 @@ Future<Map<String, dynamic>> createServiceJob({
     if (crmId != null) 'customerId': crmId,
     'lockCode': lockCode.trim(),
     'productType': productType.trim(),
-    'brandModel': model.trim(),
+    'brand': brand.trim(),
+    'model': model.trim(),
+    'brandModel': joinBrandModel(brand, model),
     'serial': serial.trim(),
     'complaint': complaint.trim(),
     'condition': condition.trim(),
+    'photos': photos,
+    'dataLossConsent': dataLossConsent,
     'accessories': accessories.trim(),
     'technician': technician.trim(),
     'estimatedCost': est,
@@ -146,6 +155,7 @@ class StaffJobSheetScreen extends StatefulWidget {
 class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
   final _phone = TextEditingController();
   final _name = TextEditingController();
+  final _brand = TextEditingController();
   final _model = TextEditingController();
   final _complaint = TextEditingController();
   final _lock = TextEditingController();
@@ -165,6 +175,12 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
   bool _printLabel = Db.settings.get('job_print_label') == null
       ? false
       : jobPrintLabelDefault();
+  // Phones usually have no A4 printer: off unless chosen before.
+  bool _printSheet = Db.settings.get('job_print_sheet') == null
+      ? false
+      : jobPrintSheetDefault();
+  List<String> _photos = [];
+  bool _consent = false;
   String? _error;
   bool _saving = false;
 
@@ -187,6 +203,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
     for (final c in [
       _phone,
       _name,
+      _brand,
       _model,
       _complaint,
       _lock,
@@ -232,6 +249,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
         phone: _phone.text,
         name: _name.text,
         productType: _device,
+        brand: _brand.text,
         model: _model.text,
         complaint: _complaint.text,
         serial: _serial.text,
@@ -247,12 +265,15 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
             : DateFormat('yyyy-MM-dd').format(_delivery!),
         warrantyDays: int.tryParse(_warranty.text.trim()) ?? 0,
         notes: _notes.text,
+        photos: _photos,
+        dataLossConsent: _consent,
         staffName: widget.staffName,
       );
-      await saveJobIntakeDefaults(_notify, _printLabel);
+      await saveJobIntakeDefaults(_notify, _printLabel,
+          printSheet: _printSheet);
       if (!mounted) return;
       await runJobIntakeActions(context, job,
-          notify: _notify, printLabel: _printLabel);
+          notify: _notify, printLabel: _printLabel, printSheet: _printSheet);
       if (!mounted) return;
       toast(context, 'ജോബ് ഷീറ്റ് ${job['jobId']} സേവ് ചെയ്തു');
       Navigator.pop(context, job);
@@ -365,12 +386,24 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
               ),
           ]),
           const SizedBox(height: 10),
-          TextField(
+          SuggestField(
+            key: const ValueKey('job-brand'),
+            controller: _brand,
+            style: staffText,
+            options: (q) => brandSuggestions(q,
+                jobs: Db.services.values.whereType<Map>()),
+            decoration: staffInput('ബ്രാൻഡ്',
+                icon: Icons.branding_watermark_outlined, hint: 'ഉദാ: Samsung'),
+          ),
+          const SizedBox(height: 10),
+          SuggestField(
             key: const ValueKey('job-model'),
             controller: _model,
             style: staffText,
-            decoration: staffInput('ബ്രാൻഡ് & മോഡൽ',
-                icon: Icons.smartphone_rounded, hint: 'ഉദാ: Redmi Note 12'),
+            options: (q) => modelSuggestions(_brand.text, q,
+                jobs: Db.services.values.whereType<Map>()),
+            decoration: staffInput('മോഡൽ',
+                icon: Icons.smartphone_rounded, hint: 'ഉദാ: Galaxy A20'),
           ),
           const SizedBox(height: 10),
           TextField(
@@ -515,12 +548,20 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 8),
+          JobPhotosField(
+              photos: _photos,
+              onChanged: (v) => setState(() => _photos = v)),
+          DataLossConsentTile(
+              value: _consent, onChanged: (v) => setState(() => _consent = v)),
           const SizedBox(height: 12),
           JobIntakeOptions(
             notify: _notify,
             printLabel: _printLabel,
             onNotify: (v) => setState(() => _notify = v),
             onPrintLabel: (v) => setState(() => _printLabel = v),
+            printSheet: _printSheet,
+            onPrintSheet: (v) => setState(() => _printSheet = v),
           ),
         ],
       ),
