@@ -321,6 +321,13 @@ class SyncEngine extends ChangeNotifier {
           // received customer balances). Copies of shop data are downloaded
           // again; work done on this phone is kept and uploaded.
           await _resolveStaffLegacy();
+        } else if (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS) {
+          // Owner phone: waiting for a choice stopped ALL uploads, so job
+          // cards saved meanwhile (no sync id yet) never reached the PC.
+          // Unstamped records here are work done on this phone: upload them,
+          // but never push this phone's cash counters over the PC's.
+          _stampLegacyAndQueue(bank: false);
         } else {
           needsSeedDecision = true;
           notifyListeners();
@@ -466,7 +473,7 @@ class SyncEngine extends ChangeNotifier {
         '$kept unsynced records uploaded');
   }
 
-  void _stampLegacyAndQueue() {
+  void _stampLegacyAndQueue({bool bank = true}) {
     for (final c in _cols) {
       final box = Hive.box(c.box);
       for (final k in box.keys.toList()) {
@@ -484,6 +491,7 @@ class SyncEngine extends ChangeNotifier {
         _enqueue(c.box, uid, 'upsert');
       }
     }
+    if (!bank) return;
     for (final k in const ['cash_in_hand', 'bank_balance']) {
       if (Db.bank.containsKey(k)) _enqueue('bank', k, 'upsert');
     }
