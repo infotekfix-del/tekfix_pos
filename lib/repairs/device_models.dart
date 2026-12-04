@@ -221,6 +221,25 @@ List<String> modelSuggestions(String brand, String q,
   return _match(all, q);
 }
 
+/// Technician names: staff list + everyone who made or did a job before, so a
+/// new staff member shows up after their first job card.
+List<String> technicianSuggestions(String q,
+    {Iterable<Map> jobs = const [], Iterable<Map> staff = const []}) {
+  final all = <String>{};
+  void add(dynamic v) {
+    final s = '${v ?? ''}'.trim();
+    if (s.isNotEmpty && s.toLowerCase() != 'admin') all.add(s);
+  }
+  for (final s in staff) {
+    add(s['name']);
+  }
+  for (final j in jobs) {
+    add(j['technician']);
+    add(j['createdBy']);
+  }
+  return _match(all, q);
+}
+
 /// Contains-match ignoring case and spaces ("a20" finds "Galaxy A20");
 /// names starting with the text come first.
 List<String> _match(Iterable<String> all, String q) {

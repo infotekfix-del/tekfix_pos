@@ -34,6 +34,12 @@ class StaffRepairsScreen extends StatefulWidget {
   State<StaffRepairsScreen> createState() => _StaffRepairsScreenState();
 }
 
+/// "My Jobs": the job's technician is this staff member (case/space-insensitive).
+bool isMyJob(String technician, String staffName) {
+  String n(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return n(staffName).isNotEmpty && n(technician) == n(staffName);
+}
+
 class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
@@ -42,6 +48,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
   final List<String> _filters = [
     'Active',
+    'My Jobs',
     'All',
     'Ready',
     'Waiting for Parts',
@@ -394,7 +401,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
           final filteredJobs = allJobs.where((j) {
             // Tab filter
             if (_selectedFilter == 'Active' && !j.isActive) return false;
+            if (_selectedFilter == 'My Jobs' &&
+                !(j.isActive && isMyJob(j.technician, widget.staffName))) {
+              return false;
+            }
             if (_selectedFilter != 'Active' &&
+                _selectedFilter != 'My Jobs' &&
                 _selectedFilter != 'All' &&
                 j.status != _selectedFilter) {
               return false;

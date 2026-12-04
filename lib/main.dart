@@ -6033,7 +6033,15 @@ class _ServicesViewState extends State<ServicesView> {
             value: deadRisk,
             onChanged: (v) => set(() => deadRisk = v)),
         tf(accessories, 'Accessories Received (cover, charger, SIM tray...)'),
-        tf(technician, 'Technician Name'),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: SuggestField(
+              controller: technician,
+              options: (q) => technicianSuggestions(q,
+                  jobs: _jobMaps(), staff: Db.staff.values.whereType<Map>()),
+              decoration:
+                  const InputDecoration(labelText: 'Technician Name')),
+        ),
         Row(children: [
           Expanded(child: tf(estimate, 'Estimated Cost ₹', number: true)),
           const SizedBox(width: 8),

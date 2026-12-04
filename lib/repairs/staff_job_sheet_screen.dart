@@ -173,7 +173,9 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
   final _serial = TextEditingController();
   final _condition = TextEditingController();
   final _accessories = TextEditingController();
-  final _technician = TextEditingController();
+  // The staff member making the card is the default technician.
+  late final _technician = TextEditingController(
+      text: widget.staffName.toLowerCase() == 'admin' ? '' : widget.staffName);
   final _warranty = TextEditingController(text: '0');
   final _notes = TextEditingController();
   String _device = 'Mobile';
@@ -550,9 +552,12 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
                 const SizedBox(height: 10),
                 Row(children: [
                   Expanded(
-                    child: TextField(
+                    child: SuggestField(
                       controller: _technician,
                       style: staffText,
+                      options: (q) => technicianSuggestions(q,
+                          jobs: Db.services.values.whereType<Map>(),
+                          staff: Db.staff.values.whereType<Map>()),
                       decoration: staffInput('ടെക്നീഷ്യൻ'),
                     ),
                   ),
