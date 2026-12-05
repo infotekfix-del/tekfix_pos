@@ -305,6 +305,73 @@ abstract class RechargeAccountingBackend {
   /// Net drawer cash of distributor dealings on one IST date (yyyy-MM-dd):
   /// cash paid to distributors/agents (-) and agent cash returns (+).
   Future<int> distributorCashForDate(String shopId, String dateString);
+
+  /// Owner: corrects the current period's morning balance (old value kept
+  /// in the history; the unexplained amount moves by new - old).
+  Future<PostingResult> correctMorning({
+    required String shopId,
+    required AccountingActor actor,
+    required RechargeOperator operator,
+    required int newPaise,
+    required String reason,
+    required String idempotencyKey,
+  });
+
+  /// Owner: corrects the last verified closing, only before the next
+  /// morning balance is entered.
+  Future<PostingResult> correctClosing({
+    required String shopId,
+    required AccountingActor actor,
+    required RechargeOperator operator,
+    required int newPaise,
+    required String reason,
+    required String idempotencyKey,
+  });
+
+  /// Owner: deletes (voids) a plain distributor payment. Kept in history.
+  Future<PostingResult> voidDistributorPayment({
+    required String shopId,
+    required AccountingActor actor,
+    required String entryId,
+    required String reason,
+    required String idempotencyKey,
+  });
+
+  /// Credit loads and payments of one distributor (x operator), newest first.
+  Future<List<DistributorLedgerRow>> distributorEntries(
+      String shopId, String distributorId, RechargeOperator? operator);
+}
+
+/// One distributor ledger row (credit load or payment).
+class DistributorLedgerRow {
+  final String entryId;
+  final bool isPayment; // else a credit load
+  final RechargeOperator operator;
+  final int amountPaise;
+  final String paymentMode;
+  final String referenceNo;
+  final String notes;
+  final DateTime at;
+  final bool agentSettlement;
+  final bool voided;
+  final String voidReason;
+  const DistributorLedgerRow({
+    required this.entryId,
+    required this.isPayment,
+    required this.operator,
+    required this.amountPaise,
+    required this.at,
+    this.paymentMode = '',
+    this.referenceNo = '',
+    this.notes = '',
+    this.agentSettlement = false,
+    this.voided = false,
+    this.voidReason = '',
+  });
+
+  /// Only plain payments can be deleted (agent settlements also move a
+  /// pending return).
+  bool get canVoid => isPayment && !agentSettlement && !voided;
 }
 
 class TopUpCommissionEntry {
@@ -506,6 +573,8 @@ class LocalAccountingBackend implements RechargeAccountingBackend {
   final Map<RechargeOperator, List<VerifiedClosing>> _closings = {};
   final Map<String, MorningSnapshot> _morning = {}; // key: periodId
   final List<SettlementEntry> _settlement = [];
+  final Map<String, SettlementEntry> _payments = {}; // entryId -> payment
+  final Map<String, String> _voided = {}; // entryId -> reason
   final Map<String, _LocalDistributor> _distributors = {};
   final Map<String, Future<PostingResult>> _idem = {};
   final List<Map<String, dynamic>> auditLog = [];
@@ -819,9 +888,11 @@ class LocalAccountingBackend implements RechargeAccountingBackend {
       if (d == null) throw AccountingException('UNKNOWN_DISTRIBUTOR', 'Distributor not found');
       final before = computeSettlement(_settlement).account(distributorId, operator);
       final beforeBal = before?.balancePaise ?? 0;
-      _settlement.add(SettlementEntry(
+      final pay = SettlementEntry(
           distributorId: d.id, distributorName: d.name, operator: operator,
-          kind: SettlementEntryKind.payment, amountPaise: amountPaise, at: paymentDate));
+          kind: SettlementEntryKind.payment, amountPaise: amountPaise, at: paymentDate);
+      _settlement.add(pay);
+      _payments['PAY_$idempotencyKey'] = pay;
       cashBankVouchers.add({
         'id': 'CB_PAY_$idempotencyKey', 'mode': normalizePaymentMode(paymentMode) ?? paymentMode,
         'paise': -amountPaise, 'category': 'DISTRIBUTOR_PAYMENT',
@@ -844,6 +915,114 @@ class LocalAccountingBackend implements RechargeAccountingBackend {
 
   @override
   Future<SettlementSummary> settlement(String shopId) async => computeSettlement(_settlement);
+
+  @override
+  Future<PostingResult> correctMorning({
+    required String shopId,
+    required AccountingActor actor,
+    required RechargeOperator operator,
+    required int newPaise,
+    required String reason,
+    required String idempotencyKey,
+  }) {
+    validatePostingCommon(actor: actor, operator: operator, idempotencyKey: idempotencyKey);
+    validateAmount(newPaise, allowZero: true);
+    if (reason.trim().isEmpty) throw AccountingException('REASON_REQUIRED', 'കാരണം എഴുതുക (Reason required)');
+    return _once(idempotencyKey, () async {
+      final prev = _lastClosing(operator);
+      final pid = periodIdFor(operator, prev?.at);
+      final m = _morning[pid];
+      if (m == null) {
+        throw AccountingException('NO_MORNING', 'ഈ കാലയളവിൽ രാവിലെ ബാലൻസ് ഇല്ല (No morning balance in this period)');
+      }
+      if (m.morningActualPaise == newPaise) {
+        throw AccountingException('NOTHING_TO_CHANGE', 'മാറ്റമില്ല (Same amount)');
+      }
+      final check = computeMorningCheck(
+          operator: operator, previousClosing: prev, morningActualPaise: newPaise,
+          morningAt: m.at, ledger: _allMovements);
+      _morning[pid] = MorningSnapshot(
+          morningActualPaise: newPaise, at: m.at, check: check, classifiedPaise: m.classifiedPaise);
+      _audit('MORNING_CORRECTION', actor, {
+        'operator': operator.name, 'periodId': pid, 'old': m.morningActualPaise, 'new': newPaise, 'reason': reason,
+      });
+      return PostingResult('MCORR_$idempotencyKey', data: {
+        'oldPaise': m.morningActualPaise, 'newPaise': newPaise, 'unexplainedPaise': check.unexplainedPaise,
+      });
+    });
+  }
+
+  @override
+  Future<PostingResult> correctClosing({
+    required String shopId,
+    required AccountingActor actor,
+    required RechargeOperator operator,
+    required int newPaise,
+    required String reason,
+    required String idempotencyKey,
+  }) {
+    validatePostingCommon(actor: actor, operator: operator, idempotencyKey: idempotencyKey);
+    validateAmount(newPaise, allowZero: true);
+    if (reason.trim().isEmpty) throw AccountingException('REASON_REQUIRED', 'കാരണം എഴുതുക (Reason required)');
+    return _once(idempotencyKey, () async {
+      final prev = _lastClosing(operator);
+      if (prev == null) {
+        throw AccountingException('PREVIOUS_CLOSING_MISSING', 'തിരുത്താൻ ക്ലോസിംഗ് ഇല്ല (No verified closing)');
+      }
+      if (_morning.containsKey(periodIdFor(operator, prev.at))) {
+        throw AccountingException('LOCKED_PERIOD',
+            'അടുത്ത രാവിലെ ബാലൻസ് നൽകിയതിനാൽ ഈ ക്ലോസിംഗ് മാറ്റാൻ പറ്റില്ല (Next morning balance already entered)');
+      }
+      if (prev.actualPaise == newPaise) {
+        throw AccountingException('NOTHING_TO_CHANGE', 'മാറ്റമില്ല (Same amount)');
+      }
+      // shortcut: the mock does not move the closing's Excess entry; the server does.
+      final list = _closings[operator]!;
+      list[list.indexOf(prev)] = VerifiedClosing(
+          operator: operator, actualPaise: newPaise, at: prev.at, periodId: prev.periodId);
+      _audit('CLOSING_CORRECTION', actor, {
+        'operator': operator.name, 'old': prev.actualPaise, 'new': newPaise, 'reason': reason,
+      });
+      return PostingResult('CCORR_$idempotencyKey',
+          data: {'oldPaise': prev.actualPaise, 'newPaise': newPaise});
+    });
+  }
+
+  @override
+  Future<PostingResult> voidDistributorPayment({
+    required String shopId,
+    required AccountingActor actor,
+    required String entryId,
+    required String reason,
+    required String idempotencyKey,
+  }) {
+    if (reason.trim().isEmpty) throw AccountingException('REASON_REQUIRED', 'കാരണം എഴുതുക (Reason required)');
+    return _once(idempotencyKey, () async {
+      final p = _payments[entryId];
+      if (p == null) throw AccountingException('NOT_A_PAYMENT', 'പേയ്‌മെന്റ് കണ്ടില്ല (Payment not found)');
+      if (_voided.containsKey(entryId)) {
+        throw AccountingException('ALREADY_VOIDED', 'ഇത് നേരത്തെ ഡിലീറ്റ് ചെയ്തു (Already deleted)');
+      }
+      _settlement.remove(p);
+      _voided[entryId] = reason.trim();
+      cashBankVouchers.removeWhere((v) => v['id'] == 'CB_$entryId');
+      _audit('PAYMENT_VOID', actor, {'entryId': entryId, 'amountPaise': p.amountPaise, 'reason': reason});
+      return PostingResult('PVOID_$idempotencyKey', data: {'amountPaise': p.amountPaise});
+    });
+  }
+
+  @override
+  Future<List<DistributorLedgerRow>> distributorEntries(
+          String shopId, String distributorId, RechargeOperator? operator) async =>
+      [
+        for (final e in _payments.entries)
+          if (e.value.distributorId == distributorId &&
+              (operator == null || e.value.operator == operator))
+            DistributorLedgerRow(
+                entryId: e.key, isPayment: true, operator: e.value.operator,
+                amountPaise: e.value.amountPaise, at: e.value.at,
+                voided: _voided.containsKey(e.key), voidReason: _voided[e.key] ?? ''),
+      ]..sort((a, b) => b.at.compareTo(a.at));
 
   // ----- Legacy flows moved to the server path (v2.1) ----------------------
 

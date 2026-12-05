@@ -273,6 +273,7 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
                       onPay: _openDistributorPayment,
                       onClearOld: _clearOldDues,
                       onOpeningDues: _openingDues,
+                      onEntries: _openDistributorEntries,
                     ),
                     const SizedBox(height: 26),
                     _buildDistributorSettlementCard(isDesktop, auth),
@@ -2336,6 +2337,13 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
           : account.operator,
     );
     if (ok == true) _loadLiveDashboardData();
+  }
+
+  Future<void> _openDistributorEntries(SettlementAccount a) async {
+    final shop = AuthController.instance.shopId;
+    if (shop.isEmpty) return;
+    final changed = await DistributorEntriesDialog.show(context, shopId: shop, actor: _actor, account: a);
+    if (changed == true) _loadLiveDashboardData();
   }
 
   /// Fresh start: records (on the server, with a reason) that an account's old

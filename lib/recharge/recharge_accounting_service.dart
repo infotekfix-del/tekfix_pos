@@ -605,6 +605,44 @@ class RechargeAccountingService {
           (k) => backend.commissionReversal(
               shopId: shopId, actor: actor, rechargeId: rechargeId,
               clawbackFromWallet: clawbackFromWallet, reason: reason, idempotencyKey: k));
+
+  Future<PostingResult> correctMorning({
+    required String shopId,
+    required AccountingActor actor,
+    required RechargeOperator operator,
+    required int newPaise,
+    required String reason,
+  }) =>
+      _post('mcorr|$shopId|${operator.name}|$newPaise', actor,
+          (k) => backend.correctMorning(
+              shopId: shopId, actor: actor, operator: operator, newPaise: newPaise,
+              reason: reason, idempotencyKey: k));
+
+  Future<PostingResult> correctClosing({
+    required String shopId,
+    required AccountingActor actor,
+    required RechargeOperator operator,
+    required int newPaise,
+    required String reason,
+  }) =>
+      _post('ccorr|$shopId|${operator.name}|$newPaise', actor,
+          (k) => backend.correctClosing(
+              shopId: shopId, actor: actor, operator: operator, newPaise: newPaise,
+              reason: reason, idempotencyKey: k));
+
+  Future<PostingResult> voidDistributorPayment({
+    required String shopId,
+    required AccountingActor actor,
+    required String entryId,
+    required String reason,
+  }) =>
+      _post('pvoid|$shopId|$entryId', actor,
+          (k) => backend.voidDistributorPayment(
+              shopId: shopId, actor: actor, entryId: entryId, reason: reason, idempotencyKey: k));
+
+  Future<List<DistributorLedgerRow>> distributorEntries(
+          String shopId, String distributorId, RechargeOperator? operator) =>
+      backend.distributorEntries(shopId, distributorId, operator);
 }
 
 class _UnavailableBackend implements RechargeAccountingBackend {
@@ -654,6 +692,14 @@ class _UnavailableBackend implements RechargeAccountingBackend {
   Future<TopUpCommissionSummary> topUpCommissionSummary(String shopId) async => _fail();
   @override
   Future<int> distributorCashForDate(String shopId, String dateString) async => _fail();
+  @override
+  Future<PostingResult> correctMorning({required String shopId, required AccountingActor actor, required RechargeOperator operator, required int newPaise, required String reason, required String idempotencyKey}) async => _fail();
+  @override
+  Future<PostingResult> correctClosing({required String shopId, required AccountingActor actor, required RechargeOperator operator, required int newPaise, required String reason, required String idempotencyKey}) async => _fail();
+  @override
+  Future<PostingResult> voidDistributorPayment({required String shopId, required AccountingActor actor, required String entryId, required String reason, required String idempotencyKey}) async => _fail();
+  @override
+  Future<List<DistributorLedgerRow>> distributorEntries(String shopId, String distributorId, RechargeOperator? operator) async => _fail();
 }
 
 // ---------------------------------------------------------------------------
@@ -987,4 +1033,48 @@ class SupabaseAccountingBackend implements RechargeAccountingBackend {
             'reason': reason,
             'idempotencyKey': idempotencyKey,
           });
+
+  @override
+  Future<PostingResult> correctMorning({required String shopId, required AccountingActor actor, required RechargeOperator operator, required int newPaise, required String reason, required String idempotencyKey}) =>
+      _signed('accounting-correct-morning', 'ACCOUNTING_CORRECT_MORNING', shopId, actor,
+          '${operator.name}:$newPaise:$idempotencyKey',
+          {'operator': operator.name, 'newPaise': newPaise, 'reason': reason, 'idempotencyKey': idempotencyKey});
+
+  @override
+  Future<PostingResult> correctClosing({required String shopId, required AccountingActor actor, required RechargeOperator operator, required int newPaise, required String reason, required String idempotencyKey}) =>
+      _signed('accounting-correct-closing', 'ACCOUNTING_CORRECT_CLOSING', shopId, actor,
+          '${operator.name}:$newPaise:$idempotencyKey',
+          {'operator': operator.name, 'newPaise': newPaise, 'reason': reason, 'idempotencyKey': idempotencyKey});
+
+  @override
+  Future<PostingResult> voidDistributorPayment({required String shopId, required AccountingActor actor, required String entryId, required String reason, required String idempotencyKey}) =>
+      _signed('accounting-void-payment', 'ACCOUNTING_VOID_PAYMENT', shopId, actor,
+          '$entryId:$idempotencyKey',
+          {'entryId': entryId, 'reason': reason, 'idempotencyKey': idempotencyKey});
+
+  @override
+  Future<List<DistributorLedgerRow>> distributorEntries(
+      String shopId, String distributorId, RechargeOperator? operator) async {
+    final res = await _call('accounting-distributor-entries',
+        {'shopId': shopId, 'distributorId': distributorId, if (operator != null) 'operator': operator.name});
+    return [
+      for (final raw in (res['entries'] as List? ?? const []))
+        () {
+          final m = Map<String, dynamic>.from(raw as Map);
+          return DistributorLedgerRow(
+            entryId: '${m['entry_id']}',
+            isPayment: m['type'] == 'settlement_payment',
+            operator: _op(m['operator']),
+            amountPaise: _int(m['amount_paise']),
+            paymentMode: '${m['payment_mode'] ?? ''}',
+            referenceNo: '${m['reference_no'] ?? ''}',
+            notes: '${m['notes'] ?? ''}',
+            at: _dt(m['at']),
+            agentSettlement: m['agent_settlement'] == true,
+            voided: m['voided'] == true,
+            voidReason: '${m['void_reason'] ?? ''}',
+          );
+        }(),
+    ];
+  }
 }
