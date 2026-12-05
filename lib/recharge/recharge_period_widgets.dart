@@ -272,6 +272,47 @@ class _MorningEntryDialogState extends State<MorningEntryDialog> {
   String _rupeesText(int paise) =>
       '${paise ~/ 100}.${(paise % 100).toString().padLeft(2, '0')}';
 
+  /// Owner: wrong morning balance typed. Old value stays in the history.
+  Future<void> _correctMorning() async {
+    final snap = _snapshot;
+    if (snap == null) return;
+    final ok = await showBalanceCorrectionDialog(
+      context,
+      title: 'Edit morning balance – ${operatorShortName(_op)}',
+      malayalam: 'രാവിലെ ബാലൻസ് തിരുത്തുക',
+      currentPaise: snap.morningActualPaise,
+      submit: (p, reason) => RechargeAccountingService.instance.correctMorning(
+          shopId: widget.shopId, actor: widget.actor, operator: _op, newPaise: p, reason: reason),
+    );
+    if (ok != true || !mounted) return;
+    final fresh = (await RechargeAccountingService.instance.periodState(widget.shopId))[_op];
+    if (!mounted) return;
+    _changed = true;
+    setState(() {
+      _snapshot = fresh?.morning;
+      if (_snapshot != null) _classAmount.text = _rupeesText(_snapshot!.remainingPaise.abs());
+      _autoCommission();
+    });
+    _toast(context, 'രാവിലെ ബാലൻസ് തിരുത്തി (Morning balance corrected)');
+  }
+
+  /// Owner: wrong closing typed last night (only before this morning's entry).
+  Future<void> _correctClosing() async {
+    final prev = widget.state.previousClosing;
+    if (prev == null) return;
+    final ok = await showBalanceCorrectionDialog(
+      context,
+      title: 'Edit last closing – ${operatorShortName(_op)}',
+      malayalam: 'കഴിഞ്ഞ ക്ലോസിംഗ് ബാലൻസ് തിരുത്തുക',
+      currentPaise: prev.actualPaise,
+      submit: (p, reason) => RechargeAccountingService.instance.correctClosing(
+          shopId: widget.shopId, actor: widget.actor, operator: _op, newPaise: p, reason: reason),
+    );
+    if (ok != true || !mounted) return;
+    _toast(context, 'ക്ലോസിംഗ് തിരുത്തി. വീണ്ടും തുറക്കുക (Closing corrected; open again)');
+    Navigator.of(context).pop(true);
+  }
+
   /// 3.9% of a distributor refill is commission (1,039 = 1,000 + 39).
   void _autoCommission() {
     if (_commissionEdited || _category != UnexplainedCategory.topUpDistributorCredit) return;
@@ -430,6 +471,20 @@ class _MorningEntryDialogState extends State<MorningEntryDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(_changed),
           child: const Text('Close (അടയ്ക്കുക)'),
         ),
+        if (snap != null && widget.actor.isOwner)
+          TextButton.icon(
+            key: const ValueKey('morning-correct'),
+            onPressed: _busy ? null : _correctMorning,
+            icon: const Icon(Icons.edit_rounded, size: 16),
+            label: const Text('Edit morning (തിരുത്തുക)'),
+          ),
+        if (snap == null && prev != null && widget.actor.isOwner)
+          TextButton.icon(
+            key: const ValueKey('closing-correct'),
+            onPressed: _busy ? null : _correctClosing,
+            icon: const Icon(Icons.edit_note_rounded, size: 16),
+            label: const Text('Edit last closing (ക്ലോസിംഗ് തിരുത്തുക)'),
+          ),
         if (snap == null && prev != null)
           FilledButton(
             key: const ValueKey('morning-save'),
@@ -1815,13 +1870,17 @@ class DistributorSettlementTable extends StatelessWidget {
 
   /// Fresh start: records dues still owed from before the new start.
   final void Function(SettlementAccount account)? onOpeningDues;
+
+  /// Credit / payment history of an account (delete a wrong payment).
+  final void Function(SettlementAccount account)? onEntries;
   const DistributorSettlementTable(
       {super.key,
       required this.summary,
       required this.error,
       required this.onPay,
       this.onClearOld,
-      this.onOpeningDues});
+      this.onOpeningDues,
+      this.onEntries});
 
   @override
   Widget build(BuildContext context) {
@@ -1886,11 +1945,20 @@ class DistributorSettlementTable extends StatelessWidget {
                                   ),
                                 if (a.operator != RechargeOperator.other &&
                                     (onOpeningDues != null ||
+                                        onEntries != null ||
                                         (onClearOld != null && a.outstandingPaise > 0)))
                                   Wrap(
                                     alignment: WrapAlignment.end,
                                     spacing: 4,
                                     children: [
+                                      if (onEntries != null)
+                                        TextButton.icon(
+                                          key: ValueKey('entries-${a.distributorId}-${a.operator.name}'),
+                                          onPressed: () => onEntries!(a),
+                                          icon: const Icon(Icons.receipt_long_rounded, size: 14),
+                                          label: const Text('Entries / Delete (എൻട്രികൾ)',
+                                              style: TextStyle(fontSize: 11)),
+                                        ),
                                       if (onClearOld != null && a.outstandingPaise > 0)
                                         TextButton.icon(
                                           key: ValueKey('clear-old-${a.distributorId}-${a.operator.name}'),
@@ -1966,4 +2034,260 @@ class DistributorSettlementTable extends StatelessWidget {
                   fontWeight: FontWeight.w800)),
         ],
       );
+}
+
+// ===========================================================================
+// OWNER CORRECTIONS: balance edit dialog, distributor entries (delete payment)
+// ===========================================================================
+
+/// New amount + reason for a wrong morning / closing balance. Returns true
+/// once the server accepted it.
+Future<bool?> showBalanceCorrectionDialog(
+  BuildContext context, {
+  required String title,
+  required String malayalam,
+  required int currentPaise,
+  required Future<PostingResult> Function(int newPaise, String reason) submit,
+}) =>
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _BalanceCorrectionDialog(
+          title: title, malayalam: malayalam, currentPaise: currentPaise, submit: submit),
+    );
+
+class _BalanceCorrectionDialog extends StatefulWidget {
+  final String title;
+  final String malayalam;
+  final int currentPaise;
+  final Future<PostingResult> Function(int newPaise, String reason) submit;
+  const _BalanceCorrectionDialog(
+      {required this.title, required this.malayalam, required this.currentPaise, required this.submit});
+
+  @override
+  State<_BalanceCorrectionDialog> createState() => _BalanceCorrectionDialogState();
+}
+
+class _BalanceCorrectionDialogState extends State<_BalanceCorrectionDialog> {
+  final _amount = TextEditingController();
+  final _reason = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final p = parseRupeesToPaise(_amount.text);
+    if (p == null || p < 0) return setState(() => _error = 'ശരിയായ തുക നൽകുക (Enter a valid amount)');
+    if (p == widget.currentPaise) return setState(() => _error = 'തുക മാറിയിട്ടില്ല (Same as before)');
+    if (_reason.text.trim().isEmpty) return setState(() => _error = 'കാരണം എഴുതുക (Reason required)');
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.submit(p, _reason.text.trim());
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) setState(() => _error = accountingErrorText(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _PeriodDialog(
+        title: widget.title,
+        malayalam: widget.malayalam,
+        actions: [
+          TextButton(
+              onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+              child: const Text('Cancel (വേണ്ട)')),
+          FilledButton(
+            key: const ValueKey('correction-save'),
+            style: _primaryButton(kPeriodOrange),
+            onPressed: _busy ? null : _save,
+            child: Text(_busy ? 'Saving…' : 'Save correction (സേവ്)'),
+          ),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _row('Now saved (ഇപ്പോഴുള്ളത്)', formatInrPaise(widget.currentPaise), bold: true),
+            const SizedBox(height: 10),
+            TextField(
+              key: const ValueKey('correction-amount'),
+              controller: _amount,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: const TextStyle(color: TekColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Correct balance ₹ (ശരിയായ ബാലൻസ്)'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('correction-reason'),
+              controller: _reason,
+              style: const TextStyle(color: TekColors.textPrimary),
+              decoration: const InputDecoration(labelText: 'Reason (കാരണം) – e.g. typing mistake'),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+                'പഴയ തുകയും പുതിയ തുകയും ഹിസ്റ്ററിയിൽ സൂക്ഷിക്കും. (Old and new values are kept in the history.)',
+                style: TextStyle(color: TekColors.textMuted, fontSize: 11)),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_error!, style: const TextStyle(color: kPeriodRed, fontSize: 12.5)),
+              ),
+          ],
+        ),
+      );
+}
+
+/// Credit loads and payments of one distributor account; a wrong payment can
+/// be deleted (with a reason). Returns true when something changed.
+class DistributorEntriesDialog extends StatefulWidget {
+  final String shopId;
+  final AccountingActor actor;
+  final SettlementAccount account;
+  const DistributorEntriesDialog(
+      {super.key, required this.shopId, required this.actor, required this.account});
+
+  static Future<bool?> show(BuildContext context,
+          {required String shopId, required AccountingActor actor, required SettlementAccount account}) =>
+      showDialog<bool>(
+        context: context,
+        builder: (_) => DistributorEntriesDialog(shopId: shopId, actor: actor, account: account),
+      );
+
+  @override
+  State<DistributorEntriesDialog> createState() => _DistributorEntriesDialogState();
+}
+
+class _DistributorEntriesDialogState extends State<DistributorEntriesDialog> {
+  List<DistributorLedgerRow>? _rows;
+  String? _error;
+  bool _changed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final a = widget.account;
+      final r = await RechargeAccountingService.instance.distributorEntries(
+          widget.shopId, a.distributorId, a.operator == RechargeOperator.other ? null : a.operator);
+      if (mounted) setState(() => _rows = r);
+    } catch (e) {
+      if (mounted) setState(() => _error = accountingErrorText(e));
+    }
+  }
+
+  Future<void> _delete(DistributorLedgerRow r) async {
+    final reason = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Delete payment ${formatInrPaise(r.amountPaise)}?'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text(
+              'ഈ പേയ്‌മെന്റ് "കൊടുത്തത്" എന്നതിൽ നിന്നും ഡെയിലി രജിസ്റ്റർ ക്യാഷിൽ നിന്നും മാറും. ഹിസ്റ്ററിയിൽ "Deleted" ആയി കാണും.\n'
+              '(The payment stops counting as paid and leaves the Daily Register cash. It stays in the history as deleted.)'),
+          TextField(
+              key: const ValueKey('void-reason'),
+              controller: reason,
+              decoration: const InputDecoration(labelText: 'Reason (കാരണം)')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel (വേണ്ട)')),
+          FilledButton(
+              key: const ValueKey('void-confirm'),
+              style: FilledButton.styleFrom(backgroundColor: kPeriodRed),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete (ഡിലീറ്റ്)')),
+        ],
+      ),
+    );
+    final why = reason.text.trim();
+    reason.dispose();
+    if (ok != true || !mounted) return;
+    if (why.isEmpty) return _toast(context, 'കാരണം എഴുതുക (Reason required)', error: true);
+    try {
+      await RechargeAccountingService.instance.voidDistributorPayment(
+          shopId: widget.shopId, actor: widget.actor, entryId: r.entryId, reason: why);
+      _changed = true;
+      if (mounted) _toast(context, 'പേയ്‌മെന്റ് ഡിലീറ്റ് ചെയ്തു (Payment deleted)');
+      await _load();
+    } catch (e) {
+      if (mounted) _toast(context, accountingErrorText(e), error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.account;
+    final df = DateFormat('dd MMM yyyy, hh:mm a');
+    final rows = _rows;
+    return _PeriodDialog(
+      title: '${a.distributorName} • ${operatorShortName(a.operator)}',
+      malayalam: 'ക്രെഡിറ്റും പേയ്‌മെന്റുകളും (തെറ്റായ പേയ്‌മെന്റ് ഡിലീറ്റ് ചെയ്യാം)',
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(_changed), child: const Text('Close (അടയ്ക്കുക)')),
+      ],
+      child: _error != null
+          ? Text(_error!, style: const TextStyle(color: kPeriodRed, fontSize: 12.5))
+          : rows == null
+              ? const LinearProgressIndicator(minHeight: 2)
+              : rows.isEmpty
+                  ? const Text('No entries yet.', style: TextStyle(color: TekColors.textMuted))
+                  : Column(children: [
+                      for (final r in rows)
+                        ListTile(
+                          key: ValueKey('dist-entry-${r.entryId}'),
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            '${r.isPayment ? (r.agentSettlement ? 'Agent settlement' : 'Payment (${r.paymentMode})') : 'Credit load'}'
+                            '  ${formatInrPaise(r.amountPaise)}',
+                            style: TextStyle(
+                                color: r.voided ? TekColors.textMuted : TekColors.textPrimary,
+                                decoration: r.voided ? TextDecoration.lineThrough : null,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13),
+                          ),
+                          subtitle: Text(
+                            [
+                              df.format(r.at.toLocal()),
+                              if (r.referenceNo.isNotEmpty) 'Ref ${r.referenceNo}',
+                              if (r.notes.isNotEmpty) r.notes,
+                              if (r.voided) 'DELETED: ${r.voidReason}',
+                            ].join(' • '),
+                            style: TextStyle(
+                                color: r.voided ? kPeriodRed : TekColors.textMuted, fontSize: 11),
+                          ),
+                          trailing: r.canVoid && widget.actor.isOwner
+                              ? IconButton(
+                                  key: ValueKey('void-${r.entryId}'),
+                                  tooltip: 'Delete payment (ഡിലീറ്റ്)',
+                                  icon: const Icon(Icons.delete_outline_rounded, color: kPeriodRed),
+                                  onPressed: () => _delete(r),
+                                )
+                              : null,
+                        ),
+                      const Text(
+                          'തെറ്റായ തുക: ഡിലീറ്റ് ചെയ്ത് ശരിയായ പേയ്‌മെന്റ് വീണ്ടും ചേർക്കുക. ക്രെഡിറ്റ് തിരുത്താൻ "Clear old dues"/credit reversal ഉപയോഗിക്കുക.\n'
+                          '(Wrong amount: delete it and add the right payment again.)',
+                          style: TextStyle(color: TekColors.textMuted, fontSize: 11)),
+                    ]),
+    );
+  }
 }

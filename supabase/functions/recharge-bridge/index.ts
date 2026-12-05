@@ -2206,7 +2206,7 @@ serve(async (req: Request) => {
         const { data, error } = await supabase.rpc(fn, args);
         if (error) {
           const code = (error.message || "").split(":")[0];
-          const status = /^(PREVIOUS_CLOSING_MISSING|DUPLICATE_MORNING|LOCKED_PERIOD|EXCEEDS_UNEXPLAINED|REFERENCE_NOT_ALLOWED|ALREADY_REFUNDED|ALREADY_REVERSED|EXCEEDS_PENDING_RETURN|EXCEEDS_PAYABLE|EXCEEDS_RECHARGE|INVALID_STATUS|INVALID_PAYMENT_MODE)$/.test(code) ? 409 : 400;
+          const status = /^(PREVIOUS_CLOSING_MISSING|DUPLICATE_MORNING|LOCKED_PERIOD|EXCEEDS_UNEXPLAINED|REFERENCE_NOT_ALLOWED|ALREADY_REFUNDED|ALREADY_REVERSED|EXCEEDS_PENDING_RETURN|EXCEEDS_PAYABLE|EXCEEDS_RECHARGE|INVALID_STATUS|INVALID_PAYMENT_MODE|NO_MORNING|NOTHING_TO_CHANGE|ALREADY_VOIDED|NOT_A_PAYMENT|UNKNOWN_ENTRY)$/.test(code) ? 409 : 400;
           return jsonResponse({ error: error.message, code }, status);
         }
         return jsonResponse(data);
@@ -2512,6 +2512,42 @@ serve(async (req: Request) => {
         return await rpc("recharge_acc_commission_reversal", {
           p_shop_id: shopId, p_txn_key: rid, p_clawback: claw, p_reason: str(body.reason).trim(),
           p_idempotency_key: idem, p_staff_id: callerUid, p_device_id: body.deviceId || null,
+        });
+      }
+
+      // ---- Owner corrections: morning / closing balance, distributor payment ----
+      if (pathname.endsWith("/accounting-correct-morning") || pathname.endsWith("/accounting-correct-closing")) {
+        const isMorning = pathname.endsWith("/accounting-correct-morning");
+        const bad = checkPosting(body.newPaise, false, true);
+        if (bad) return jsonResponse({ error: bad }, 400);
+        if (!reasonOk(body.reason)) return jsonResponse({ error: "REASON_REQUIRED" }, 400);
+        const hw = await signed(isMorning ? "ACCOUNTING_CORRECT_MORNING" : "ACCOUNTING_CORRECT_CLOSING",
+          `${op}:${body.newPaise}:${idem}`);
+        if (!hw.valid) return jsonResponse({ error: hw.error }, hw.status || 403);
+        return await rpc(isMorning ? "recharge_acc_correct_morning" : "recharge_acc_correct_closing", {
+          p_shop_id: shopId, p_operator: op, p_new_paise: body.newPaise, p_reason: str(body.reason).trim(),
+          p_idempotency_key: idem, p_staff_id: callerUid, p_device_id: body.deviceId || null,
+        });
+      }
+
+      if (pathname.endsWith("/accounting-void-payment")) {
+        const entryId = str(body.entryId);
+        if (!RECHARGE_ID_RE.test(entryId)) return jsonResponse({ error: "UNKNOWN_ENTRY" }, 400);
+        if (!keyOk()) return jsonResponse({ error: "INVALID_KEY" }, 400);
+        if (!reasonOk(body.reason)) return jsonResponse({ error: "REASON_REQUIRED" }, 400);
+        const hw = await signed("ACCOUNTING_VOID_PAYMENT", `${entryId}:${idem}`);
+        if (!hw.valid) return jsonResponse({ error: hw.error }, hw.status || 403);
+        return await rpc("recharge_acc_void_payment", {
+          p_shop_id: shopId, p_entry_id: entryId, p_reason: str(body.reason).trim(),
+          p_idempotency_key: idem, p_staff_id: callerUid, p_device_id: body.deviceId || null,
+        });
+      }
+
+      if (pathname.endsWith("/accounting-distributor-entries")) {
+        const distId = str(body.distributorId);
+        if (!distId) return jsonResponse({ error: "UNKNOWN_DISTRIBUTOR" }, 400);
+        return await rpc("recharge_acc_distributor_entries", {
+          p_shop_id: shopId, p_distributor_id: distId, p_operator: OPS.includes(op) ? op : null,
         });
       }
     }
