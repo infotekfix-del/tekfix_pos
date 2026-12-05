@@ -35,16 +35,20 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) :
 
     override fun doWork(): Result {
         return try {
-            val latest = fetchLatestWithApk() ?: return Result.success()
+            val (latest, apkUrl) = fetchLatestWithApk() ?: return Result.success()
             val installed = installedVersion(applicationContext)
-            if (isNewer(latest, installed)) notifyOnce(applicationContext, latest)
+            if (isNewer(latest, installed)) {
+                // Download in the background now, so opening the app only installs.
+                try { ApkDownloader.start(applicationContext, apkUrl, latest) } catch (e: Exception) {}
+                notifyOnce(applicationContext, latest)
+            }
             Result.success()
         } catch (e: Exception) {
             Result.success() // try again next period; never crash
         }
     }
 
-    private fun fetchLatestWithApk(): String? {
+    private fun fetchLatestWithApk(): Pair<String, String>? {
         val conn = URL(LATEST_API).openConnection() as HttpURLConnection
         try {
             conn.connectTimeout = 10000
@@ -55,16 +59,17 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) :
             val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             if (json.optBoolean("draft") || json.optBoolean("prerelease")) return null
             val assets = json.optJSONArray("assets") ?: return null
-            var hasApk = false
+            var apkUrl: String? = null
             for (i in 0 until assets.length()) {
                 val a = assets.getJSONObject(i)
                 val url = a.optString("browser_download_url")
                 if (a.optString("name").lowercase().endsWith(".apk") &&
                     url.startsWith("https://github.com/infotekfix-del/tekfix_pos/")
-                ) hasApk = true
+                ) apkUrl = url
             }
-            if (!hasApk) return null
-            return json.optString("tag_name").removePrefix("v").trim().ifEmpty { null }
+            val version = json.optString("tag_name").removePrefix("v").trim()
+            if (apkUrl == null || version.isEmpty()) return null
+            return Pair(version, apkUrl)
         } finally {
             conn.disconnect()
         }
@@ -143,7 +148,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) :
                 // Plain system icon: always shows correctly in the status bar.
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle("TekFix പുതിയ അപ്ഡേറ്റ് v$version")
-                .setContentText("ടാപ്പ് ചെയ്ത് ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക (New update available)")
+                .setContentText("ബാക്ക്ഗ്രൗണ്ടിൽ ഡൗൺലോഡ് ചെയ്യുന്നു; കഴിഞ്ഞാൽ ടാപ്പ് ചെയ്ത് ഇൻസ്റ്റാൾ ചെയ്യുക (Downloading in background)")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(pending)
