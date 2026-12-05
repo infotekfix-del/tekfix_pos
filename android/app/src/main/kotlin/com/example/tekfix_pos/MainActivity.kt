@@ -62,6 +62,24 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(true)
                 }
+                "startApkDownload" -> {
+                    try {
+                        result.success(ApkDownloader.start(
+                            applicationContext,
+                            call.argument<String>("url") ?: "",
+                            call.argument<String>("version") ?: ""))
+                    } catch (e: Exception) {
+                        result.error("DOWNLOAD_FAILED", e.message, null)
+                    }
+                }
+                "queryApkDownload" -> result.success(ApkDownloader.query(applicationContext))
+                "installApk" -> {
+                    try {
+                        result.success(ApkDownloader.install(this, call.argument<String>("version") ?: ""))
+                    } catch (e: Exception) {
+                        result.error("INSTALL_FAILED", e.message, null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }

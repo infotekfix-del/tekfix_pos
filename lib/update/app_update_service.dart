@@ -7,7 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:ota_update/ota_update.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../firebase_options.dart';
@@ -388,11 +388,23 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   int _progress = 0;
   String _statusText = 'ഒരു പുതിയ പതിപ്പ് ലഭ്യമാണ്. ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക.';
   String? _errorMessage;
-  StreamSubscription<OtaEvent>? _otaSubscription;
+  @override
+  void initState() {
+    super.initState();
+    // Android: re-attach to a download already running / finished in the
+    // background (forced updates start at once).
+    if (!kIsWeb && Platform.isAndroid && AppUpdateInfo.isTrustedUpdateUrl(widget.updateInfo.apkUrl.trim())) {
+      _updates.invokeMapMethod<String, dynamic>('queryApkDownload').then((r) {
+        final sameVersion = r?['version'] == widget.updateInfo.latestVersion;
+        final active = sameVersion && r?['status'] != 'none' && r?['status'] != 'failed';
+        if (mounted && (active || widget.forced)) _androidDownload();
+      }).catchError((_) {});
+    }
+  }
 
   @override
   void dispose() {
-    _otaSubscription?.cancel();
+    _poll?.cancel(); // the download itself keeps going in the background
     super.dispose();
   }
 
@@ -418,118 +430,92 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       return;
     }
 
-    // Clean up any stale subscription or previous running download
-    try {
-      await _otaSubscription?.cancel();
-      _otaSubscription = null;
-      await OtaUpdate().cancel().catchError((_) {});
-    } catch (_) {}
+    await _androidDownload();
+  }
 
+  static const _updates = MethodChannel('com.example.tekfix_pos/updates');
+  Timer? _poll;
+
+  /// Android: the system DownloadManager downloads in the background (screen
+  /// off / app closed / network drop all keep it going). Calling this again
+  /// re-attaches to the same download instead of starting over.
+  Future<void> _androidDownload() async {
+    _poll?.cancel();
     setState(() {
       _isDownloading = true;
       _errorMessage = null;
-      _progress = 0;
-      _statusText = 'ഡൗൺലോഡ് ആരംഭിക്കുന്നു (Connecting to server)...';
+      _statusText = 'ഡൗൺലോഡ് ആരംഭിക്കുന്നു (Starting download)...';
     });
-
     try {
-      final packageInfo = await PackageInfo.fromPlatform();
-      final authority = '${packageInfo.packageName}.ota_update_provider';
-
-      debugPrint(
-          'AppUpdateService: Starting OTA update download from: $apkUrl');
-      debugPrint('AppUpdateService: Provider authority: $authority');
-
-      _otaSubscription = OtaUpdate()
-          .execute(
-        apkUrl,
-        destinationFilename: 'tekfix_update.apk',
-        androidProviderAuthority: authority,
-      )
-          .listen(
-        (OtaEvent event) {
-          if (!mounted) return;
-          debugPrint(
-              'AppUpdateService: OTA event received -> status=${event.status}, value=${event.value}');
-          switch (event.status) {
-            case OtaStatus.DOWNLOADING:
-              final p = int.tryParse(event.value ?? '0') ?? 0;
-              setState(() {
-                _progress = p;
-                _statusText = 'ഡൗൺലോഡ് ചെയ്യുന്നു: $p% (Downloading APK...)';
-              });
-              break;
-            case OtaStatus.INSTALLING:
-              setState(() {
-                _isDownloading = false;
-                _progress = 100;
-                _statusText =
-                    'ഇൻസ്റ്റാളർ തുറക്കുന്നു... ഫോണിൽ "Install" ടാപ്പ് ചെയ്യുക.\n(Launching installer... Tap "Install" on prompt)';
-              });
-              break;
-            case OtaStatus.INSTALLATION_DONE:
-              setState(() {
-                _isDownloading = false;
-                _progress = 100;
-                _statusText =
-                    'ഇൻസ്റ്റാളേഷൻ പൂർത്തിയായി (Installation completed).';
-              });
-              break;
-            case OtaStatus.ALREADY_RUNNING_ERROR:
-              setState(() {
-                _statusText =
-                    'ഡൗൺലോഡ് ഇതിനകം നടക്കുന്നുണ്ട് (Download already running)...';
-              });
-              break;
-            case OtaStatus.PERMISSION_NOT_GRANTED_ERROR:
-              setState(() {
-                _isDownloading = false;
-                _errorMessage =
-                    'ഇൻസ്റ്റാളേഷൻ അനുമതിയില്ല. Android Settings-ൽ "Install unknown apps" അനുമതി നൽകുക.\n(Permission denied. Enable "Install unknown apps" for TekFix in Settings).\nവിശദാംശം: ${event.value ?? "Permission required"}';
-              });
-              break;
-            case OtaStatus.CANCELED:
-              setState(() {
-                _isDownloading = false;
-                _statusText = 'ഡൗൺലോഡ് റദ്ദാക്കി (Download cancelled)';
-              });
-              break;
-            case OtaStatus.INTERNAL_ERROR:
-            case OtaStatus.DOWNLOAD_ERROR:
-            case OtaStatus.CHECKSUM_ERROR:
-            case OtaStatus.INSTALLATION_ERROR:
-              final detail =
-                  (event.value != null && event.value!.trim().isNotEmpty)
-                      ? ' (${event.value})'
-                      : '';
-              setState(() {
-                _isDownloading = false;
-                _errorMessage =
-                    'ഡൗൺലോഡ് / ഇൻസ്റ്റാളേഷൻ പരാജയപ്പെട്ടു: ${event.status.name}$detail.\nഇൻറർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക അല്ലെങ്കിൽ താഴെ "ബ്രൗസർ വഴി" ടാപ്പ് ചെയ്ത് നേരിട്ട് ഇൻസ്റ്റാൾ ചെയ്യുക.\n(Download failed. Check your connection or tap "Browser" below to download directly).';
-              });
-              break;
-          }
-        },
-        onError: (e) {
-          if (!mounted) return;
-          debugPrint('AppUpdateService: Stream onError: $e');
-          setState(() {
-            _isDownloading = false;
-            _errorMessage =
-                'അപ്ഡേറ്റ് പിശക് (Stream error): $e\nതാഴെ "ബ്രൗസർ വഴി" ടാപ്പ് ചെയ്ത് നേരിട്ട് ഡൗൺലോഡ് ചെയ്യുക.';
-          });
-        },
-        cancelOnError: true,
-      );
-    } catch (e) {
-      if (!mounted) return;
-      debugPrint('AppUpdateService: execute catch error: $e');
-      setState(() {
-        _isDownloading = false;
-        _errorMessage =
-            'അപ്ഡേറ്റ് തുടങ്ങാൻ സാധിച്ചില്ല: $e\nതാഴെ "ബ്രൗസർ വഴി" ടാപ്പ് ചെയ്ത് നേരിട്ട് ഡൗൺലോഡ് ചെയ്യുക.';
+      final r = await _updates.invokeMapMethod<String, dynamic>('startApkDownload', {
+        'url': widget.updateInfo.apkUrl.trim(),
+        'version': widget.updateInfo.latestVersion,
       });
+      _onDownloadState(r);
+      _poll = Timer.periodic(const Duration(seconds: 1), (_) async {
+        try {
+          _onDownloadState(await _updates.invokeMapMethod<String, dynamic>('queryApkDownload'));
+        } catch (_) {}
+      });
+    } catch (e) {
+      _fail('$e');
     }
+  }
+
+  void _onDownloadState(Map<String, dynamic>? r) {
+    if (!mounted || r == null) return;
+    final status = '${r['status']}';
+    final p = (r['progress'] as num?)?.toInt() ?? 0;
+    switch (status) {
+      case 'done':
+        _poll?.cancel();
+        setState(() {
+          _isDownloading = false;
+          _progress = 100;
+          _statusText =
+              'ഡൗൺലോഡ് പൂർത്തിയായി. ഫോണിൽ "Install" ടാപ്പ് ചെയ്യുക.\n(Downloaded. Tap "Install" on the prompt)';
+        });
+        _install();
+        break;
+      case 'failed':
+      case 'none':
+        _poll?.cancel();
+        _fail(status);
+        break;
+      default: // running / paused (waiting for network, resumes by itself)
+        setState(() {
+          _isDownloading = true;
+          _progress = p;
+          _statusText = status == 'paused'
+              ? 'നെറ്റ്‌വർക്കിനായി കാത്തിരിക്കുന്നു, തനിയെ തുടരും (Waiting for network)... $p%'
+              : 'ഡൗൺലോഡ് ചെയ്യുന്നു: $p%. സ്ക്രീൻ ഓഫ് ആക്കിയാലും ആപ്പ് അടച്ചാലും തുടരും.\n(Downloading in background; you can lock the phone)';
+        });
+    }
+  }
+
+  Future<void> _install() async {
+    try {
+      final r = await _updates.invokeMethod<String>(
+          'installApk', {'version': widget.updateInfo.latestVersion});
+      if (!mounted) return;
+      if (r == 'permission') {
+        setState(() => _errorMessage =
+            'Settings-ൽ TekFix-ന് "Install unknown apps" അനുവദിക്കുക, എന്നിട്ട് തിരിച്ചു വന്ന് "Update Now" അമർത്തുക.\n(Allow "Install unknown apps" for TekFix, then tap Update Now again)');
+      } else if (r == 'missing') {
+        _fail('missing file');
+      }
+    } catch (e) {
+      _fail('$e');
+    }
+  }
+
+  void _fail(String detail) {
+    if (!mounted) return;
+    setState(() {
+      _isDownloading = false;
+      _errorMessage =
+          'ഡൗൺലോഡ് പരാജയപ്പെട്ടു ($detail). "Retry" അമർത്തുക, അല്ലെങ്കിൽ "ബ്രൗസർ വഴി" ഡൗൺലോഡ് ചെയ്യുക.\n(Download failed. Tap Retry or use Browser)';
+    });
   }
 
   Future<void> _downloadViaBrowser() async {
@@ -819,8 +805,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     ),
                   ],
 
-                  // Dismiss button if not mandatory or on desktop and not currently downloading
-                  if (canDismiss && !_isDownloading) ...[
+                  // Dismiss: the Android download continues in the background.
+                  if (canDismiss) ...[
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: const Text('പിന്നീട് (Later)'),
