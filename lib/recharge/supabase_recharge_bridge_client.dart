@@ -428,4 +428,20 @@ class SupabaseRechargeBridgeClient {
       if (ownerName != null) 'ownerName': ownerName,
     });
   }
+
+  // ---- Distributor refill SMS inbox (owner only, no money moves here) ----
+  Future<void> refillSubmit({required String shopId, required String sender, required String body, required int receivedAtMs}) =>
+      _post('refill-submit', {'shopId': shopId, 'sender': sender, 'body': body, 'receivedAt': receivedAtMs});
+
+  Future<List<Map<String, dynamic>>> refillList(String shopId) async {
+    final res = await _post('refill-list', {'shopId': shopId});
+    return ((res['items'] as List?) ?? const []).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+  }
+
+  Future<void> refillResolve({required String shopId, required int id, required String status, String note = ''}) =>
+      _post('refill-resolve', {'shopId': shopId, 'id': id, 'status': status, 'note': note});
+
+  /// New secret for the iPhone Shortcut (the previous one stops working).
+  Future<String> refillToken(String shopId) async =>
+      '${(await _post('refill-token', {'shopId': shopId}))['token'] ?? ''}';
 }

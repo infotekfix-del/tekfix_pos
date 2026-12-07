@@ -7,7 +7,7 @@ import '../auth/auth_controller.dart';
 import 'recharge_accounting_backend.dart' show AccountingActor;
 import 'recharge_accounting_service.dart';
 import 'recharge_period_accounting.dart'
-    show kPeriodOperators, kDefaultTopUpCommissionBp, topUpCommissionPaise, parseRupeesToPaise, formatInrPaise;
+    show kPeriodOperators, topUpCommissionBpFor, topUpCommissionPaise, parseRupeesToPaise, formatInrPaise;
 import 'recharge_service.dart';
 
 /// Interactive Dialog to Top-Up Wallet (Mode A: Credit Load vs Mode B: Own Money)
@@ -30,6 +30,11 @@ class WalletTopUpDialog extends StatefulWidget {
   final String staffName;
   final RechargeOperator? initialOperator;
   final RechargeFundingType initialFundingType;
+  // Pre-fill from a detected refill SMS (Confirm ✓); all stay editable.
+  final int? initialAmountPaise;
+  final int? initialCommissionPaise;
+  final String? initialReference;
+  final String? initialNotes;
 
   const WalletTopUpDialog({
     super.key,
@@ -38,6 +43,10 @@ class WalletTopUpDialog extends StatefulWidget {
     required this.staffName,
     this.initialOperator,
     this.initialFundingType = RechargeFundingType.distributorCredit,
+    this.initialAmountPaise,
+    this.initialCommissionPaise,
+    this.initialReference,
+    this.initialNotes,
   });
 
   static Future<bool?> show(
@@ -48,6 +57,10 @@ class WalletTopUpDialog extends StatefulWidget {
     RechargeOperator? initialOperator,
     RechargeFundingType initialFundingType =
         RechargeFundingType.distributorCredit,
+    int? initialAmountPaise,
+    int? initialCommissionPaise,
+    String? initialReference,
+    String? initialNotes,
   }) {
     return showDialog<bool>(
       context: context,
@@ -57,6 +70,10 @@ class WalletTopUpDialog extends StatefulWidget {
         staffName: staffName,
         initialOperator: initialOperator,
         initialFundingType: initialFundingType,
+        initialAmountPaise: initialAmountPaise,
+        initialCommissionPaise: initialCommissionPaise,
+        initialReference: initialReference,
+        initialNotes: initialNotes,
       ),
     );
   }
@@ -86,7 +103,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
 
   void _autoCommission() {
     if (_commissionEdited || _fundingType != RechargeFundingType.distributorCredit) return;
-    final c = topUpCommissionPaise(_receivedPaise, kDefaultTopUpCommissionBp);
+    final c = topUpCommissionPaise(_receivedPaise, topUpCommissionBpFor(_operator.name));
     _commissionController.text = c == 0 ? '' : (c / 100).toStringAsFixed(2);
   }
 
@@ -97,6 +114,15 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
     _fundingType = RechargeFundingType.distributorCredit;
     _operator = widget.initialOperator ?? RechargeOperator.jio;
     _selectedDistributorId = distributorIdForOperator(_operator, _selectedDistributorId);
+    final amt = widget.initialAmountPaise;
+    if (amt != null && amt > 0) _amountController.text = (amt / 100).toStringAsFixed(2);
+    final com = widget.initialCommissionPaise;
+    if (com != null) {
+      _commissionController.text = com == 0 ? '' : (com / 100).toStringAsFixed(2);
+      _commissionEdited = true;
+    }
+    if (widget.initialReference != null) _refController.text = widget.initialReference!;
+    if (widget.initialNotes != null) _notesController.text = widget.initialNotes!;
   }
 
   @override
@@ -334,6 +360,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                           _operator = val;
                           _selectedDistributorId =
                               distributorIdForOperator(val, _selectedDistributorId);
+                          _autoCommission(); // each operator has its own rate
                         });
                       }
                     },

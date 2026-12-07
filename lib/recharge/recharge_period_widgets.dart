@@ -313,10 +313,10 @@ class _MorningEntryDialogState extends State<MorningEntryDialog> {
     Navigator.of(context).pop(true);
   }
 
-  /// 3.9% of a distributor refill is commission (1,039 = 1,000 + 39).
+  /// Commission inside a distributor refill (Airtel 1,039 = 1,000 + 39).
   void _autoCommission() {
     if (_commissionEdited || _category != UnexplainedCategory.topUpDistributorCredit) return;
-    final c = topUpCommissionPaise(parseRupeesToPaise(_classAmount.text) ?? 0, kDefaultTopUpCommissionBp);
+    final c = topUpCommissionPaise(parseRupeesToPaise(_classAmount.text) ?? 0, topUpCommissionBpFor(_op.name));
     _commission.text = _rupeesText(c);
   }
 
