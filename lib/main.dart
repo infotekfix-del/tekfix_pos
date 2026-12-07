@@ -120,6 +120,7 @@ import 'pos/new_pos/pos_kiosk_window.dart';
 import 'pos/new_pos/customer_display_window.dart';
 import 'pos/new_pos/pos_hold_logic.dart';
 import 'security/auto_lock_service.dart';
+import 'security/admin_pass.dart';
 import 'reports/profit_loss_view.dart';
 export 'utils/tek_helpers.dart';
 export 'theme/tek_tokens.dart';
@@ -316,8 +317,7 @@ class Db {
       'note': note,
       if (category != null) 'category': category,
     });
-    if (log.length > 500) log.removeRange(0, log.length - 500);
-    await bank.put('txn_log', log);
+    await bank.put('txn_log', await capTxnLog(log));
     await logAction(
         action: amount >= 0 ? 'Money In' : 'Money Out',
         entity: 'Account',
@@ -328,6 +328,34 @@ class Db {
           if (date != null) 'date': date,
         });
   }
+
+  /// Keeps 'txn_log' near 500 entries without losing history: overflow moves
+  /// to 'txn_log_archive', and entries from the last 62 days always stay live
+  /// so a (backdated) EOD never loses its register cash / refund rows.
+  static Future<List> capTxnLog(List log) async {
+    final excess = log.length - 500;
+    if (excess <= 0) return log;
+    final cutoff = DateTime.now()
+        .subtract(const Duration(days: 62))
+        .toIso8601String()
+        .substring(0, 10);
+    final keep = [], old = [];
+    for (final e in log) {
+      final d = '${(e is Map ? e['date'] : null) ?? ''}';
+      (old.length < excess && d.compareTo(cutoff) < 0 ? old : keep).add(e);
+    }
+    if (old.isNotEmpty) {
+      await bank.put('txn_log_archive',
+          [...((bank.get('txn_log_archive') as List?) ?? const []), ...old]);
+    }
+    return keep;
+  }
+
+  /// Archived + live cash log, oldest first.
+  static List get fullTxnLog => [
+        ...((bank.get('txn_log_archive') as List?) ?? const []),
+        ...((bank.get('txn_log') as List?) ?? const []),
+      ];
 
   /// Moves money between Bank and Cash in Hand (bank withdrawal or deposit).
   /// It is neither income nor expense, and the counter drawer counted in the
@@ -717,7 +745,6 @@ Future<void> main() async {
       'shop_address': 'Irumbuzhi, Kerala 676509',
       'shop_phone': '7034093101',
       'shop_email': 'INFOTEKFIX@GMAIL.COM',
-      'admin_pass': 'admin123',
       'active_user': 'Admin',
       'invoice_prefix': 'INV',
       'gst_rate': '0',
@@ -733,6 +760,11 @@ Future<void> main() async {
       }
     } catch (e) {
       debugPrint('[TekFix Startup] Settings seeding warning: $e');
+    }
+    try {
+      await AdminPass.migrate(); // plaintext admin_pass -> salted hash
+    } catch (e) {
+      debugPrint('[TekFix Startup] admin_pass migration warning: $e');
     }
 
     // 5. AuthController Init
@@ -1312,7 +1344,7 @@ Future<bool> askPin(BuildContext c) async {
               decoration:
                   InputDecoration(labelText: 'Password', errorText: err),
               onSubmitted: (_) {
-                if (ctrl.text == Db.setting('admin_pass', 'admin123')) {
+                if (AdminPass.verify(ctrl.text)) {
                   Navigator.pop(ctx, true);
                 } else {
                   set(() => err = 'പാസ്‌വേഡ് തെറ്റാണ്');
@@ -1327,7 +1359,7 @@ Future<bool> askPin(BuildContext c) async {
               child: const Text('റദ്ദാക്കുക')),
           FilledButton(
             onPressed: () {
-              if (ctrl.text == Db.setting('admin_pass', 'admin123')) {
+              if (AdminPass.verify(ctrl.text)) {
                 Navigator.pop(ctx, true);
               } else {
                 set(() => err = 'പാസ്‌വേഡ് തെറ്റാണ്');
@@ -6982,15 +7014,22 @@ class _ReportsViewState extends State<ReportsView>
         final line = _m(l);
         final n = '${line['name']}';
         topQty[n] = (topQty[n] ?? 0) + _i(line['qty']);
-        topAmt[n] = (topAmt[n] ?? 0) + _d(line['price']) * _i(line['qty']);
+        topAmt[n] = (topAmt[n] ?? 0) +
+            _d(line['price'] ?? line['unitPrice']) * _i(line['qty']);
       }
     }
     final returnAmt = returned.fold<double>(0, (a, s) => a + _d(s['total']));
     final purchases = entriesOf(Db.purchases)
         .where((e) => _in(e.value['createdAt']))
         .fold<double>(0, (a, e) => a + _d(e.value['total']));
+    // Same exclusions as computeProfitReport: voided rows and owner drawings
+    // are not business expenses.
     final expenses = entriesOf(Db.expenses)
-        .where((e) => _in(e.value['createdAt']))
+        .where((e) =>
+            _in(e.value['createdAt']) &&
+            e.value['isVoided'] != true &&
+            e.value['status'] != 'VOIDED' &&
+            e.value['isOwnerWithdrawal'] != true)
         .fold<double>(0, (a, e) => a + _d(e.value['amount']));
     final net = profit - expenses;
     final top = topAmt.entries.toList()
@@ -7530,7 +7569,7 @@ class _SettingsViewState extends State<SettingsView> {
   }
 
   Future<void> _changePassword() async {
-    if (_oldPw.text != Db.setting('admin_pass', 'admin123')) {
+    if (!AdminPass.verify(_oldPw.text)) {
       toast(context, 'നിലവിലെ പാസ്‌വേഡ് തെറ്റാണ്', error: true);
       return;
     }
@@ -7538,7 +7577,7 @@ class _SettingsViewState extends State<SettingsView> {
       toast(context, 'പുതിയ പാസ്‌വേഡ് കുറഞ്ഞത് 4 അക്ഷരം വേണം', error: true);
       return;
     }
-    await Db.settings.put('admin_pass', _newPw.text);
+    await AdminPass.set(_newPw.text);
     await Db.logAction(action: 'Password Changed', entity: 'Settings');
     _oldPw.clear();
     _newPw.clear();
@@ -7779,8 +7818,7 @@ class _SettingsViewState extends State<SettingsView> {
                             child: const Text('Cancel')),
                         FilledButton(
                           onPressed: () {
-                            final expected = Db.setting('admin_pass', '1234');
-                            if (pwCtrl.text.trim() == expected) {
+                            if (AdminPass.verify(pwCtrl.text.trim())) {
                               Navigator.pop(ctx, true);
                             } else {
                               toast(ctx, 'Incorrect Password', error: true);

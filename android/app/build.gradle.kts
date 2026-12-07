@@ -69,10 +69,10 @@ android {
 
     buildTypes {
         release {
+            // No debug-key fallback: a release without key.properties fails
+            // (see the taskGraph check below).
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
-            } else {
-                signingConfig = signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -81,6 +81,14 @@ android {
                 "proguard-rules.pro"
             )
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    if (!keystorePropertiesFile.exists() &&
+        allTasks.any { it.name.contains("Release") }) {
+        throw GradleException(
+            "android/key.properties is missing: release builds must be signed with the release key.")
     }
 }
 

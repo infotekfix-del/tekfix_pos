@@ -32,7 +32,17 @@ class AuthController extends ChangeNotifier {
   String? error;
   StreamSubscription<User?>? _sub;
 
-  bool get isStaffLoggedIn => Db.setting('staff_logged_in') == 'true';
+  /// A locally saved staff session (incl. offline login) lasts this long;
+  /// after that the staff member must sign in again.
+  static const Duration staffSessionTtl = Duration(days: 7);
+
+  bool get isStaffLoggedIn =>
+      Db.setting('staff_logged_in') == 'true' && !staffSessionExpired;
+
+  bool get staffSessionExpired {
+    final at = DateTime.tryParse(Db.setting('staff_login_at'));
+    return at != null && DateTime.now().difference(at) > staffSessionTtl;
+  }
   bool get signedIn =>
       ((DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) &&
           _stagingSignedIn &&
@@ -65,6 +75,7 @@ class AuthController extends ChangeNotifier {
   /// (staff phones then missed customer balances etc.). Called right after a
   /// staff login is saved.
   Future<void> afterStaffLogin() async {
+    await Db.settings.put('staff_login_at', DateTime.now().toIso8601String());
     final sid = Db.setting('shop_id');
     if (sid.isNotEmpty) _shopId = sid;
     try {
@@ -110,7 +121,8 @@ class AuthController extends ChangeNotifier {
     }
     final cleanPin = recoveryPin.trim();
     final allowedPin = Db.setting('staging_recovery_pin', '9999');
-    if (cleanPin != allowedPin && cleanPin != '9999') {
+    // Only the configured PIN; no fixed master PIN once one is set.
+    if (cleanPin != allowedPin) {
       return 'റിക്കവറി പിൻ തെറ്റാണ് (Invalid recovery PIN)';
     }
     if (newPassword.trim().length < 6) {
@@ -123,6 +135,11 @@ class AuthController extends ChangeNotifier {
 
   /// Call once from main() after Firebase.initializeApp (may have failed).
   Future<void> init() async {
+    // Sessions saved before the TTL existed get a fresh stamp (no lockout).
+    if (Db.setting('staff_logged_in') == 'true' &&
+        Db.setting('staff_login_at').isEmpty) {
+      await Db.settings.put('staff_login_at', DateTime.now().toIso8601String());
+    }
     // PHASE 15.2.3: Physical UAT Isolation Mode (Zero Firebase Auth)
     if (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) {
       debugPrint('[AuthController] Staging UAT mode: initializing Option A Owner session');

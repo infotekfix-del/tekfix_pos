@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db, rs, toast;
+import '../security/admin_pass.dart';
 import '../theme/tek_tokens.dart';
 import '../utils/tek_helpers.dart';
 import 'reminder_service.dart';
@@ -117,9 +118,12 @@ class _RemindersScreenState extends State<RemindersScreen>
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: TekColors.primary),
               onPressed: () {
-                final correctPin = Db.setting('owner_pin', '1234');
-                if (pinCtrl.text.trim() == correctPin ||
-                    pinCtrl.text.trim() == '9999') {
+                // Owner PIN if set, else the owner admin password. No master PIN.
+                final entered = pinCtrl.text.trim();
+                final ownerPin = Db.setting('owner_pin', '');
+                if (entered.isNotEmpty &&
+                    ((ownerPin.isNotEmpty && entered == ownerPin) ||
+                        AdminPass.verify(entered))) {
                   Navigator.pop(ctx, true);
                 } else {
                   setD(() => pinErr = 'PIN തെറ്റാണ് (Invalid Owner PIN)');

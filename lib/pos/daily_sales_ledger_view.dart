@@ -3491,7 +3491,9 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       borderRadius: BorderRadius.circular(14)),
                   elevation: 0,
                 ),
-                onPressed: _isSaving
+                // A finalised day may only be re-saved by the owner.
+                onPressed: _isSaving ||
+                        (summary.isClosed && !AuthController.instance.isOwner)
                     ? null
                     : () async {
                         if (!isHandoverBalanced && netCashToHandover > 0) {
@@ -3546,6 +3548,8 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                             staffName: widget.currentStaffName,
                             isBackdated: widget.isBackdated,
                             notes: _notesCtrl.text.trim(),
+                            allowReopen: summary.isClosed &&
+                                AuthController.instance.isOwner,
                           );
 
                           if (!mounted) return;

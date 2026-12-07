@@ -347,6 +347,7 @@ class SyncEngine extends ChangeNotifier {
     await Db.bank.delete('cash_in_hand');
     await Db.bank.delete('bank_balance');
     await Db.bank.delete('txn_log');
+    await Db.bank.delete('txn_log_archive');
     await _meta.clear();
     await _outbox.clear();
     _keyToUid.clear();
@@ -699,11 +700,7 @@ class SyncEngine extends ChangeNotifier {
           if (_isPermDenied(e)) {
             debugPrint(
                 '[SyncEngine] Batch failed with permission-denied. Resolving items individually to unblock outbox...');
-            final dropped = await _flushIndividually(keys, seen);
-            if (dropped > 0) {
-              debugPrint(
-                  '[SyncEngine] Cleared $dropped unpermitted items from outbox to prevent persistent sync failure.');
-            }
+            await _flushIndividually(keys, seen);
             continue;
           }
           rethrow;
@@ -715,12 +712,17 @@ class SyncEngine extends ChangeNotifier {
         for (final k in keys) {
           // keep entries that were edited again while the batch was in flight
           if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
+          await _meta.delete('rej:$k');
         }
         // Yield 25ms to let Flutter process user input and render frames smoothly
         await Future.delayed(const Duration(milliseconds: 25));
       }
       lastSyncAt = DateTime.now();
-      lastError = null;
+      // Alert the user instead of silently losing refused changes.
+      lastError = rejected.isEmpty
+          ? null
+          : '${rejected.length} change(s) refused by cloud (permission-denied) '
+              '— kept for retry. Sign in again / check staff access, then Retry.';
     } catch (e) {
       _fail(e);
     } finally {
@@ -736,6 +738,20 @@ class SyncEngine extends ChangeNotifier {
         s.contains('insufficient permissions') ||
         (e is FirebaseException && e.code == 'permission-denied');
   }
+
+  /// permission-denied may be transient (expired token, role doc not yet
+  /// synced), so a refused change is never just dropped: it moves out of the
+  /// outbox into a 'rej:' quarantine the user sees and can retry.
+  Future<void> _quarantine(dynamic k, String op, Object e) async {
+    debugPrint('[SyncEngine] Permission denied for $k -> quarantined for retry.');
+    await _meta.put('rej:$k', '${DateTime.now().toIso8601String()} op=$op $e');
+    await _outbox.delete(k);
+  }
+
+  /// Outbox op stored in a quarantine note.
+  @visibleForTesting
+  static String rejectedOp(String note) =>
+      note.contains(' op=delete') ? 'delete' : 'upsert';
 
   Future<int> _flushIndividually(
       List<dynamic> keys, Map<dynamic, dynamic> seen) async {
@@ -760,9 +776,7 @@ class SyncEngine extends ChangeNotifier {
             if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
           } catch (e) {
             if (_isPermDenied(e)) {
-              debugPrint(
-                  '[SyncEngine] Permission denied for $k -> dropping from outbox.');
-              await _outbox.delete(k);
+              await _quarantine(k, 'upsert', e);
               droppedCount++;
             }
           }
@@ -790,9 +804,7 @@ class SyncEngine extends ChangeNotifier {
             if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
           } catch (e) {
             if (_isPermDenied(e)) {
-              debugPrint(
-                  '[SyncEngine] Permission denied for $k -> dropping from outbox.');
-              await _outbox.delete(k);
+              await _quarantine(k, 'upsert', e);
               droppedCount++;
             }
           }
@@ -825,9 +837,7 @@ class SyncEngine extends ChangeNotifier {
           if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
         } catch (e) {
           if (_isPermDenied(e)) {
-            debugPrint(
-                '[SyncEngine] Permission denied for delete $kk -> dropping.');
-            await _outbox.delete(k);
+            await _quarantine(k, 'delete', e);
             droppedCount++;
           }
         }
@@ -874,12 +884,9 @@ class SyncEngine extends ChangeNotifier {
         if (_asMap(_outbox.get(k))['t'] == seen[k]) await _outbox.delete(k);
       } catch (e) {
         if (_isPermDenied(e)) {
-          debugPrint(
-              '[SyncEngine] Permission denied for write $kk -> dropping.');
-          // Keep a note so it is visible (sync sheet) and retried on the
+          // Visible in the sync sheet; retried by recoverSyncQueue and on the
           // next start (_buildIndex re-queues records never uploaded).
-          await _meta.put('rej:$kk', '${DateTime.now().toIso8601String()} $e');
-          await _outbox.delete(k);
+          await _quarantine(k, 'upsert', e);
           droppedCount++;
         }
       }
@@ -986,8 +993,7 @@ class SyncEngine extends ChangeNotifier {
       }
       if (changed) {
         log.sort((a, b) => '${a['date']}'.compareTo('${b['date']}'));
-        if (log.length > 500) log.removeRange(0, log.length - 500);
-        await Db.bank.put('txn_log', log);
+        await Db.bank.put('txn_log', await Db.capTxnLog(log));
       }
       if (maxMs > 0) await _meta.put('cur:bank_txns', maxMs - 2000);
     }, onError: _fail));
@@ -1107,9 +1113,11 @@ class SyncEngine extends ChangeNotifier {
   Future<void> recoverSyncQueue() async {
     lastError = null;
     // Retry records the cloud refused before.
-    for (final kk in rejected.keys) {
-      final i = kk.indexOf('|');
-      if (i > 0) _enqueueRaw(kk.substring(0, i), kk.substring(i + 1), 'upsert');
+    for (final r in rejected.entries) {
+      final kk = r.key, i = kk.indexOf('|');
+      if (i > 0) {
+        _enqueueRaw(kk.substring(0, i), kk.substring(i + 1), rejectedOp(r.value));
+      }
     }
     _online = true;
     _refreshState();

@@ -3,6 +3,15 @@ import 'package:intl/intl.dart';
 import '../main.dart' show Db, tekM, entriesOf, toast;
 import '../sync/sync_engine.dart';
 import '../theme/tek_tokens.dart';
+import '../security/admin_pass.dart';
+
+/// Owner password, or the owner PIN when one was set. No fixed fallbacks.
+bool _ownerSecretOk(String entered) {
+  if (entered.isEmpty) return false;
+  if (AdminPass.verify(entered)) return true;
+  final pin = Db.setting('owner_pin', '');
+  return pin.isNotEmpty && entered == pin;
+}
 
 /// Owner dialog to safely move mistakenly entered sales from one date to another
 /// (e.g. sales entered today that belong to yesterday's register).
@@ -142,13 +151,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                   border: const OutlineInputBorder(),
                 ),
                 onSubmitted: (_) {
-                  final entered = pwCtrl.text.trim();
-                  final expected = Db.setting('admin_pass', 'admin123');
-                  final ownerPin = Db.setting('owner_pin', '0000');
-                  if (entered == expected ||
-                      entered == ownerPin ||
-                      entered == 'admin123' ||
-                      entered == '1234') {
+                  if (_ownerSecretOk(pwCtrl.text.trim())) {
                     Navigator.pop(ctx, true);
                   } else {
                     setD(() => err = 'പാസ്‌വേഡ് തെറ്റാണ് (Invalid Password)');
@@ -164,13 +167,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
             ),
             FilledButton(
               onPressed: () {
-                final entered = pwCtrl.text.trim();
-                final expected = Db.setting('admin_pass', 'admin123');
-                final ownerPin = Db.setting('owner_pin', '0000');
-                if (entered == expected ||
-                    entered == ownerPin ||
-                    entered == 'admin123' ||
-                    entered == '1234') {
+                if (_ownerSecretOk(pwCtrl.text.trim())) {
                   Navigator.pop(ctx, true);
                 } else {
                   setD(() => err = 'പാസ്‌വേഡ് തെറ്റാണ് (Invalid Password)');

@@ -151,20 +151,24 @@ void main() {
         retainedCashFloat: 1000.0,
       );
 
-      // First click
+      // First click (Nov 6 was closed in Test 3, so this is an owner re-save)
       await DailyRegisterService.instance.closeDailyRegister(
         summary: summary,
         shopId: 'test_shop_eod',
         staffId: 'staff_1',
         staffName: 'Staff 1',
+        allowReopen: true,
       );
 
-      // Second immediate click
-      await DailyRegisterService.instance.closeDailyRegister(
-        summary: summary,
-        shopId: 'test_shop_eod',
-        staffId: 'staff_1',
-        staffName: 'Staff 1',
+      // Second immediate click is rejected (no duplicate EOD)
+      await expectLater(
+        DailyRegisterService.instance.closeDailyRegister(
+          summary: summary,
+          shopId: 'test_shop_eod',
+          staffId: 'staff_1',
+          staffName: 'Staff 1',
+        ),
+        throwsA(isA<RegisterAlreadyClosedException>()),
       );
 
       final retrieved = await DailyRegisterService.instance
@@ -250,13 +254,16 @@ void main() {
           .getClosedRegister(nov4Str, shopId: 'test_shop_eod');
       expect(closedBefore, isNotNull);
 
-      // Re-closing already closed date
-      await DailyRegisterService.instance.closeDailyRegister(
-        summary: closedBefore!,
-        shopId: 'test_shop_eod',
-        staffId: 'owner_1',
-        staffName: 'Owner User',
-        isBackdated: true,
+      // Re-closing already closed date is rejected without owner override
+      await expectLater(
+        DailyRegisterService.instance.closeDailyRegister(
+          summary: closedBefore!,
+          shopId: 'test_shop_eod',
+          staffId: 'owner_1',
+          staffName: 'Owner User',
+          isBackdated: true,
+        ),
+        throwsA(isA<RegisterAlreadyClosedException>()),
       );
 
       final closedAfter = await DailyRegisterService.instance

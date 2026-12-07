@@ -38,10 +38,14 @@ service cloud.firestore {
           get(/databases/$(db)/documents/shops/$(shopId)/users/$(request.auth.uid)).data.active != false) &&
          (!('approved' in get(/databases/$(db)/documents/shops/$(shopId)/users/$(request.auth.uid)).data) ||
           get(/databases/$(db)/documents/shops/$(shopId)/users/$(request.auth.uid)).data.approved != false)) ||
-        // 2. Exists in staff collection
-        exists(/databases/$(db)/documents/shops/$(shopId)/staff/$(request.auth.uid)) ||
-        // 3. Exists in members collection
-        exists(/databases/$(db)/documents/shops/$(shopId)/members/$(request.auth.uid))
+        // 2. Active, approved record in staff collection
+        (exists(/databases/$(db)/documents/shops/$(shopId)/staff/$(request.auth.uid)) &&
+         get(/databases/$(db)/documents/shops/$(shopId)/staff/$(request.auth.uid)).data.get('active', true) != false &&
+         get(/databases/$(db)/documents/shops/$(shopId)/staff/$(request.auth.uid)).data.get('approved', true) != false) ||
+        // 3. Active, approved record in members collection
+        (exists(/databases/$(db)/documents/shops/$(shopId)/members/$(request.auth.uid)) &&
+         get(/databases/$(db)/documents/shops/$(shopId)/members/$(request.auth.uid)).data.get('active', true) != false &&
+         get(/databases/$(db)/documents/shops/$(shopId)/members/$(request.auth.uid)).data.get('approved', true) != false)
       );
     }
 
@@ -370,9 +374,11 @@ service cloud.firestore {
         allow update, delete: if isOwner(shop);
       }
 
+      // Staff log an approval; only the owner reads or changes the log.
       match /priceApprovals/{id} {
-        allow read: if isShopMember(shop);
-        allow write: if isShopMember(shop);
+        allow read: if isOwner(shop);
+        allow create: if isShopMember(shop);
+        allow update, delete: if isOwner(shop);
       }
 
       match /activity_logs/{id} {
@@ -381,14 +387,15 @@ service cloud.firestore {
         allow update, delete: if isOwner(shop);
       }
 
+      // Staff devices push their own cash moves; only the owner reads them.
       match /bank_txns/{id} {
-        allow read: if isShopMember(shop);
+        allow read: if isOwner(shop);
         allow create, update: if isShopMember(shop);
         allow delete: if isOwner(shop);
       }
 
       match /bank/{id} {
-        allow read: if isShopMember(shop);
+        allow read: if isOwner(shop);
         allow create, update: if isShopMember(shop);
         allow delete: if isOwner(shop);
       }
@@ -701,7 +708,9 @@ service cloud.firestore {
       // Universal catch-all for any other shop subcollections
       match /{document=**} {
         allow read: if isShopMember(shop) &&
-          !(request.path[5] in ['campaigns', 'message_log', 'trusted_devices', 'device_challenges']);
+          // Rules are OR-ed: owner-only reads above must be excluded here too.
+          !(request.path[5] in ['campaigns', 'message_log', 'trusted_devices', 'device_challenges',
+            'bank', 'bank_txns', 'priceApprovals', 'owner_withdrawals']);
         allow create, update: if isShopMember(shop) &&
           !(request.path[5] in [
             'recharge_wallets',
@@ -728,7 +737,8 @@ service cloud.firestore {
             'staff',
             'message_templates',
             'crm_settings',
-            'campaigns'
+            'campaigns',
+            'priceApprovals'
           ]);
         allow delete: if isOwner(shop) &&
           !(request.path[5] in [

@@ -22,6 +22,17 @@ Map<String, dynamic> _m(dynamic v) => tekM(v);
 /// Shows login until a verified session exists, then routes strictly by role.
 /// Owner -> AppShell (Desktop / Tablet ERP)
 /// Staff -> StaffAttendanceScreen (Mobile-first Staff Portal)
+/// True only when a Firestore error means "no network"; any other failure
+/// (permission-denied, not-found, ...) must not log the staff member in.
+bool isOfflineAuthError(Object e) {
+  if (e is SocketException) return true;
+  if (e is FirebaseException) {
+    return const {'unavailable', 'deadline-exceeded', 'network-request-failed'}
+        .contains(e.code);
+  }
+  return false;
+}
+
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -265,7 +276,18 @@ class _LoginScreenState extends State<LoginScreen> {
           return;
         } catch (e) {
           debugPrint('Error loading staff user doc: $e');
-          // If Firestore read fails due to offline/network glitch but Auth token is valid:
+          // Fail closed: only a network outage may fall back to offline
+          // login. permission-denied etc. means the role check failed.
+          if (!isOfflineAuthError(e)) {
+            await FirebaseAuth.instance.signOut();
+            setState(() {
+              _busy = false;
+              _err =
+                  'സ്റ്റാഫ് അനുമതി പരിശോധിക്കാൻ കഴിഞ്ഞില്ല (Staff role check failed: ${e is FirebaseException ? e.code : 'error'})';
+            });
+            return;
+          }
+          // Firestore unreachable (offline) but the Auth token is valid:
           await Db.settings.put('shop_id', shopId);
           await Db.settings.put('staff_logged_in', 'true');
           await Db.settings.put('staff_logged_id', uid);

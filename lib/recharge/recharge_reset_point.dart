@@ -7,8 +7,11 @@
 // excess count only from the reset time. Operator wallet balances are the
 // real money in the Airtel / Jio / Vi / BSNL apps and are not changed.
 
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
@@ -84,7 +87,9 @@ TopUpCommissionSummary applyTopUpCommissionReset(TopUpCommissionSummary raw, Rec
         : TopUpCommissionSummary(
             raw.entries.where((e) => !e.at.toUtc().isBefore(p.atUtc)).toList());
 
-/// Keeps the reset point per shop in the local settings box.
+/// Keeps the reset point per shop in the local settings box, mirrored to
+/// shops/{shop}/settings/recharge_reset_point so every owner device (PC and
+/// phone) counts from the same reset. The newest reset wins.
 class RechargeResetStore {
   RechargeResetStore._();
 
@@ -114,7 +119,47 @@ class RechargeResetStore {
     return p;
   }
 
+  static const String _remoteDoc = 'recharge_reset_point';
+
+  static bool get _cloud => Firebase.apps.isNotEmpty;
+
+  /// The later of two reset points (null-safe).
+  @visibleForTesting
+  static RechargeResetPoint? newer(RechargeResetPoint? a, RechargeResetPoint? b) =>
+      a == null ? b : (b == null || !b.atUtc.isAfter(a.atUtc) ? a : b);
+
+  /// Pulls a newer reset point saved on another owner device (best effort;
+  /// offline keeps the local one).
+  static Future<RechargeResetPoint?> refresh(String shopId) async {
+    final local = current(shopId);
+    if (!_cloud || shopId.isEmpty) return local;
+    try {
+      final d = await FirebaseFirestore.instance
+          .doc('shops/$shopId/settings/$_remoteDoc')
+          .get();
+      final data = d.data();
+      final remote = data == null ? null : RechargeResetPoint.fromJson(data);
+      final best = newer(local, remote);
+      if (best != null && !identical(best, local)) await _saveLocal(shopId, best);
+    } catch (e) {
+      debugPrint('[RechargeResetStore] refresh notice: $e');
+    }
+    return current(shopId);
+  }
+
   static Future<void> save(String shopId, RechargeResetPoint p) async {
+    await _saveLocal(shopId, p);
+    if (_cloud && shopId.isNotEmpty) {
+      // Not awaited: offline, Firestore queues it and the UI must not wait.
+      unawaited(FirebaseFirestore.instance
+          .doc('shops/$shopId/settings/$_remoteDoc')
+          .set(p.toJson())
+          .catchError((Object e) =>
+              debugPrint('[RechargeResetStore] cloud save notice: $e')));
+    }
+  }
+
+  static Future<void> _saveLocal(String shopId, RechargeResetPoint p) async {
     _cache[shopId] = p;
     rechargeResetPointUtc = p.atUtc;
     try {

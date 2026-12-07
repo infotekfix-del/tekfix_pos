@@ -88,7 +88,7 @@ async function runTests() {
     // ------------------------------------------------------------------------
     // TEST 1: Full Table Export
     // ------------------------------------------------------------------------
-    console.log('Test 1: All 14 Persistent PostgreSQL Tables Backup...');
+    console.log(`Test 1: All ${TARGET_TABLES.length} Persistent PostgreSQL Tables Backup...`);
     const runner = new SupabaseBackupRunner({
       backupDir: TEST_BACKUP_DIR,
       encryptionKey: TEST_KEY,
@@ -101,7 +101,7 @@ async function runTests() {
     assert(backupResult.success === true, 'Backup returned success');
     assert(fs.existsSync(backupResult.archivePath), 'Encrypted archive created');
     assert(fs.existsSync(backupResult.manifestPath), 'Manifest file created');
-    assert(backupResult.manifest.totalTables === 14, 'All 14 persistent tables included');
+    assert(backupResult.manifest.totalTables === TARGET_TABLES.length && TARGET_TABLES.length === 21, 'All 21 persistent tables included');
 
     for (const tbl of TARGET_TABLES) {
       assert(backupResult.manifest.tableCounts[tbl] !== undefined, `Table ${tbl} tracked in manifest`);
@@ -166,6 +166,37 @@ async function runTests() {
       assert(true, `Wrong key rejected: ${e.message}`);
     }
     assert(caughtWrongKey, 'Wrong key decryption failed safely');
+
+    // ------------------------------------------------------------------------
+    // TEST 6: Live read pagination past 1,000 rows + global table (no shop_id)
+    // ------------------------------------------------------------------------
+    console.log('\nTest 6: Paginated live read (read-only fake client)...');
+    const bigRows = Array.from({ length: 2345 }, (_, i) => ({ shop_id: 'shop_test_149', event_id: `E${i}` }));
+    const calls = [];
+    const fakeClient = {
+      from(table) {
+        const st = { table, filters: [] };
+        const q = {
+          select() { return q; },
+          eq(col, val) { st.filters.push([col, val]); return q; },
+          async range(a, b) {
+            calls.push({ table, filters: st.filters.slice(), a, b });
+            const src = table === 'recharge_admin_allowlist' ? [{ admin_identity: 'x' }] : bigRows;
+            return { data: src.slice(a, b + 1), error: null, count: src.length };
+          },
+        };
+        return q;
+      },
+    };
+    const liveRunner = new SupabaseBackupRunner({
+      backupDir: TEST_BACKUP_DIR, encryptionKey: TEST_KEY, shopId: 'shop_test_149', supabaseClient: fakeClient,
+    });
+    const evRows = await liveRunner.fetchTableRecords('recharge_acc_events');
+    assert(evRows.length === 2345, `All 2345 rows read across pages (got ${evRows.length})`);
+    assert(calls.filter(c => c.table === 'recharge_acc_events').length === 3, 'Three pages requested');
+    const allow = await liveRunner.fetchTableRecords('recharge_admin_allowlist');
+    assert(allow.length === 1 && calls.find(c => c.table === 'recharge_admin_allowlist').filters.length === 0,
+      'Global allowlist table exported without shop_id filter');
 
   } catch (err) {
     console.error('Test execution failed:', err);

@@ -307,7 +307,7 @@ class ReturnService {
           final model = it['model']?.toString() ?? '';
           final serial =
               it['imei']?.toString() ?? it['serial']?.toString() ?? '';
-          final price = (it['price'] as num?)?.toDouble() ?? 0.0;
+          final price = (it['price'] as num? ?? it['unitPrice'] as num?)?.toDouble() ?? 0.0;
           final cost = (it['cost'] as num?)?.toDouble() ?? 0.0;
           final qty = (it['qty'] as num?)?.toInt() ?? 1;
           final warrantyStr = it['warranty']?.toString() ?? '1 Year';

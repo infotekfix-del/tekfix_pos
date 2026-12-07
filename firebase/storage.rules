@@ -46,19 +46,28 @@ service firebase.storage {
     // 1. Expense Receipts
     match /shops/{shopId}/expense_receipts/{fileName} {
       allow read: if isShopMember(shopId);
-      allow write: if isShopMember(shopId) && isValidAttachment();
+      // Staff may upload new files; only the owner overwrites or deletes.
+      allow create: if isShopMember(shopId) && isValidAttachment();
+      allow update: if isShopOwner(shopId) && isValidAttachment();
+      allow delete: if isShopOwner(shopId);
     }
 
     // 2. Purchase Invoices
     match /shops/{shopId}/purchase_invoices/{fileName} {
       allow read: if isShopMember(shopId);
-      allow write: if isShopMember(shopId) && isValidAttachment();
+      // Staff may upload new files; only the owner overwrites or deletes.
+      allow create: if isShopMember(shopId) && isValidAttachment();
+      allow update: if isShopOwner(shopId) && isValidAttachment();
+      allow delete: if isShopOwner(shopId);
     }
 
     // 3. Rent Receipts
     match /shops/{shopId}/rent_receipts/{fileName} {
       allow read: if isShopMember(shopId);
-      allow write: if isShopMember(shopId) && isValidAttachment();
+      // Staff may upload new files; only the owner overwrites or deletes.
+      allow create: if isShopMember(shopId) && isValidAttachment();
+      allow update: if isShopOwner(shopId) && isValidAttachment();
+      allow delete: if isShopOwner(shopId);
     }
   }
 }

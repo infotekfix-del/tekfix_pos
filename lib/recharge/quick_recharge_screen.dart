@@ -6,6 +6,7 @@ import 'owner_recharge_requests.dart';
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db, toast;
 import '../theme/tek_tokens.dart';
+import '../security/admin_pass.dart';
 import 'commission_dialogs.dart';
 import 'daily_reconciliation_screen.dart';
 import 'recharge_reset_point.dart';
@@ -606,7 +607,7 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
   /// Owner password (admin_pass) or, when one was set, the owner PIN.
   static bool _ownerSecretMatches(String entered) {
     if (entered.isEmpty) return false;
-    if (entered == Db.setting('admin_pass', 'admin123')) return true;
+    if (AdminPass.verify(entered)) return true;
     final pin = Db.setting('owner_pin', '');
     return pin.isNotEmpty && entered == pin;
   }
