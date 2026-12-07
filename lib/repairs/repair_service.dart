@@ -11,54 +11,31 @@ class RepairService {
   RepairService._();
   static final RepairService instance = RepairService._();
 
-  /// Real-time stream of all repairs for a shop, combining Firestore and local Hive cache
+  /// Live list of all repairs, read from this device's copy (Db.services).
+  /// The sync engine already keeps that copy in step with the cloud. Reading
+  /// Firestore here as well and writing it back made the two fight over the
+  /// same jobs (endless re-writes / re-uploads: the Service screen froze).
   Stream<List<RepairJob>> streamRepairs(String shopId) {
-    if (shopId.isEmpty || DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) {
-      return Stream.value(_getLocalRepairs());
-    }
-
-    // Stream from Firestore collection `shops/{shopId}/services`
-    return FirebaseFirestore.instance
-        .collection('shops')
-        .doc(shopId)
-        .collection('services')
-        .snapshots()
-        .map((snapshot) {
-      if (snapshot.docs.isEmpty) {
-        // Fallback to local Hive if Firestore collection is empty or initial offline
-        return _getLocalRepairs();
-      }
-
-      final list = <RepairJob>[];
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final job = RepairJob.fromMap(doc.id, data);
-        list.add(job);
-      }
-
-      // Single-pass background cache update to Hive for offline resilience (O(N) instead of O(N^2))
-      _syncAllToLocalCache(list);
-
-      // Jobs saved on this device that are not in the cloud yet (offline,
-      // or the upload failed) must still show, or they look lost.
-      final inCloud = {for (final j in list) j.id};
-      for (final j in _getLocalRepairs()) {
-        if (!inCloud.contains(j.id)) list.add(j);
-      }
-
-      // Sort newest first
-      list.sort((a, b) {
-        final dtA = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-        final dtB = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-        return dtB.compareTo(dtA);
-      });
-
-      return list;
-    }).handleError((e) {
-      debugPrint(
-          'Firestore streamRepairs error: $e. Falling back to local cache.');
-      return _getLocalRepairs();
-    });
+    late final StreamController<List<RepairJob>> c;
+    StreamSubscription? sub;
+    Timer? t;
+    c = StreamController<List<RepairJob>>(
+      onListen: () {
+        c.add(_getLocalRepairs());
+        sub = Db.services.watch().listen((_) {
+          // One refresh per burst of writes (a sync download writes many).
+          t?.cancel();
+          t = Timer(const Duration(milliseconds: 300), () {
+            if (!c.isClosed) c.add(_getLocalRepairs());
+          });
+        });
+      },
+      onCancel: () {
+        t?.cancel();
+        return sub?.cancel();
+      },
+    );
+    return c.stream;
   }
 
   /// Synchronously get cached repairs from Hive
@@ -82,55 +59,6 @@ class RepairService {
       debugPrint('Error getting local repairs: $e');
       return [];
     }
-  }
-
-  /// Local job + fresh cloud fields: keeps the sync id and every field the
-  /// RepairJob model does not carry (lock code, customer id, createdBy...).
-  static Map<String, dynamic> mergeCachedJob(
-      Map<String, dynamic> local, Map<String, dynamic> fromCloud) {
-    final next = <String, dynamic>{...local, ...fromCloud};
-    if (local['_id'] != null) next['_id'] = local['_id'];
-    return next;
-  }
-
-  static bool _sameJob(Map<String, dynamic> a, Map<String, dynamic> b) {
-    if (a.length != b.length) return false;
-    for (final e in b.entries) {
-      if ('${a[e.key]}' != '${e.value}') return false;
-    }
-    return true;
-  }
-
-  void _syncAllToLocalCache(List<RepairJob> jobs) {
-    try {
-      // Build index map once in O(N)
-      final keyMap = <String, dynamic>{};
-      for (final key in Db.services.keys) {
-        final val = Db.services.get(key);
-        if (val != null) {
-          final m = tekM(val);
-          final id = '${m['jobId'] ?? m['_id']}';
-          if (id.isNotEmpty) keyMap[id] = key;
-        }
-      }
-      for (final job in jobs) {
-        final existingKey = keyMap[job.id];
-        if (existingKey != null) {
-          // Merge: keep the sync id and fields RepairJob does not carry
-          // (lock code, customer id, items...). Replacing the record made
-          // staff phones upload trimmed copies of jobs.
-          final cur = tekM(Db.services.get(existingKey));
-          final next = mergeCachedJob(cur, job.toMap());
-          if (!_sameJob(cur, next)) Db.services.put(existingKey, next);
-        } else {
-          // Same id as the cloud record, so sync never sees it as a new job.
-          Db.services.add({
-            ...job.toMap(),
-            if (job.key is String && '${job.key}'.isNotEmpty) '_id': job.key,
-          });
-        }
-      }
-    } catch (_) {}
   }
 
   /// Direct status update helper that records history and preserves all financial/billing information
