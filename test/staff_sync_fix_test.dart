@@ -1,7 +1,11 @@
 // Staff phones must receive shop data (customer balances etc.): sync never
 // waits for a choice on a staff phone, and the Service tab's local copies
-// never strip or duplicate jobs.
+// read this device's copy only (no second writer fighting the sync engine).
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 import 'package:tekfix_erp_pos/main.dart' show boxItems, boxServices, boxSales, boxParties;
 import 'package:tekfix_erp_pos/repairs/repair_service.dart';
 import 'package:tekfix_erp_pos/sync/sync_engine.dart';
@@ -22,23 +26,22 @@ void main() {
     expect(staffLegacyIsCloudCopy(boxParties, {'name': 'Anu'}), isFalse);
   });
 
-  test('Service tab copy keeps the sync id and fields the list does not show',
-      () {
-    final local = {
-      '_id': 'uuid-1',
-      'jobId': 'SRV-1',
-      'status': 'Received',
-      'lockCode': '1234',
-      'customerId': 'c-9',
-      'createdBy': 'SHAHAL',
-      'parts': [],
-    };
-    final fromCloud = {'jobId': 'SRV-1', 'status': 'Ready', 'parts': []};
-    final next = RepairService.mergeCachedJob(local, fromCloud);
-    expect(next['_id'], 'uuid-1');
-    expect(next['status'], 'Ready');
-    expect(next['lockCode'], '1234');
-    expect(next['customerId'], 'c-9');
-    expect(next['createdBy'], 'SHAHAL');
+  test('Service tab reads the local copy only and refreshes on changes',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('svc_stream');
+    Hive.init(dir.path);
+    final box = await Hive.openBox(boxServices);
+    await box.put('a', {'jobId': 'SRV-1', 'status': 'Received'});
+    final it = StreamIterator(RepairService.instance.streamRepairs('shop-1'));
+    expect(await it.moveNext(), isTrue);
+    expect(it.current.map((j) => j.id), ['SRV-1']);
+    await box.put('a', {'jobId': 'SRV-1', 'status': 'Ready'});
+    await box.put('b', {'jobId': 'SRV-2', 'status': 'Received'});
+    expect(await it.moveNext(), isTrue); // one refresh for both writes
+    expect(it.current.length, 2);
+    expect(it.current.firstWhere((j) => j.id == 'SRV-1').status, 'Ready');
+    expect(box.length, 2); // nothing written back
+    await it.cancel();
+    await Hive.close();
   });
 }
