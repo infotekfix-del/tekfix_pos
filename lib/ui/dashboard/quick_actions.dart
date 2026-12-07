@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dashboard_tokens.dart';
+import 'quick_calculator.dart';
 
 /// Quick Actions grid (v2): flat tiles with one accent colour.
 /// "New Sale" lives in the dashboard header as the primary button, so it is
@@ -121,6 +122,18 @@ class TekQuickActionsGrid extends StatelessWidget {
         ),
         glowColor: DashboardColors.neonPurple,
         onTap: onAddCustomer,
+      ),
+      _ActionTileData(
+        title: 'Calculator',
+        subtitle: 'കാൽക്കുലേറ്റർ',
+        icon: Icons.calculate_rounded,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF14B8A6), Color(0xFF0F766E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        glowColor: const Color(0xFF14B8A6),
+        onTap: () => showQuickCalculator(context),
       ),
       _ActionTileData(
         title: 'Reports',

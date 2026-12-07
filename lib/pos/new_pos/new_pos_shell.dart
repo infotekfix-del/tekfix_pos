@@ -260,12 +260,13 @@ class _NewPosShellState extends State<_NewPosShell> {
 
   void _add(dynamic key, Map<String, dynamic> item) {
     if (!_posBlockDuplicateImei(context, h, key, item)) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar(); // old "Removed / Undo" goes away
       h._addToCart(key, item);
     }
     _clearSearch(); // privacy: results close as soon as an item is added
   }
 
-  /// Remove a line at once; Undo for 5 s instead of a confirm dialog.
+  /// Remove a line at once; Undo for 4 s instead of a confirm dialog.
   void _removeLine(int i, void Function(VoidCallback) upd) {
     if (i >= h._cart.length) return;
     final removed = h._cart[i];
@@ -274,7 +275,8 @@ class _NewPosShellState extends State<_NewPosShell> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        duration: const Duration(seconds: 5),
+        duration: const Duration(seconds: 4),
+        persist: false, // a SnackBar with an action otherwise stays until closed
         content: Text('Removed (മാറ്റി): ${removed['name']}'),
         action: SnackBarAction(
           label: 'UNDO (തിരികെ)',

@@ -1662,6 +1662,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           },
         ),
         duration: const Duration(seconds: 4),
+        persist: false,
         backgroundColor: const Color(0xFF1E293B),
         behavior: SnackBarBehavior.floating,
       ),
