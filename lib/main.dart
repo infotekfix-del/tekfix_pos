@@ -29,6 +29,7 @@ import 'auth/auth_controller.dart';
 import 'auth/login_gate.dart';
 import 'core/device.dart';
 import 'recharge/recharge_backend_bridge.dart';
+import 'recharge/refill_inbox_service.dart';
 import 'recharge/recharge_recovery_engine.dart';
 import 'recharge/quick_recharge_screen.dart';
 import 'recharge/supabase_recharge_bridge_client.dart';
@@ -878,6 +879,7 @@ Future<void> main() async {
 
     debugPrint('[TekFix Startup] 5. Launching TekFixApp UI...');
     AutoLockService.instance.startMonitoring();
+    RefillInboxService.instance.start(); // owner devices: distributor refill SMS alerts
     runApp(const TekFixApp());
   }, (error, stack) {
     // Hive also reports a lock failure as an uncaught error: that only means
@@ -966,6 +968,7 @@ class TekFixApp extends StatelessWidget {
         child: MaterialApp(
           title: 'TekFix ERP & POS',
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: RefillInboxService.messengerKey,
           theme: _buildTheme(),
           darkTheme: _buildTheme(Brightness.dark),
           // Enterprise dark theme as primary

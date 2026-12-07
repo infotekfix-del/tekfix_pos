@@ -756,6 +756,13 @@ const int kMaxPostingPaise = 100000000;
 /// is Rs 1,000 payable to the agent + Rs 39 commission (3.9%, profit).
 const int kDefaultTopUpCommissionBp = 390;
 
+/// Distributor top-up commission per operator (Airtel ₹1,000 → ₹1,039,
+/// Jio ₹1,500 → ₹1,545, Vi ₹2,000 → ₹2,080).
+const Map<String, int> kTopUpCommissionBpByOperator = {'airtel': 390, 'jio': 300, 'vi': 400};
+
+int topUpCommissionBpFor(String operatorName) =>
+    kTopUpCommissionBpByOperator[operatorName] ?? kDefaultTopUpCommissionBp;
+
 /// Commission inside a received refill: received - received / (1 + rate),
 /// half-up to the paise. 1,039.00 at 390 bp -> 39.00.
 int topUpCommissionPaise(int receivedPaise, int rateBp) {

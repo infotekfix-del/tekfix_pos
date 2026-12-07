@@ -19,6 +19,7 @@ import 'recharge_period_widgets.dart';
 import 'recharge_models.dart';
 import 'recharge_reports_screen.dart';
 import 'recharge_service.dart';
+import 'refill_inbox_widgets.dart';
 import 'wallet_distributor_dialogs.dart';
 
 /// ============================================================================
@@ -246,6 +247,7 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
                       shopId: auth.shopId,
                       onChanged: _loadLiveDashboardData,
                     ),
+                    PendingRefillsCard(onPosted: _loadLiveDashboardData),
                     _buildOpeningStatusBanner(),
                     if (_showFundingModeSelector) ...[
                       _buildFundingModeSelector(),

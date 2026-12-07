@@ -121,15 +121,15 @@ void main() {
     expect(res.single, isTrue);
   });
 
-  testWidgets('morning: refill 1,039 auto-splits into 1,000 payable + 39 commission', (t) async {
+  testWidgets('morning: Jio refill 1,030 auto-splits into 1,000 payable + 30 commission (3%)', (t) async {
     final b = backend()..seedDistributor('DJ', 'Jio Dist', defaultOperator: RechargeOperator.jio);
     final st = (await t.runAsync(() => b.periodState(shop)))![RechargeOperator.jio]!;
     final res = await openDialog(t, (ctx) => MorningEntryDialog.show(ctx,
         shopId: shop, actor: owner, state: st, distributors: [jioDist]));
-    await typeKey(t, 'morning-amount', '1539'); // 1,039 unexplained
+    await typeKey(t, 'morning-amount', '1530'); // 1,030 unexplained
     await t.tap(find.byKey(const ValueKey('morning-save')));
     await settle(t);
-    expect(find.textContaining('Commission – profit (കമ്മീഷൻ): ₹39.00'), findsOneWidget);
+    expect(find.textContaining('Commission – profit (കമ്മീഷൻ): ₹30.00'), findsOneWidget);
     await typeKey(t, 'morning-reason', 'Auto refill');
     await t.tap(find.byKey(const ValueKey('morning-confirm')));
     await t.pump();
@@ -139,7 +139,7 @@ void main() {
     final s = await t.runAsync(() => b.settlement(shop));
     expect(s!.account('DJ', RechargeOperator.jio)!.outstandingPaise, rs(1000));
     final c = await t.runAsync(() => b.topUpCommissionSummary(shop));
-    expect(c!.totalPaise, rs(39));
+    expect(c!.totalPaise, rs(30));
   });
 
   testWidgets('morning: part from distributor, the rest stays open as Excess', (t) async {

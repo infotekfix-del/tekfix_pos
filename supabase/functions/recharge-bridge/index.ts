@@ -637,6 +637,14 @@ async function enforceHardwareSecurity({
 // 6. SECURE RESPONSE UTILITIES
 // ============================================================================
 
+// Distributor refill SMS senders (Airtel / Jio / Vi); anything else is ignored.
+const REFILL_SENDERS = ["AIRTEL", "JIONET", "VICARE"];
+const rstr = (v: unknown) => (typeof v === "string" ? v : "");
+async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function jsonResponse(data: any, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -993,6 +1001,33 @@ serve(async (req: Request) => {
   const pathname = url.pathname;
 
   try {
+    // ------------------------------------------------------------------------
+    // POST /refill-inbox?t=<token>: iPhone Shortcut forwards a distributor SMS.
+    // No Firebase login on the iPhone, so the per-shop secret token is the
+    // credential. Rows only wait for the owner to confirm; no money moves here.
+    // ------------------------------------------------------------------------
+    if (pathname.endsWith("/refill-inbox")) {
+      if (!supabase) return jsonResponse({ error: "DB unconfigured" }, 503);
+      const token = url.searchParams.get("t") || "";
+      const body = await req.json().catch(() => ({}));
+      const sender = rstr(body.sender).trim().slice(0, 40);
+      const text = rstr(body.body).trim();
+      if (token.length < 32) return jsonResponse({ error: "INVALID_TOKEN" }, 401);
+      if (!sender || !text || text.length > 1000) return jsonResponse({ error: "INVALID_MESSAGE" }, 400);
+      if (!REFILL_SENDERS.some((s) => sender.toUpperCase().includes(s))) {
+        return jsonResponse({ ok: true, ignored: true }, 200);
+      }
+      const { data: tok } = await supabase.from("recharge_refill_tokens")
+        .select("shop_id").eq("token_hash", await sha256Hex(token)).maybeSingle();
+      if (!tok) return jsonResponse({ error: "INVALID_TOKEN" }, 401);
+      const { error } = await supabase.from("recharge_refill_inbox").upsert({
+        shop_id: tok.shop_id, sender, body: text, source: "iphone",
+        body_hash: await sha256Hex(`${sender}|${text}`),
+      }, { onConflict: "shop_id,body_hash", ignoreDuplicates: true });
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ ok: true }, 200);
+    }
+
     // ------------------------------------------------------------------------
     // ENDPOINT 1: POST /request-challenge (CHALLENGE NONCE ISSUER)
     // ------------------------------------------------------------------------
@@ -1478,6 +1513,61 @@ serve(async (req: Request) => {
 
     if (!supabase) {
       return jsonResponse({ error: "PostgreSQL Database connection unconfigured" }, 503);
+    }
+
+    // ---- Distributor refill SMS inbox (owner only; confirming posts through
+    // the normal distributor-credit path, these rows hold no money) ----
+    if (pathname.endsWith("/refill-submit")) {
+      const sender = rstr(body.sender).trim().slice(0, 40);
+      const text = rstr(body.body).trim();
+      if (!sender || !text || text.length > 1000) return jsonResponse({ error: "INVALID_MESSAGE" }, 400);
+      if (!REFILL_SENDERS.some((s) => sender.toUpperCase().includes(s))) {
+        return jsonResponse({ ok: true, ignored: true }, 200);
+      }
+      const at = typeof body.receivedAt === "number" ? new Date(body.receivedAt) : new Date();
+      const { error } = await supabase.from("recharge_refill_inbox").upsert({
+        shop_id: shopId, sender, body: text, source: "android",
+        received_at: isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString(),
+        body_hash: await sha256Hex(`${sender}|${text}`),
+      }, { onConflict: "shop_id,body_hash", ignoreDuplicates: true });
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ ok: true }, 200);
+    }
+
+    if (pathname.endsWith("/refill-list")) {
+      const since = new Date(Date.now() - 14 * 86400000).toISOString();
+      const { data, error } = await supabase.from("recharge_refill_inbox")
+        .select("id,sender,body,source,received_at,status,note,resolved_by,resolved_at")
+        .eq("shop_id", shopId).gte("received_at", since)
+        .order("received_at", { ascending: false }).limit(200);
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ items: data || [] }, 200);
+    }
+
+    if (pathname.endsWith("/refill-resolve")) {
+      const id = Number(body.id);
+      const status = rstr(body.status);
+      if (!Number.isInteger(id) || id <= 0) return jsonResponse({ error: "UNKNOWN_ENTRY" }, 400);
+      if (status !== "confirmed" && status !== "dismissed") return jsonResponse({ error: "INVALID_STATUS" }, 400);
+      // Only a pending row changes, so a refill is never confirmed twice.
+      const { data, error } = await supabase.from("recharge_refill_inbox")
+        .update({ status, note: rstr(body.note).slice(0, 300) || null, resolved_by: callerUid, resolved_at: new Date().toISOString() })
+        .eq("shop_id", shopId).eq("id", id).eq("status", "pending").select("id");
+      if (error) return jsonResponse({ error: error.message }, 500);
+      if (!data || data.length === 0) return jsonResponse({ error: "ALREADY_RESOLVED" }, 409);
+      return jsonResponse({ ok: true }, 200);
+    }
+
+    if (pathname.endsWith("/refill-token")) {
+      // New secret for the iPhone Shortcut; the old one stops working.
+      const bytes = crypto.getRandomValues(new Uint8Array(24));
+      const token = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const { error } = await supabase.from("recharge_refill_tokens").upsert({
+        shop_id: shopId, token_hash: await sha256Hex(token), created_by: callerUid,
+        created_at: new Date().toISOString(),
+      }, { onConflict: "shop_id" });
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ token }, 200);
     }
 
     // ------------------------------------------------------------------------

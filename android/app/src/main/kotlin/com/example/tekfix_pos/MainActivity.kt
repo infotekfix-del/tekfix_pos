@@ -140,6 +140,21 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(opened)
                 }
+                "hasRefillSmsPermission" -> result.success(RefillSmsReceiver.hasPermission(this))
+                "requestRefillSmsPermission" -> {
+                    val need = mutableListOf<String>()
+                    if (!RefillSmsReceiver.hasPermission(this)) need.add(Manifest.permission.RECEIVE_SMS)
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) need.add(Manifest.permission.POST_NOTIFICATIONS)
+                    if (need.isNotEmpty()) ActivityCompat.requestPermissions(this, need.toTypedArray(), SMS_PERMISSION_REQUEST)
+                    result.success(true)
+                }
+                "peekRefillSms" -> result.success(RefillSmsReceiver.peek(applicationContext))
+                "removeRefillSms" -> {
+                    RefillSmsReceiver.remove(applicationContext, call.argument<Int>("count") ?: 0)
+                    result.success(true)
+                }
                 "hasSmsPermission" -> {
                     val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
                     result.success(granted)
