@@ -116,9 +116,18 @@ class InvoiceData {
     final total = (map['total'] as num?)?.toDouble() ?? 0.0;
     final discount = (map['discount'] as num?)?.toDouble() ?? 0.0;
 
+    final advance = (map['serviceAdvanceApplied'] as num?)?.toDouble() ?? 0.0;
+    final due = (map['due'] as num?)?.toDouble();
+    // No "paid = total" fallback: a credit bill must print as Balance Due.
+    final paid = due != null
+        ? (total - due).clamp(0.0, double.infinity).toDouble()
+        : (map['paid'] as num?)?.toDouble() ?? (cash + upi + card + advance);
+
     String mode = map['paymentMode']?.toString() ?? '';
     if (mode.isEmpty) {
-      if (cash > 0 && upi > 0) {
+      if (paid <= 0.009 && total > 0) {
+        mode = 'Credit';
+      } else if (cash > 0 && upi > 0) {
         mode = 'Split (Cash+UPI)';
       } else if (upi > 0) {
         mode = 'UPI';
@@ -131,8 +140,6 @@ class InvoiceData {
       }
     }
 
-    final paid = (map['paid'] as num?)?.toDouble() ?? (cash + upi + card);
-
     final rawItems = (map['items'] as List?) ?? [];
     final lines = <InvoiceLine>[];
     for (final it in rawItems) {
@@ -141,6 +148,7 @@ class InvoiceData {
       final itemName = m['name']?.toString() ?? 'Item';
       final qty = (m['qty'] as num?)?.toInt() ?? 1;
       final rate = (m['price'] as num?)?.toDouble() ??
+          (m['unitPrice'] as num?)?.toDouble() ??
           (m['sellingPrice'] as num?)?.toDouble() ??
           (m['rate'] as num?)?.toDouble() ??
           0.0;
@@ -176,7 +184,7 @@ class InvoiceData {
       paymentMode: mode,
       lines: lines,
       discount: discount,
-      paid: paid > 0 ? paid : total,
+      paid: paid,
     );
   }
 }

@@ -237,7 +237,8 @@ class RechargeAccountingService {
 
   /// Operator-wise dues, counted from the owner's last reset (if any).
   Future<SettlementSummary> settlement(String shopId) async =>
-      applySettlementReset(await backend.settlement(shopId), RechargeResetStore.current(shopId));
+      applySettlementReset(
+          await backend.settlement(shopId), await RechargeResetStore.refresh(shopId));
 
   /// Distributor dues exactly as the server holds them (no reset applied).
   Future<SettlementSummary> rawSettlement(String shopId) => backend.settlement(shopId);

@@ -248,7 +248,10 @@ class RechargeService {
     required String shopId,
     required String uid,
   }) async {
-    if (Firebase.apps.isEmpty || shopId.isEmpty) return true; // Offline / unit test fallback
+    // Fail closed: no shop -> nobody is its owner.
+    if (shopId.isEmpty || uid.isEmpty) return false;
+    // No cloud to check against: only the owner signed in on this device.
+    if (Firebase.apps.isEmpty) return AuthController.instance.isOwner;
     try {
       final shopDoc = await FirebaseFirestore.instance.collection('shops').doc(shopId).get();
       if (shopDoc.exists && shopDoc.data()?['ownerUid'] == uid) {

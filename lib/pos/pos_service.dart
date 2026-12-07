@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../firebase_options.dart';
 import '../main.dart' show Db;
 import '../utils/tek_helpers.dart';
+import '../security/admin_pass.dart';
 import '../inventory/consumables_service.dart';
 import 'pos_models.dart';
 import '../crm/customer_crm.dart';
@@ -59,8 +60,7 @@ class PosService {
       );
     }
 
-    final realPin = Db.setting('admin_pass', '1234');
-    if (enteredPin.trim() != realPin.trim()) {
+    if (!AdminPass.verify(enteredPin.trim())) {
       _failedPinAttempts++;
       if (_failedPinAttempts >= 3) {
         _pinLockoutUntil = DateTime.now().add(const Duration(minutes: 15));
@@ -127,6 +127,17 @@ class PosService {
   }
 
   final Set<String> _inFlightInvoices = {};
+  bool _saleInFlight = false;
+
+  /// True only for errors that mean "cloud unreachable" — the sale may then
+  /// continue offline and SyncEngine pushes it later.
+  static bool isOfflineTxnError(Object e) {
+    if (e is PosInsufficientStockException) return false;
+    if (e is FirebaseException) {
+      return const {'unavailable', 'deadline-exceeded'}.contains(e.code);
+    }
+    return e is TimeoutException;
+  }
 
   /// Catalog with live stock, from the items SyncEngine keeps up to date.
   /// It used to read the cloud collection directly and write every cloud
@@ -198,15 +209,23 @@ class PosService {
       }
     }
 
-    final now = DateTime.now();
-    final invoiceId = await generateStaffInvoiceId(shopId, staffName);
-
-    // 2. Double-submission prevention (In-flight memory lock)
-    if (_inFlightInvoices.contains(invoiceId)) {
+    // 2. Double-tap guard: taken BEFORE the invoice number is drawn, so a
+    // second tap neither burns a sequence number nor runs a parallel sale.
+    if (_saleInFlight) {
       throw Exception(
           'ഈ ഇൻവോയ്സ് ഇതിനകം സമർപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ് (Duplicate submission blocked).');
     }
+    _saleInFlight = true;
+    final String invoiceId;
+    try {
+      invoiceId = await generateStaffInvoiceId(shopId, staffName);
+    } catch (_) {
+      _saleInFlight = false;
+      rethrow;
+    }
+    final now = DateTime.now();
     _inFlightInvoices.add(invoiceId);
+    try {
 
     // Purchase cost at the moment of sale, so profit reports stay right even
     // if the item's cost changes later. Unknown cost -> no 'unitCost'.
@@ -270,7 +289,6 @@ class PosService {
       serviceAdvanceApplied: serviceAdvanceApplied,
     );
 
-    try {
       // 3. Firestore Atomic Transaction
       if (shopId.isNotEmpty && Firebase.apps.isNotEmpty && !DefaultFirebaseOptions.isUatMode) {
         try {
@@ -307,7 +325,7 @@ class PosService {
               if (snap.exists) {
                 final curStock = (snap.data()?['stock'] as num?)?.toInt() ?? 0;
                 if (curStock < line.qty) {
-                  throw Exception(
+                  throw PosInsufficientStockException(
                     'ആവശ്യത്തിന് സ്റ്റോക്കില്ല: "${line.item.name}" (ലഭ്യമായത്: $curStock, ആവശ്യപ്പെട്ടത്: ${line.qty})',
                   );
                 }
@@ -388,6 +406,9 @@ class PosService {
                 SetOptions(merge: true));
           });
         } catch (e) {
+          // Only a network outage may fall through to the offline path; a
+          // stock shortfall or a rejected write must abort the sale.
+          if (!isOfflineTxnError(e)) rethrow;
           debugPrint(
               'Firestore POS transaction error: $e. SyncEngine will push on reconnect.');
         }
@@ -539,6 +560,7 @@ class PosService {
       return invoice;
     } finally {
       _inFlightInvoices.remove(invoiceId);
+      _saleInFlight = false;
     }
   }
 
@@ -627,4 +649,12 @@ class PosService {
     );
     return r == WhatsAppInvoiceResult.opened;
   }
+}
+
+/// Live cloud stock is lower than the cart quantity; the sale is aborted.
+class PosInsufficientStockException implements Exception {
+  final String message;
+  PosInsufficientStockException(this.message);
+  @override
+  String toString() => message;
 }

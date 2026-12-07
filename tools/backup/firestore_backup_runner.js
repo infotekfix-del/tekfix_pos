@@ -55,6 +55,16 @@ const TARGET_COLLECTIONS = [
   'recharge_trusted_devices',
 ];
 
+// Core business data, exported (read-only) in live mode only.
+const BUSINESS_COLLECTIONS = [
+  'sales',
+  'items',
+  'purchase_bills',
+  'parties',
+  'expenses',
+  'daily_registers',
+];
+
 const NESTED_SUBCOLLECTIONS = {
   'recharge_daily_reconciliation': ['corrections'],
 };
@@ -64,6 +74,7 @@ class FirestoreBackupRunner {
     this.backupDir = options.backupDir || path.resolve(__dirname, '../../backups');
     this.projectId = options.projectId || process.env.FIREBASE_PROJECT_ID || 'tekfix-45b38';
     this.shopId = options.shopId || process.env.TEKFIX_SHOP_ID || 'tekfix_main_shop';
+    this.firestore = options.firestore || null; // injected (tests) or opened lazily
     this.encryptionKey = this._resolveEncryptionKey(options.encryptionKey || process.env.BACKUP_ENCRYPTION_KEY);
     this.testMode = options.testMode !== undefined
       ? options.testMode
@@ -72,6 +83,26 @@ class FirestoreBackupRunner {
     if (!fs.existsSync(this.backupDir)) {
       fs.mkdirSync(this.backupDir, { recursive: true });
     }
+  }
+
+  /** Opens Firestore via firebase-admin (service account file / JSON, or emulator). */
+  _openFirestore() {
+    let admin;
+    try {
+      admin = require('firebase-admin');
+    } catch (_) {
+      admin = require('../../firebase/functions/node_modules/firebase-admin');
+    }
+    if (!admin.apps.length) {
+      const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+      const opts = { projectId: this.projectId };
+      if (raw) {
+        const json = raw.trim().startsWith('{') ? JSON.parse(raw) : JSON.parse(fs.readFileSync(raw, 'utf8'));
+        opts.credential = admin.credential.cert(json);
+      }
+      admin.initializeApp(opts);
+    }
+    return admin.firestore();
   }
 
   _resolveEncryptionKey(rawKey) {
@@ -405,8 +436,28 @@ class FirestoreBackupRunner {
         },
       ];
     } else {
-      // In live production, reading Firestore is disabled under Phase 14 safety boundary.
-      throw new Error('Direct production Firestore live connection disabled in Phase 14.5 (Strict Read-Only).');
+      // Live export is strictly READ-ONLY: only collection().get() is used;
+      // nothing is ever written to or deleted from Firestore.
+      const db = this.firestore || this._openFirestore();
+      const shopRef = db.collection('shops').doc(this.shopId);
+      const readDocs = async (colRef) =>
+        (await colRef.get()).docs.map((d) => ({
+          docId: d.id,
+          data: this.serializeDocumentData(d.data()),
+          _ref: d.ref,
+        }));
+      for (const name of [...TARGET_COLLECTIONS, ...BUSINESS_COLLECTIONS]) {
+        const docs = await readDocs(shopRef.collection(name));
+        for (const entry of docs) {
+          for (const sub of NESTED_SUBCOLLECTIONS[name] || []) {
+            entry.subcollections = entry.subcollections || {};
+            entry.subcollections[sub] = (await readDocs(entry._ref.collection(sub)))
+              .map(({ docId, data }) => ({ docId, data }));
+          }
+          delete entry._ref;
+        }
+        backupPayload.collections[name] = docs;
+      }
     }
 
     // ------------------------------------------------------------------------
@@ -635,6 +686,7 @@ if (require.main === module) {
 module.exports = {
   FirestoreBackupRunner,
   TARGET_COLLECTIONS,
+  BUSINESS_COLLECTIONS,
   NESTED_SUBCOLLECTIONS,
   RETENTION_DAYS,
   ALGORITHM,

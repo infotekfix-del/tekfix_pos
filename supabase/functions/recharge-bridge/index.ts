@@ -34,10 +34,14 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "
 const RAW_STAGING_MODE = Deno.env.get("STAGING_IDENTITY_MODE");
 const STAGING_IDENTITY_MODE = RAW_STAGING_MODE === "true";
 
-// Trusted-device enforcement switch. OFF by default (owner decision, 2026-11-18):
-// money operations require owner login + shop whitelist only, not a registered
-// device signature. Set secret TRUSTED_DEVICE_ENFORCEMENT=on to re-enable.
-const TRUSTED_DEVICE_ENFORCEMENT = (Deno.env.get("TRUSTED_DEVICE_ENFORCEMENT") || "off").trim().toLowerCase() === "on";
+// Trusted-device enforcement switch. Fails closed: ON unless the secret
+// TRUSTED_DEVICE_ENFORCEMENT is explicitly "off", or this is a staging build.
+// (Owner decision 2026-11-18 kept it off: set the secret to "off" before
+// deploying this version if devices are not enrolled yet.)
+const RAW_TRUSTED_DEVICE = (Deno.env.get("TRUSTED_DEVICE_ENFORCEMENT") || "").trim().toLowerCase();
+const TRUSTED_DEVICE_ENFORCEMENT = RAW_TRUSTED_DEVICE
+  ? RAW_TRUSTED_DEVICE === "on"
+  : !STAGING_IDENTITY_MODE;
 const STAGING_JWT_SECRET = Deno.env.get("STAGING_JWT_SECRET") || "";
 const STAGING_BOOTSTRAP_SECRET = Deno.env.get("STAGING_BOOTSTRAP_SECRET") || "";
 const FIREBASE_PROJECT_ID = Deno.env.get("FIREBASE_PROJECT_ID") || "";
@@ -1339,7 +1343,9 @@ serve(async (req: Request) => {
     }
 
     const adminKeyHeader = req.headers.get("x-admin-key") || req.headers.get("X-Admin-Key") || "";
-    const isServiceAdmin = Boolean(adminKeyHeader && STAGING_BOOTSTRAP_SECRET && constantTimeCompare(adminKeyHeader, STAGING_BOOTSTRAP_SECRET));
+    // The bootstrap-secret admin path exists only in staging builds.
+    const isServiceAdmin = STAGING_IDENTITY_MODE &&
+      Boolean(adminKeyHeader && STAGING_BOOTSTRAP_SECRET && constantTimeCompare(adminKeyHeader, STAGING_BOOTSTRAP_SECRET));
 
     const authHeader = req.headers.get("Authorization") || "";
     let tokenPayload: jose.JWTPayload | null = null;

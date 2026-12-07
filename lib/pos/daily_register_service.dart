@@ -192,8 +192,7 @@ class DailyRegisterService {
   /// and commission cash on [date], from the shop's cash log.
   OtherCashFlows otherCashForDate(DateTime date) {
     try {
-      final log = Db.bank.get('txn_log');
-      if (log is! List) return OtherCashFlows.zero;
+      final log = Db.fullTxnLog;
       return OtherCashFlows.fromLog(log, DateFormat('yyyy-MM-dd').format(date));
     } catch (_) {
       return OtherCashFlows.zero;
@@ -268,7 +267,7 @@ class DailyRegisterService {
     // cash was not counted (and even when it was paid by UPI), and missed
     // refunds of bills sold on earlier days.
     try {
-      final log = cashLog ?? (Db.bank.get('txn_log') as List?) ?? const [];
+      final log = cashLog ?? Db.fullTxnLog;
       calculatedRefunds +=
           cashRefundsFromLog(log, DateFormat('yyyy-MM-dd').format(date));
     } catch (_) {}
@@ -499,7 +498,18 @@ class DailyRegisterService {
     String? notes,
     bool isBackdated = false,
     bool forceOverrideNextDay = false,
+    // Owner-authorised re-close of an already finalised day.
+    bool allowReopen = false,
   }) async {
+    final resolvedShopId =
+        shopId.isNotEmpty ? shopId : Db.setting('shop_id', '');
+    if (!allowReopen) {
+      final existing =
+          await getClosedRegister(summary.dateString, shopId: resolvedShopId);
+      if (existing != null && existing.isClosed) {
+        throw RegisterAlreadyClosedException(summary.dateString);
+      }
+    }
     final now = DateTime.now();
     final closedSummary = summary.copyWith(
       closedByStaffId: staffId,
@@ -537,6 +547,11 @@ class DailyRegisterService {
 
         await FirebaseFirestore.instance.runTransaction((transaction) async {
           final registerSnap = await transaction.get(registerRef);
+          if (!allowReopen &&
+              registerSnap.exists &&
+              registerSnap.data()?['isClosed'] == true) {
+            throw RegisterAlreadyClosedException(docId);
+          }
           final nextDayRegisterSnap =
               await transaction.get(nextDayRegisterRef);
 
@@ -582,6 +597,11 @@ class DailyRegisterService {
           }
         });
       } catch (e) {
+        if (e is RegisterAlreadyClosedException) {
+          // Another device closed it first: refresh our cache from the cloud copy.
+          await getClosedRegister(docId, shopId: resolvedShop);
+          rethrow;
+        }
         debugPrint('Firestore register close atomic transaction error: $e');
         // Fallback write if transaction failed (e.g. offline device)
         try {
@@ -1143,4 +1163,13 @@ class _ItemAccumulator {
   int qty = 0;
   double total = 0.0;
   _ItemAccumulator(this.name);
+}
+
+/// The day's register is already finalised; re-closing needs owner override.
+class RegisterAlreadyClosedException implements Exception {
+  final String dateString;
+  RegisterAlreadyClosedException(this.dateString);
+  @override
+  String toString() =>
+      'Register for $dateString is already closed (owner override required).';
 }

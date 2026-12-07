@@ -17,7 +17,8 @@ import * as jose from "https://esm.sh/jose@4.14.4";
 // Environment Configuration
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const STAGING_FIREBASE_PROJECT_ID = "tekfix-staging";
+// Fail closed: no hardcoded project; requests are refused when unset.
+const FIREBASE_PROJECT_ID = (Deno.env.get("FIREBASE_PROJECT_ID") || "").trim();
 const BUCKET_NAME = "financial-records";
 
 // Bounded JWKS Caching Structure
@@ -101,8 +102,8 @@ async function verifyFirebaseIdToken(token: string): Promise<jose.JWTPayload> {
 
   const publicKey = await jose.importJWK(jwk, "RS256");
   const { payload } = await jose.jwtVerify(token, publicKey, {
-    issuer: `https://securetoken.google.com/${STAGING_FIREBASE_PROJECT_ID}`,
-    audience: STAGING_FIREBASE_PROJECT_ID,
+    issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+    audience: FIREBASE_PROJECT_ID,
   });
 
   return payload;
@@ -112,7 +113,7 @@ async function verifyFirebaseIdToken(token: string): Promise<jose.JWTPayload> {
  * Verify shop membership via Firestore REST API using the caller's ID token.
  */
 async function verifyShopMembership(shopId: string, uid: string, rawToken: string): Promise<boolean> {
-  const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${STAGING_FIREBASE_PROJECT_ID}/databases/(default)/documents/shops/${shopId}`;
+  const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/shops/${shopId}`;
 
   // 1. Check shop document
   const shopRes = await fetch(firestoreUrl, {
@@ -150,6 +151,14 @@ serve(async (req: Request) => {
 
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (!FIREBASE_PROJECT_ID) {
+    console.error("[storage-bridge] FIREBASE_PROJECT_ID secret is not set; refusing request.");
+    return new Response(JSON.stringify({ error: "Server misconfigured" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {

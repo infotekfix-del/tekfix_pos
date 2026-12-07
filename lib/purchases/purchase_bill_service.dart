@@ -12,6 +12,12 @@ import 'purchase_models.dart';
 import '../spares/spare_groups.dart';
 import '../auth/auth_controller.dart';
 
+/// Stock after applying [delta], never below zero (units may already be sold).
+int nonNegativeStock(int current, int delta) {
+  final next = current + delta;
+  return next < 0 ? 0 : next;
+}
+
 class PurchaseBillService {
   PurchaseBillService._();
   static final PurchaseBillService instance = PurchaseBillService._();
@@ -919,7 +925,7 @@ class PurchaseBillService {
             'model': line.model,
             'sku': autoBarcode,
             'barcode': autoBarcode,
-            'stock': line.quantity,
+            'stock': line.baseQuantity,
             'costPrice': line.purchaseRate,
             'sellingPrice': line.sellingPrice > 0
                 ? line.sellingPrice
@@ -930,10 +936,11 @@ class PurchaseBillService {
             'minStock': 3,
             'warranty': line.warrantyDuration,
             'isMultiUnit': line.isMultiUnit,
+            if (line.isMultiUnit) 'conversionFactor': line.conversionFactor,
           };
           final newKey = await Db.items.add(newItem);
           await Db.stockMove(
-              newKey, line.name, line.quantity, 'Purchase Bill $billNumber');
+              newKey, line.name, line.baseQuantity, 'Purchase Bill $billNumber');
         }
       }
     }
@@ -1481,7 +1488,7 @@ class PurchaseBillService {
         final idKey =
             (oldIt.itemKey ?? oldIt.itemId ?? normalizeProductName(oldIt.name))
                 .toString();
-        oldQtyMap[idKey] = (oldQtyMap[idKey] ?? 0) + oldIt.quantity;
+        oldQtyMap[idKey] = (oldQtyMap[idKey] ?? 0) + oldIt.baseQuantity;
         oldItemMap[idKey] = oldIt;
       }
 
@@ -1492,7 +1499,7 @@ class PurchaseBillService {
         final idKey =
             (newIt.itemKey ?? newIt.itemId ?? normalizeProductName(newIt.name))
                 .toString();
-        newQtyMap[idKey] = (newQtyMap[idKey] ?? 0) + newIt.quantity;
+        newQtyMap[idKey] = (newQtyMap[idKey] ?? 0) + newIt.baseQuantity;
         newItemMap[idKey] = newIt;
       }
 
@@ -1538,10 +1545,15 @@ class PurchaseBillService {
             final currentStock = (m['stock'] as num?)?.toInt() ?? 0;
             // Apply diffQty
             if (diffQty != 0) {
-              m['stock'] = currentStock + diffQty;
-              final sign = diffQty > 0 ? '+$diffQty' : '$diffQty';
-              await Db.stockMove(matchedKey, lineItem.name, diffQty,
-                  'Purchase Bill $billNumber edit ($sign)');
+              // Never below zero (units already sold); log the real change.
+              final newStock = nonNegativeStock(currentStock, diffQty);
+              final moved = newStock - currentStock;
+              m['stock'] = newStock;
+              final sign = moved > 0 ? '+$moved' : '$moved';
+              if (moved != 0) {
+                await Db.stockMove(matchedKey, lineItem.name, moved,
+                    'Purchase Bill $billNumber edit ($sign)');
+              }
             }
             // Update prices and warranty if updated in new bill
             if (newQty > 0 && newItemMap.containsKey(k)) {
@@ -1570,7 +1582,7 @@ class PurchaseBillService {
                 ? fresh.sku
                 : 'SKU_${DateTime.now().millisecondsSinceEpoch}',
             'barcode': fresh.sku.isNotEmpty ? fresh.sku : '',
-            'stock': fresh.quantity,
+            'stock': fresh.baseQuantity,
             'costPrice': fresh.purchaseRate,
             'sellingPrice': fresh.sellingPrice > 0
                 ? fresh.sellingPrice
@@ -1581,9 +1593,10 @@ class PurchaseBillService {
             'minStock': 3,
             'warranty': fresh.warrantyDuration,
             'isMultiUnit': fresh.isMultiUnit,
+            if (fresh.isMultiUnit) 'conversionFactor': fresh.conversionFactor,
           };
           final newKey = await Db.items.add(newItem);
-          await Db.stockMove(newKey, fresh.name, fresh.quantity,
+          await Db.stockMove(newKey, fresh.name, fresh.baseQuantity,
               'Purchase Bill $billNumber (added on edit)');
         }
       }
@@ -2715,12 +2728,13 @@ class PurchaseBillService {
             final baseQty = item.isMultiUnit
                 ? (item.quantity * item.conversionFactor)
                 : item.quantity;
-            m['stock'] = oldStock - baseQty;
+            final newStock = nonNegativeStock(oldStock, -baseQty);
+            m['stock'] = newStock;
             await Db.items.put(matchedKey, m);
             await Db.stockMove(
               matchedKey,
               item.name,
-              -baseQty,
+              newStock - oldStock,
               'Purchase Return $retId (-${item.quantity} ${item.purchaseUnit})',
             );
           }
@@ -2736,12 +2750,13 @@ class PurchaseBillService {
           if (existing is Map) {
             final m = Map<String, dynamic>.from(existing);
             final oldStock = (m['stock'] as num?)?.toInt() ?? 0;
-            m['stock'] = oldStock - qty;
+            final newStock = nonNegativeStock(oldStock, -qty);
+            m['stock'] = newStock;
             await Db.items.put(matchedKey, m);
             await Db.stockMove(
               matchedKey,
               m['name']?.toString() ?? 'Item',
-              -qty,
+              newStock - oldStock,
               'Purchase Return $retId (-$qty)',
             );
           }
@@ -2892,12 +2907,13 @@ class PurchaseBillService {
             final baseQty = line.isMultiUnit
                 ? (line.quantity * line.conversionFactor)
                 : line.quantity;
-            m['stock'] = oldStock - baseQty;
+            final newStock = nonNegativeStock(oldStock, -baseQty);
+            m['stock'] = newStock;
             await Db.items.put(matchedKey, m);
             await Db.stockMove(
               matchedKey,
               line.name,
-              -baseQty,
+              newStock - oldStock,
               'Purchase Bill ${bill.billNumber} voided (-$baseQty)',
             );
           }

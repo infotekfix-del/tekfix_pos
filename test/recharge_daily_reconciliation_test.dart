@@ -2,7 +2,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
+import 'package:tekfix_erp_pos/auth/auth_controller.dart';
 import 'package:tekfix_erp_pos/main.dart';
+import 'package:tekfix_erp_pos/security/staging_identity_service.dart';
 import 'package:tekfix_erp_pos/recharge/recharge_models.dart';
 import 'package:tekfix_erp_pos/recharge/recharge_backend_bridge.dart';
 import 'package:tekfix_erp_pos/recharge/recharge_service.dart';
@@ -24,6 +26,12 @@ void main() {
     for (final b in allBoxes) {
       await Hive.openBox(b);
     }
+
+    // Owner approvals fail closed without a signed-in owner (no Firebase).
+    expect(
+        await AuthController.instance.signIn(StagingIdentityService.defaultShopId,
+            'staging-owner@tekfix.internal', AuthController.defaultStagingPassword),
+        isNull);
 
     final settingsBox = Hive.box(boxSettings);
     await settingsBox.put('shop_id', testShopId);

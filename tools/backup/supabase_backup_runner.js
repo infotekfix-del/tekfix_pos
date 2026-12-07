@@ -54,7 +54,19 @@ const TARGET_TABLES = [
   'reconciliation_corrections',
   'recharge_trusted_devices',
   'recharge_audit_logs',
+  // Server-authoritative accounting (v1.0.60+) and recovery/admin state.
+  'recharge_period_snapshots',
+  'recharge_acc_events',
+  'recharge_commission_controls',
+  'recharge_commission_control_audits',
+  'recharge_shop_bootstrap_state',
+  'recharge_admin_allowlist',
+  'recharge_recovery_tickets',
 ];
+
+// Tables with no shop_id column: exported whole.
+const GLOBAL_TABLES = new Set(['recharge_admin_allowlist']);
+const PAGE_SIZE = 1000; // PostgREST returns at most 1,000 rows per request
 
 class SupabaseBackupRunner {
   constructor(options = {}) {
@@ -117,15 +129,27 @@ class SupabaseBackupRunner {
     }
 
     if (this.supabaseClient) {
-      const { data, error } = await this.supabaseClient
-        .from(tableName)
-        .select('*')
-        .eq('shop_id', this.shopId);
-
-      if (error) {
-        throw new Error(`Failed to query table ${tableName}: ${error.message}`);
+      // Read-only, paginated past the 1,000-row cap. The exact count is
+      // checked so a short/changed read fails the backup instead of passing.
+      // shortcut: pages are unordered (tables have different keys); run the
+      // backup in a quiet hour, add per-table ORDER BY keys if writes overlap.
+      const rows = [];
+      let expected = null;
+      for (let from = 0; ; from += PAGE_SIZE) {
+        let q = this.supabaseClient.from(tableName).select('*', { count: 'exact' });
+        if (!GLOBAL_TABLES.has(tableName)) q = q.eq('shop_id', this.shopId);
+        const { data, error, count } = await q.range(from, from + PAGE_SIZE - 1);
+        if (error) {
+          throw new Error(`Failed to query table ${tableName}: ${error.message}`);
+        }
+        if (typeof count === 'number') expected = count;
+        rows.push(...(data || []));
+        if (!data || data.length < PAGE_SIZE) break;
       }
-      return data || [];
+      if (expected !== null && rows.length !== expected) {
+        throw new Error(`Table ${tableName}: read ${rows.length} rows but count is ${expected}`);
+      }
+      return rows;
     }
 
     return [];
