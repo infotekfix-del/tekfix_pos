@@ -37,11 +37,8 @@ Future<void> cloudWrite(Future<Object?> write) {
     write.ignore();
     return Future.value();
   }
-  return write.timeout(const Duration(seconds: 4), onTimeout: () {
-    // Wi-Fi up but no internet: go offline now (retried in 20 s).
-    SyncEngine.instance._fail('unavailable: cloud did not answer');
-    return null;
-  }).then((_) {});
+  // Slow net: carry on; Firestore still sends the write.
+  return write.timeout(const Duration(seconds: 4), onTimeout: () => null).then((_) {});
 }
 
 class _Col {
@@ -170,22 +167,12 @@ class SyncEngine extends ChangeNotifier {
 
   String? _shop;
   String _uid = '';
-  bool _owner = false, _net = true, _flushing = false, _running = false;
+  bool _owner = false, _online = true, _flushing = false, _running = false;
 
-  /// False once the net is known to be down (no network, or the cloud did
-  /// not answer). Screens use it to skip waiting for the cloud.
-  bool get online => _net;
-  bool get _online => _net;
-  set _online(bool v) {
-    if (v == _net) return;
-    _net = v;
-    // Offline: reads come from the local cache at once and transactions fail
-    // at once, instead of each one waiting ~10 s for the server. Writes are
-    // still kept by Firestore and sent when the net is back.
-    try {
-      (v ? _fs.enableNetwork() : _fs.disableNetwork()).catchError((_) {});
-    } catch (_) {} // no Firebase app (tests, UAT)
-  }
+  /// False while the device has no network. Screens use it to skip waiting
+  /// for the cloud. (Firestore's own network is never switched off: Android
+  /// can report "no network" wrongly at start, which left the app dead.)
+  bool get online => _online;
   SyncState _state = SyncState.offline;
   DateTime? lastSyncAt;
   String? lastError;
