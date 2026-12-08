@@ -13,6 +13,7 @@ import '../main.dart' show Db;
 import '../ui/dashboard/dashboard_tokens.dart';
 import '../ui/tek_feedback.dart';
 import 'purchase_bill_service.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class QuickRegisterDrawer extends StatefulWidget {
   /// Pre-filled data from the extracted invoice row.
@@ -216,7 +217,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
               .doc();
           firestoreProductId = docRef.id;
 
-          await docRef.set({
+          await cloudWrite(docRef.set({
             'id': firestoreProductId,
             'name': name,
             'normalizedName': PurchaseBillService.normalizeProductName(name),
@@ -240,7 +241,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
             'registeredViaQuickRegister': true,
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
-          });
+          }));
         } catch (e) {
           debugPrint('[QuickRegister] Firestore write warning: $e');
         }

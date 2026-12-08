@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../firebase_options.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 /// Writes "I am online" to shops/{shop}/presence/{uid} while the app is open.
 /// Owner reads it live in StaffTrackingView.
@@ -49,12 +50,12 @@ class PresenceService with WidgetsBindingObserver {
     final ref = _ref;
     if (ref == null) return;
     try {
-      await ref.set({
+      await cloudWrite(ref.set({
         'name': AuthController.instance.name,
         'role': AuthController.instance.roleLabel,
         'online': online,
         'lastSeen': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, SetOptions(merge: true)));
     } catch (_) {
       // offline: ignore, next beat will retry
     }

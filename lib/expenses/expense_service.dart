@@ -10,6 +10,7 @@ import '../rent/rent_service.dart';
 import '../storage/storage_bridge.dart';
 import '../storage/supabase_storage_bridge_client.dart';
 import 'expense_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class ExpenseMetrics {
   final double todayTotal;
@@ -201,13 +202,13 @@ class ExpenseService {
         batch.set(expRef, expenseMap);
         batch.set(ledgerRef, ledgerData);
         batch.set(auditRef, auditData);
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint(
             '[ExpenseService] Batch commit notice: $e (Falling back to resilient offline-first mode)');
         try {
-          await expRef.set(expenseMap, SetOptions(merge: true));
-          await ledgerRef.set(ledgerData, SetOptions(merge: true));
+          await cloudWrite(expRef.set(expenseMap, SetOptions(merge: true)));
+          await cloudWrite(ledgerRef.set(ledgerData, SetOptions(merge: true)));
         } catch (e2) {
           debugPrint(
               '[ExpenseService] Cloud write deferred to offline outbox: $e2');
@@ -380,14 +381,14 @@ class ExpenseService {
         });
       } catch (e) {
         debugPrint('[ExpenseService] Reversal transaction note: $e');
-        await expRef.set({
+        await cloudWrite(expRef.set({
           'isVoided': true,
           'status': 'VOIDED',
           'voidedAt': FieldValue.serverTimestamp(),
           'voidedByUid': voidedByUid,
           'voidReason': effectiveReason,
           'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        }, SetOptions(merge: true)));
       }
     }
 

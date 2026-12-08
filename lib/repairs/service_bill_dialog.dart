@@ -761,282 +761,289 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
       // ATOMIC FIRESTORE TRANSACTION
       if (_shopId.isNotEmpty) {
         if (Firebase.apps.isNotEmpty && !DefaultFirebaseOptions.isUatMode && FirebaseAuth.instance.currentUser != null) {
-          await FirebaseFirestore.instance.runTransaction((transaction) async {
-            final shopDocRef =
-                FirebaseFirestore.instance.collection('shops').doc(_shopId);
+          try {
+            await FirebaseFirestore.instance.runTransaction((transaction) async {
+              final shopDocRef =
+                  FirebaseFirestore.instance.collection('shops').doc(_shopId);
 
-            // 1. READ PHASE: Verify live stock for all inventory items
-            final itemSnapshots =
-                <String, DocumentSnapshot<Map<String, dynamic>>>{};
-            for (final part in _selectedParts) {
-              if (part.isInventory && part.itemId != null) {
-                // Check in shops/{shopId}/inventory first, then fallback to shops/{shopId}/items
-                DocumentReference<Map<String, dynamic>> ref =
-                    shopDocRef.collection('inventory').doc(part.itemId);
-                var snap = await transaction.get(ref);
+              // 1. READ PHASE: Verify live stock for all inventory items
+              final itemSnapshots =
+                  <String, DocumentSnapshot<Map<String, dynamic>>>{};
+              for (final part in _selectedParts) {
+                if (part.isInventory && part.itemId != null) {
+                  // Check in shops/{shopId}/inventory first, then fallback to shops/{shopId}/items
+                  DocumentReference<Map<String, dynamic>> ref =
+                      shopDocRef.collection('inventory').doc(part.itemId);
+                  var snap = await transaction.get(ref);
 
-                if (!snap.exists) {
-                  ref = shopDocRef.collection('items').doc(part.itemId);
-                  snap = await transaction.get(ref);
-                }
+                  if (!snap.exists) {
+                    ref = shopDocRef.collection('items').doc(part.itemId);
+                    snap = await transaction.get(ref);
+                  }
 
-                itemSnapshots[part.itemId!] = snap;
+                  itemSnapshots[part.itemId!] = snap;
 
-                if (snap.exists) {
-                  final data = snap.data();
-                  final currentStock =
-                      (data?['stock'] ?? data?['stockCount'] as num?)
-                              ?.toInt() ??
-                          0;
-                  if (currentStock < part.quantity) {
-                    throw Exception(
-                      'ആവശ്യത്തിന് സ്റ്റോക്കില്ല: "${part.name}" (Live Available: $currentStock, Required: ${part.quantity})',
-                    );
+                  if (snap.exists) {
+                    final data = snap.data();
+                    final currentStock =
+                        (data?['stock'] ?? data?['stockCount'] as num?)
+                                ?.toInt() ??
+                            0;
+                    if (currentStock < part.quantity) {
+                      throw Exception(
+                        'ആവശ്യത്തിന് സ്റ്റോക്കില്ല: "${part.name}" (Live Available: $currentStock, Required: ${part.quantity})',
+                      );
+                    }
                   }
                 }
               }
-            }
 
-            // Check invoice idempotency in Firestore
-            final invRef = shopDocRef.collection('sales').doc(invoiceId);
-            final invSnap = await transaction.get(invRef);
-            if (invSnap.exists) {
-              throw Exception(
-                  'Invoice $invoiceId already exists. Aborting duplicate.');
-            }
+              // Check invoice idempotency in Firestore
+              final invRef = shopDocRef.collection('sales').doc(invoiceId);
+              final invSnap = await transaction.get(invRef);
+              if (invSnap.exists) {
+                throw Exception(
+                    'Invoice $invoiceId already exists. Aborting duplicate.');
+              }
 
-            // 2. WRITE PHASE:
-            // A. Stock deduction & Inventory consumption logs
-            for (final part in _selectedParts) {
-              if (part.isInventory && part.itemId != null) {
-                final snap = itemSnapshots[part.itemId!];
-                if (snap != null && snap.exists) {
-                  // Stock itself is taken off locally below and sent once
-                  // by SyncEngine; writing it here too took it off twice.
+              // 2. WRITE PHASE:
+              // A. Stock deduction & Inventory consumption logs
+              for (final part in _selectedParts) {
+                if (part.isInventory && part.itemId != null) {
+                  final snap = itemSnapshots[part.itemId!];
+                  if (snap != null && snap.exists) {
+                    // Stock itself is taken off locally below and sent once
+                    // by SyncEngine; writing it here too took it off twice.
 
-                  // Inventory Log: shops/{shopId}/inventory_logs/{logId}
-                  final logRef = shopDocRef.collection('inventory_logs').doc();
-                  transaction.set(logRef, {
-                    'type': 'SERVICE_CONSUMPTION',
-                    'itemId': part.itemId,
-                    'itemName': part.name,
-                    'quantity': part.quantity,
-                    'jobId': _jobId,
-                    'billId': invoiceId,
-                    'createdAt': FieldValue.serverTimestamp(),
-                    'createdBy': _staffId,
-                  });
+                    // Inventory Log: shops/{shopId}/inventory_logs/{logId}
+                    final logRef = shopDocRef.collection('inventory_logs').doc();
+                    transaction.set(logRef, {
+                      'type': 'SERVICE_CONSUMPTION',
+                      'itemId': part.itemId,
+                      'itemName': part.name,
+                      'quantity': part.quantity,
+                      'jobId': _jobId,
+                      'billId': invoiceId,
+                      'createdAt': FieldValue.serverTimestamp(),
+                      'createdBy': _staffId,
+                    });
 
-                  // Stock Movement Log
-                  final moveRef = shopDocRef.collection('stockMovements').doc();
-                  transaction.set(moveRef, {
-                    'itemId': part.itemId,
-                    'itemName': part.name,
-                    'qtyChange': -part.quantity,
-                    'reason': 'Service Job $_jobId Consumption',
-                    'jobId': _jobId,
-                    'invoiceId': invoiceId,
-                    'staffId': _staffId,
-                    'staffName': _staffName,
-                    'timestamp': FieldValue.serverTimestamp(),
-                  });
+                    // Stock Movement Log
+                    final moveRef = shopDocRef.collection('stockMovements').doc();
+                    transaction.set(moveRef, {
+                      'itemId': part.itemId,
+                      'itemName': part.name,
+                      'qtyChange': -part.quantity,
+                      'reason': 'Service Job $_jobId Consumption',
+                      'jobId': _jobId,
+                      'invoiceId': invoiceId,
+                      'staffId': _staffId,
+                      'staffName': _staffName,
+                      'timestamp': FieldValue.serverTimestamp(),
+                    });
+                  }
                 }
               }
-            }
 
-            // B. Service Job Card Update (shops/{shopId}/service_jobs & shops/{shopId}/services)
-            final sparePartsUsedMaps =
-                _selectedParts.map((p) => p.toJobSpareMap()).toList();
-            final jobPayload = {
-              'billCreated': true,
-              'billId': invoiceId,
-              'invoice': invoiceId,
-              'sparePartsUsed': sparePartsUsedMaps,
-              'sparePartsTotalPaise': _allSparesPaise,
-              'serviceChargePaise': _serviceChargePaise,
-              'labourChargePaise': _labourChargePaise,
-              'discountPaise': _discountPaise,
-              'advanceReceivedPaise': _advanceReceivedPaise,
-              'netPayablePaise': _netPayablePaise,
-              'finalAmount': _netPayable,
-              'paidAmount': _netPayable,
-              'advanceApplied': appliedAdvance,
-              'paymentMethod': _paymentMode,
-              'paymentStatus': 'PAID',
-              'status': 'COMPLETED',
-              'deliveryStatus': 'DELIVERED',
-              'deliveredAt': FieldValue.serverTimestamp(),
-              'updatedAt': FieldValue.serverTimestamp(),
-              'createdBy': _staffId,
-            };
+              // B. Service Job Card Update (shops/{shopId}/service_jobs & shops/{shopId}/services)
+              final sparePartsUsedMaps =
+                  _selectedParts.map((p) => p.toJobSpareMap()).toList();
+              final jobPayload = {
+                'billCreated': true,
+                'billId': invoiceId,
+                'invoice': invoiceId,
+                'sparePartsUsed': sparePartsUsedMaps,
+                'sparePartsTotalPaise': _allSparesPaise,
+                'serviceChargePaise': _serviceChargePaise,
+                'labourChargePaise': _labourChargePaise,
+                'discountPaise': _discountPaise,
+                'advanceReceivedPaise': _advanceReceivedPaise,
+                'netPayablePaise': _netPayablePaise,
+                'finalAmount': _netPayable,
+                'paidAmount': _netPayable,
+                'advanceApplied': appliedAdvance,
+                'paymentMethod': _paymentMode,
+                'paymentStatus': 'PAID',
+                'status': 'COMPLETED',
+                'deliveryStatus': 'DELIVERED',
+                'deliveredAt': FieldValue.serverTimestamp(),
+                'updatedAt': FieldValue.serverTimestamp(),
+                'createdBy': _staffId,
+              };
 
-            if (_jobId.isNotEmpty) {
-              final jobRef1 = shopDocRef.collection('service_jobs').doc(_jobId);
-              transaction.set(jobRef1, jobPayload, SetOptions(merge: true));
+              if (_jobId.isNotEmpty) {
+                final jobRef1 = shopDocRef.collection('service_jobs').doc(_jobId);
+                transaction.set(jobRef1, jobPayload, SetOptions(merge: true));
 
-              final jobRef2 = shopDocRef.collection('services').doc(_jobId);
-              transaction.set(jobRef2, jobPayload, SetOptions(merge: true));
-            }
+                final jobRef2 = shopDocRef.collection('services').doc(_jobId);
+                transaction.set(jobRef2, jobPayload, SetOptions(merge: true));
+              }
 
-            // C. Sales & Invoices (shops/{shopId}/sales_invoices, sales, sales_orders)
-            final lineItems = <Map<String, dynamic>>[
-              {
-                'name': 'Service #$_jobId • $_brandModel (Service & Labour)',
-                'qty': 1,
-                'price': _serviceCharge + _labour - _discount,
-                'costPrice': 0.0,
-                'warranty': '$_warrantyDays days',
-              },
-              for (final p in _selectedParts) p.toInvoiceLineMap(),
-            ];
-
-            final salesInvoiceMap = {
-              'invoiceId': invoiceId,
-              'invoice': invoiceId,
-              'shopId': _shopId,
-              'staffId': _staffId,
-              'staffName': _staffName,
-              'date': todayStr,
-              'customerName': _customerName,
-              'customerPhone': _customerPhone,
-              'deviceModel': _brandModel,
-              'serviceJobId': _jobId,
-              'serviceBill': true,
-              'items': lineItems,
-              'sparePartsUsed': sparePartsUsedMaps,
-              'serviceCharge': _serviceCharge,
-              'labourCharge': _labour,
-              'sparesTotal': _allSparesTotal,
-              'subtotal': _grossTotal,
-              'discount': _discount,
-              'total': _grossTotal,
-              'advanceReceived': _advanceReceived,
-              'advanceApplied': appliedAdvance,
-              'netPayable': due,
-              'paymentMethod': _paymentMode,
-              'payment': {
-                'mode': _paymentMode,
-                'cashAmount': _paymentMode == 'Cash' ? due : 0.0,
-                'upiAmount': _paymentMode == 'UPI' ? due : 0.0,
-                'cardAmount': _paymentMode == 'Card' ? due : 0.0,
-              },
-              'cash': _paymentMode == 'Cash' ? due : 0.0,
-              'upi': _paymentMode == 'UPI' ? due : 0.0,
-              'card': _paymentMode == 'Card' ? due : 0.0,
-              'due': 0.0,
-              'status': 'completed',
-              'createdAt': FieldValue.serverTimestamp(),
-            };
-
-            transaction.set(
-                shopDocRef.collection('sales_invoices').doc(invoiceId),
-                salesInvoiceMap);
-            transaction.set(
-                shopDocRef.collection('sales').doc(invoiceId), salesInvoiceMap);
-            transaction.set(
-                shopDocRef.collection('sales_orders').doc(invoiceId),
-                salesInvoiceMap);
-
-            // D. Accounting & Cash Registers (shops/{shopId}/accounting_cash_bank & daily_registers)
-            final cashBankRef = shopDocRef
-                .collection('accounting_cash_bank')
-                .doc('TXN_$invoiceId');
-            transaction.set(cashBankRef, {
-              'txId': 'TXN_$invoiceId',
-              'invoiceId': invoiceId,
-              'jobId': _jobId,
-              'type': 'SERVICE_INCOME',
-              'paymentMode': _paymentMode,
-              'amount': due,
-              'amountPaise': _netPayablePaise,
-              'staffId': _staffId,
-              'staffName': _staffName,
-              'shopId': _shopId,
-              'customerName': _customerName,
-              'customerPhone': _customerPhone,
-              'createdAt': FieldValue.serverTimestamp(),
-            });
-
-            final dailyRegRef =
-                shopDocRef.collection('daily_registers').doc(todayStr);
-            transaction.set(
-                dailyRegRef,
+              // C. Sales & Invoices (shops/{shopId}/sales_invoices, sales, sales_orders)
+              final lineItems = <Map<String, dynamic>>[
                 {
-                  'date': todayStr,
-                  'shopId': _shopId,
-                  'totalSales': FieldValue.increment(due),
-                  'cashSales':
-                      FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
-                  'upiSales':
-                      FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
-                  'cardSales':
-                      FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
-                  'serviceSales': FieldValue.increment(due),
-                  'billCount': FieldValue.increment(1),
-                  'lastUpdated': FieldValue.serverTimestamp(),
+                  'name': 'Service #$_jobId • $_brandModel (Service & Labour)',
+                  'qty': 1,
+                  'price': _serviceCharge + _labour - _discount,
+                  'costPrice': 0.0,
+                  'warranty': '$_warrantyDays days',
                 },
-                SetOptions(merge: true));
+                for (final p in _selectedParts) p.toInvoiceLineMap(),
+              ];
 
-            // E. Daily Sales Counters & Payment Records & Daily Sales Ledger
-            final counterRef =
-                shopDocRef.collection('counters').doc('daily_sales_$todayStr');
-            transaction.set(
-                counterRef,
-                {
-                  'totalSales': FieldValue.increment(due),
-                  'cashSales':
-                      FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
-                  'upiSales':
-                      FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
-                  'cardSales':
-                      FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
-                  'serviceSales': FieldValue.increment(due),
-                  'billCount': FieldValue.increment(1),
-                  'lastUpdated': FieldValue.serverTimestamp(),
+              final salesInvoiceMap = {
+                'invoiceId': invoiceId,
+                'invoice': invoiceId,
+                'shopId': _shopId,
+                'staffId': _staffId,
+                'staffName': _staffName,
+                'date': todayStr,
+                'customerName': _customerName,
+                'customerPhone': _customerPhone,
+                'deviceModel': _brandModel,
+                'serviceJobId': _jobId,
+                'serviceBill': true,
+                'items': lineItems,
+                'sparePartsUsed': sparePartsUsedMaps,
+                'serviceCharge': _serviceCharge,
+                'labourCharge': _labour,
+                'sparesTotal': _allSparesTotal,
+                'subtotal': _grossTotal,
+                'discount': _discount,
+                'total': _grossTotal,
+                'advanceReceived': _advanceReceived,
+                'advanceApplied': appliedAdvance,
+                'netPayable': due,
+                'paymentMethod': _paymentMode,
+                'payment': {
+                  'mode': _paymentMode,
+                  'cashAmount': _paymentMode == 'Cash' ? due : 0.0,
+                  'upiAmount': _paymentMode == 'UPI' ? due : 0.0,
+                  'cardAmount': _paymentMode == 'Card' ? due : 0.0,
                 },
-                SetOptions(merge: true));
+                'cash': _paymentMode == 'Cash' ? due : 0.0,
+                'upi': _paymentMode == 'UPI' ? due : 0.0,
+                'card': _paymentMode == 'Card' ? due : 0.0,
+                'due': 0.0,
+                'status': 'completed',
+                'createdAt': FieldValue.serverTimestamp(),
+              };
 
-            final paymentRecordMap = {
-              'paymentId': invoiceId,
-              'billId': invoiceId,
-              'jobId': _jobId,
-              'type': 'SERVICE_PAYMENT',
-              'amount': due,
-              'amountPaise': _netPayablePaise,
-              'method': _paymentMode,
-              'status': 'SUCCESS',
-              'shopId': _shopId,
-              'staffId': _staffId,
-              'staffName': _staffName,
-              'customerName': _customerName,
-              'customerPhone': _customerPhone,
-              'createdAt': FieldValue.serverTimestamp(),
-            };
-            transaction.set(
-                shopDocRef.collection('payment_records').doc(invoiceId),
-                paymentRecordMap);
+              transaction.set(
+                  shopDocRef.collection('sales_invoices').doc(invoiceId),
+                  salesInvoiceMap);
+              transaction.set(
+                  shopDocRef.collection('sales').doc(invoiceId), salesInvoiceMap);
+              transaction.set(
+                  shopDocRef.collection('sales_orders').doc(invoiceId),
+                  salesInvoiceMap);
 
-            final dailyLedgerRef = shopDocRef
-                .collection('daily_sales_ledger')
-                .doc('${todayStr}_$invoiceId');
-            transaction.set(dailyLedgerRef, {
-              'date': todayStr,
-              'invoiceId': invoiceId,
-              'type': 'SERVICE_SALE',
-              'amount': due,
-              'paymentMethod': _paymentMode,
-              'staffId': _staffId,
-              'staffName': _staffName,
-              'customerName': _customerName,
-              'createdAt': FieldValue.serverTimestamp(),
-            });
-          }).timeout(
-            const Duration(seconds: 10),
-            onTimeout: () {
-              throw TimeoutException(
-                  'Firestore billing transaction timed out after 10s. Please check network.');
-            },
-          );
+              // D. Accounting & Cash Registers (shops/{shopId}/accounting_cash_bank & daily_registers)
+              final cashBankRef = shopDocRef
+                  .collection('accounting_cash_bank')
+                  .doc('TXN_$invoiceId');
+              transaction.set(cashBankRef, {
+                'txId': 'TXN_$invoiceId',
+                'invoiceId': invoiceId,
+                'jobId': _jobId,
+                'type': 'SERVICE_INCOME',
+                'paymentMode': _paymentMode,
+                'amount': due,
+                'amountPaise': _netPayablePaise,
+                'staffId': _staffId,
+                'staffName': _staffName,
+                'shopId': _shopId,
+                'customerName': _customerName,
+                'customerPhone': _customerPhone,
+                'createdAt': FieldValue.serverTimestamp(),
+              });
+
+              final dailyRegRef =
+                  shopDocRef.collection('daily_registers').doc(todayStr);
+              transaction.set(
+                  dailyRegRef,
+                  {
+                    'date': todayStr,
+                    'shopId': _shopId,
+                    'totalSales': FieldValue.increment(due),
+                    'cashSales':
+                        FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
+                    'upiSales':
+                        FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
+                    'cardSales':
+                        FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
+                    'serviceSales': FieldValue.increment(due),
+                    'billCount': FieldValue.increment(1),
+                    'lastUpdated': FieldValue.serverTimestamp(),
+                  },
+                  SetOptions(merge: true));
+
+              // E. Daily Sales Counters & Payment Records & Daily Sales Ledger
+              final counterRef =
+                  shopDocRef.collection('counters').doc('daily_sales_$todayStr');
+              transaction.set(
+                  counterRef,
+                  {
+                    'totalSales': FieldValue.increment(due),
+                    'cashSales':
+                        FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
+                    'upiSales':
+                        FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
+                    'cardSales':
+                        FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
+                    'serviceSales': FieldValue.increment(due),
+                    'billCount': FieldValue.increment(1),
+                    'lastUpdated': FieldValue.serverTimestamp(),
+                  },
+                  SetOptions(merge: true));
+
+              final paymentRecordMap = {
+                'paymentId': invoiceId,
+                'billId': invoiceId,
+                'jobId': _jobId,
+                'type': 'SERVICE_PAYMENT',
+                'amount': due,
+                'amountPaise': _netPayablePaise,
+                'method': _paymentMode,
+                'status': 'SUCCESS',
+                'shopId': _shopId,
+                'staffId': _staffId,
+                'staffName': _staffName,
+                'customerName': _customerName,
+                'customerPhone': _customerPhone,
+                'createdAt': FieldValue.serverTimestamp(),
+              };
+              transaction.set(
+                  shopDocRef.collection('payment_records').doc(invoiceId),
+                  paymentRecordMap);
+
+              final dailyLedgerRef = shopDocRef
+                  .collection('daily_sales_ledger')
+                  .doc('${todayStr}_$invoiceId');
+              transaction.set(dailyLedgerRef, {
+                'date': todayStr,
+                'invoiceId': invoiceId,
+                'type': 'SERVICE_SALE',
+                'amount': due,
+                'paymentMethod': _paymentMode,
+                'staffId': _staffId,
+                'staffName': _staffName,
+                'customerName': _customerName,
+                'createdAt': FieldValue.serverTimestamp(),
+              });
+            }).timeout(
+              const Duration(seconds: 10),
+              onTimeout: () {
+                throw TimeoutException(
+                    'Firestore billing transaction timed out after 10s. Please check network.');
+              },
+            );
+          } catch (e) {
+            // No net: bill locally below; SyncEngine sends it when online.
+            // A stock shortfall or a rejected write still stops the bill.
+            if (!PosService.isOfflineTxnError(e)) rethrow;
+            debugPrint('ServiceBillDialog: offline, billing locally ($e)');
+          }
         } else {
           debugPrint(
               'ServiceBillDialog: Firebase user not authenticated, completing bill locally.');

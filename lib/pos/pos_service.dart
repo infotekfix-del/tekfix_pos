@@ -14,6 +14,7 @@ import 'pos_models.dart';
 import '../crm/customer_crm.dart';
 import '../crm/customer_models.dart';
 import 'whatsapp_invoice_message.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class PosService {
   PosService._();
@@ -86,7 +87,7 @@ class PosService {
 
     if (shopId.isNotEmpty && Firebase.apps.isNotEmpty && !DefaultFirebaseOptions.isUatMode) {
       try {
-        await FirebaseFirestore.instance
+        await cloudWrite(FirebaseFirestore.instance
             .collection('shops')
             .doc(shopId)
             .collection('priceApprovals')
@@ -101,7 +102,7 @@ class PosService {
           'staffId': staffId,
           'staffName': staffName,
           'timestamp': FieldValue.serverTimestamp(),
-        });
+        }));
       } catch (e) {
         debugPrint('Price approval audit log write failed: $e');
       }

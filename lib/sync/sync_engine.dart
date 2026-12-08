@@ -29,6 +29,21 @@ import '../crm/crm_messaging.dart'
 
 enum SyncState { synced, syncing, offline, error }
 
+/// Firestore keeps a write locally the moment it is made and sends it when
+/// the net is back, but its Future only completes once the server answers:
+/// never, while offline. Wait a moment at most so screens do not hang.
+Future<void> cloudWrite(Future<Object?> write) {
+  if (!SyncEngine.instance.online) {
+    write.ignore();
+    return Future.value();
+  }
+  return write.timeout(const Duration(seconds: 4), onTimeout: () {
+    // Wi-Fi up but no internet: go offline now (retried in 20 s).
+    SyncEngine.instance._fail('unavailable: cloud did not answer');
+    return null;
+  }).then((_) {});
+}
+
 class _Col {
   final String box, name;
   final String? counter; // merged with increments, never overwritten
@@ -155,7 +170,22 @@ class SyncEngine extends ChangeNotifier {
 
   String? _shop;
   String _uid = '';
-  bool _owner = false, _online = true, _flushing = false, _running = false;
+  bool _owner = false, _net = true, _flushing = false, _running = false;
+
+  /// False once the net is known to be down (no network, or the cloud did
+  /// not answer). Screens use it to skip waiting for the cloud.
+  bool get online => _net;
+  bool get _online => _net;
+  set _online(bool v) {
+    if (v == _net) return;
+    _net = v;
+    // Offline: reads come from the local cache at once and transactions fail
+    // at once, instead of each one waiting ~10 s for the server. Writes are
+    // still kept by Firestore and sent when the net is back.
+    try {
+      (v ? _fs.enableNetwork() : _fs.disableNetwork()).catchError((_) {});
+    } catch (_) {} // no Firebase app (tests, UAT)
+  }
   SyncState _state = SyncState.offline;
   DateTime? lastSyncAt;
   String? lastError;

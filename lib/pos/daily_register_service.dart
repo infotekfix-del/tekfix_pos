@@ -13,6 +13,7 @@ import 'daily_register_models.dart';
 import '../recharge/recharge_period_accounting.dart' show rechargeCashCollectedPaise;
 import '../recharge/recharge_accounting_service.dart';
 import '../recharge/recharge_service.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class DailyRegisterService {
   DailyRegisterService._();
@@ -605,7 +606,7 @@ class DailyRegisterService {
         debugPrint('Firestore register close atomic transaction error: $e');
         // Fallback write if transaction failed (e.g. offline device)
         try {
-          await FirebaseFirestore.instance
+          await cloudWrite(FirebaseFirestore.instance
               .collection('shops')
               .doc(resolvedShop)
               .collection('daily_registers')
@@ -615,10 +616,10 @@ class DailyRegisterService {
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
             'finalized': true,
-          }, SetOptions(merge: true));
+          }, SetOptions(merge: true)));
 
           if (shouldCarryForward) {
-            await FirebaseFirestore.instance
+            await cloudWrite(FirebaseFirestore.instance
                 .collection('shops')
                 .doc(resolvedShop)
                 .collection('register_openings')
@@ -632,7 +633,7 @@ class DailyRegisterService {
               'updatedByStaffId': staffId,
               'updatedByStaffName': staffName,
               'updatedAt': FieldValue.serverTimestamp(),
-            }, SetOptions(merge: true));
+            }, SetOptions(merge: true)));
           }
         } catch (e2) {
           debugPrint('Firestore register close fallback error: $e2');

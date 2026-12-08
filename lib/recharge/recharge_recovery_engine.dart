@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../main.dart';
 import 'recharge_backend_bridge.dart';
 import '../security/device_security_service.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 /// ============================================================================
 /// TEKFIX ERP — RECHARGE SETTLEMENT RECOVERY ENGINE
@@ -196,7 +197,7 @@ class RechargeRecoveryEngine {
             'createdAt': FieldValue.serverTimestamp(),
           };
 
-          await voucherRef.set(voucherData, SetOptions(merge: true));
+          await cloudWrite(voucherRef.set(voucherData, SetOptions(merge: true)));
           if (journal != null) {
             journal['settledVoucher'] = true;
             await Db.rechargeQueue.put(idempotencyKey, journal);

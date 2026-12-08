@@ -7,6 +7,7 @@ import '../firebase_options.dart';
 import '../pos/whatsapp_invoice_message.dart' show whatsAppInvoiceUri;
 import '../staff/activity_log.dart';
 import 'order_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class OrderService {
   OrderService._();
@@ -79,7 +80,7 @@ class OrderService {
         .collection('orders')
         .doc(order.orderId);
 
-    await orderRef.set(order.toMap(useServerTimestamp: true));
+    await cloudWrite(orderRef.set(order.toMap(useServerTimestamp: true)));
 
     // 1. Log action to unified activity logs
     try {
@@ -100,7 +101,7 @@ class OrderService {
 
     // 2. Real-time live notification to the authorized Owner
     try {
-      await _db
+      await cloudWrite(_db
           .collection('shops')
           .doc(shopId)
           .collection('notifications')
@@ -117,7 +118,7 @@ class OrderService {
           'orderId': order.orderId,
           'action': 'staff_orders',
         },
-      });
+      }));
     } catch (_) {}
 
     return order;
@@ -171,11 +172,11 @@ class OrderService {
     final orderRef =
         _db.collection('shops').doc(shopId).collection('orders').doc(orderId);
 
-    await orderRef.update({
+    await cloudWrite(orderRef.update({
       'status': newStatus.name,
       'updatedBy': ownerName,
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    }));
 
     try {
       await ActivityLog.record(
@@ -189,7 +190,7 @@ class OrderService {
 
     // Real-time synchronization notification to staff
     try {
-      await _db
+      await cloudWrite(_db
           .collection('shops')
           .doc(shopId)
           .collection('notifications')
@@ -206,7 +207,7 @@ class OrderService {
           'orderId': orderId,
           'action': 'staff_orders',
         },
-      });
+      }));
     } catch (_) {}
   }
 
@@ -227,7 +228,7 @@ class OrderService {
     };
     if (messageId != null) updates['whatsappMessageId'] = messageId;
 
-    await orderRef.update(updates);
+    await cloudWrite(orderRef.update(updates));
   }
 
   /// Formats the order text according to Section 13 specification
@@ -359,12 +360,12 @@ class OrderService {
   Future<void> saveWhatsAppConfig(
       String shopId, WhatsAppGroupConfig config) async {
     if (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) return;
-    await _db
+    await cloudWrite(_db
         .collection('shops')
         .doc(shopId)
         .collection('settings')
         .doc('whatsapp')
-        .set(config.toMap(), SetOptions(merge: true));
+        .set(config.toMap(), SetOptions(merge: true)));
   }
 
   /// Exports orders to clean RFC-4180 CSV string
