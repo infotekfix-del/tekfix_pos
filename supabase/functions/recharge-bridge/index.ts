@@ -1002,7 +1002,7 @@ serve(async (req: Request) => {
 
   try {
     // ------------------------------------------------------------------------
-    // POST /refill-inbox?t=<token>: iPhone Shortcut forwards a distributor SMS.
+    // POST /refill-inbox?t=<token>: iPhone Shortcut or a staff-login Android phone forwards a distributor SMS.
     // No Firebase login on the iPhone, so the per-shop secret token is the
     // credential. Rows only wait for the owner to confirm; no money moves here.
     // ------------------------------------------------------------------------
@@ -1020,8 +1020,12 @@ serve(async (req: Request) => {
       const { data: tok } = await supabase.from("recharge_refill_tokens")
         .select("shop_id").eq("token_hash", await sha256Hex(token)).maybeSingle();
       if (!tok) return jsonResponse({ error: "INVALID_TOKEN" }, 401);
+      // Staff phones queue SMS while offline; keep the time it arrived.
+      const at = typeof body.receivedAt === "number" ? new Date(body.receivedAt) : new Date();
       const { error } = await supabase.from("recharge_refill_inbox").upsert({
-        shop_id: tok.shop_id, sender, body: text, source: "iphone",
+        shop_id: tok.shop_id, sender, body: text,
+        source: body.source === "android" ? "android" : "iphone",
+        received_at: isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString(),
         body_hash: await sha256Hex(`${sender}|${text}`),
       }, { onConflict: "shop_id,body_hash", ignoreDuplicates: true });
       if (error) return jsonResponse({ error: error.message }, 500);
