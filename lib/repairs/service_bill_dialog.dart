@@ -11,6 +11,7 @@ import '../main.dart'
 import '../crm/customer_crm.dart';
 import '../crm/customer_models.dart' show CrmCustomer;
 import '../pos/pos_models.dart';
+import '../pos/daily_register_service.dart' show DailyRegisterService;
 import '../pos/pos_service.dart';
 import '../staff/activity_log.dart';
 import '../theme/tek_tokens.dart';
@@ -272,6 +273,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     _labourCtrl.dispose();
     _discountCtrl.dispose();
     _receivedCtrl.dispose();
+    _splitCashCtrl.dispose();
+    _splitUpiCtrl.dispose();
     _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -474,6 +477,10 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
   /// Paid now; empty = the full amount. The rest is credit (ബാക്കി).
   final _receivedCtrl = TextEditingController();
   int get _receivedPaise {
+    if (_split) {
+      return (_paiseOf(_splitCashCtrl) + _paiseOf(_splitUpiCtrl))
+          .clamp(0, _netPayablePaise);
+    }
     final t = _receivedCtrl.text.trim();
     if (t.isEmpty) return _netPayablePaise;
     final p = ((double.tryParse(t) ?? 0) * 100).round();
@@ -481,6 +488,24 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
   }
 
   int get _creditPaise => _netPayablePaise - _receivedPaise;
+
+  /// Split: part Cash, part UPI (like a sale bill).
+  final _splitCashCtrl = TextEditingController();
+  final _splitUpiCtrl = TextEditingController();
+  bool get _split => _paymentMode == 'Split';
+  static int _paiseOf(TextEditingController c) =>
+      ((double.tryParse(c.text.trim()) ?? 0) * 100).round();
+
+  /// Amount taken in [mode] out of [paid] (the amount received now).
+  double _amt(String mode, double paid) {
+    if (!_split) return _paymentMode == mode ? paid : 0.0;
+    if (mode == 'Cash') return _paiseOf(_splitCashCtrl) / 100.0;
+    if (mode == 'UPI') return _paiseOf(_splitUpiCtrl) / 100.0;
+    return 0.0;
+  }
+
+  /// Bill date; null = now. Older bills count on that day's sales.
+  DateTime? _billDate;
 
   // ---------------------------------------------------------------------------
   // 3. SELECTION & TABLE MANIPULATION (Validations & Steppers)
@@ -724,6 +749,48 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
   // ---------------------------------------------------------------------------
   // 5. ATOMIC FIRESTORE TRANSACTION: DEDUCTION, INVOICE, JOB CARD, DAILY SALES
   // ---------------------------------------------------------------------------
+  static String _fmtDay(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
+
+  /// Same rules as a sale bill: owner any past date; staff only
+  /// 'backdate_days_limit' days back, and not into a closed day.
+  Future<void> _pickBillDate() async {
+    final isOwner = AuthController.instance.isOwner;
+    final maxDays = int.tryParse(Db.setting('backdate_days_limit', '1')) ?? 1;
+    if (!isOwner && maxDays <= 0) {
+      setState(() => _errorMessage =
+          'മുൻകാല bill ചേർക്കാൻ ജീവനക്കാർക്ക് അനുവാദമില്ല (Staff backdating is disabled)');
+      return;
+    }
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _billDate ?? now,
+      firstDate: isOwner
+          ? DateTime(2020, 1, 1)
+          : today.subtract(Duration(days: maxDays)),
+      lastDate: now,
+      helpText: 'Bill തീയതി തിരഞ്ഞെടുക്കുക (Select Bill Date)',
+    );
+    if (picked == null || !mounted) return;
+    final day = DateTime(picked.year, picked.month, picked.day);
+    final reg = Db.settings
+        .get('daily_register_${DailyRegisterService.toDateString(day)}');
+    if (!isOwner && reg is Map && reg['isClosed'] == true) {
+      setState(() => _errorMessage =
+          '${_fmtDay(day)} ലെ ഡേ ക്ലോസിംഗ് പൂർത്തിയായതാണ്. ഉടമയുടെ അനുമതി ആവശ്യമാണ്.');
+      return;
+    }
+    setState(() {
+      _errorMessage = null;
+      // Today = now; a past day keeps the current time of day.
+      _billDate = day == today
+          ? null
+          : DateTime(day.year, day.month, day.day, now.hour, now.minute);
+    });
+  }
+
   Future<void> _handleConfirmBill() async {
     if (_isSubmitting) return;
 
@@ -745,6 +812,13 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
             'Insufficient stock for "${part.name}": Available ${part.availableStock}, Required ${part.quantity}');
         return;
       }
+    }
+
+    if (_split &&
+        _paiseOf(_splitCashCtrl) + _paiseOf(_splitUpiCtrl) > _netPayablePaise) {
+      setState(() => _errorMessage =
+          'Cash + UPI (₹${((_paiseOf(_splitCashCtrl) + _paiseOf(_splitUpiCtrl)) / 100).toStringAsFixed(0)}) bill തുകയേക്കാൾ (₹${_netPayable.toStringAsFixed(0)}) കൂടുതലാണ്.');
+      return;
     }
 
     // Credit: the unpaid part goes on the customer's account, like a sale.
@@ -770,8 +844,12 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     });
 
     final now = DateTime.now();
+    final billAt = _billDate ?? now;
+    final isBackdated = billAt.year != now.year ||
+        billAt.month != now.month ||
+        billAt.day != now.day;
     final todayStr =
-        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+        '${billAt.year}${billAt.month.toString().padLeft(2, '0')}${billAt.day.toString().padLeft(2, '0')}';
     final invoiceId =
         await PosService.instance.generateStaffInvoiceId(_shopId, _staffName);
 
@@ -949,13 +1027,13 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'paymentMethod': _paymentMode,
                 'payment': {
                   'mode': _paymentMode,
-                  'cashAmount': _paymentMode == 'Cash' ? due : 0.0,
-                  'upiAmount': _paymentMode == 'UPI' ? due : 0.0,
-                  'cardAmount': _paymentMode == 'Card' ? due : 0.0,
+                  'cashAmount': _amt('Cash', due),
+                  'upiAmount': _amt('UPI', due),
+                  'cardAmount': _amt('Card', due),
                 },
-                'cash': _paymentMode == 'Cash' ? due : 0.0,
-                'upi': _paymentMode == 'UPI' ? due : 0.0,
-                'card': _paymentMode == 'Card' ? due : 0.0,
+                'cash': _amt('Cash', due),
+                'upi': _amt('UPI', due),
+                'card': _amt('Card', due),
                 'due': credit,
                 'status': 'completed',
                 'createdAt': FieldValue.serverTimestamp(),
@@ -999,11 +1077,11 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     'shopId': _shopId,
                     'totalSales': FieldValue.increment(_netPayable),
                     'cashSales':
-                        FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
+                        FieldValue.increment(_amt('Cash', due)),
                     'upiSales':
-                        FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
+                        FieldValue.increment(_amt('UPI', due)),
                     'cardSales':
-                        FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
+                        FieldValue.increment(_amt('Card', due)),
                     'serviceSales': FieldValue.increment(_netPayable),
                     'billCount': FieldValue.increment(1),
                     'lastUpdated': FieldValue.serverTimestamp(),
@@ -1018,11 +1096,11 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   {
                     'totalSales': FieldValue.increment(_netPayable),
                     'cashSales':
-                        FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
+                        FieldValue.increment(_amt('Cash', due)),
                     'upiSales':
-                        FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
+                        FieldValue.increment(_amt('UPI', due)),
                     'cardSales':
-                        FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
+                        FieldValue.increment(_amt('Card', due)),
                     'serviceSales': FieldValue.increment(_netPayable),
                     'billCount': FieldValue.increment(1),
                     'lastUpdated': FieldValue.serverTimestamp(),
@@ -1106,6 +1184,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
       final localBill = <String, dynamic>{
         'invoice': invoiceId,
         'createdAt': now.toIso8601String(),
+        'saleDate': billAt.toUtc().toIso8601String(),
+        'isBackdated': isBackdated,
         'customerName': _customerName,
         'customerPhone': _customerPhone,
         'partyKey': crmCustomer?.key,
@@ -1123,9 +1203,9 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
         'subtotal': _grossTotal,
         'discount': _discount,
         'total': _grossTotal,
-        'cash': _paymentMode == 'Cash' ? due : 0.0,
-        'upi': _paymentMode == 'UPI' ? due : 0.0,
-        'card': _paymentMode == 'Card' ? due : 0.0,
+        'cash': _amt('Cash', due),
+        'upi': _amt('UPI', due),
+        'card': _amt('Card', due),
         'due': credit,
         'netPayable': _netPayable,
         'serviceJobId': _jobId,
@@ -1144,8 +1224,12 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
         newValue: {'job': _jobId, 'total': due, 'paymentMode': _paymentMode},
       );
 
-      if (due > 0) {
-        await Db.moveMoney(_paymentMode, due, 'Service bill $invoiceId');
+      for (final m in const ['Cash', 'UPI', 'Card']) {
+        final a = _amt(m, due);
+        if (a > 0) {
+          await Db.moveMoney(m, a, 'Service bill $invoiceId',
+              date: billAt.toUtc().toIso8601String());
+        }
       }
       if (credit > 0) await Db.adjustParty(crmCustomer!.key, credit);
 
@@ -2144,26 +2228,52 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     const SizedBox(height: 14),
 
                     // E. PAYMENT METHOD
-                    Row(
-                      children: [
-                        const Text(
-                          'Payment Method: ',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ModeSelector(
-                            value: _paymentMode,
-                            options: const ['Cash', 'UPI', 'Card'],
-                            onChanged: (v) => setState(() => _paymentMode = v),
-                          ),
-                        ),
-                      ],
+                    const Text(
+                      'Payment Method:',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ModeSelector(
+                        value: _paymentMode,
+                        options: const ['Cash', 'UPI', 'Card', 'Split'],
+                        onChanged: (v) => setState(() => _paymentMode = v),
+                      ),
                     ),
                     const SizedBox(height: 10),
+                    if (_split)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: KeyedSubtree(
+                              key: const ValueKey('bill-split-cash'),
+                              child: _buildInputField(
+                                controller: _splitCashCtrl,
+                                label: 'Cash ₹',
+                                icon: Icons.money_rounded,
+                                onChanged: (_) => setState(() {}),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: KeyedSubtree(
+                              key: const ValueKey('bill-split-upi'),
+                              child: _buildInputField(
+                                controller: _splitUpiCtrl,
+                                label: 'UPI ₹',
+                                icon: Icons.qr_code_rounded,
+                                onChanged: (_) => setState(() {}),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
                     KeyedSubtree(
                       key: const ValueKey('bill-received'),
                       child: _buildInputField(
@@ -2173,6 +2283,27 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       icon: Icons.payments_rounded,
                       onChanged: (_) => setState(() {}),
                     )),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(Icons.event_rounded,
+                            size: 16, color: DashboardColors.textMuted),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Bill date: ${_fmtDay(_billDate ?? DateTime.now())}${_billDate == null ? ' (ഇന്ന്)' : ''}',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12.5),
+                          ),
+                        ),
+                        TextButton(
+                          key: const ValueKey('bill-date'),
+                          onPressed: _pickBillDate,
+                          child: const Text('തീയതി മാറ്റുക'),
+                        ),
+                      ],
+                    ),
                     if (_creditPaise > 0) ...[
                       const SizedBox(height: 6),
                       Text(
