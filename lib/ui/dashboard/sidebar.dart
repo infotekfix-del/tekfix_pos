@@ -57,21 +57,7 @@ class TekSidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
             child: Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: DashboardColors.primaryBlue,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.bolt_rounded,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                ),
+                Image.asset('assets/app_icon.png', width: 36, height: 36),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
