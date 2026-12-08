@@ -13,10 +13,7 @@ void main() {
     final sw = Stopwatch()..start();
     await cloudWrite(never);
     expect(sw.elapsed, lessThan(const Duration(seconds: 6)));
-    // No answer means offline: the next write does not wait at all.
-    expect(SyncEngine.instance.online, isFalse);
-    sw.reset();
-    await cloudWrite(Completer<void>().future);
-    expect(sw.elapsedMilliseconds, lessThan(500));
+    // A slow answer must not switch the app (or Firestore) to offline.
+    expect(SyncEngine.instance.online, isTrue);
   });
 }
