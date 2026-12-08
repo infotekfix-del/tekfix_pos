@@ -466,32 +466,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Brand Header & Avatar
-                      Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          gradient: TekColors.heroGradient,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color:
-                                TekColors.electricCyan.withValues(alpha: 0.4),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  TekColors.primaryBlue.withValues(alpha: 0.35),
-                              blurRadius: 20,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.bolt_rounded,
-                          size: 44,
-                          color: Colors.white,
-                        ),
-                      ),
+                      Image.asset('assets/app_icon.png', width: 76, height: 76),
                       const SizedBox(height: 16),
                       Text(
                         'TEKFIX ERP',
