@@ -8,6 +8,8 @@ import '../auth/auth_controller.dart';
 import '../firebase_options.dart';
 import '../main.dart'
     show Db, ModeSelector, printInvoice, sendInvoiceWhatsApp, toast;
+import '../crm/customer_crm.dart';
+import '../crm/customer_models.dart' show CrmCustomer;
 import '../pos/pos_models.dart';
 import '../pos/pos_service.dart';
 import '../staff/activity_log.dart';
@@ -269,6 +271,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     _serviceChargeCtrl.dispose();
     _labourCtrl.dispose();
     _discountCtrl.dispose();
+    _receivedCtrl.dispose();
     _searchCtrl.removeListener(_onSearchChanged);
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -467,6 +470,17 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
   }
 
   double get _netPayable => _netPayablePaise / 100.0;
+
+  /// Paid now; empty = the full amount. The rest is credit (ബാക്കി).
+  final _receivedCtrl = TextEditingController();
+  int get _receivedPaise {
+    final t = _receivedCtrl.text.trim();
+    if (t.isEmpty) return _netPayablePaise;
+    final p = ((double.tryParse(t) ?? 0) * 100).round();
+    return p.clamp(0, _netPayablePaise);
+  }
+
+  int get _creditPaise => _netPayablePaise - _receivedPaise;
 
   // ---------------------------------------------------------------------------
   // 3. SELECTION & TABLE MANIPULATION (Validations & Steppers)
@@ -733,6 +747,23 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
       }
     }
 
+    // Credit: the unpaid part goes on the customer's account, like a sale.
+    CrmCustomer? crmCustomer;
+    if (_creditPaise > 0) {
+      try {
+        crmCustomer = await CustomerCrm.maybeInstance
+            ?.resolveForBill(phoneRaw: _customerPhone, name: _customerName);
+      } catch (e) {
+        setState(() => _errorMessage = e is FormatException ? e.message : '$e');
+        return;
+      }
+      if (crmCustomer == null) {
+        setState(() => _errorMessage =
+            'ബാക്കി (Credit) ഇടാൻ customer-ന്റെ ഫോൺ നമ്പർ വേണം.');
+        return;
+      }
+    }
+
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -755,7 +786,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     _inFlightInvoices.add(invoiceId);
 
     try {
-      final due = _netPayable;
+      final due = _receivedPaise / 100.0; // collected now
+      final credit = _creditPaise / 100.0; // left on the customer's account
       final appliedAdvance = _advanceApplied;
 
       // ATOMIC FIRESTORE TRANSACTION
@@ -860,10 +892,10 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'advanceReceivedPaise': _advanceReceivedPaise,
                 'netPayablePaise': _netPayablePaise,
                 'finalAmount': _netPayable,
-                'paidAmount': _netPayable,
+                'paidAmount': due,
                 'advanceApplied': appliedAdvance,
                 'paymentMethod': _paymentMode,
-                'paymentStatus': 'PAID',
+                'paymentStatus': credit > 0 ? 'PARTIAL' : 'PAID',
                 'status': 'COMPLETED',
                 'deliveryStatus': 'DELIVERED',
                 'deliveredAt': FieldValue.serverTimestamp(),
@@ -913,7 +945,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'total': _grossTotal,
                 'advanceReceived': _advanceReceived,
                 'advanceApplied': appliedAdvance,
-                'netPayable': due,
+                'netPayable': _netPayable,
                 'paymentMethod': _paymentMode,
                 'payment': {
                   'mode': _paymentMode,
@@ -924,7 +956,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'cash': _paymentMode == 'Cash' ? due : 0.0,
                 'upi': _paymentMode == 'UPI' ? due : 0.0,
                 'card': _paymentMode == 'Card' ? due : 0.0,
-                'due': 0.0,
+                'due': credit,
                 'status': 'completed',
                 'createdAt': FieldValue.serverTimestamp(),
               };
@@ -949,7 +981,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'type': 'SERVICE_INCOME',
                 'paymentMode': _paymentMode,
                 'amount': due,
-                'amountPaise': _netPayablePaise,
+                'amountPaise': _receivedPaise,
                 'staffId': _staffId,
                 'staffName': _staffName,
                 'shopId': _shopId,
@@ -965,14 +997,14 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   {
                     'date': todayStr,
                     'shopId': _shopId,
-                    'totalSales': FieldValue.increment(due),
+                    'totalSales': FieldValue.increment(_netPayable),
                     'cashSales':
                         FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
                     'upiSales':
                         FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
                     'cardSales':
                         FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
-                    'serviceSales': FieldValue.increment(due),
+                    'serviceSales': FieldValue.increment(_netPayable),
                     'billCount': FieldValue.increment(1),
                     'lastUpdated': FieldValue.serverTimestamp(),
                   },
@@ -984,14 +1016,14 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
               transaction.set(
                   counterRef,
                   {
-                    'totalSales': FieldValue.increment(due),
+                    'totalSales': FieldValue.increment(_netPayable),
                     'cashSales':
                         FieldValue.increment(_paymentMode == 'Cash' ? due : 0.0),
                     'upiSales':
                         FieldValue.increment(_paymentMode == 'UPI' ? due : 0.0),
                     'cardSales':
                         FieldValue.increment(_paymentMode == 'Card' ? due : 0.0),
-                    'serviceSales': FieldValue.increment(due),
+                    'serviceSales': FieldValue.increment(_netPayable),
                     'billCount': FieldValue.increment(1),
                     'lastUpdated': FieldValue.serverTimestamp(),
                   },
@@ -1003,7 +1035,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'jobId': _jobId,
                 'type': 'SERVICE_PAYMENT',
                 'amount': due,
-                'amountPaise': _netPayablePaise,
+                'amountPaise': _receivedPaise,
                 'method': _paymentMode,
                 'status': 'SUCCESS',
                 'shopId': _shopId,
@@ -1076,7 +1108,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
         'createdAt': now.toIso8601String(),
         'customerName': _customerName,
         'customerPhone': _customerPhone,
-        'partyKey': null,
+        'partyKey': crmCustomer?.key,
+        'partyId': crmCustomer?.id,
         'items': [
           {
             'name': 'Service #$_jobId • $_brandModel',
@@ -1093,8 +1126,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
         'cash': _paymentMode == 'Cash' ? due : 0.0,
         'upi': _paymentMode == 'UPI' ? due : 0.0,
         'card': _paymentMode == 'Card' ? due : 0.0,
-        'due': 0.0,
-        'netPayable': due,
+        'due': credit,
+        'netPayable': _netPayable,
         'serviceJobId': _jobId,
         'serviceAdvanceApplied': appliedAdvance,
         'serviceBill': true,
@@ -1114,13 +1147,14 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
       if (due > 0) {
         await Db.moveMoney(_paymentMode, due, 'Service bill $invoiceId');
       }
+      if (credit > 0) await Db.adjustParty(crmCustomer!.key, credit);
 
       // Update Service Job in Hive
       if (widget.jobKey != null && Db.services.containsKey(widget.jobKey)) {
         final existingJob = tekM(Db.services.get(widget.jobKey));
         final updatedJob = Map<String, dynamic>.from(existingJob);
         updatedJob['finalAmount'] = _netPayable;
-        updatedJob['paidAmount'] = _netPayable;
+        updatedJob['paidAmount'] = due;
         updatedJob['advanceApplied'] = appliedAdvance;
         updatedJob['billCreated'] = true;
         updatedJob['invoice'] = invoiceId;
@@ -2129,6 +2163,26 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    KeyedSubtree(
+                      key: const ValueKey('bill-received'),
+                      child: _buildInputField(
+                      controller: _receivedCtrl,
+                      label:
+                          'ഇപ്പോൾ കിട്ടിയത് (Received now) · ഒഴിച്ചിട്ടാൽ മുഴുവൻ ₹${_netPayable.toStringAsFixed(0)}',
+                      icon: Icons.payments_rounded,
+                      onChanged: (_) => setState(() {}),
+                    )),
+                    if (_creditPaise > 0) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'ബാക്കി (Credit): ₹${(_creditPaise / 100).toStringAsFixed(0)} · $_customerName-ന്റെ കണക്കിൽ ചേർക്കും',
+                        style: const TextStyle(
+                            color: Colors.orangeAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ],
 
                     if (_errorMessage != null) ...[
                       const SizedBox(height: 10),
