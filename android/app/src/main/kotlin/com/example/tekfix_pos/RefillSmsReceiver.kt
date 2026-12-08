@@ -80,7 +80,30 @@ class RefillSmsReceiver : BroadcastReceiver() {
         }
 
         fun hasPermission(ctx: Context) =
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED &&
+                ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+
+        /**
+         * Backup for phones that stop the receiver in the background: refill
+         * SMS (watched senders only) already in the inbox since [sinceMs].
+         */
+        fun readInbox(ctx: Context, sinceMs: Long): List<Map<String, Any>> {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) return emptyList()
+            val out = mutableListOf<Map<String, Any>>()
+            ctx.contentResolver.query(
+                Telephony.Sms.Inbox.CONTENT_URI,
+                arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+                "${Telephony.Sms.DATE} > ?", arrayOf(sinceMs.toString()),
+                "${Telephony.Sms.DATE} ASC"
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val sender = c.getString(0) ?: continue
+                    if (!isWatched(sender)) continue
+                    out.add(mapOf("sender" to sender, "body" to (c.getString(1) ?: ""), "receivedAt" to c.getLong(2)))
+                }
+            }
+            return out
+        }
 
         private fun notify(ctx: Context, sender: String) {
             if (Build.VERSION.SDK_INT >= 33 &&

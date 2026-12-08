@@ -30,6 +30,19 @@ class RefillInboxItem {
   }
 }
 
+/// Pending rows that repeat an earlier row's refill (same operator and
+/// reference, any status). Only the first copy may ever be confirmed.
+Set<int> duplicateIds(List<RefillInboxItem> items) {
+  final seen = <String>{};
+  final out = <int>{};
+  for (final i in [...items]..sort((a, b) => a.id.compareTo(b.id))) {
+    final key = i.refill?.dedupeKey;
+    if (key == null) continue;
+    if (!seen.add(key) && i.status == 'pending') out.add(i.id);
+  }
+  return out;
+}
+
 /// Distributor refill SMS → pending list on every owner device.
 ///  * Android: uploads the SMS the phone's receiver queued (Jio / Vi SIMs).
 ///  * iPhone (Airtel SIM): a Shortcut posts to the server directly.
@@ -46,12 +59,13 @@ class RefillInboxService extends ChangeNotifier with WidgetsBindingObserver {
 
   List<RefillInboxItem> items = const [];
   final Set<int> _alerted = {};
+  final Set<int> _dupes = {}; // same refill seen twice (receiver + inbox scan)
   bool _firstLoad = true;
   bool _busy = false;
   Timer? _timer;
 
   List<RefillInboxItem> get pending => items
-      .where((i) => i.status == 'pending' && i.refill != null && !_posted.contains(i.id))
+      .where((i) => i.status == 'pending' && i.refill != null && !_posted.contains(i.id) && !_dupes.contains(i.id))
       .toList();
 
   /// Refills already posted on this device. Kept so a refill whose "confirmed"
@@ -108,28 +122,49 @@ class RefillInboxService extends ChangeNotifier with WidgetsBindingObserver {
     final q = (await _sms.invokeListMethod<Map>('peekRefillSms')) ?? const [];
     var sent = 0;
     for (final m in q) {
-      if (!_ready) {
-        final res = await http.post(Uri.parse(staffLink),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'sender': '${m['sender']}',
-              'body': '${m['body']}',
-              'source': 'android',
-              'receivedAt': (m['receivedAt'] as num?)?.toInt(),
-            }));
-        if (res.statusCode != 200) throw Exception('refill link ${res.statusCode}');
-        sent++;
-        continue;
-      }
-      await RechargeBackendBridge.supabaseClient!.refillSubmit(
-        shopId: AuthController.instance.shopId,
-        sender: '${m['sender']}',
-        body: '${m['body']}',
-        receivedAtMs: (m['receivedAt'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
-      );
+      await _submit(m);
       sent++;
     }
     if (sent > 0) await _sms.invokeMethod('removeRefillSms', {'count': sent});
+    await _scanInbox();
+  }
+
+  /// Backup for phones that stop the SMS receiver in the background: on every
+  /// sync, refill SMS already in the phone's inbox are sent too (the server
+  /// ignores ones it already has).
+  Future<void> _scanInbox() async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    // First run looks back one day, so a refill missed today still arrives.
+    final since = (Db.settings.get('refill_inbox_scan_ms') as num?)?.toInt() ?? now - 86400000;
+    final list = (await _sms.invokeListMethod<Map>('readRefillInbox', {'sinceMs': since})) ?? const [];
+    var last = since;
+    for (final m in list) {
+      await _submit(m);
+      final at = (m['receivedAt'] as num?)?.toInt() ?? since;
+      if (at > last) last = at;
+    }
+    if (last > since) await Db.settings.put('refill_inbox_scan_ms', last);
+  }
+
+  Future<void> _submit(Map m) async {
+    if (!_ready) {
+      final res = await http.post(Uri.parse(staffLink),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'sender': '${m['sender']}',
+            'body': '${m['body']}',
+            'source': 'android',
+            'receivedAt': (m['receivedAt'] as num?)?.toInt(),
+          }));
+      if (res.statusCode != 200) throw Exception('refill link ${res.statusCode}');
+      return;
+    }
+    await RechargeBackendBridge.supabaseClient!.refillSubmit(
+      shopId: AuthController.instance.shopId,
+      sender: '${m['sender']}',
+      body: '${m['body']}',
+      receivedAtMs: (m['receivedAt'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   Future<void> refresh() async {
@@ -149,6 +184,16 @@ class RefillInboxService extends ChangeNotifier with WidgetsBindingObserver {
       try {
         await RechargeBackendBridge.supabaseClient!
             .refillResolve(shopId: shop, id: i.id, status: 'dismissed', note: 'Not a refill SMS (auto)');
+      } catch (_) {}
+    }
+    // The same refill can arrive twice (receiver + inbox scan, slightly
+    // different text). Only the first copy may ever be confirmed.
+    final dup = duplicateIds(items);
+    for (final i in items.where((i) => dup.contains(i.id))) {
+      _dupes.add(i.id);
+      try {
+        await RechargeBackendBridge.supabaseClient!
+            .refillResolve(shopId: shop, id: i.id, status: 'dismissed', note: 'Duplicate SMS (auto)');
       } catch (_) {}
     }
     final fresh = pending.where((i) => !_alerted.contains(i.id)).toList();
