@@ -17,7 +17,11 @@ class PendingRefillsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!AuthController.instance.isOwner) return const SizedBox.shrink();
+    if (!AuthController.instance.isOwner) {
+      return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? const _StaffPhoneRefillCard()
+          : const SizedBox.shrink();
+    }
     final svc = RefillInboxService.instance;
     return ListenableBuilder(
       listenable: svc,
@@ -69,7 +73,7 @@ class PendingRefillsCard extends StatelessWidget {
                   itemBuilder: (_) => [
                     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
                       const PopupMenuItem(value: 'android', child: Text('ഈ ഫോണിൽ SMS വായിക്കുക (Jio / Vi)')),
-                    const PopupMenuItem(value: 'iphone', child: Text('iPhone (Airtel) setup')),
+                    const PopupMenuItem(value: 'iphone', child: Text('iPhone / Staff ഫോൺ link')),
                   ],
                 ),
               ]),
@@ -186,10 +190,10 @@ Future<void> showIphoneRefillSetup(BuildContext context) async {
   final go = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('iPhone (Airtel) setup'),
+      title: const Text('iPhone / Staff ഫോൺ link'),
       content: const Text(
-          'iPhone-ലെ Shortcut-ന് ഒരു പുതിയ link ഉണ്ടാക്കും. പഴയ link ഉണ്ടെങ്കിൽ അത് പ്രവർത്തിക്കില്ല.\n'
-          '(Creates a new link for the iPhone Shortcut; any old link stops working.)'),
+          'iPhone Shortcut-നും staff login ഉള്ള Android ഫോണിനും ഒരു പുതിയ link ഉണ്ടാക്കും. പഴയ link ഉണ്ടെങ്കിൽ അത് പ്രവർത്തിക്കില്ല (എല്ലായിടത്തും പുതിയത് വീണ്ടും ഇടണം).\n'
+          '(Creates a new link for the iPhone Shortcut and staff phones; any old link stops working.)'),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Create link')),
@@ -222,6 +226,8 @@ Future<void> showIphoneRefillSetup(BuildContext context) async {
             SelectableText(link, style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 12),
             const Text(
+              'Staff Android ഫോൺ: ആ ഫോണിൽ Quick Recharge → Refill SMS card → "Link paste ചെയ്യുക" → ഈ link ഇടുക.\n\n'
+              'iPhone:\n'
               '1. iPhone-ൽ Shortcuts app → Automation → "+" → Message.\n'
               '2. "Message Contains" → collected against purchase  എന്ന് ടൈപ്പ് ചെയ്യുക.\n'
               '3. "Run Immediately" തിരഞ്ഞെടുക്കുക → Next → New Blank Automation.\n'
@@ -243,4 +249,86 @@ Future<void> showIphoneRefillSetup(BuildContext context) async {
       ],
     ),
   );
+}
+
+/// Staff login on an Android phone with an operator SIM: reads refill SMS
+/// and forwards them with the owner's link. Confirm ✓ stays owner-only.
+class _StaffPhoneRefillCard extends StatefulWidget {
+  const _StaffPhoneRefillCard();
+  @override
+  State<_StaffPhoneRefillCard> createState() => _StaffPhoneRefillCardState();
+}
+
+class _StaffPhoneRefillCardState extends State<_StaffPhoneRefillCard> {
+  final svc = RefillInboxService.instance;
+
+  Future<void> _pasteLink() async {
+    final ctrl = TextEditingController(text: svc.staffLink);
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Owner-ന്റെ refill link'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(labelText: 'Link (…/refill-inbox?t=…)'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    if (v == null) return;
+    final ok = v.isEmpty || (v.startsWith('https://') && v.contains('/refill-inbox?t='));
+    if (ok) await svc.setStaffLink(v);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? 'Link സേവ് ചെയ്തു (Saved)' : 'ഇത് ശരിയായ link അല്ല (Not a refill link)')));
+    if (ok) svc.sync();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final linked = svc.staffLink.isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: TekColors.cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: TekColors.border),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.sms_rounded, color: Color(0xFF14B8A6), size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              linked ? 'Refill SMS: ഈ ഫോൺ owner-ന് അയയ്ക്കുന്നു' : 'Refill SMS: link ഇട്ടിട്ടില്ല (not set up)',
+              style: const TextStyle(color: TekColors.textPrimary, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.sms_outlined, size: 18),
+            label: const Text('SMS permission'),
+            onPressed: () async {
+              final ok = await svc.ensureSmsPermission();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(ok ? 'SMS permission on' : 'അനുവാദം ചോദിച്ചു: "Allow" അമർത്തുക (Tap Allow)')));
+            },
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.link_rounded, size: 18),
+            label: Text(linked ? 'Link മാറ്റുക' : 'Link paste ചെയ്യുക'),
+            onPressed: _pasteLink,
+          ),
+        ]),
+      ]),
+    );
+  }
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db;
@@ -83,12 +85,16 @@ class RefillInboxService extends ChangeNotifier with WidgetsBindingObserver {
     return a.isOwner && a.shopId.isNotEmpty && RechargeBackendBridge.supabaseClient != null;
   }
 
+  /// Staff-login phone: the owner's private link (same as the iPhone one).
+  String get staffLink => '${Db.settings.get('refill_staff_link') ?? ''}';
+  Future<void> setStaffLink(String v) => Db.settings.put('refill_staff_link', v.trim());
+
   Future<void> sync() async {
-    if (_busy || !_ready) return;
+    if (_busy || (!_ready && staffLink.isEmpty)) return;
     _busy = true;
     try {
       await _uploadQueued();
-      await refresh();
+      if (_ready) await refresh();
     } catch (e) {
       debugPrint('[RefillInbox] sync failed: $e');
     } finally {
@@ -102,6 +108,19 @@ class RefillInboxService extends ChangeNotifier with WidgetsBindingObserver {
     final q = (await _sms.invokeListMethod<Map>('peekRefillSms')) ?? const [];
     var sent = 0;
     for (final m in q) {
+      if (!_ready) {
+        final res = await http.post(Uri.parse(staffLink),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'sender': '${m['sender']}',
+              'body': '${m['body']}',
+              'source': 'android',
+              'receivedAt': (m['receivedAt'] as num?)?.toInt(),
+            }));
+        if (res.statusCode != 200) throw Exception('refill link ${res.statusCode}');
+        sent++;
+        continue;
+      }
       await RechargeBackendBridge.supabaseClient!.refillSubmit(
         shopId: AuthController.instance.shopId,
         sender: '${m['sender']}',
