@@ -5495,7 +5495,7 @@ class StaffView extends StatelessWidget {
           try {
             final staffDocId =
                 phone.text.trim().isNotEmpty ? phone.text.trim() : '$staffKey';
-            await FirebaseFirestore.instance
+            await cloudWrite(FirebaseFirestore.instance
                 .collection('shops')
                 .doc(shopId)
                 .collection('staff')
@@ -5510,7 +5510,7 @@ class StaffView extends StatelessWidget {
               'monthlySalary': sal,
               'active': true,
               'updatedAt': FieldValue.serverTimestamp(),
-            }, SetOptions(merge: true));
+            }, SetOptions(merge: true)));
           } catch (_) {}
         }
         return null;
@@ -5702,7 +5702,7 @@ class StaffView extends StatelessWidget {
                 : '$k';
             if (shopId.isNotEmpty) {
               try {
-                await FirebaseFirestore.instance
+                await cloudWrite(FirebaseFirestore.instance
                     .collection('shops')
                     .doc(shopId)
                     .collection('staff')
@@ -5710,7 +5710,7 @@ class StaffView extends StatelessWidget {
                     .set({
                   'active': false,
                   'updatedAt': FieldValue.serverTimestamp(),
-                }, SetOptions(merge: true));
+                }, SetOptions(merge: true)));
               } catch (_) {}
             }
           }

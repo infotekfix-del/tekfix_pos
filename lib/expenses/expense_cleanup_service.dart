@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../main.dart' show Db;
 import 'expense_models.dart';
 import 'expense_service.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class ExpenseDuplicateGroup {
   final String groupKey;
@@ -188,7 +189,7 @@ class ExpenseCleanupService {
           batch.delete(cashBankCol.doc('CB_EXP_$docId'));
         }
 
-        await batch.commit();
+        await cloudWrite(batch.commit());
       }
     }
 

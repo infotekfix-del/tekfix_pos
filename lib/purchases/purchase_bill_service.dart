@@ -11,6 +11,7 @@ import '../storage/supabase_storage_bridge_client.dart';
 import 'purchase_models.dart';
 import '../spares/spare_groups.dart';
 import '../auth/auth_controller.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 /// Stock after applying [delta], never below zero (units may already be sold).
 int nonNegativeStock(int current, int delta) {
@@ -1747,22 +1748,22 @@ class PurchaseBillService {
             .collection('purchase_bills')
             .doc(billId);
         final billMap = updatedBill.toMap();
-        await docRef.set(billMap, SetOptions(merge: true));
+        await cloudWrite(docRef.set(billMap, SetOptions(merge: true)));
 
         final itemsCol = docRef.collection('items');
         for (final item in processedItems) {
           final itemId = item.id.isNotEmpty
               ? item.id
               : 'item_${processedItems.indexOf(item)}';
-          await itemsCol.doc(itemId).set(item.toMap(), SetOptions(merge: true));
+          await cloudWrite(itemsCol.doc(itemId).set(item.toMap(), SetOptions(merge: true)));
         }
 
         if (newPayment != null) {
           final payMap = newPayment.toMap();
-          await docRef
+          await cloudWrite(docRef
               .collection('payments')
               .doc(newPayment.paymentId)
-              .set(payMap, SetOptions(merge: true));
+              .set(payMap, SetOptions(merge: true)));
 
           final ledgerPayRef = firestore
               .collection('shops')
@@ -1787,7 +1788,7 @@ class PurchaseBillService {
             'notes': 'Payment via $paymentMethod ($billNumber)',
             'createdAt': FieldValue.serverTimestamp(),
           };
-          await ledgerPayRef.set(ledgerPayData, SetOptions(merge: true));
+          await cloudWrite(ledgerPayRef.set(ledgerPayData, SetOptions(merge: true)));
 
           final cashBankRef = firestore
               .collection('shops')
@@ -1810,7 +1811,7 @@ class PurchaseBillService {
             'date': now.toIso8601String(),
             'createdAt': FieldValue.serverTimestamp(),
           };
-          await cashBankRef.set(cashBankData, SetOptions(merge: true));
+          await cloudWrite(cashBankRef.set(cashBankData, SetOptions(merge: true)));
         }
 
         // Mirror the vendor payable to the same `parties` doc that bill
@@ -1829,12 +1830,12 @@ class PurchaseBillService {
             'updatedAt': FieldValue.serverTimestamp(),
           };
           for (final col in const ['parties', 'vendors']) {
-            await firestore
+            await cloudWrite(firestore
                 .collection('shops')
                 .doc(sId)
                 .collection(col)
                 .doc(vk.key)
-                .set(update, SetOptions(merge: true));
+                .set(update, SetOptions(merge: true)));
           }
         }
       } catch (e) {
@@ -2534,13 +2535,13 @@ class PurchaseBillService {
             });
             batchOps++;
             if (batchOps >= 450) {
-              await batch.commit();
+              await cloudWrite(batch.commit());
               batchOps = 0;
             }
           }
         }
         if (batchOps > 0) {
-          await batch.commit();
+          await cloudWrite(batch.commit());
         }
       } catch (e) {
         debugPrint(
@@ -2985,7 +2986,7 @@ class PurchaseBillService {
           'voidedAt': now.toIso8601String(),
           'updatedAt': now.toIso8601String(),
         };
-        await docRef.set(voidUpdate, SetOptions(merge: true));
+        await cloudWrite(docRef.set(voidUpdate, SetOptions(merge: true)));
       } catch (e) {
         debugPrint('[PurchaseBillService] Firestore void update notice: $e');
       }

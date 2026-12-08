@@ -9,6 +9,7 @@ import '../expenses/expense_models.dart';
 import '../storage/storage_bridge.dart';
 import '../storage/supabase_storage_bridge_client.dart';
 import 'rent_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class DuplicateRentPaymentException implements Exception {
   final String message;
@@ -99,14 +100,14 @@ class RentService {
     if (sId.isNotEmpty && Firebase.apps.isNotEmpty) {
       try {
         final firestore = FirebaseFirestore.instance;
-        await firestore
+        await cloudWrite(firestore
             .collection('shops')
             .doc(sId)
             .collection('settings')
             .doc('daily_rent')
-            .set(toSave.toMap(), SetOptions(merge: true));
+            .set(toSave.toMap(), SetOptions(merge: true)));
 
-        await firestore
+        await cloudWrite(firestore
             .collection('shops')
             .doc(sId)
             .collection('audit_logs')
@@ -119,7 +120,7 @@ class RentService {
           'staffName': staffName,
           'timestamp': FieldValue.serverTimestamp(),
           'createdAt': DateTime.now().toIso8601String(),
-        });
+        }));
       } catch (e) {
         debugPrint('[RentService] Firestore saveSettings error: $e');
       }
@@ -495,7 +496,7 @@ class RentService {
           'createdAt': voidedAt.toIso8601String(),
         });
 
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[RentService] Firestore void error: $e');
       }

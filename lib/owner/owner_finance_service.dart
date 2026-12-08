@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../main.dart' show Db, tekM;
 import 'owner_finance_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class OwnerFinanceService {
   OwnerFinanceService._();
@@ -86,14 +87,14 @@ class OwnerFinanceService {
     if (sId.isNotEmpty && Firebase.apps.isNotEmpty) {
       try {
         final firestore = FirebaseFirestore.instance;
-        await firestore
+        await cloudWrite(firestore
             .collection('shops')
             .doc(sId)
             .collection('settings')
             .doc('owner_salary')
-            .set(toSave.toMap(), SetOptions(merge: true));
+            .set(toSave.toMap(), SetOptions(merge: true)));
 
-        await firestore
+        await cloudWrite(firestore
             .collection('shops')
             .doc(sId)
             .collection('audit_logs')
@@ -106,7 +107,7 @@ class OwnerFinanceService {
           'staffName': staffName,
           'timestamp': FieldValue.serverTimestamp(),
           'createdAt': DateTime.now().toIso8601String(),
-        });
+        }));
       } catch (e) {
         debugPrint('[OwnerFinanceService] Save settings firestore error: $e');
       }
@@ -462,7 +463,7 @@ class OwnerFinanceService {
           'createdAt': DateTime.now().toIso8601String(),
         });
 
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[OwnerFinanceService] Firestore batch commit error: $e');
       }
@@ -604,7 +605,7 @@ class OwnerFinanceService {
               'Reversal: Owner Withdrawal $withdrawalId ($voidReason)',
         });
 
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[OwnerFinanceService] Firestore void batch error: $e');
       }

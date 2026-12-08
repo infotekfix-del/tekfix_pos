@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 
 import '../firebase_options.dart';
 import '../main.dart' show Db, toast;
+import '../sync/sync_engine.dart' show cloudWrite;
 
 enum BrandImage { logo, signature }
 
@@ -141,10 +142,10 @@ Future<String?> saveBrandImage(BrandImage k, Uint8List bytes,
   await Db.settings.put(_trimmedFlag, true);
   if (_cloud(shopId)) {
     try {
-      await _doc(shopId).set({
+      await cloudWrite(_doc(shopId).set({
         k.cloudField: b64,
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, SetOptions(merge: true)));
     } catch (e) {
       return 'ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു, പക്ഷേ ക്ലൗഡിൽ ആയില്ല (ഉടമ ലോഗിൻ വേണം): $e';
     }
@@ -160,10 +161,10 @@ Future<void> removeBrandImage(BrandImage k, {String shopId = ''}) async {
   await Db.settings.delete(k.settingKey);
   if (_cloud(shopId)) {
     try {
-      await _doc(shopId).set({
+      await cloudWrite(_doc(shopId).set({
         k.cloudField: FieldValue.delete(),
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, SetOptions(merge: true)));
     } catch (_) {}
   }
 }

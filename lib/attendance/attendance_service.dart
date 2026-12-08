@@ -11,6 +11,7 @@ import '../main.dart' show Db;
 import '../utils/tek_helpers.dart';
 import '../utils/timestamp_adapter.dart';
 import 'attendance_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class AttendanceService {
   AttendanceService._();
@@ -33,12 +34,12 @@ class AttendanceService {
       return;
     }
     try {
-      await FirebaseFirestore.instance
+      await cloudWrite(FirebaseFirestore.instance
           .collection('shops')
           .doc(shopId)
           .collection('settings')
           .doc('shift')
-          .set(config.toMap(), SetOptions(merge: true));
+          .set(config.toMap(), SetOptions(merge: true)));
     } catch (e) {
       debugPrint('Sync shift config failed: $e');
     }
@@ -278,8 +279,8 @@ class AttendanceService {
           updatedAt: now,
         );
 
-        await ref.set(
-            newRecord.toMap(useServerTimestamp: true), SetOptions(merge: true));
+        await cloudWrite(ref.set(
+            newRecord.toMap(useServerTimestamp: true), SetOptions(merge: true)));
         await _cacheLocalAttendance(effectiveStaffId, newRecord);
         return (isCheckIn: true, record: newRecord);
       } else {
@@ -332,7 +333,7 @@ class AttendanceService {
           updatedAt: now,
         );
 
-        await ref.update({
+        await cloudWrite(ref.update({
           'checkOut': FieldValue.serverTimestamp(),
           'checkOutLat': loc.position.latitude,
           'checkOutLng': loc.position.longitude,
@@ -344,7 +345,7 @@ class AttendanceService {
           'shiftSalesSummary': salesSummary,
           'cashRegister': cashRegister,
           'updatedAt': FieldValue.serverTimestamp(),
-        });
+        }));
 
         await _cacheLocalAttendance(staffId, updatedRecord);
         return (isCheckIn: false, record: updatedRecord);
@@ -403,13 +404,13 @@ class AttendanceService {
           final inDate = inTs?.toDate() ?? DateTime.now();
           final autoOut = inDate.add(const Duration(hours: 13));
 
-          await doc.reference.update({
+          await cloudWrite(doc.reference.update({
             'checkOut': Timestamp.fromDate(autoOut),
             'dutyStage': 'Needs review',
             'manualEditNote':
                 'Auto-closed by system due to forgotten check-out',
             'updatedAt': FieldValue.serverTimestamp(),
-          });
+          }));
         }
       }
     } catch (e) {
@@ -466,12 +467,12 @@ class AttendanceService {
         final data = Map<String, dynamic>.from(m['data'] as Map);
         final docId = '${data['id']}';
         data['syncedLate'] = true;
-        await FirebaseFirestore.instance
+        await cloudWrite(FirebaseFirestore.instance
             .collection('shops')
             .doc(shopId)
             .collection('attendance')
             .doc(docId)
-            .set(data, SetOptions(merge: true));
+            .set(data, SetOptions(merge: true)));
       } catch (e) {
         remaining.add(item);
       }
@@ -573,12 +574,12 @@ class AttendanceService {
     final snap = await ref.get();
     final beforeData = snap.data() ?? {};
 
-    await ref.update({
+    await cloudWrite(ref.update({
       'approvalStatus': 'approved',
       'approvedBy': ownerUid,
       'approvedAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    }));
 
     // Write audit log
     await _logAudit(
@@ -646,7 +647,7 @@ class AttendanceService {
       'updatedAt': FieldValue.serverTimestamp(),
     };
 
-    await ref.update(updates);
+    await cloudWrite(ref.update(updates));
 
     await _logAudit(
       shopId: shopId,
@@ -694,7 +695,7 @@ class AttendanceService {
       updates['dutyStage'] = 'Incomplete / Short Duty';
     }
 
-    await ref.update(updates);
+    await cloudWrite(ref.update(updates));
 
     await _logAudit(
       shopId: shopId,
@@ -758,8 +759,8 @@ class AttendanceService {
       updatedAt: DateTime.now(),
     );
 
-    await ref.set(
-        record.toMap(useServerTimestamp: true), SetOptions(merge: true));
+    await cloudWrite(ref.set(
+        record.toMap(useServerTimestamp: true), SetOptions(merge: true)));
     await _logAudit(
       shopId: shopId,
       action: 'MANUAL_ENTRY',
@@ -792,7 +793,7 @@ class AttendanceService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     }
-    await batch.commit();
+    await cloudWrite(batch.commit());
 
     await _logAudit(
       shopId: shopId,
@@ -816,7 +817,7 @@ class AttendanceService {
   }) async {
     if (shopId.isEmpty || DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) return;
     try {
-      await FirebaseFirestore.instance
+      await cloudWrite(FirebaseFirestore.instance
           .collection('shops')
           .doc(shopId)
           .collection('attendanceAudit')
@@ -828,7 +829,7 @@ class AttendanceService {
         'before': before,
         'after': after,
         'timestamp': FieldValue.serverTimestamp(),
-      });
+      }));
     } catch (e) {
       debugPrint('Audit log write failed: $e');
     }

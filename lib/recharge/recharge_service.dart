@@ -21,6 +21,7 @@ import 'recharge_recovery_engine.dart';
 import '../main.dart' show Db, boxRecharges, boxRechargeQueue, boxRechargeDeadLetter, boxRechargeReconciliation, boxRechargeWalletLedger;
 import 'recharge_models.dart';
 import 'recharge_period_accounting.dart' show rechargeFreshStartUtc;
+import '../sync/sync_engine.dart' show cloudWrite;
 
 /// Master Service for Operator Wallets, Distributor Credit, and Recharge Accounting
 class RechargeService {
@@ -694,12 +695,12 @@ class RechargeService {
               continue;
             } else if (opType == 'RECHARGE_RECORD') {
               final firestore = FirebaseFirestore.instance;
-              await firestore
+              await cloudWrite(firestore
                   .collection('shops')
                   .doc(shopId)
                   .collection('recharge_transactions')
                   .doc(recId)
-                  .set(payload, SetOptions(merge: true));
+                  .set(payload, SetOptions(merge: true)));
 
               if (_localRecharges.containsKey(recId)) {
                 final updated =
@@ -2421,12 +2422,12 @@ class RechargeService {
 
     if (Firebase.apps.isNotEmpty && shopId.isNotEmpty) {
       try {
-        await FirebaseFirestore.instance
+        await cloudWrite(FirebaseFirestore.instance
             .collection('shops')
             .doc(shopId)
             .collection('recharge_distributors')
             .doc(distributor.id)
-            .set(distributor.toMap(forFirestore: true), SetOptions(merge: true));
+            .set(distributor.toMap(forFirestore: true), SetOptions(merge: true)));
       } catch (e) {
         debugPrint('[RechargeService] Save distributor error: $e');
       }
@@ -2688,7 +2689,7 @@ class RechargeService {
               .collection('daily_recharge_collections')
               .doc(dateStr);
 
-          await summaryRef.set(updatedSummary.toMap(), SetOptions(merge: true));
+          await cloudWrite(summaryRef.set(updatedSummary.toMap(), SetOptions(merge: true)));
         } catch (e) {
           debugPrint('[RechargeService] Firestore daily collection update notice: $e');
         }
@@ -2845,7 +2846,7 @@ class RechargeService {
               SetOptions(merge: true));
           batch.set(summaryRef, updatedSummary.toMap(),
               SetOptions(merge: true));
-          await batch.commit();
+          await cloudWrite(batch.commit());
         } catch (e) {
           debugPrint('[RechargeService] Firestore refund commit notice: $e');
         }
@@ -2967,7 +2968,7 @@ class RechargeService {
               'notes': notes,
             };
 
-            await contraRef.set(contraData, SetOptions(merge: true));
+            await cloudWrite(contraRef.set(contraData, SetOptions(merge: true)));
           } catch (e) {
             debugPrint('[RechargeService] Firestore contra voucher notice: $e');
           }
@@ -3001,8 +3002,8 @@ class RechargeService {
               .collection('recharge_float_deposits')
               .doc(txnId);
 
-          await depRef.set(
-              record.toMap(forFirestore: true), SetOptions(merge: true));
+          await cloudWrite(depRef.set(
+              record.toMap(forFirestore: true), SetOptions(merge: true)));
         } catch (e) {
           debugPrint('[RechargeService] Firestore float deposit notice: $e');
         }
@@ -3244,7 +3245,7 @@ class RechargeService {
           batch.set(logRef, walletEntry.toMap(forFirestore: true));
           batch.set(commRef, commissionEntry.toMap(forFirestore: true));
           batch.set(voucherRef, voucherData, SetOptions(merge: true));
-          await batch.commit();
+          await cloudWrite(batch.commit());
         } catch (e) {
           debugPrint(
               '[RechargeService] Firestore prepaid commission notice: $e');
@@ -3404,7 +3405,7 @@ class RechargeService {
             batch.set(voucherRef, voucherData, SetOptions(merge: true));
           }
 
-          await batch.commit();
+          await cloudWrite(batch.commit());
         } catch (e) {
           debugPrint(
               '[RechargeService] Firestore postpaid commission notice: $e');
@@ -3494,7 +3495,7 @@ class RechargeService {
         batch.set(commRef, updated.toMap(forFirestore: true),
             SetOptions(merge: true));
         batch.set(voucherRef, voucherData, SetOptions(merge: true));
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[RechargeService] Firestore confirm commission notice: $e');
       }
@@ -3828,7 +3829,7 @@ class RechargeService {
           batch.set(wRef, updatedWallet.toMap(forFirestore: true), SetOptions(merge: true));
           batch.set(logRef, walletEntry.toMap(forFirestore: true));
           batch.set(revRef, reversalEntry.toMap(forFirestore: true));
-          await batch.commit();
+          await cloudWrite(batch.commit());
         } catch (e) {
           debugPrint('[RechargeService] Firestore wallet reversal notice: $e');
         }
@@ -3847,12 +3848,12 @@ class RechargeService {
 
     if (Firebase.apps.isNotEmpty && shopId.isNotEmpty) {
       try {
-        await FirebaseFirestore.instance
+        await cloudWrite(FirebaseFirestore.instance
             .collection('shops')
             .doc(shopId)
             .collection('recharge_transactions')
             .doc(rechargeId)
-            .set(failedRecharge.toMap(forFirestore: true), SetOptions(merge: true));
+            .set(failedRecharge.toMap(forFirestore: true), SetOptions(merge: true)));
       } catch (e) {
         debugPrint('[RechargeService] Firestore mark failed notice: $e');
       }
@@ -4074,7 +4075,7 @@ class RechargeService {
           batch.set(refRef, refundRecord.toMap(forFirestore: true));
           batch.set(revRef, reversalEntry.toMap(forFirestore: true));
 
-          await batch.commit();
+          await cloudWrite(batch.commit());
         } catch (e) {
           debugPrint('[RechargeService] Firestore refund transaction notice: $e');
         }
@@ -4154,7 +4155,7 @@ class RechargeService {
 
         batch.set(recRef, disputed.toMap(forFirestore: true), SetOptions(merge: true));
         batch.set(revRef, reversalEntry.toMap(forFirestore: true));
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[RechargeService] Firestore dispute review notice: $e');
       }
@@ -4261,19 +4262,19 @@ class RechargeService {
       if (Firebase.apps.isNotEmpty && shopId.isNotEmpty) {
         try {
           final firestore = FirebaseFirestore.instance;
-          await firestore
+          await cloudWrite(firestore
               .collection('shops')
               .doc(shopId)
               .collection('recharge_wallets')
               .doc(wallet.walletId)
-              .set(updatedWallet.toMap(forFirestore: true), SetOptions(merge: true));
+              .set(updatedWallet.toMap(forFirestore: true), SetOptions(merge: true)));
 
-          await firestore
+          await cloudWrite(firestore
               .collection('shops')
               .doc(shopId)
               .collection('recharge_wallet_logs')
               .doc('LOG_REV_$key')
-              .set(walletLogEntry.toMap(forFirestore: true));
+              .set(walletLogEntry.toMap(forFirestore: true)));
         } catch (e) {
           debugPrint('[RechargeService] Firestore wallet commission reversal notice: $e');
         }
@@ -4348,7 +4349,7 @@ class RechargeService {
           );
         }
 
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[RechargeService] Firestore commission reversal notice: $e');
       }
@@ -4565,7 +4566,7 @@ class RechargeService {
         batch.set(dRef, updatedDist.toMap(forFirestore: true), SetOptions(merge: true));
         batch.set(lRef, distEntry.toMap(forFirestore: true));
         batch.set(revRef, reversalEntry.toMap(forFirestore: true));
-        await batch.commit();
+        await cloudWrite(batch.commit());
       } catch (e) {
         debugPrint('[RechargeService] Firestore distributor reversal notice: $e');
       }
@@ -6044,12 +6045,12 @@ class RechargeService {
 
     if (Firebase.apps.isNotEmpty && shopId.isNotEmpty) {
       try {
-        await FirebaseFirestore.instance
+        await cloudWrite(FirebaseFirestore.instance
             .collection('shops')
             .doc(shopId)
             .collection('recharge_daily_reconciliation')
             .doc(businessDate)
-            .set(updated.toMap(forFirestore: true), SetOptions(merge: true));
+            .set(updated.toMap(forFirestore: true), SetOptions(merge: true)));
       } catch (e) {
         debugPrint('[RechargeService] Firestore owner review notice: $e');
       }
@@ -6146,18 +6147,18 @@ class RechargeService {
             .doc(businessDate);
 
         // 1. Save immutable correction record to dedicated subcollection
-        await docRef
+        await cloudWrite(docRef
             .collection('corrections')
             .doc(correction.correctionId)
-            .set(correction.toMap(forFirestore: true));
+            .set(correction.toMap(forFirestore: true)));
 
         // 2. Append audit note to parent record (without modifying immutable opening/closing balances)
-        await docRef.set({
+        await cloudWrite(docRef.set({
           'auditNotes': FieldValue.arrayUnion([
             'Owner $ownerName ($ownerId) authorized $balanceType correction for ${operator.displayName} from ₹${originalPaise / 100} to ₹$correctedAmount. Reason: $reason',
           ]),
           'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        }, SetOptions(merge: true)));
       } catch (e) {
         debugPrint('[RechargeService] Correction save notice: $e');
       }

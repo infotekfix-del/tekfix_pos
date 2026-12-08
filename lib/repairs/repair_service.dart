@@ -6,6 +6,7 @@ import '../firebase_options.dart';
 import '../main.dart' show Db;
 import '../utils/tek_helpers.dart';
 import 'repair_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class RepairService {
   RepairService._();
@@ -153,7 +154,7 @@ class RepairService {
             // Synced record's id when known (one cloud record per job).
             .doc('${updatedPayload['_id'] ?? jobId}');
 
-        await docRef.set(updatedPayload, SetOptions(merge: true));
+        await cloudWrite(docRef.set(updatedPayload, SetOptions(merge: true)));
 
         // 4. Also broadcast a notification in `shops/{shopId}/notifications` for Owner and team
         final notifRef = FirebaseFirestore.instance
@@ -180,7 +181,7 @@ class RepairService {
           'readBy': [staffId],
         };
 
-        await notifRef.set(notifPayload);
+        await cloudWrite(notifRef.set(notifPayload));
 
         // 5. Append to activity_logs for audit trail
         final logRef = FirebaseFirestore.instance
@@ -189,7 +190,7 @@ class RepairService {
             .collection('activity_logs')
             .doc();
 
-        await logRef.set({
+        await cloudWrite(logRef.set({
           'action': 'Service Status & Notes Updated',
           'entity': 'Service Job',
           'entityId': jobId,
@@ -199,7 +200,7 @@ class RepairService {
           'newStatus': newStatus,
           'notes': notes.trim(),
           'timestamp': FieldValue.serverTimestamp(),
-        });
+        }));
       } catch (e) {
         debugPrint(
             'Firestore repair sync error: $e. SyncEngine will push on reconnect.');

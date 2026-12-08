@@ -20,6 +20,7 @@ import '../crm/phone_utils.dart';
 import '../firebase_options.dart';
 import '../main.dart' show Db;
 import 'quick_recharge_dialog.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 const kRechargeOperators = ['Jio', 'Airtel', 'Vi', 'BSNL', 'Other / DTH'];
 const kRechargeServiceTypes = ['Prepaid', 'Postpaid', 'DTH'];
@@ -163,7 +164,7 @@ class RechargeRequestStore {
 
   Future<void> _write(String shopId, RechargeRequest r) async {
     if (_cloud(shopId)) {
-      await _col(shopId).doc(r.id).set(r.toMap(), SetOptions(merge: true));
+      await cloudWrite(_col(shopId).doc(r.id).set(r.toMap(), SetOptions(merge: true)));
     } else {
       await _putLocal(r);
     }
@@ -236,7 +237,7 @@ class RechargeRequestStore {
     await _write(shopId, r);
     if (_cloud(shopId)) {
       try {
-        await FirebaseFirestore.instance
+        await cloudWrite(FirebaseFirestore.instance
             .collection('shops')
             .doc(shopId)
             .collection('notifications')
@@ -250,7 +251,7 @@ class RechargeRequestStore {
           'sender': staffName,
           'createdAt': FieldValue.serverTimestamp(),
           'metadata': {'action': 'recharge_requests', 'id': r.id},
-        });
+        }));
       } catch (_) {}
     }
     await Db.logAction(

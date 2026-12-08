@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../firebase_options.dart';
 import '../main.dart' show Db;
 import 'notification_models.dart';
+import '../sync/sync_engine.dart' show cloudWrite;
 
 class NotificationService {
   NotificationService._();
@@ -152,7 +153,7 @@ class NotificationService {
         .collection('notifications')
         .doc();
 
-    await ref.set({
+    await cloudWrite(ref.set({
       'id': ref.id,
       'shopId': shopId,
       'type': 'announcement',
@@ -163,6 +164,6 @@ class NotificationService {
       'staffId': staffId,
       'createdAt': FieldValue.serverTimestamp(),
       'readBy': [],
-    });
+    }));
   }
 }

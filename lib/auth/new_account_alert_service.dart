@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import '../core/device.dart';
 import '../main.dart' show Db;
+import '../sync/sync_engine.dart' show cloudWrite;
 
 /// Service that sends email notifications and security warnings to the app owner
 /// (infotekfix@gmail.com) when accounts are created or attempted in TekFix POS.
@@ -93,7 +94,7 @@ class NewAccountAlertService {
 
     // 4. Save metadata in Firestore (shops/{shopId}/meta/account_alert)
     try {
-      await FirebaseFirestore.instance
+      await cloudWrite(FirebaseFirestore.instance
           .doc('shops/$shopId/meta/account_alert')
           .set({
         'type': isSecondAccount
@@ -109,7 +110,7 @@ class NewAccountAlertService {
         'deviceId': deviceId,
         'createdAt': FieldValue.serverTimestamp(),
         'alertEmailSentTo': targetEmail,
-      });
+      }));
     } catch (e) {
       debugPrint(
           'NewAccountAlertService: Firestore meta write skipped/failed: $e');
