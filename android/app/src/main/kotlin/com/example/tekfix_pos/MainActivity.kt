@@ -143,7 +143,9 @@ class MainActivity : FlutterActivity() {
                 "hasRefillSmsPermission" -> result.success(RefillSmsReceiver.hasPermission(this))
                 "requestRefillSmsPermission" -> {
                     val need = mutableListOf<String>()
-                    if (!RefillSmsReceiver.hasPermission(this)) need.add(Manifest.permission.RECEIVE_SMS)
+                    for (p in listOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)) {
+                        if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) need.add(p)
+                    }
                     if (Build.VERSION.SDK_INT >= 33 &&
                         ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                     ) need.add(Manifest.permission.POST_NOTIFICATIONS)
@@ -151,6 +153,11 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "peekRefillSms" -> result.success(RefillSmsReceiver.peek(applicationContext))
+                "readRefillInbox" -> result.success(
+                    try {
+                        RefillSmsReceiver.readInbox(applicationContext, (call.argument<Number>("sinceMs") ?: 0).toLong())
+                    } catch (e: Exception) { emptyList<Map<String, Any>>() }
+                )
                 "removeRefillSms" -> {
                     RefillSmsReceiver.remove(applicationContext, call.argument<Int>("count") ?: 0)
                     result.success(true)
