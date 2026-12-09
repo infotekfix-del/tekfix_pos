@@ -297,8 +297,11 @@ class SyncEngine extends ChangeNotifier {
   Future<void> _begin() async {
     if (!_running || _shop == null) return;
     try {
-      if (_online && _meta.get('seed_done') != true) await _ensureSeed();
-      if (_meta.get('seed_done') == true && !_listening && _online) {
+      // Not gated on connectivity_plus: some Android phones report "no
+      // network" while online, and sync then never started. Real offline
+      // shows up as a transient error (-> _fail retries every 20 s).
+      if (_meta.get('seed_done') != true) await _ensureSeed();
+      if (_meta.get('seed_done') == true && !_listening) {
         _listening = true;
         _listenRemote();
       }
@@ -611,7 +614,6 @@ class SyncEngine extends ChangeNotifier {
   Future<void> _flush() async {
     if (!_running ||
         _flushing ||
-        !_online ||
         _shop == null ||
         _meta.get('seed_done') != true) {
       _refreshState();
