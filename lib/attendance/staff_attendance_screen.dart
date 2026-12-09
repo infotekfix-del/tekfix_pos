@@ -16,6 +16,8 @@ import '../repairs/staff_job_sheet_screen.dart';
 import '../staff/staff_credit_screen.dart';
 import '../staff/staff_price_lookup.dart';
 import '../update/app_update_service.dart';
+import '../sync/sync_engine.dart';
+import '../ui/sync_status_icon.dart';
 import 'attendance_models.dart';
 import 'attendance_service.dart';
 import '../theme/tek_tokens.dart';
@@ -726,6 +728,21 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                     // 1. Modern Top Header: Logo, Profile Avatar, Name, Shop Badge, Notifications, Sign-Out
                     _buildModernHeaderCard(
                         record, isCheckedIn, isCheckedOut, shift),
+                    const SizedBox(height: 8),
+                    // Sync state on the phone, readable from a screenshot.
+                    ListenableBuilder(
+                      listenable: SyncEngine.instance,
+                      builder: (context, _) => Row(children: [
+                        const SyncStatusIcon(),
+                        Expanded(
+                          child: SelectableText(SyncEngine.instance.debugLine,
+                              key: const ValueKey('staff-sync-debug'),
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  color: TekColors.textSecondary)),
+                        ),
+                      ]),
+                    ),
                     const SizedBox(height: 14),
 
                     // 2. Check-in / Check-out

@@ -191,6 +191,12 @@ class SyncEngine extends ChangeNotifier {
   SyncState get state => _state;
   int get pending => _boxesOpen ? _outbox.length : 0;
 
+  /// One line for a screenshot when sync is stuck on a phone (no adb there).
+  String get debugLine =>
+      'shop:${_shop ?? '-'} run:$_running seed:${_boxesOpen ? _meta.get('seed_done') : '-'} '
+      'listen:$_listening online:$_online pending:$pending '
+      'rejected:${rejected.length} err:${lastError ?? '-'}';
+
   /// Records the cloud refused (permission-denied): "box|id -> time error".
   Map<String, String> get rejected => !_boxesOpen
       ? const {}
