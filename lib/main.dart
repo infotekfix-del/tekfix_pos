@@ -2005,7 +2005,7 @@ class _AppShellState extends State<AppShell> {
                                 userName:
                                     auth.name.isNotEmpty ? auth.name : 'Tekfix',
                                 shopName:
-                                    Db.setting('shop_name', 'TEKFIX DIGITAL'),
+                                    '${Db.setting('shop_name', 'TEKFIX DIGITAL')} · Shop ID: ${auth.shopId}',
                                 onSearchTap: () => TekGlobalSearchDialog.show(
                                   context,
                                   onNavigate: (idx) =>
