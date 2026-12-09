@@ -264,14 +264,30 @@ class AuthController extends ChangeNotifier {
         return null;
       }
 
-      await FirebaseAuth.instance
+      final cred = await FirebaseAuth.instance
           .signInWithEmailAndPassword(email: email.trim(), password: password);
+      // A wrong Shop ID used to sign in fine and open an empty shop (all ₹0).
+      try {
+        final m = await FirebaseFirestore.instance
+            .doc('shops/$_shopId/users/${cred.user!.uid}')
+            .get(const GetOptions(source: Source.server));
+        if (!m.exists) return await _wrongShop();
+      } on FirebaseException catch (e) {
+        if (e.code == 'permission-denied') return await _wrongShop();
+        // Offline: cannot check now; the profile load checks again later.
+      }
       return null;
     } on FirebaseAuthException catch (e) {
       return _msg(e);
     } catch (e) {
       return 'Sign-in failed: $e';
     }
+  }
+
+  Future<String> _wrongShop() async {
+    final sid = _shopId;
+    await signOut();
+    return 'Shop ID "$sid" ൽ ഈ account ഇല്ല. ശരിയായ Shop ID നൽകുക (Wrong Shop ID)';
   }
 
   /// First-time setup: creates the shop and its owner account.

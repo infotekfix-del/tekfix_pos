@@ -298,7 +298,7 @@ class _TekTopNavBarState extends State<TekTopNavBar> {
                     const SizedBox(height: 2),
                     Text(
                       auth.email.isNotEmpty
-                          ? auth.email
+                          ? '${auth.email} · Shop ID: ${auth.shopId}'
                           : 'Shop ID: ${auth.shopId}',
                       style: const TextStyle(
                         color: TekColors.textMuted,
