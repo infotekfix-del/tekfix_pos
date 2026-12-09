@@ -6826,7 +6826,18 @@ class _BackupSyncViewState extends State<BackupSyncView> {
                         : '$pending ഇനങ്ങൾ upload-ന് കാത്തിരിക്കുന്നു (offline-ൽ സുരക്ഷിതം)')),
                 TextButton(
                     onPressed: eng.syncNow, child: const Text('Sync now')),
+                // Opens the panel with errors and the "download from cloud" choice.
+                const SyncStatusIcon(),
               ])),
+              if (eng.needsSeedDecision || eng.lastError != null)
+                AppCard(
+                    child: Text(
+                        eng.needsSeedDecision
+                            ? 'Cloud-ൽ നിന്ന് data വരാൻ ഒരു തീരുമാനം വേണം: മുകളിലെ cloud icon അമർത്തി "Discard local data & download from cloud" എടുക്കുക.'
+                            : 'Sync error: ${eng.lastError}',
+                        style: TextStyle(
+                            color: Colors.red.shade400,
+                            fontWeight: FontWeight.w700))),
             ]);
           },
         ),
