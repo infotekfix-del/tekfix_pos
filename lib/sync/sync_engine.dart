@@ -100,6 +100,18 @@ List<_Col> get _cols => [
 const _uuid = Uuid();
 const _metaKeys = {'_u', '_by', '_st'};
 
+/// Firestore values Hive cannot store (GeoPoint, DocumentReference, Blob)
+/// turned into plain values; Timestamp has its own Hive adapter.
+@visibleForTesting
+dynamic hiveSafe(dynamic v) {
+  if (v is Map) return {for (final e in v.entries) '${e.key}': hiveSafe(e.value)};
+  if (v is List) return [for (final e in v) hiveSafe(e)];
+  if (v is GeoPoint) return {'lat': v.latitude, 'lng': v.longitude};
+  if (v is DocumentReference) return v.path;
+  if (v is Blob) return v.bytes;
+  return v;
+}
+
 dynamic _canon(dynamic v) {
   if (v is Map) {
     final ks = v.keys.map((e) => '$e').toList()..sort();
@@ -948,7 +960,15 @@ class SyncEngine extends ChangeNotifier {
           if (d.metadata.hasPendingWrites) continue; // our own unsent write
           final data = d.data();
           if (data == null) continue;
-          await _apply(c, d.id, data);
+          try {
+            await _apply(c, d.id, data);
+          } catch (e) {
+            // One unreadable record used to stop this whole collection: the
+            // rest were never applied and the cursor never moved.
+            debugPrint('[SyncEngine] ${c.name}/${d.id} not applied: $e');
+            lastError = '${c.name}/${d.id}: $e';
+            _refreshState(error: true);
+          }
           final st = data['_st'];
           if (st is Timestamp && st.millisecondsSinceEpoch > maxMs) {
             maxMs = st.millisecondsSinceEpoch;
@@ -973,6 +993,8 @@ class SyncEngine extends ChangeNotifier {
           debugPrint('[SyncEngine] optional ${c.name} not synced: $e');
           return;
         }
+        // A failed Firestore listener is closed: let the retry listen again.
+        _listening = false;
         _fail('${c.name}: $e');
       }));
     }
@@ -1035,7 +1057,8 @@ class SyncEngine extends ChangeNotifier {
       }
       return;
     }
-    final rec = Map<String, dynamic>.from(data)..remove('_st');
+    final rec = Map<String, dynamic>.from(hiveSafe(data) as Map)
+      ..remove('_st');
     final local = key == null ? null : _asMap(box.get(key));
     if (local != null &&
         _outbox.containsKey(kk) &&
