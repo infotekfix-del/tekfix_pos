@@ -6833,6 +6833,7 @@ class _BackupSyncViewState extends State<BackupSyncView> {
                     onPressed: eng.syncNow, child: const Text('Sync now')),
                 // Opens the panel with errors and the "download from cloud" choice.
                 const SyncStatusIcon(),
+                const CloudCheckButton(),
               ])),
               if (eng.needsSeedDecision || eng.lastError != null)
                 AppCard(
