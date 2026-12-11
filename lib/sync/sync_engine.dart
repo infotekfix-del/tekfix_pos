@@ -101,6 +101,16 @@ List<_Col> get _cols => [
 const _uuid = Uuid();
 const _metaKeys = {'_u', '_by', '_st'};
 
+/// Counter (stock, balance) after a cloud update: the cloud value plus this
+/// device's change since the last sync (`local - baseline`). Without a
+/// baseline the local value is not a pending change: adding it to the cloud
+/// value doubled every item's stock (Dec 2026).
+@visibleForTesting
+num mergeCounter(num remote, num? local, dynamic baseline) {
+  if (local == null || baseline is! num) return remote;
+  return ((remote + (local - baseline)) * 100).round() / 100;
+}
+
 /// Firestore values Hive cannot store (GeoPoint, DocumentReference, Blob)
 /// turned into plain values; Timestamp has its own Hive adapter.
 @visibleForTesting
@@ -673,14 +683,16 @@ class SyncEngine extends ChangeNotifier {
           if (box == 'bank') {
             final cur = _num(Db.bank.get(id));
             final lsKey = 'ls:bank|$id';
+            final base = _meta.containsKey(lsKey);
             final delta = _r(cur - _num(_meta.get(lsKey)));
-            if (delta != 0) {
+            if (delta != 0 || !base) {
               restoreLs[lsKey] = _meta.get(lsKey);
               _meta.put(lsKey, cur);
               batch.set(
                   _fs.doc('shops/$_shop/bank/$id'),
                   {
-                    'v': FieldValue.increment(delta),
+                    // No baseline: send the value, never add it again.
+                    'v': base ? FieldValue.increment(delta) : cur,
                     '_by': DeviceInfo.id,
                     '_st': FieldValue.serverTimestamp()
                   },
@@ -733,10 +745,13 @@ class SyncEngine extends ChangeNotifier {
           if (col.counter != null) {
             final cur = _num(rec[col.counter]);
             final lsKey = 'ls:$kk';
+            final base = _meta.containsKey(lsKey);
             delta = _r(cur - _num(_meta.get(lsKey)));
             data.remove(col.counter);
-            if (delta != 0 || !_meta.containsKey(lsKey)) {
-              data[col.counter!] = FieldValue.increment(delta);
+            if (delta != 0 || !base) {
+              // No baseline (new record, or sync meta lost): send the value
+              // itself. An increment of the whole value doubled stock.
+              data[col.counter!] = base ? FieldValue.increment(delta) : cur;
               restoreLs[lsKey] = _meta.get(lsKey);
               _meta.put(lsKey, cur);
             }
@@ -821,11 +836,12 @@ class SyncEngine extends ChangeNotifier {
       if (box == 'bank') {
         final cur = _num(Db.bank.get(id));
         final lsKey = 'ls:bank|$id';
+        final base = _meta.containsKey(lsKey);
         final delta = _r(cur - _num(_meta.get(lsKey)));
-        if (delta != 0) {
+        if (delta != 0 || !base) {
           try {
             await _fs.doc('shops/$_shop/bank/$id').set({
-              'v': FieldValue.increment(delta),
+              'v': base ? FieldValue.increment(delta) : cur,
               '_by': DeviceInfo.id,
               '_st': FieldValue.serverTimestamp()
             }, SetOptions(merge: true));
@@ -921,7 +937,9 @@ class SyncEngine extends ChangeNotifier {
         delta = _r(cur - _num(oldLs));
         data.remove(col.counter);
         if (delta != 0 || !_meta.containsKey(lsKey)) {
-          data[col.counter!] = FieldValue.increment(delta);
+          data[col.counter!] = _meta.containsKey(lsKey)
+              ? FieldValue.increment(delta)
+              : _num(rec[col.counter]);
         }
       }
 
@@ -1028,7 +1046,11 @@ class SyncEngine extends ChangeNotifier {
         final remote = _num(d.data()!['v']);
         final lsKey = 'ls:bank|$id';
         final local = _num(Db.bank.get(id));
-        await Db.bank.put(id, _r(remote + (local - _num(_meta.get(lsKey)))));
+        await Db.bank.put(
+            id,
+            _meta.containsKey(lsKey)
+                ? _r(remote + (local - _num(_meta.get(lsKey))))
+                : remote);
         await _meta.put(lsKey, remote);
       }, onError: _fail));
     }
@@ -1091,9 +1113,8 @@ class SyncEngine extends ChangeNotifier {
     if (c.counter != null) {
       final remote = _num(data[c.counter]);
       final lsKey = 'ls:$kk';
-      final merged = local == null
-          ? remote
-          : _r(remote + (_num(local[c.counter]) - _num(_meta.get(lsKey))));
+      final merged = mergeCounter(remote,
+          local == null ? null : _num(local[c.counter]), _meta.get(lsKey));
       rec[c.counter!] = c.counter == 'stock'
           ? (merged.round() < 0 ? 0 : merged.round())
           : merged;
