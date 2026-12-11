@@ -26,9 +26,6 @@ class StockCheckRow {
 
   bool get mismatch => moves > 0 && stock != history;
 
-  /// Stock exactly twice its history: the old double-count sync bug.
-  bool get doubled => history > 0 && stock == 2 * history;
-
   /// A copy with no history of its own while another item has the name:
   /// left by the old phone catalog / purchase-bill cloud copies.
   bool get extraCopy => sameName > 0 && moves == 0;
@@ -74,6 +71,49 @@ List<StockCheckRow> stockCheckRows(
   ];
 }
 
+DateTime _at(Map m) =>
+    DateTime.tryParse('${m['date']}') ?? DateTime.fromMillisecondsSinceEpoch(0);
+
+/// Stock rebuilt from the item's own history (owner request 2026-12-11, no
+/// physical count): the last stock correction's counted value (from its audit
+/// entry) plus later movements, else opening/purchases minus sales/usage.
+/// Movements are matched by the item's uid only. Null when the history cannot
+/// tell: no opening or purchase, a negative result, or a correction whose
+/// audit entry is missing.
+int? historyStock(
+    String uid, dynamic key, Iterable<Map> moves, Iterable<Map> audits) {
+  if (uid.isEmpty) return null;
+  final l = [
+    for (final m in moves)
+      if ('${m['itemId'] ?? ''}' == uid) m
+  ]..sort((a, b) => _at(a).compareTo(_at(b)));
+  final corr = l
+      .where((m) => RegExp('correction|stock check', caseSensitive: false)
+          .hasMatch('${m['reason']}'))
+      .toList();
+  int sum(Iterable<Map> ms) => ms.fold(0, (p, m) => p + _int(m['delta']));
+  int? r;
+  if (corr.isNotEmpty) {
+    final at = _at(corr.last);
+    Map? audit;
+    for (final a in audits) {
+      if ('${a['entityId']}' == '$key' &&
+          (a['action'] == 'Stock Updated' || a['action'] == 'Stock Checked') &&
+          _at(a).difference(at).inSeconds.abs() <= 5) {
+        audit = a;
+      }
+    }
+    if (audit == null) return null;
+    final nv = audit['newValue'];
+    r = _int(nv is Map ? nv['stock'] : nv) +
+        sum(l.where((m) => _at(m).isAfter(at)));
+  } else if (l.any((m) => RegExp('opening|purchase', caseSensitive: false)
+      .hasMatch('${m['reason']}'))) {
+    r = sum(l);
+  }
+  return r == null || r < 0 ? null : r;
+}
+
 /// Sets an item's stock and records the change as a movement, so the cloud
 /// and the history agree afterwards.
 Future<void> setCheckedStock(dynamic key, int newStock, String reason) async {
@@ -100,6 +140,38 @@ class StockCheckView extends StatefulWidget {
 
 class _StockCheckViewState extends State<StockCheckView> {
   int _tab = 0; // 0 mismatch, 1 extra copies
+
+  /// Items whose history gives LOWER stock than shown. Only lowering: the old
+  /// sync bugs only ever added stock, so a higher history value is left for
+  /// the owner to look at.
+  List<(dynamic, String, int)> _inflated() {
+    final moves = [for (final m in Db.stockMoves.values) if (m is Map) m];
+    final audits = [for (final a in Db.audit.values) if (a is Map) a];
+    return [
+      for (final k in Db.items.keys)
+        if (tekM(Db.items.get(k)) case final it)
+          if (historyStock('${it['_id'] ?? ''}', k, moves, audits)
+              case final h?)
+            if (h < _int(it['stock'])) (k, '${it['name']}', h)
+    ];
+  }
+
+  Future<void> _fixInflated() async {
+    final rows = _inflated();
+    if (rows.isEmpty) {
+      toast(context, 'കൂടുതലായി കാണിക്കുന്ന ഇനങ്ങളില്ല ✓');
+      return;
+    }
+    if (!await confirm(context,
+        '${rows.length} ഇനങ്ങളുടെ സ്റ്റോക്ക് ചരിത്രം അനുസരിച്ച് (ആദ്യ സ്റ്റോക്ക് + വാങ്ങൽ − വിൽപ്പന) കുറയ്ക്കണോ?\n'
+        '(Lower ${rows.length} items to the stock their history gives?)')) {
+      return;
+    }
+    for (final (k, _, h) in rows) {
+      await setCheckedStock(k, h, 'Stock check: rebuilt from history');
+    }
+    if (mounted) toast(context, '${rows.length} ഇനങ്ങൾ ശരിയാക്കി');
+  }
 
   List<StockCheckRow> _rows() => stockCheckRows(
         {for (final k in Db.items.keys) k: tekM(Db.items.get(k))},
@@ -204,14 +276,12 @@ class _StockCheckViewState extends State<StockCheckView> {
                     selected: _tab == 1,
                     onSelected: (_) => setState(() => _tab = 1),
                   ),
-                  if (_tab == 0 && mismatch.any((r) => r.doubled))
+                  if (_tab == 0)
                     FilledButton.icon(
-                      key: const ValueKey('fix-doubled'),
-                      onPressed: () =>
-                          _fixAll(mismatch.where((r) => r.doubled).toList()),
-                      icon: const Icon(Icons.exposure_neg_1_rounded, size: 18),
-                      label: Text(
-                          'ഇരട്ടിച്ചവ മാത്രം ശരിയാക്കുക (${mismatch.where((r) => r.doubled).length})'),
+                      key: const ValueKey('fix-inflated'),
+                      onPressed: _fixInflated,
+                      icon: const Icon(Icons.history_rounded, size: 18),
+                      label: const Text('ചരിത്രം അനുസരിച്ച് കൂടുതലുള്ളത് കുറയ്ക്കുക'),
                     ),
                   if (_tab == 0 && mismatch.isNotEmpty)
                     FilledButton.icon(

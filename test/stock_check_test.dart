@@ -37,16 +37,29 @@ void main() {
     final c = rows.firstWhere((r) => r.key == 3);
     expect(c.extraCopy, isTrue);
     expect(c.mismatch, isFalse);
-    expect(a.doubled, isFalse); // history 0: not a double count
-    final d = stockCheckRows({
-      1: {'_id': 'd', 'name': 'Earphone', 'stock': 8},
-      2: {'_id': 'e', 'name': 'Cable', 'stock': 7},
-    }, [
-      {'itemId': 'd', 'delta': 4},
-      {'itemId': 'e', 'delta': 4},
-    ]);
-    expect(d.firstWhere((r) => r.key == 1).doubled, isTrue);
-    expect(d.firstWhere((r) => r.key == 2).doubled, isFalse);
+  });
+
+  test('stock rebuilt from history: opening/purchases, last count, unknown',
+      () {
+    final moves = [
+      {'itemId': 'p', 'date': '2026-11-01T10:00:00', 'delta': 4, 'reason': 'Opening stock'},
+      {'itemId': 'p', 'date': '2026-11-05T10:00:00', 'delta': 2, 'reason': 'Purchase Bill PB-1'},
+      {'itemId': 'p', 'date': '2026-11-06T10:00:00', 'delta': -1, 'reason': 'Sale INV-1'},
+      {'itemKey': 7, 'date': '2026-11-06T10:00:00', 'delta': 50, 'reason': 'Opening stock'}, // no uid: ignored
+      {'itemId': 'c', 'date': '2026-11-01T10:00:00', 'delta': 1, 'reason': 'Purchase Bill PB-2'},
+      {'itemId': 'c', 'date': '2026-12-02T09:36:56.557', 'delta': -9, 'reason': 'Stock correction'},
+      {'itemId': 'c', 'date': '2026-12-03T10:00:00Z', 'delta': 3, 'reason': 'Purchase Bill PB-3'},
+      {'itemId': 'n', 'date': '2026-11-06T10:00:00', 'delta': -2, 'reason': 'Sale INV-2'},
+      {'itemId': 'x', 'date': '2026-12-02T10:00:00', 'delta': 1, 'reason': 'Stock correction'},
+    ];
+    final audits = [
+      {'action': 'Stock Updated', 'entityId': '2', 'date': '2026-12-02T09:36:56.558', 'newValue': 1},
+    ];
+    expect(historyStock('p', 1, moves, audits), 5); // 4 + 2 - 1
+    expect(historyStock('c', 2, moves, audits), 4); // counted 1 + 3 later
+    expect(historyStock('n', 3, moves, audits), isNull); // no opening
+    expect(historyStock('x', 4, moves, audits), isNull); // count without audit
+    expect(historyStock('', 7, moves, audits), isNull);
   });
 
   test('setting checked stock records the change in the history', () async {
