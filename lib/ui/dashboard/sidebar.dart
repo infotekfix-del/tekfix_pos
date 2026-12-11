@@ -106,6 +106,7 @@ class TekSidebar extends StatelessWidget {
                 _item('Items / Stock', Icons.inventory_2_rounded),
                 _item('Spares', Icons.build_circle_rounded),
                 _item('Purchase Bills', Icons.description_rounded),
+                if (isOwner) _item('Vendor Return', Icons.swap_horiz_rounded),
                 _item('Services / Repairs', Icons.build_circle_rounded),
                 _item('After-Sales Follow-ups', Icons.mark_chat_read_rounded),
 
