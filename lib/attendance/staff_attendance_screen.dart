@@ -741,6 +741,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                                   fontSize: 11,
                                   color: TekColors.textSecondary)),
                         ),
+                        const CloudCheckButton(),
                       ]),
                     ),
                     const SizedBox(height: 14),

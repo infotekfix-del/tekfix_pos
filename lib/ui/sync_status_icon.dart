@@ -4,6 +4,31 @@ import '../sync/sync_engine.dart';
 import '../main.dart' show dtFormat;
 
 /// Green tick = synced, rotating arrows = syncing, amber cloud = offline.
+/// Button that shows SyncEngine.checkServicesInCloud in a dialog.
+class CloudCheckButton extends StatelessWidget {
+  const CloudCheckButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+      key: const ValueKey('cloud-check'),
+      onPressed: () => showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+                title: const Text('Cloud check'),
+                content: FutureBuilder<String>(
+                    future: SyncEngine.instance.checkServicesInCloud(),
+                    builder: (_, s) => s.hasData
+                        ? SelectableText(s.data!)
+                        : const LinearProgressIndicator()),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('OK'))
+                ],
+              )),
+      child: const Text('Check cloud'));
+}
+
 class SyncStatusIcon extends StatefulWidget {
   const SyncStatusIcon({super.key});
   @override

@@ -210,6 +210,25 @@ class SyncEngine extends ChangeNotifier {
       'listen:$_listening online:$_online pending:$pending '
       'rejected:${rejected.length} err:${lastError ?? '-'}';
 
+  /// Asks the server how many service jobs the shop has and which are newest,
+  /// next to this device's count: shows whether jobs ever reach the cloud.
+  Future<String> checkServicesInCloud() async {
+    if (_shop == null) return 'Not signed in to a shop';
+    final local = Hive.isBoxOpen(boxServices) ? Hive.box(boxServices).length : 0;
+    try {
+      final col = _fs.collection('shops/$_shop/services');
+      final n = (await col.count().get(source: AggregateSource.server)).count;
+      final last = await col
+          .orderBy('_st', descending: true)
+          .limit(5)
+          .get(const GetOptions(source: Source.server));
+      final ids = [for (final d in last.docs) '${d.data()['jobId'] ?? d.id}'];
+      return 'Cloud jobs: $n · This device: $local\nNewest in cloud: ${ids.join(', ')}';
+    } catch (e) {
+      return 'Cloud check failed: $e · This device: $local';
+    }
+  }
+
   /// Records the cloud refused (permission-denied): "box|id -> time error".
   Map<String, String> get rejected => !_boxesOpen
       ? const {}
