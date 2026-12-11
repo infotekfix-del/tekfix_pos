@@ -47,6 +47,7 @@ const kOwnerMenuMl = <String, String>{
   'Services / Repairs': 'സർവീസ് / റിപ്പയർ (PC)',
   'Customer Returns': 'റിട്ടേൺ',
   'Purchase Bills': 'പർച്ചേസ് ബില്ലുകൾ',
+  'Vendor Return': 'വെണ്ടർ റിട്ടേൺ',
   'Spares': 'സ്പെയർ പാർട്ട്സ് / വെണ്ടേഴ്സ്',
   'Expenses': 'ചെലവുകൾ',
   'Daily Rent Ledger': 'ദിവസ വാടക',

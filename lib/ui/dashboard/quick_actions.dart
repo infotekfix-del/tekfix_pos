@@ -17,6 +17,7 @@ class TekQuickActionsGrid extends StatelessWidget {
   final VoidCallback? onDailyRent;
   final VoidCallback? onOwnerWithdrawal;
   final VoidCallback? onRecharge;
+  final VoidCallback? onVendorReturn;
 
   const TekQuickActionsGrid({
     super.key,
@@ -30,6 +31,7 @@ class TekQuickActionsGrid extends StatelessWidget {
     this.onDailyRent,
     this.onOwnerWithdrawal,
     this.onRecharge,
+    this.onVendorReturn,
   });
 
   @override
@@ -98,6 +100,19 @@ class TekQuickActionsGrid extends StatelessWidget {
           ),
           glowColor: const Color(0xFF8B5CF6),
           onTap: onOwnerWithdrawal!,
+        ),
+      if (onVendorReturn != null)
+        _ActionTileData(
+          title: 'Vendor Return',
+          subtitle: 'വെണ്ടർ റിട്ടേൺ',
+          icon: Icons.swap_horiz_rounded,
+          gradient: const LinearGradient(
+            colors: [Color(0xFFEF4444), Color(0xFFB91C1C)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          glowColor: const Color(0xFFEF4444),
+          onTap: onVendorReturn!,
         ),
       _ActionTileData(
         title: 'Service Request',

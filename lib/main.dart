@@ -68,6 +68,7 @@ import 'notifications/notification_service.dart';
 import 'notifications/tek_notification_panel.dart';
 import 'returns/returns_dashboard_view.dart';
 import 'purchases/purchase_bills_dashboard_view.dart';
+import 'purchases/vendor_return.dart';
 import 'purchases/purchase_bill_service.dart' show PurchaseBillService;
 import 'pos/daily_sales_ledger_view.dart';
 import 'pos/daily_register_service.dart';
@@ -180,6 +181,7 @@ const List<String> allBoxes = [
   boxRechargeDeadLetter,
   boxRechargeReconciliation,
   boxRechargeWalletLedger,
+  boxVendorReturns,
 ];
 
 const Color kPrimary = Color(0xFF4F46E5);
@@ -1482,6 +1484,9 @@ List<NavCategory> getNavCategories(String shopId, {bool isOwner = false}) => [
               ReturnsDashboardView()),
           const AppModule('Purchase Bills', Icons.receipt_long_rounded,
               PurchaseBillsDashboardView()),
+          if (isOwner)
+            const AppModule('Vendor Return', Icons.swap_horiz_rounded,
+                VendorReturnScreen()),
         ],
       ),
       NavCategory(

@@ -50,6 +50,7 @@ import '../../recharge/quick_recharge_screen.dart';
 import '../../recharge/quick_recharge_dialog.dart';
 import '../../returns/returns_dashboard_view.dart';
 import '../../purchases/purchase_bills_dashboard_view.dart';
+import '../../purchases/vendor_return.dart';
 import '../../expenses/expense_management_screen.dart';
 import '../../rent/daily_rent_history_view.dart';
 import '../../pos/daily_sales_ledger_view.dart';
@@ -122,6 +123,9 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
         break;
       case 'Purchase Bills':
         _navigateTo(const PurchaseBillsDashboardView(), item);
+        break;
+      case 'Vendor Return':
+        _navigateTo(const VendorReturnScreen(), item);
         break;
       case 'Spares':
         _navigateTo(const SparesView(), item);
@@ -539,6 +543,9 @@ class TekDashboardContent extends StatelessWidget {
                   ownerView ? () => OwnerWithdrawalDialog.show(context) : null,
               onRecharge:
                   ownerView ? () => QuickRechargeDialog.show(context) : null,
+              onVendorReturn: ownerView
+                  ? () => _nav(context, const VendorReturnScreen())
+                  : null,
               onServiceRequest: () => showServiceJobForm(context),
               onAddCustomer: () => showPartyForm(context),
               onViewReports: () => _nav(context, const ReportsView()),
