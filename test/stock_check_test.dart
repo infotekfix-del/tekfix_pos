@@ -60,6 +60,16 @@ void main() {
     expect(historyStock('n', 3, moves, audits), isNull); // no opening
     expect(historyStock('x', 4, moves, audits), isNull); // count without audit
     expect(historyStock('', 7, moves, audits), isNull);
+    // "Stock Checked" audit stores its map as JSON text
+    expect(
+        historyStock('c', 2, [
+          ...moves,
+          {'itemId': 'c', 'date': '2026-12-11T12:00:00', 'delta': -2, 'reason': 'Stock check: rebuilt from history'},
+        ], [
+          ...audits,
+          {'action': 'Stock Checked', 'entityId': '2', 'date': '2026-12-11T12:00:01', 'newValue': '{"stock":2,"delta":-2}'},
+        ]),
+        2);
   });
 
   test('setting checked stock records the change in the history', () async {

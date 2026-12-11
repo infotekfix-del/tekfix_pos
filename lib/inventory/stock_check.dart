@@ -1,6 +1,8 @@
 // Stock check (owner request 2026-12-02): finds items whose stock does not
 // match their own history (stock movements) and duplicate copies of an item,
 // so wrong stock left by the old sync bugs can be put right.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -38,7 +40,8 @@ int _int(dynamic v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 /// Compares every item with its movements. A movement belongs to an item by
 /// the item's uid (`itemId`); movements without one use the local key.
 List<StockCheckRow> stockCheckRows(
-    Map<dynamic, Map> items, Iterable<Map> moves) {
+    Map<dynamic, Map> items, Iterable<Map> moves,
+    [Iterable<Map> audits = const []]) {
   final keyByUid = <String, dynamic>{};
   for (final e in items.entries) {
     final uid = '${e.value['_id'] ?? ''}';
@@ -64,7 +67,9 @@ List<StockCheckRow> stockCheckRows(
         e.key,
         '${e.value['name'] ?? ''}',
         _int(e.value['stock']),
-        sum['${e.key}'] ?? 0,
+        historyStock('${e.value['_id'] ?? ''}', e.key, moves, audits) ??
+            sum['${e.key}'] ??
+            0,
         count['${e.key}'] ?? 0,
         (byName[_norm('${e.value['name'] ?? ''}')] ?? 1) - 1,
       ),
@@ -104,7 +109,9 @@ int? historyStock(
       }
     }
     if (audit == null) return null;
-    final nv = audit['newValue'];
+    var nv = audit['newValue'];
+    // logAction stores maps as JSON text ("Stock Checked" entries).
+    if (nv is String && nv.trimLeft().startsWith('{')) nv = jsonDecode(nv);
     r = _int(nv is Map ? nv['stock'] : nv) +
         sum(l.where((m) => _at(m).isAfter(at)));
   } else if (l.any((m) => RegExp('opening|purchase', caseSensitive: false)
@@ -176,19 +183,8 @@ class _StockCheckViewState extends State<StockCheckView> {
   List<StockCheckRow> _rows() => stockCheckRows(
         {for (final k in Db.items.keys) k: tekM(Db.items.get(k))},
         [for (final m in Db.stockMoves.values) if (m is Map) m],
+        [for (final a in Db.audit.values) if (a is Map) a],
       );
-
-  Future<void> _fixAll(List<StockCheckRow> rows) async {
-    if (!await confirm(context,
-        '${rows.length} ഇനങ്ങളുടെ സ്റ്റോക്ക് ചരിത്രം അനുസരിച്ച് ശരിയാക്കണോ?\n'
-        '(Set ${rows.length} items to the stock their history gives?)')) {
-      return;
-    }
-    for (final r in rows) {
-      await setCheckedStock(r.key, r.history, 'Stock check: set to history');
-    }
-    if (mounted) toast(context, '${rows.length} ഇനങ്ങൾ ശരിയാക്കി');
-  }
 
   Future<void> _count(StockCheckRow r) async {
     final c = TextEditingController(text: '${r.stock}');
@@ -283,12 +279,6 @@ class _StockCheckViewState extends State<StockCheckView> {
                       icon: const Icon(Icons.history_rounded, size: 18),
                       label: const Text('ചരിത്രം അനുസരിച്ച് കൂടുതലുള്ളത് കുറയ്ക്കുക'),
                     ),
-                  if (_tab == 0 && mismatch.isNotEmpty)
-                    FilledButton.icon(
-                      onPressed: () => _fixAll(mismatch),
-                      icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-                      label: const Text('എല്ലാം ചരിത്രം അനുസരിച്ച് ശരിയാക്കുക'),
-                    ),
                 ]),
               ),
               Expanded(
@@ -308,7 +298,8 @@ class _StockCheckViewState extends State<StockCheckView> {
                                 ? 'ഇപ്പോൾ ${r.stock} • ചരിത്രം പ്രകാരം ${r.history} • ${r.moves} entries'
                                 : 'സ്റ്റോക്ക് ${r.stock} • ചരിത്രമില്ല • ഒരേ പേരിൽ ${r.sameName} എണ്ണം കൂടി'),
                             trailing: Wrap(spacing: 4, children: [
-                              if (_tab == 0)
+                              // Never raise stock from history: the old bugs only added.
+                              if (_tab == 0 && r.history < r.stock)
                                 TextButton(
                                   onPressed: () => setCheckedStock(r.key,
                                       r.history, 'Stock check: set to history'),
