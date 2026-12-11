@@ -26,6 +26,9 @@ class StockCheckRow {
 
   bool get mismatch => moves > 0 && stock != history;
 
+  /// Stock exactly twice its history: the old double-count sync bug.
+  bool get doubled => history > 0 && stock == 2 * history;
+
   /// A copy with no history of its own while another item has the name:
   /// left by the old phone catalog / purchase-bill cloud copies.
   bool get extraCopy => sameName > 0 && moves == 0;
@@ -201,6 +204,15 @@ class _StockCheckViewState extends State<StockCheckView> {
                     selected: _tab == 1,
                     onSelected: (_) => setState(() => _tab = 1),
                   ),
+                  if (_tab == 0 && mismatch.any((r) => r.doubled))
+                    FilledButton.icon(
+                      key: const ValueKey('fix-doubled'),
+                      onPressed: () =>
+                          _fixAll(mismatch.where((r) => r.doubled).toList()),
+                      icon: const Icon(Icons.exposure_neg_1_rounded, size: 18),
+                      label: Text(
+                          'ഇരട്ടിച്ചവ മാത്രം ശരിയാക്കുക (${mismatch.where((r) => r.doubled).length})'),
+                    ),
                   if (_tab == 0 && mismatch.isNotEmpty)
                     FilledButton.icon(
                       onPressed: () => _fixAll(mismatch),

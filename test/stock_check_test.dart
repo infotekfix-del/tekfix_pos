@@ -37,6 +37,16 @@ void main() {
     final c = rows.firstWhere((r) => r.key == 3);
     expect(c.extraCopy, isTrue);
     expect(c.mismatch, isFalse);
+    expect(a.doubled, isFalse); // history 0: not a double count
+    final d = stockCheckRows({
+      1: {'_id': 'd', 'name': 'Earphone', 'stock': 8},
+      2: {'_id': 'e', 'name': 'Cable', 'stock': 7},
+    }, [
+      {'itemId': 'd', 'delta': 4},
+      {'itemId': 'e', 'delta': 4},
+    ]);
+    expect(d.firstWhere((r) => r.key == 1).doubled, isTrue);
+    expect(d.firstWhere((r) => r.key == 2).doubled, isFalse);
   });
 
   test('setting checked stock records the change in the history', () async {
