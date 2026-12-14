@@ -75,6 +75,7 @@ const _allCols = <_Col>[
   _Col(boxPurchaseBills, 'purchase_bills', ownerOnlyRead: true),
   _Col(boxVendorPayments, 'vendor_payments', ownerOnlyRead: true),
   _Col('tek_vendor_returns', 'vendor_returns', ownerOnlyRead: true),
+  _Col('tek_agent_visits', 'agent_visits', soft: true),
   // Customer CRM (Phase 5). Boxes are opened by startCustomerCrm().
   _Col(kBoxCrmTemplates, 'message_templates', soft: true, ownerOnlyPush: true),
   _Col(kBoxCrmSettings, 'crm_settings', soft: true, ownerOnlyPush: true),

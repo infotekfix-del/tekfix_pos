@@ -1167,6 +1167,7 @@ class DistributorPaymentV2Dialog extends StatefulWidget {
   final SettlementSummary? summary;
   final String? initialDistributorId;
   final RechargeOperator? initialOperator;
+  final DateTime? initialDate; // agent calendar: the day the agent came
   const DistributorPaymentV2Dialog({
     super.key,
     required this.shopId,
@@ -1175,6 +1176,7 @@ class DistributorPaymentV2Dialog extends StatefulWidget {
     this.summary,
     this.initialDistributorId,
     this.initialOperator,
+    this.initialDate,
   });
 
   static Future<bool?> show(BuildContext context,
@@ -1183,7 +1185,8 @@ class DistributorPaymentV2Dialog extends StatefulWidget {
           required List<DistributorProfile> distributors,
           SettlementSummary? summary,
           String? initialDistributorId,
-          RechargeOperator? initialOperator}) =>
+          RechargeOperator? initialOperator,
+          DateTime? initialDate}) =>
       showDialog<bool>(
         context: context,
         barrierDismissible: false,
@@ -1194,6 +1197,7 @@ class DistributorPaymentV2Dialog extends StatefulWidget {
           summary: summary,
           initialDistributorId: initialDistributorId,
           initialOperator: initialOperator,
+          initialDate: initialDate,
         ),
       );
 
@@ -1208,7 +1212,12 @@ class _DistributorPaymentV2DialogState extends State<DistributorPaymentV2Dialog>
   String? _distributorId;
   RechargeOperator? _operator;
   String _mode = 'UPI';
-  DateTime _date = DateTime.now();
+  late DateTime _date = _startDate();
+
+  DateTime _startDate() {
+    final d = widget.initialDate, now = DateTime.now();
+    return d == null ? now : DateTime(d.year, d.month, d.day, now.hour, now.minute);
+  }
   bool _confirmed = false;
   bool _busy = false;
   String? _error;
@@ -1238,7 +1247,7 @@ class _DistributorPaymentV2DialogState extends State<DistributorPaymentV2Dialog>
       _distributorId = widget.initialDistributorId;
       _operator = widget.initialOperator;
       _mode = 'UPI';
-      _date = DateTime.now();
+      _date = _startDate();
       _confirmed = false;
       _error = null;
       _formGen++;

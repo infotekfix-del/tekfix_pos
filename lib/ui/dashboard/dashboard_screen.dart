@@ -48,6 +48,7 @@ import '../../owner/owner_ledger_view.dart';
 import '../../owner/owner_trusted_devices_screen.dart';
 import '../../recharge/quick_recharge_screen.dart';
 import '../../recharge/quick_recharge_dialog.dart';
+import '../../recharge/agent_visit_calendar.dart' show AgentVisitReminder;
 import '../../returns/returns_dashboard_view.dart';
 import '../../purchases/purchase_bills_dashboard_view.dart';
 import '../../purchases/vendor_return.dart';
@@ -617,6 +618,11 @@ class TekDashboardContent extends StatelessWidget {
                           context,
                           OwnerAttendanceApprovalsView(shopId: auth.shopId),
                         ),
+                      ),
+
+                    if (ownerView)
+                      AgentVisitReminder(
+                        onTap: () => _nav(context, const QuickRechargeScreen()),
                       ),
 
                     const SizedBox(height: 20),

@@ -69,6 +69,7 @@ import 'notifications/tek_notification_panel.dart';
 import 'returns/returns_dashboard_view.dart';
 import 'purchases/purchase_bills_dashboard_view.dart';
 import 'purchases/vendor_return.dart';
+import 'recharge/agent_visit_calendar.dart' show boxAgentVisits;
 import 'purchases/purchase_bill_service.dart' show PurchaseBillService;
 import 'pos/daily_sales_ledger_view.dart';
 import 'pos/daily_register_service.dart';
@@ -182,6 +183,7 @@ const List<String> allBoxes = [
   boxRechargeReconciliation,
   boxRechargeWalletLedger,
   boxVendorReturns,
+  boxAgentVisits,
 ];
 
 const Color kPrimary = Color(0xFF4F46E5);
