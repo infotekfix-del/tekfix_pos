@@ -489,6 +489,44 @@ class Db {
         newValue: {'status': 'RETURNED', 'total': s['total']});
   }
 
+  /// Undo a service bill made by mistake ("Sale to Customer" on the wrong
+  /// job): the bill becomes a sales return (stock + money reversed) and the
+  /// job goes back to Ready, unbilled. The job's advance stays with the job.
+  static Future<void> undoServiceBill(dynamic jobKey) async {
+    final j = _m(services.get(jobKey));
+    final inv = '${j['invoice'] ?? ''}';
+    if (j['billCreated'] != true || inv.isEmpty) {
+      throw StateError('ഈ ജോബിന് ബിൽ ഇല്ല');
+    }
+    dynamic saleKey;
+    for (final k in sales.keys) {
+      if ('${_m(sales.get(k))['invoice']}' == inv) saleKey = k;
+    }
+    // Never reopen the job without reversing the money.
+    if (saleKey == null) {
+      throw StateError('ബിൽ $inv ഈ ഉപകരണത്തിൽ കണ്ടില്ല (sync കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക)');
+    }
+    await returnSale(saleKey);
+    final old = {'status': j['status'], 'invoice': inv};
+    j
+      ..['billCreated'] = false
+      ..['invoice'] = null
+      ..['status'] = 'Ready'
+      ..['deliveryStatus'] = null
+      ..['deliveredAt'] = null
+      ..['warrantyStart'] = null
+      ..['warrantyEnd'] = null
+      ..['paidAmount'] = 0
+      ..['advanceApplied'] = 0;
+    await services.put(jobKey, j);
+    await logAction(
+        action: 'Service Bill Undone',
+        entity: 'Service',
+        entityId: '${j['jobId'] ?? jobKey}',
+        oldValue: old,
+        newValue: {'status': 'Ready', 'returnedInvoice': inv});
+  }
+
   // ---- Backup / restore ----------------------------------------------------
   static String exportAll() {
     final boxes = <String, dynamic>{};
@@ -6350,6 +6388,25 @@ class _ServicesViewState extends State<ServicesView> {
     );
   }
 
+  Future<void> _undoBill(
+      BuildContext context, dynamic key, Map<String, dynamic> job) async {
+    if (!await guardedDelete(
+        context,
+        '${job['jobId']} • ബിൽ #${job['invoice']} തിരിച്ചെടുക്കണോ?\n'
+        'ബിൽ റിട്ടേൺ ആകും (സ്റ്റോക്കും പണവും തിരിച്ചാക്കും), ജോബ് വീണ്ടും Ready ആകും.',
+        yes: 'തിരിച്ചെടുക്കുക')) {
+      return;
+    }
+    try {
+      await Db.undoServiceBill(key);
+      if (context.mounted) {
+        toast(context, '${job['jobId']}: ബിൽ റിട്ടേൺ ചെയ്തു, ജോബ് Ready ആക്കി');
+      }
+    } catch (e) {
+      if (context.mounted) toast(context, '$e'.replaceFirst('Bad state: ', ''), error: true);
+    }
+  }
+
   Future<void> _notify(
       BuildContext context, Map<String, dynamic> job, String message) async {
     // Ready -> "come and collect"; otherwise the job details (received).
@@ -6534,6 +6591,14 @@ class _ServicesViewState extends State<ServicesView> {
                                             size: 16),
                                         label: Text(
                                             'View Invoice${j['invoice'] != null ? " (#${j['invoice']})" : ""}')),
+                                  if (j['billCreated'] == true)
+                                    OutlinedButton.icon(
+                                        key: ValueKey('undo-bill-${j['jobId']}'),
+                                        style: OutlinedButton.styleFrom(
+                                            foregroundColor: Colors.orange),
+                                        onPressed: () => _undoBill(context, e.key, j),
+                                        icon: const Icon(Icons.undo_rounded, size: 16),
+                                        label: const Text('ബിൽ തിരിച്ചെടുക്കുക')),
                                   OutlinedButton.icon(
                                       onPressed: () =>
                                           _notify(context, j, 'Service update'),
