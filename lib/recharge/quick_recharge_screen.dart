@@ -21,6 +21,7 @@ import 'recharge_reports_screen.dart';
 import 'recharge_service.dart';
 import 'refill_inbox_widgets.dart';
 import 'wallet_distributor_dialogs.dart';
+import 'agent_visit_calendar.dart';
 
 /// ============================================================================
 /// TEKFIX ERP - QUICK RECHARGE & UTILITY ACCOUNTING DASHBOARD
@@ -1952,6 +1953,15 @@ class _QuickRechargeScreenState extends State<QuickRechargeScreen> {
         icon: Icons.account_balance_wallet_rounded,
         gradient: const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)]),
         onTap: () => WalletLedgerSheet.show(context, shopId: sId),
+      ),
+      _NavItem(
+        title: 'Agent Calendar',
+        malayalam: 'ഏജന്റ് വന്ന ദിവസങ്ങൾ',
+        icon: Icons.calendar_month_rounded,
+        gradient: const LinearGradient(colors: [Color(0xFF14B8A6), Color(0xFF0F766E)]),
+        onTap: () => AgentVisitCalendarScreen.show(context,
+                actor: _actor, distributors: _distributors)
+            .then((_) => _loadLiveDashboardData()),
       ),
       _NavItem(
         title: 'Distributor Directory & Ledger',
