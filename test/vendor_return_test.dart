@@ -67,6 +67,20 @@ void main() {
         throwsArgumentError);
   });
 
+  test('vendor cuts the amount from our bill: payable drops, stock stays', () async {
+    final r = await VendorReturnService.send(
+        vendorKey: vendor, itemKey: earpod, qty: 2, complaint: 'dead');
+    expect(await VendorReturnService.receive(r, credit: 1000), -1000.0);
+    expect(stock(earpod), 3);
+    expect(bal(), 0.0);
+    final rec = Hive.box(boxVendorReturns).get(r);
+    expect(rec['status'], 'Received');
+    expect(rec['credit'], 1000.0);
+    final r2 = await VendorReturnService.send(
+        vendorKey: vendor, itemKey: earpod, qty: 1, complaint: 'x');
+    expect(() => VendorReturnService.receive(r2, credit: 0), throwsArgumentError);
+  });
+
   test('staff cannot use it', () async {
     PurchaseBillService.ownerCheckForTesting = false;
     expect(

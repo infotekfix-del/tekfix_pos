@@ -6,8 +6,9 @@ import '../main.dart'
 import 'purchase_bill_service.dart' show PurchaseBillService;
 
 /// Faulty goods sent back to a vendor for replacement (RMA). No cash ever
-/// moves: the vendor balance changes only by the price difference when a
-/// different product comes back.
+/// moves: the vendor balance changes by the price difference when a
+/// different product comes back, or by the full amount when the vendor
+/// deducts it from our bill instead of sending anything back.
 const String boxVendorReturns = 'tek_vendor_returns';
 
 class VendorReturnService {
@@ -67,19 +68,25 @@ class VendorReturnService {
   /// Marks a pending return as received. Same product back when
   /// [newItemKey] is null; otherwise [newPrice] (per unit) is compared with
   /// the original cost and the difference is posted to the vendor balance.
+  /// With [credit] nothing comes back: the vendor cut that amount from our
+  /// bill, so it comes off what we owe and stock stays as it is.
   /// Returns that difference (positive = we owe the vendor more).
   static Future<double> receive(dynamic returnKey,
-      {dynamic newItemKey, double? newPrice}) async {
+      {dynamic newItemKey, double? newPrice, double? credit}) async {
     _ownerOnly();
     final rec = Map<String, dynamic>.from(_box.get(returnKey) as Map);
     if (rec['status'] != 'Pending') throw StateError('Already received');
     final qty = (rec['qty'] as num).toInt();
     final itemKey = newItemKey ?? Db.refKey(Db.items, rec, 'itemKey', 'itemId');
-    if (itemKey == null || Db.items.get(itemKey) is! Map) {
+    if (credit == null && (itemKey == null || Db.items.get(itemKey) is! Map)) {
       throw ArgumentError('Item not found');
     }
     var diff = 0.0;
-    if (newItemKey != null) {
+    if (credit != null) {
+      if (credit <= 0) throw ArgumentError('Enter the amount deducted');
+      diff = -(credit * 100).roundToDouble() / 100;
+      rec['credit'] = -diff;
+    } else if (newItemKey != null) {
       if (newPrice == null || newPrice < 0) {
         throw ArgumentError('Enter the replacement price');
       }
@@ -92,7 +99,10 @@ class VendorReturnService {
       rec['replacementPrice'] = newPrice;
       rec['diff'] = diff;
     }
-    await _addStock(itemKey, qty, 'Received from vendor (RMA) ${rec['vendorName']}');
+    if (credit == null) {
+      await _addStock(
+          itemKey, qty, 'Received from vendor (RMA) ${rec['vendorName']}');
+    }
     // Supplier balance is negative while we owe (same as purchase bills).
     if (diff != 0) {
       await Db.adjustParty(
@@ -150,7 +160,9 @@ class VendorReturnScreen extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final r = rows[i].value as Map;
                   final diff = (r['diff'] as num?)?.toDouble() ?? 0;
-                  final back = r['replacementItemName'] != null
+                  final back = r['credit'] != null
+                      ? '\nബില്ലിൽ കുറച്ചു: ${rs(r['credit'] as num)}'
+                      : r['replacementItemName'] != null
                       ? '\nGot: ${r['replacementItemName']} @ ${rs(r['replacementPrice'] as num)}'
                           '${diff == 0 ? '' : ' • diff ${diff > 0 ? '+' : ''}${rs(diff)}'}'
                       : (status == 'Received' ? '\nGot: same product' : '');
@@ -262,9 +274,12 @@ Future<void> _sendDialog(BuildContext context) async {
 }
 
 Future<void> _receiveDialog(BuildContext context, dynamic key, Map r) async {
-  var same = true;
+  var mode = 'same';
   dynamic newItemKey;
   final price = TextEditingController();
+  final qty = (r['qty'] as num?) ?? 0;
+  final amount = TextEditingController(
+      text: (((r['unitCost'] as num?) ?? 0) * qty).toStringAsFixed(0));
   await showDialog(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -273,15 +288,27 @@ Future<void> _receiveDialog(BuildContext context, dynamic key, Map r) async {
         content: SizedBox(
           width: 420,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SegmentedButton<bool>(
+            SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: true, label: Text('Same product')),
-                ButtonSegment(value: false, label: Text('Different product')),
+                // Short labels: three segments must fit a phone dialog.
+                ButtonSegment(value: 'same', label: Text('Same')),
+                ButtonSegment(value: 'other', label: Text('Other item')),
+                ButtonSegment(value: 'cash', label: Text('Cash cut')),
               ],
-              selected: {same},
-              onSelectionChanged: (s) => setD(() => same = s.first),
+              selected: {mode},
+              onSelectionChanged: (s) => setD(() => mode = s.first),
             ),
-            if (!same) ...[
+            if (mode == 'cash')
+              TextField(
+                controller: amount,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                    labelText: 'Amount deducted (കുറച്ച തുക ₹) *',
+                    helperText:
+                        'Vendor-ന് കൊടുക്കാനുള്ളതിൽ നിന്ന് കുറയും. Stock മാറില്ല.'),
+              ),
+            if (mode == 'other') ...[
               _itemPicker((k) => newItemKey = k),
               Align(
                 alignment: Alignment.centerLeft,
@@ -308,12 +335,19 @@ Future<void> _receiveDialog(BuildContext context, dynamic key, Map r) async {
               onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
             onPressed: () => _run(ctx, () async {
-              if (!same && newItemKey == null) {
+              if (mode == 'cash') {
+                final c = double.tryParse(amount.text.trim());
+                if (c == null) throw ArgumentError('Enter the amount deducted');
+                await VendorReturnService.receive(key, credit: c);
+                return;
+              }
+              final other = mode == 'other';
+              if (other && newItemKey == null) {
                 throw ArgumentError('Pick the new item');
               }
               await VendorReturnService.receive(key,
-                  newItemKey: same ? null : newItemKey,
-                  newPrice: same ? null : double.tryParse(price.text.trim()));
+                  newItemKey: other ? newItemKey : null,
+                  newPrice: other ? double.tryParse(price.text.trim()) : null);
             }),
             child: const Text('Received'),
           ),
