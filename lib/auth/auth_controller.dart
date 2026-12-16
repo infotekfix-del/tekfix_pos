@@ -23,6 +23,11 @@ class AuthController extends ChangeNotifier {
   AuthController._();
   static final AuthController instance = AuthController._();
 
+  /// main()'s Firebase.initializeApp. It can finish after main's 3 s timeout
+  /// on slow phones; init() then waits for it instead of giving up on sign-in
+  /// (and with it, sync) for the whole session.
+  static Future<FirebaseApp>? firebaseInit;
+
   User? _user;
   Role _role = Role.staff;
   String _name = '';
@@ -179,6 +184,14 @@ class AuthController extends ChangeNotifier {
         notifyListeners();
       }
     });
+    if (Firebase.apps.isEmpty && firebaseInit != null) {
+      unawaited(firebaseInit!.then((_) => _listenAuth(), onError: (_) {}));
+    } else {
+      _listenAuth();
+    }
+  }
+
+  void _listenAuth() {
     try {
       _sub = FirebaseAuth.instance.authStateChanges().listen((u) async {
         _user = u;
@@ -236,6 +249,10 @@ class AuthController extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('profile load failed: $e');
+      // Profile unreadable (offline, no cache): sync with the last known role
+      // rather than leaving this device's changes stuck in the outbox.
+      await SyncEngine.instance
+          .start(shopId: _shopId, uid: u.uid, isOwner: isOwner);
     }
   }
 

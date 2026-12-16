@@ -699,9 +699,11 @@ Future<void> main() async {
         DefaultFirebaseOptions.enforceProductionIsolation(
           projectId: DefaultFirebaseOptions.currentPlatform.projectId,
         );
-        await Firebase.initializeApp(
+        final fbInit = Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
-        ).timeout(const Duration(seconds: 3));
+        );
+        AuthController.firebaseInit = fbInit;
+        await fbInit.timeout(const Duration(seconds: 3));
 
         FirebaseFirestore.instance.settings = const Settings(
           persistenceEnabled: true,

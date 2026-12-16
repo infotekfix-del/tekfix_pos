@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -217,7 +218,7 @@ class SyncEngine extends ChangeNotifier {
 
   /// One line for a screenshot when sync is stuck on a phone (no adb there).
   String get debugLine =>
-      'shop:${_shop ?? '-'} run:$_running seed:${_boxesOpen ? _meta.get('seed_done') : '-'} '
+      'fb:${Firebase.apps.length} shop:${_shop ?? '-'} run:$_running seed:${_boxesOpen ? _meta.get('seed_done') : '-'} '
       'listen:$_listening online:$_online pending:$pending '
       'rejected:${rejected.length} err:${lastError ?? '-'}';
 
