@@ -750,9 +750,10 @@ class SyncEngine extends ChangeNotifier {
             final base = _meta.containsKey(lsKey);
             delta = _r(cur - _num(_meta.get(lsKey)));
             data.remove(col.counter);
-            if (delta != 0 || !base) {
+            if (delta != 0 || (!base && _owner)) {
               // No baseline (new record, or sync meta lost): send the value
               // itself. An increment of the whole value doubled stock.
+              // Staff phones skip that: their copy may be weeks old.
               data[col.counter!] = base ? FieldValue.increment(delta) : cur;
               restoreLs[lsKey] = _meta.get(lsKey);
               _meta.put(lsKey, cur);
@@ -938,7 +939,8 @@ class SyncEngine extends ChangeNotifier {
         final oldLs = _meta.get(lsKey);
         delta = _r(cur - _num(oldLs));
         data.remove(col.counter);
-        if (delta != 0 || !_meta.containsKey(lsKey)) {
+        if (delta != 0 || (!_meta.containsKey(lsKey) && _owner)) {
+          // Staff phones never send an absolute value: their copy may be stale.
           data[col.counter!] = _meta.containsKey(lsKey)
               ? FieldValue.increment(delta)
               : _num(rec[col.counter]);
@@ -953,7 +955,8 @@ class SyncEngine extends ChangeNotifier {
       data['_st'] = FieldValue.serverTimestamp();
       try {
         await ref.set(data, SetOptions(merge: true));
-        if (col.counter != null && (delta != 0 || !_meta.containsKey(lsKey))) {
+        if (col.counter != null &&
+            (delta != 0 || (!_meta.containsKey(lsKey) && _owner))) {
           await _meta.put(lsKey, _num(rec[col.counter]));
         }
         await _meta.put('ph:$kk', h);
@@ -1104,10 +1107,13 @@ class SyncEngine extends ChangeNotifier {
     final rec = Map<String, dynamic>.from(hiveSafe(data) as Map)
       ..remove('_st');
     final local = key == null ? null : _asMap(box.get(key));
+    // A device that was offline for weeks re-sends its old copy (old _u)
+    // after it comes back; it must not overwrite this device's newer edit.
+    final stale = local != null && _num(local['_u']) > _num(rec['_u']);
     if (local != null &&
-        _outbox.containsKey(kk) &&
-        _num(local['_u']) >= _num(rec['_u'])) {
-      // we have a newer unsent edit: keep our field values (last-writer-wins)
+        (stale ||
+            (_outbox.containsKey(kk) && _num(local['_u']) >= _num(rec['_u'])))) {
+      // we have a newer edit: keep our field values (last-writer-wins)
       for (final e in local.entries) {
         if (e.key != c.counter) rec[e.key] = e.value;
       }
@@ -1143,6 +1149,11 @@ class SyncEngine extends ChangeNotifier {
       Future.delayed(const Duration(milliseconds: 100), () {
         _remoteApplying.remove(kk);
       });
+    }
+    if (stale) {
+      // Put our newer copy back in the cloud so other devices get it too.
+      await _meta.delete('ph:$kk');
+      _enqueueRaw(c.box, uid, 'upsert');
     }
   }
 
@@ -1217,6 +1228,14 @@ class SyncEngine extends ChangeNotifier {
     } else {
       await syncNow();
     }
+  }
+
+  /// Applies a cloud document as the listener would.
+  @visibleForTesting
+  Future<void> applyForTesting(
+      String box, String uid, Map<String, dynamic> data) async {
+    await _buildIndex();
+    await _apply(_cols.firstWhere((c) => c.box == box), uid, data);
   }
 
   @visibleForTesting
