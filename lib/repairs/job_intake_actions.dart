@@ -1,6 +1,8 @@
 // Service job intake actions: print the device sticker and message the
 // customer (WhatsApp or SMS) when a job is created or marked Ready.
+import 'dart:async' show Completer;
 import 'dart:io' show Platform;
+import 'dart:typed_data' show Uint8List;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -139,9 +141,29 @@ Future<bool> _sms(String phone, String msg) async {
   }
 }
 
-/// Shown on the PC after the job sheet PDF is put on the clipboard.
+/// Shown on the PC after the claim slip PDF is put on the clipboard.
 const kJobPdfPasteHint =
-    'WhatsApp chat തുറന്നു: Ctrl+V അമർത്തി ജോബ് ഷീറ്റ് PDF ചേർത്ത് Send ചെയ്യുക';
+    'WhatsApp: മെസ്സേജ് Send ചെയ്ത ശേഷം Ctrl+V അമർത്തി Claim slip PDF-ഉം Send ചെയ്യുക';
+
+/// True once the app comes back to the front after leaving (WhatsApp);
+/// false if that does not happen within [max].
+class _BackInApp {
+  final _done = Completer<bool>();
+  var _left = false;
+  late final AppLifecycleListener _l = AppLifecycleListener(
+    onPause: () => _left = true,
+    onHide: () => _left = true,
+    onResume: () {
+      if (_left && !_done.isCompleted) _done.complete(true);
+    },
+  );
+  _BackInApp() {
+    _l; // start listening before WhatsApp opens
+  }
+  Future<bool> wait({Duration max = const Duration(minutes: 5)}) =>
+      _done.future.timeout(max, onTimeout: () => false);
+  void dispose() => _l.dispose();
+}
 
 /// Sends [kind] ('received' or 'ready') for [job] by [via].
 /// Returns null when sent/opened, otherwise a message for the user
@@ -161,17 +183,30 @@ Future<String?> sendJobMessage(Map job, JobNotify via,
   } else if (ready) {
     ok = await _whatsApp(phone, jobReadyMessage(job));
   } else {
-    // Job sheet PDF (with the device photos); plain text if that fails.
-    String? r;
+    // Text message, then the claim slip PDF (with the device photos).
+    // WhatsApp drops the caption of a shared document, so they go apart.
+    final text = jobReceivedMessage(job);
+    final name = 'ClaimSlip_${job['jobId']}.pdf';
+    Uint8List? pdf;
     try {
-      r = await ReminderService.instance.sendWhatsAppPdf(
-          phone,
-          jobReceivedMessage(job),
-          await jobSheetPdfBytes(job),
-          'JobSheet_${job['jobId']}.pdf');
+      pdf = await jobSheetPdfBytes(job, customerCopy: true);
     } catch (_) {}
-    if (r == 'paste') hint = kJobPdfPasteHint;
-    ok = r != null || await _whatsApp(phone, jobReceivedMessage(job));
+    if (pdf != null && !kIsWeb && Platform.isWindows) {
+      // PDF on the clipboard, chat opened with the text filled in.
+      final r =
+          await ReminderService.instance.sendWhatsAppPdf(phone, text, pdf, name);
+      if (r == 'paste') hint = kJobPdfPasteHint;
+      ok = r != null || await _whatsApp(phone, text);
+    } else {
+      final back = pdf == null ? null : _BackInApp();
+      ok = await _whatsApp(phone, text);
+      // Android: after the text is sent and the shop is back in the app,
+      // the PDF opens in the same chat.
+      if (ok && back != null && await back.wait()) {
+        await ReminderService.instance.sendWhatsAppPdf(phone, '', pdf!, name);
+      }
+      back?.dispose();
+    }
   }
   if (!ok) {
     return via == JobNotify.sms

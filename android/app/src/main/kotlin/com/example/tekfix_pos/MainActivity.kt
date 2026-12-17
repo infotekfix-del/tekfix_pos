@@ -159,7 +159,7 @@ class MainActivity : FlutterActivity() {
                                     startActivity(Intent(Intent.ACTION_SEND).setType("application/pdf")
                                         .setPackage(pkg)
                                         .putExtra(Intent.EXTRA_STREAM, uri)
-                                        .putExtra(Intent.EXTRA_TEXT, message)
+                                        .apply { if (message.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, message) }
                                         .putExtra("jid", "$phone@s.whatsapp.net")
                                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
                                     opened = true
