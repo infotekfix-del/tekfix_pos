@@ -59,9 +59,13 @@ Future<pw.MemoryImage?> _asset(String path) async {
 
 /// Builds the one-page sheet. [photos]: device photos in order (front,
 /// back, left, right); only existing ones are printed.
+///
+/// [customerCopy]: the WhatsApp copy for the customer, the claim slip and
+/// the photos only (no lock code or shop-side part).
 Future<Uint8List> buildJobSheetPdf(Map job,
     {List<pw.ImageProvider?> photos = const [],
-    ShopInfo shop = const ShopInfo()}) async {
+    ShopInfo shop = const ShopInfo(),
+    bool customerCopy = false}) async {
   final regular = await _font('Inter-Regular');
   final semi = await _font('Inter-SemiBold');
   final bold = await _font('Inter-Bold');
@@ -260,8 +264,200 @@ Future<Uint8List> buildJobSheetPdf(Map job,
     if (warrantyDays > 0) amount('SERVICE WARRANTY', '$warrantyDays days'),
   ];
 
+  // ---- tear-off claim slip (customer keeps this part)
+  final cutLine = pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 20),
+      child: pw.Row(children: [
+        pw.Expanded(
+            child: pw.Container(
+                height: .1,
+                decoration: const pw.BoxDecoration(
+                    border: pw.Border(
+                        top: pw.BorderSide(
+                            color: _muted,
+                            width: .8,
+                            style: pw.BorderStyle.dashed))))),
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 6),
+          child: pw.Text('CUT HERE  -  CUSTOMER COPY',
+              style: t(6.5, font: semi, color: _muted)),
+        ),
+        pw.Expanded(
+            child: pw.Container(
+                height: .1,
+                decoration: const pw.BoxDecoration(
+                    border: pw.Border(
+                        top: pw.BorderSide(
+                            color: _muted,
+                            width: .8,
+                            style: pw.BorderStyle.dashed))))),
+      ]),
+    );
+  final claimSlip = pw.Padding(
+      padding: const pw.EdgeInsets.fromLTRB(36, 6, 36, 6),
+      child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            // slip header: shop | barcode + Job ID
+            pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        if (logo != null)
+                          pw.Image(logo,
+                              height: 24,
+                              width: 90,
+                              fit: pw.BoxFit.contain,
+                              alignment: pw.Alignment.centerLeft)
+                        else
+                          pw.Text(kJobSheetShopName,
+                              style: t(14, font: bold)),
+                        pw.SizedBox(height: 3),
+                        pw.Text('CUSTOMER CLAIM SLIP',
+                            style: t(11, font: bold, color: _red)),
+                        pw.Text('Phone / WhatsApp: $kJobSheetPhone',
+                            style: t(8, color: _muted)),
+                      ]),
+                  pw.Column(children: [
+                    pw.BarcodeWidget(
+                        barcode: pw.Barcode.code128(),
+                        data: jobId.isEmpty ? '-' : jobId,
+                        width: 150,
+                        height: 26,
+                        drawText: false),
+                    pw.SizedBox(height: 2),
+                    pw.Text('JOB ID: $jobId',
+                        style: t(12, font: bold, color: _red)),
+                  ]),
+                ]),
+            pw.SizedBox(height: 6),
+            pw.Container(
+              padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 5),
+              decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: _rule, width: .8)),
+              child: pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Expanded(
+                        child: slipRows([
+                      ['Customer', _s(job['customerName'])],
+                      ['Mobile', _s(job['phone'])],
+                      ['Device', [_s(job['brand']), model].where((x) => x.isNotEmpty).join(' ')],
+                      ['IMEI', _s(job['serial'])],
+                      ['Accessories', _s(job['accessories'])],
+                    ])),
+                    pw.SizedBox(width: 12),
+                    pw.Expanded(
+                        child: slipRows([
+                      ['Received', created == null ? '' : _dateTime.format(created)],
+                      ['Expected', due == null ? '' : _date.format(due)],
+                      ['Estimate', m.estimate > 0 ? _rs(m.estimate) : 'After inspection'],
+                      ['Advance', m.advance > 0 ? _rs(m.advance) : ''],
+                      ['Balance', m.estimate > 0 ? _rs(m.balance) : ''],
+                    ])),
+                  ]),
+            ),
+            pw.SizedBox(height: 5),
+            pw.Container(
+              padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 5),
+              decoration: const pw.BoxDecoration(
+                  color: _redTint,
+                  border: pw.Border(
+                      left: pw.BorderSide(color: _red, width: 3))),
+              child: pw.RichText(
+                  maxLines: 3,
+                  text: pw.TextSpan(children: [
+                    pw.TextSpan(
+                        text: 'Complaint:  ',
+                        style: t(8.5, font: bold, color: _red)),
+                    pw.TextSpan(
+                        text: _s(job['complaint']).isEmpty
+                            ? '-'
+                            : _s(job['complaint']),
+                        style: t(9.5, font: semi)),
+                    if (cond.isNotEmpty)
+                      pw.TextSpan(
+                          text: '      ($cond)',
+                          style: t(8, color: _muted)),
+                  ])),
+            ),
+          ]),
+    );
+  final slipFooter = pw.Container(
+      color: _ink,
+      padding:
+          const pw.EdgeInsets.symmetric(horizontal: 36, vertical: 5),
+      child: pw.Text(
+          'Please bring this slip to collect your device within 90 days of our "ready" message.  '
+          'Thank you for choosing $kJobSheetShopName.',
+          style: t(7.5, color: PdfColors.grey300)),
+    );
+
   final doc =
       pw.Document(title: 'Job Sheet $jobId', author: kJobSheetShopName);
+  if (customerCopy) {
+    pw.Widget cell(int i) => pw.Expanded(
+          child: i < shots.length
+              ? pw.Container(
+                  padding: const pw.EdgeInsets.all(3),
+                  decoration: pw.BoxDecoration(
+                      border: pw.Border.all(color: _rule, width: .8)),
+                  child: pw.Image(shots[i], fit: pw.BoxFit.contain))
+              : pw.SizedBox(),
+        );
+    doc.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: pw.EdgeInsets.zero,
+      theme: pw.ThemeData.withFont(base: regular, bold: bold),
+      build: (ctx) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            pw.Row(children: [
+              pw.Expanded(
+                  flex: 28, child: pw.Container(height: 5, color: _red)),
+              pw.Expanded(
+                  flex: 72, child: pw.Container(height: 5, color: _ink)),
+            ]),
+            pw.SizedBox(height: 10),
+            claimSlip,
+            if (shots.isEmpty)
+              pw.Spacer()
+            else
+              pw.Expanded(
+                child: pw.Padding(
+                  padding: const pw.EdgeInsets.fromLTRB(36, 6, 36, 12),
+                  child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                      children: [
+                        pw.Text('DEVICE PHOTOS AT RECEIVING',
+                            style: t(8, font: bold, color: _red)),
+                        pw.SizedBox(height: 4),
+                        for (final row in [
+                          [0, 1],
+                          if (shots.length > 2) [2, 3],
+                        ]) ...[
+                          if (row.first > 0) pw.SizedBox(height: 6),
+                          pw.Expanded(
+                              child: pw.Row(
+                                  crossAxisAlignment:
+                                      pw.CrossAxisAlignment.stretch,
+                                  children: [
+                                cell(row[0]),
+                                pw.SizedBox(width: 6),
+                                cell(row[1]),
+                              ])),
+                        ],
+                      ]),
+                ),
+              ),
+            slipFooter,
+          ]),
+    ));
+    return doc.save();
+  }
   doc.addPage(pw.Page(
     pageFormat: PdfPageFormat.a4,
     margin: pw.EdgeInsets.zero,
@@ -523,137 +719,9 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                   ]),
             ),
           ),
-          // ---- tear-off claim slip (customer keeps this part)
-          pw.Padding(
-            padding: const pw.EdgeInsets.symmetric(horizontal: 20),
-            child: pw.Row(children: [
-              pw.Expanded(
-                  child: pw.Container(
-                      height: .1,
-                      decoration: const pw.BoxDecoration(
-                          border: pw.Border(
-                              top: pw.BorderSide(
-                                  color: _muted,
-                                  width: .8,
-                                  style: pw.BorderStyle.dashed))))),
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(horizontal: 6),
-                child: pw.Text('CUT HERE  -  CUSTOMER COPY',
-                    style: t(6.5, font: semi, color: _muted)),
-              ),
-              pw.Expanded(
-                  child: pw.Container(
-                      height: .1,
-                      decoration: const pw.BoxDecoration(
-                          border: pw.Border(
-                              top: pw.BorderSide(
-                                  color: _muted,
-                                  width: .8,
-                                  style: pw.BorderStyle.dashed))))),
-            ]),
-          ),
-          pw.Padding(
-            padding: const pw.EdgeInsets.fromLTRB(36, 6, 36, 6),
-            child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                children: [
-                  // slip header: shop | barcode + Job ID
-                  pw.Row(
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      children: [
-                        pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: [
-                              if (logo != null)
-                                pw.Image(logo,
-                                    height: 24,
-                                    width: 90,
-                                    fit: pw.BoxFit.contain,
-                                    alignment: pw.Alignment.centerLeft)
-                              else
-                                pw.Text(kJobSheetShopName,
-                                    style: t(14, font: bold)),
-                              pw.SizedBox(height: 3),
-                              pw.Text('CUSTOMER CLAIM SLIP',
-                                  style: t(11, font: bold, color: _red)),
-                              pw.Text('Phone / WhatsApp: $kJobSheetPhone',
-                                  style: t(8, color: _muted)),
-                            ]),
-                        pw.Column(children: [
-                          pw.BarcodeWidget(
-                              barcode: pw.Barcode.code128(),
-                              data: jobId.isEmpty ? '-' : jobId,
-                              width: 150,
-                              height: 26,
-                              drawText: false),
-                          pw.SizedBox(height: 2),
-                          pw.Text('JOB ID: $jobId',
-                              style: t(12, font: bold, color: _red)),
-                        ]),
-                      ]),
-                  pw.SizedBox(height: 6),
-                  pw.Container(
-                    padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 5),
-                    decoration: pw.BoxDecoration(
-                        border: pw.Border.all(color: _rule, width: .8)),
-                    child: pw.Row(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Expanded(
-                              child: slipRows([
-                            ['Customer', _s(job['customerName'])],
-                            ['Mobile', _s(job['phone'])],
-                            ['Device', [_s(job['brand']), model].where((x) => x.isNotEmpty).join(' ')],
-                            ['IMEI', _s(job['serial'])],
-                            ['Accessories', _s(job['accessories'])],
-                          ])),
-                          pw.SizedBox(width: 12),
-                          pw.Expanded(
-                              child: slipRows([
-                            ['Received', created == null ? '' : _dateTime.format(created)],
-                            ['Expected', due == null ? '' : _date.format(due)],
-                            ['Estimate', m.estimate > 0 ? _rs(m.estimate) : 'After inspection'],
-                            ['Advance', m.advance > 0 ? _rs(m.advance) : ''],
-                            ['Balance', m.estimate > 0 ? _rs(m.balance) : ''],
-                          ])),
-                        ]),
-                  ),
-                  pw.SizedBox(height: 5),
-                  pw.Container(
-                    padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 5),
-                    decoration: const pw.BoxDecoration(
-                        color: _redTint,
-                        border: pw.Border(
-                            left: pw.BorderSide(color: _red, width: 3))),
-                    child: pw.RichText(
-                        maxLines: 3,
-                        text: pw.TextSpan(children: [
-                          pw.TextSpan(
-                              text: 'Complaint:  ',
-                              style: t(8.5, font: bold, color: _red)),
-                          pw.TextSpan(
-                              text: _s(job['complaint']).isEmpty
-                                  ? '-'
-                                  : _s(job['complaint']),
-                              style: t(9.5, font: semi)),
-                          if (cond.isNotEmpty)
-                            pw.TextSpan(
-                                text: '      ($cond)',
-                                style: t(8, color: _muted)),
-                        ])),
-                  ),
-                ]),
-          ),
-          pw.Container(
-            color: _ink,
-            padding:
-                const pw.EdgeInsets.symmetric(horizontal: 36, vertical: 5),
-            child: pw.Text(
-                'Please bring this slip to collect your device within 90 days of our "ready" message.  '
-                'Thank you for choosing $kJobSheetShopName.',
-                style: t(7.5, color: PdfColors.grey300)),
-          ),
+          cutLine,
+          claimSlip,
+          slipFooter,
         ]),
   ));
   return doc.save();
@@ -667,14 +735,16 @@ Map? jobRecordById(String jobId) {
   return null;
 }
 
-/// The A4 job sheet with the job's photos, as PDF bytes.
-Future<Uint8List> jobSheetPdfBytes(Map job) async {
+/// The A4 job sheet with the job's photos, as PDF bytes (see
+/// [buildJobSheetPdf] for [customerCopy]).
+Future<Uint8List> jobSheetPdfBytes(Map job, {bool customerCopy = false}) async {
   final images = <pw.ImageProvider?>[];
   for (final id in jobPhotos(job).take(4)) {
     final b = await jobPhotoBytes(id); // null: deleted after 3 months
     images.add(b == null ? null : pw.MemoryImage(b));
   }
-  return buildJobSheetPdf(job, photos: images, shop: shopInfoFromSettings());
+  return buildJobSheetPdf(job,
+      photos: images, shop: shopInfoFromSettings(), customerCopy: customerCopy);
 }
 
 /// Loads the job's photos and the shop logo / seal, then opens the print

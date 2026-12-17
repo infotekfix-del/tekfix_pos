@@ -48,5 +48,10 @@ void main() {
     expect(bytes.length, greaterThan(1000));
     final out = Platform.environment['JOB_SHEET_OUT'];
     if (out != null) File(out).writeAsBytesSync(bytes);
+    // WhatsApp copy: claim slip + photos only.
+    final slip = await buildJobSheetPdf({'jobId': 'JOB-0042', 'lockCode': 'SECRET-1234'},
+        photos: [img, img, img], customerCopy: true);
+    expect(slip.length, greaterThan(1000));
+    if (out != null) File('$out.slip.pdf').writeAsBytesSync(slip);
   });
 }
