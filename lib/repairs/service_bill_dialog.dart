@@ -477,6 +477,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
   /// Paid now; empty = the full amount. The rest is credit (ബാക്കി).
   final _receivedCtrl = TextEditingController();
   int get _receivedPaise {
+    if (_paymentMode == 'Credit') return 0; // all on the customer's account
     if (_split) {
       return (_paiseOf(_splitCashCtrl) + _paiseOf(_splitUpiCtrl))
           .clamp(0, _netPayablePaise);
@@ -2240,7 +2241,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       width: double.infinity,
                       child: ModeSelector(
                         value: _paymentMode,
-                        options: const ['Cash', 'UPI', 'Card', 'Split'],
+                        options: const ['Cash', 'UPI', 'Card', 'Split', 'Credit'],
                         onChanged: (v) => setState(() => _paymentMode = v),
                       ),
                     ),
@@ -2273,7 +2274,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                           ),
                         ],
                       )
-                    else
+                    else if (_paymentMode != 'Credit')
                     KeyedSubtree(
                       key: const ValueKey('bill-received'),
                       child: _buildInputField(
