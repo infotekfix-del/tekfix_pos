@@ -1121,8 +1121,14 @@ class SyncEngine extends ChangeNotifier {
     if (c.counter != null) {
       final remote = _num(data[c.counter]);
       final lsKey = 'ls:$kk';
-      final merged = mergeCounter(remote,
-          local == null ? null : _num(local[c.counter]), _meta.get(lsKey));
+      final localV = local == null ? null : _num(local[c.counter]);
+      var base = _meta.get(lsKey);
+      // Stock 0 over a negative cloud value is the clamp below, not a local
+      // +N: counting it turned -1 -> 0 in the cloud into a phantom 1.
+      if (c.counter == 'stock' && localV == 0 && base is num && base < 0) {
+        base = 0;
+      }
+      final merged = mergeCounter(remote, localV, base);
       rec[c.counter!] = c.counter == 'stock'
           ? (merged.round() < 0 ? 0 : merged.round())
           : merged;
