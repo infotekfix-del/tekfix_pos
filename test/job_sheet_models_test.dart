@@ -15,6 +15,8 @@ void main() {
     expect(m.first, 'Galaxy A20');
     expect(m, containsAll(['Galaxy A21s', 'Galaxy A22']));
     expect(m.any((x) => x.startsWith('iPhone')), isFalse);
+    // Staff type "iphone" as the brand: Apple's models must still show.
+    expect(modelSuggestions('iphone', 'xs max'), contains('iPhone XS Max'));
     // Learns from earlier jobs.
     final jobs = [
       {'brand': 'Samsung', 'model': 'Galaxy A2 Core'},

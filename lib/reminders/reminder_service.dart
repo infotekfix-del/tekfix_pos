@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'dart:io' show Directory, File, Platform, Process;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -133,10 +133,8 @@ class ReminderService {
   /// if Business is not installed). Windows: opens the desktop app directly
   /// via whatsapp:// (link it to the shop's Business number).
   Future<bool> sendWhatsApp(String phone, String message) async {
-    var p = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    if (p.length == 11 && p.startsWith('0')) p = p.substring(1);
-    if (p.length == 10) p = '91$p';
-    if (p.length < 12) return false;
+    final p = _waNumber(phone);
+    if (p == null) return false;
 
     if (!kIsWeb && Platform.isAndroid) {
       try {
@@ -153,6 +151,46 @@ class ReminderService {
     }
     return launchUrl(Uri.parse('https://api.whatsapp.com/send?$q'),
         mode: LaunchMode.externalApplication);
+  }
+
+  String? _waNumber(String phone) {
+    var p = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (p.length == 11 && p.startsWith('0')) p = p.substring(1);
+    if (p.length == 10) p = '91$p';
+    return p.length < 12 ? null : p;
+  }
+
+  /// Opens the customer's chat with [pdf] attached and [message] as its
+  /// caption. Android: WhatsApp Business share straight into that chat.
+  /// Windows: WhatsApp takes no file by link, so the PDF goes on the
+  /// clipboard and the chat opens: press Ctrl+V there. Returns 'sent',
+  /// 'paste' (Windows) or null when it could not be done.
+  Future<String?> sendWhatsAppPdf(
+      String phone, String message, Uint8List pdf, String fileName) async {
+    final p = _waNumber(phone);
+    if (p == null || kIsWeb) return null;
+    final name = fileName.replaceAll(RegExp(r'[^0-9A-Za-z._-]'), '_');
+    try {
+      if (Platform.isAndroid) {
+        final ok = await _smsChannel.invokeMethod<bool>('shareWhatsAppFile',
+            {'phone': p, 'message': message, 'bytes': pdf, 'name': name});
+        return ok == true ? 'sent' : null;
+      }
+      if (Platform.isWindows) {
+        final dir = Directory('${Directory.systemTemp.path}\\TekFix Job Sheets')
+          ..createSync(recursive: true);
+        final f = File('${dir.path}\\$name')..writeAsBytesSync(pdf);
+        final r = await Process.run('powershell', [
+          '-NoProfile',
+          '-Command',
+          "Set-Clipboard -LiteralPath '${f.path.replaceAll("'", "''")}'",
+        ]);
+        if (r.exitCode == 0 && await sendWhatsApp(phone, message)) {
+          return 'paste';
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Opens device SMS app intent with pre-filled message text.

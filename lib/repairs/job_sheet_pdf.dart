@@ -667,17 +667,21 @@ Map? jobRecordById(String jobId) {
   return null;
 }
 
+/// The A4 job sheet with the job's photos, as PDF bytes.
+Future<Uint8List> jobSheetPdfBytes(Map job) async {
+  final images = <pw.ImageProvider?>[];
+  for (final id in jobPhotos(job).take(4)) {
+    final b = await jobPhotoBytes(id); // null: deleted after 3 months
+    images.add(b == null ? null : pw.MemoryImage(b));
+  }
+  return buildJobSheetPdf(job, photos: images, shop: shopInfoFromSettings());
+}
+
 /// Loads the job's photos and the shop logo / seal, then opens the print
 /// dialog. Returns null or an error text.
 Future<String?> printJobSheet(Map job) async {
   try {
-    final images = <pw.ImageProvider?>[];
-    for (final id in jobPhotos(job).take(4)) {
-      final b = await jobPhotoBytes(id); // null: deleted after 3 months
-      images.add(b == null ? null : pw.MemoryImage(b));
-    }
-    final bytes = await buildJobSheetPdf(job,
-        photos: images, shop: shopInfoFromSettings());
+    final bytes = await jobSheetPdfBytes(job);
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       // Phones: Android's print dialog only finds Wi-Fi printers that have a
       // print-service plugin, so share the PDF instead; the share sheet lists
