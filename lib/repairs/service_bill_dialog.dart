@@ -40,6 +40,7 @@ class ServiceSparePartItem {
   double costPrice; // In Rupees
   final int availableStock; // Live stock from inventory (0 for external)
   final SparePartSource source; // inventory or external
+  bool noWarranty = true; // displays / combos usually go without warranty
 
   ServiceSparePartItem({
     this.itemId,
@@ -72,6 +73,7 @@ class ServiceSparePartItem {
         'unitPricePaise': unitPricePaise,
         'totalPricePaise': totalPricePaise,
         'source': isInventory ? 'INVENTORY' : 'EXTERNAL',
+        'noWarranty': noWarranty,
       };
 
   Map<String, dynamic> toInvoiceLineMap() => {
@@ -83,6 +85,7 @@ class ServiceSparePartItem {
         'lineTotal': lineTotal,
         'isExternal': isExternal,
         'source': isInventory ? 'INVENTORY' : 'EXTERNAL',
+        if (noWarranty) 'warranty': 'No Warranty',
       };
 }
 
@@ -273,6 +276,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     _labourCtrl.dispose();
     _discountCtrl.dispose();
     _receivedCtrl.dispose();
+    _noteCtrl.dispose();
     _splitCashCtrl.dispose();
     _splitUpiCtrl.dispose();
     _searchCtrl.removeListener(_onSearchChanged);
@@ -476,6 +480,10 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
 
   /// Paid now; empty = the full amount. The rest is credit (ബാക്കി).
   final _receivedCtrl = TextEditingController();
+
+  /// Short note printed on the customer's invoice PDF.
+  final _noteCtrl = TextEditingController();
+  String get _note => _noteCtrl.text.trim();
   int get _receivedPaise {
     if (_paymentMode == 'Credit') return 0; // all on the customer's account
     if (_split) {
@@ -1015,6 +1023,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 'serviceJobId': _jobId,
                 'serviceBill': true,
                 'items': lineItems,
+                if (_note.isNotEmpty) 'note': _note,
                 'sparePartsUsed': sparePartsUsedMaps,
                 'serviceCharge': _serviceCharge,
                 'labourCharge': _labour,
@@ -1201,6 +1210,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
           },
           for (final p in _selectedParts) p.toInvoiceLineMap(),
         ],
+        if (_note.isNotEmpty) 'note': _note,
         'subtotal': _grossTotal,
         'discount': _discount,
         'total': _grossTotal,
@@ -2138,6 +2148,17 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                               ),
                                             ],
                                           ),
+
+                                          FilterChip(
+                                            key: ValueKey('bill-nowarranty-$idx'),
+                                            label: const Text(
+                                                'വാറന്റി ഇല്ല (No warranty)',
+                                                style: TextStyle(fontSize: 11)),
+                                            selected: part.noWarranty,
+                                            visualDensity: VisualDensity.compact,
+                                            onSelected: (v) => setState(
+                                                () => part.noWarranty = v),
+                                          ),
                                         ],
                                       ),
                                     ],
@@ -2304,6 +2325,16 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                           child: const Text('തീയതി മാറ്റുക'),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 4),
+                    KeyedSubtree(
+                      key: const ValueKey('bill-note'),
+                      child: _buildInputField(
+                        controller: _noteCtrl,
+                        label: 'Note - bill-ൽ വരും, English-ൽ എഴുതുക (eg: No warranty for display)',
+                        icon: Icons.sticky_note_2_outlined,
+                        onChanged: (_) {},
+                      ),
                     ),
                     if (_creditPaise > 0) ...[
                       const SizedBox(height: 6),

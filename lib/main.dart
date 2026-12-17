@@ -8102,7 +8102,8 @@ Future<void> printInvoice(BuildContext context, Map invoice,
     String lineTitle(Map l) {
       final w = '${l['warranty'] ?? ''}';
       final base = _lineName(l);
-      if (w.isEmpty || w == 'No Warranty') return base;
+      if (w.isEmpty) return base;
+      if (w == 'No Warranty') return '$base\nNO WARRANTY';
       DateTime? end;
       if (w.contains('1 Year')) {
         end = DateTime(date.year + 1, date.month, date.day);
@@ -8219,6 +8220,11 @@ Future<void> printInvoice(BuildContext context, Map invoice,
       if (upi > 0) kv('Paid (UPI/Card)', _pdfMoney(upi)),
       if (due > 0) kv('BALANCE DUE', _pdfMoney(due), bold: true),
       pw.Divider(),
+      if ('${invoice['note'] ?? ''}'.trim().isNotEmpty) ...[
+        pw.Text('NOTE: ${'${invoice['note']}'.trim()}',
+            style: pw.TextStyle(fontSize: fs - 1)),
+        pw.SizedBox(height: 4),
+      ],
       pw.Center(
           child: pw.Text(footer,
               style: pw.TextStyle(fontSize: fs - 1),
