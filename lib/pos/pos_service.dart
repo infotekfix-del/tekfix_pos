@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 import '../firebase_options.dart';
 import '../main.dart' show Db;
@@ -13,7 +12,6 @@ import '../inventory/consumables_service.dart';
 import 'pos_models.dart';
 import '../crm/customer_crm.dart';
 import '../crm/customer_models.dart';
-import 'whatsapp_invoice_message.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
 
 class PosService {
@@ -619,36 +617,6 @@ class PosService {
     final am = amount.toStringAsFixed(2);
     final encodedName = Uri.encodeComponent(name);
     return 'upi://pay?pa=$upi&pn=$encodedName&am=$am&cu=INR&tn=Invoice%20$invoiceId';
-  }
-
-  /// Opens WhatsApp with the branded TEKFIX DIGITAL invoice message
-  /// (lib/pos/whatsapp_invoice_message.dart). [shopName] / [shopPhone] are
-  /// kept for API compatibility; the branded template carries shop details.
-  /// Without a customer number WhatsApp's chat picker opens (as before).
-  /// Returns false when WhatsApp could not be opened.
-  Future<bool> shareReceiptWhatsApp({
-    required PosInvoice invoice,
-    required String shopName,
-    required String shopPhone,
-  }) async {
-    final r = await openWhatsAppInvoice(
-      {
-        'invoice': invoice.invoiceId,
-        'customerName': invoice.customerName,
-        'customerPhone': invoice.customerPhone,
-        'items': invoice.items,
-        'total': invoice.total,
-        'cash': invoice.payment.cashAmount,
-        'upi': invoice.payment.upiAmount,
-        'card': invoice.payment.cardAmount,
-        'advanceApplied': invoice.serviceAdvanceApplied,
-        'createdAt': invoice.createdAt,
-      },
-      launcher: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
-      requirePhone: false,
-      reviewUrl: Db.setting('google_review_url'),
-    );
-    return r == WhatsAppInvoiceResult.opened;
   }
 }
 

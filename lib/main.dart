@@ -8331,11 +8331,21 @@ Future<void> sendInvoiceWhatsApp(BuildContext context, Map invoice) async {
   final msg = buildWhatsAppInvoiceMessage(invoice,
       // After-Sales Follow-ups -> Settings -> Google review URL
       reviewUrl: Db.setting('google_review_url'));
-  // Shop messages go from WhatsApp Business (Android) / WhatsApp app (PC).
-  if (!await ReminderService.instance.sendWhatsApp(phone, msg) &&
-      context.mounted) {
+  // Text, then the A4 invoice PDF in the same chat.
+  Uint8List? pdf;
+  try {
+    pdf = await buildInvoicePdf(InvoiceData.fromMap(invoice),
+        shop: shopInfoFromSettings());
+  } catch (_) {}
+  final r = await sendWhatsAppTextThenPdf(
+      phone, msg, pdf, 'Invoice_${invoice['invoice'] ?? 'bill'}.pdf');
+  if (!context.mounted) return;
+  if (!r.ok) {
     toast(context, 'ശരിയായ ഫോൺ നമ്പർ അല്ല / WhatsApp തുറക്കാൻ പറ്റിയില്ല',
         error: true);
+  } else if (r.paste) {
+    toast(context,
+        'WhatsApp: മെസ്സേജ് Send ചെയ്ത ശേഷം Ctrl+V അമർത്തി Bill PDF-ഉം Send ചെയ്യുക');
   }
 }
 
