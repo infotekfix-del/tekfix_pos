@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekfix_erp_pos/pos/invoice_pdf.dart';
 
@@ -65,6 +67,11 @@ void main() {
     expect(inv.customerName, 'Rahul');
     expect(inv.lines.length, 2);
     expect(inv.lines[0].hasWarranty, isFalse);
+    expect(inv.lines[0].noWarranty, isTrue);
+    expect(inv.lines[1].noWarranty, isFalse);
+    expect(inv.note, '');
+    expect(InvoiceData.fromMap({...map, 'note': ' Display: no warranty '}).note,
+        'Display: no warranty');
     expect(inv.lines[1].hasWarranty, isTrue);
     expect(inv.lines[1].warrantyMonths, 6);
     expect(inv.lines[1].serialNo, 'CHG-33W-8899');
@@ -93,5 +100,25 @@ void main() {
     final bytes = await buildInvoicePdf(inv);
     expect(bytes, isNotEmpty);
     expect(bytes.length, greaterThan(100));
+  });
+
+  test('service bill with no-warranty combo and a note renders', () async {
+    final inv = InvoiceData.fromMap({
+      'invoice': 'INV-SRV-1',
+      'createdAt': '2026-12-17T10:00:00.000Z',
+      'customerName': 'Nabeen',
+      'total': 1250.0,
+      'due': 0.0,
+      'note': 'No warranty for display / combo. Physical damage not covered.',
+      'items': [
+        {'name': 'Service #SRV-1 • Redmi A1', 'qty': 1, 'price': 0.0, 'warranty': '30 days'},
+        {'name': 'COMBO MI A1 [INVENTORY]', 'qty': 1, 'price': 1250.0, 'warranty': 'No Warranty'},
+      ],
+    });
+    expect(inv.lines[1].noWarranty, isTrue);
+    final bytes = await buildInvoicePdf(inv);
+    expect(bytes.length, greaterThan(1000));
+    final out = Platform.environment['INVOICE_OUT'];
+    if (out != null) File(out).writeAsBytesSync(bytes);
   });
 }

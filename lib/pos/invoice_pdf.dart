@@ -44,12 +44,14 @@ class InvoiceLine {
   final double rate;
   final String? serialNo;
   final int? warrantyMonths;
+  final bool noWarranty; // marked "No Warranty" on the bill
   const InvoiceLine({
     required this.name,
     required this.qty,
     required this.rate,
     this.serialNo,
     this.warrantyMonths,
+    this.noWarranty = false,
   });
   double get amount => qty * rate;
   bool get hasWarranty => (warrantyMonths ?? 0) > 0;
@@ -65,6 +67,7 @@ class InvoiceData {
   final double discount; // flat ₹
   final double paid;
   final List<String> terms;
+  final String note; // shop's note to the customer
 
   const InvoiceData({
     required this.invoiceNo,
@@ -76,6 +79,7 @@ class InvoiceData {
     this.discount = 0,
     required this.paid,
     this.terms = defaultTerms,
+    this.note = '',
   });
 
   double get subtotal => lines.fold(0, (s, l) => s + l.amount);
@@ -173,6 +177,7 @@ class InvoiceData {
         rate: rate,
         serialNo: (sn != null && sn.isNotEmpty) ? sn : null,
         warrantyMonths: wMonths,
+        noWarranty: wStr.toLowerCase().contains('no warranty'),
       ));
     }
 
@@ -185,6 +190,7 @@ class InvoiceData {
       lines: lines,
       discount: discount,
       paid: paid,
+      note: map['note']?.toString().trim() ?? '',
     );
   }
 }
@@ -309,6 +315,7 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
           child: c);
 
   final warrantyLines = d.lines.where((l) => l.hasWarranty).toList();
+  final noWarrantyLines = d.lines.where((l) => l.noWarranty).toList();
 
   final doc = pw.Document(title: d.invoiceNo, author: shop.name);
 
@@ -517,6 +524,11 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                             children: [
                               pw.Text(d.lines[i].name,
                                   style: t(10, font: semi)),
+                              if (d.lines[i].noWarranty)
+                                pw.Padding(
+                                    padding: const pw.EdgeInsets.only(top: 2),
+                                    child: pw.Text('NO WARRANTY',
+                                        style: t(7.5, font: bold, color: _red))),
                               if ((d.lines[i].serialNo ?? '').isNotEmpty)
                                 pw.Padding(
                                     padding: const pw.EdgeInsets.only(top: 2),
@@ -643,6 +655,17 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                                     child: pw.Text(
                                         'Keep this invoice safe for warranty claims.',
                                         style: t(7.5, color: _muted))),
+                              if (noWarrantyLines.isNotEmpty)
+                                pw.Padding(
+                                    padding: const pw.EdgeInsets.only(top: 6),
+                                    child: pw.Text(
+                                        'NO WARRANTY: ${noWarrantyLines.map((l) => l.name).join(', ')}',
+                                        style: t(8, font: bold, color: _red))),
+                              if (d.note.isNotEmpty)
+                                pw.Padding(
+                                    padding: const pw.EdgeInsets.only(top: 6),
+                                    child: pw.Text('NOTE: ${d.note}',
+                                        style: t(8.5, color: _ink))),
                             ]),
                       ),
                     ),
