@@ -165,6 +165,26 @@ class _BackInApp {
   void dispose() => _l.dispose();
 }
 
+/// WhatsApp text, then [pdf] in the same chat. WhatsApp drops the caption
+/// of a shared document, so they go apart. PC: the PDF goes on the
+/// clipboard (paste = true: tell the shop to press Ctrl+V). Android: the
+/// PDF opens once the shop is back in the app after sending the text.
+Future<({bool ok, bool paste})> sendWhatsAppTextThenPdf(
+    String phone, String text, Uint8List? pdf, String name) async {
+  if (pdf != null && !kIsWeb && Platform.isWindows) {
+    final r =
+        await ReminderService.instance.sendWhatsAppPdf(phone, text, pdf, name);
+    return (ok: r != null || await _whatsApp(phone, text), paste: r == 'paste');
+  }
+  final back = pdf == null ? null : _BackInApp();
+  final ok = await _whatsApp(phone, text);
+  if (ok && back != null && await back.wait()) {
+    await ReminderService.instance.sendWhatsAppPdf(phone, '', pdf!, name);
+  }
+  back?.dispose();
+  return (ok: ok, paste: false);
+}
+
 /// Sends [kind] ('received' or 'ready') for [job] by [via].
 /// Returns null when sent/opened, otherwise a message for the user
 /// ([kJobPdfPasteHint] is a hint, not an error).
@@ -184,29 +204,14 @@ Future<String?> sendJobMessage(Map job, JobNotify via,
     ok = await _whatsApp(phone, jobReadyMessage(job));
   } else {
     // Text message, then the claim slip PDF (with the device photos).
-    // WhatsApp drops the caption of a shared document, so they go apart.
-    final text = jobReceivedMessage(job);
-    final name = 'ClaimSlip_${job['jobId']}.pdf';
     Uint8List? pdf;
     try {
       pdf = await jobSheetPdfBytes(job, customerCopy: true);
     } catch (_) {}
-    if (pdf != null && !kIsWeb && Platform.isWindows) {
-      // PDF on the clipboard, chat opened with the text filled in.
-      final r =
-          await ReminderService.instance.sendWhatsAppPdf(phone, text, pdf, name);
-      if (r == 'paste') hint = kJobPdfPasteHint;
-      ok = r != null || await _whatsApp(phone, text);
-    } else {
-      final back = pdf == null ? null : _BackInApp();
-      ok = await _whatsApp(phone, text);
-      // Android: after the text is sent and the shop is back in the app,
-      // the PDF opens in the same chat.
-      if (ok && back != null && await back.wait()) {
-        await ReminderService.instance.sendWhatsAppPdf(phone, '', pdf!, name);
-      }
-      back?.dispose();
-    }
+    final r = await sendWhatsAppTextThenPdf(
+        phone, jobReceivedMessage(job), pdf, 'ClaimSlip_${job['jobId']}.pdf');
+    ok = r.ok;
+    if (r.paste) hint = kJobPdfPasteHint;
   }
   if (!ok) {
     return via == JobNotify.sms

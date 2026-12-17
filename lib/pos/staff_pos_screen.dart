@@ -4,7 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../attendance/attendance_models.dart';
 import '../attendance/attendance_service.dart';
-import '../main.dart' show Db, toast;
+import '../main.dart' show Db, sendInvoiceWhatsApp, toast;
 import '../shared/tek_pos_strings.dart';
 import '../theme/tek_tokens.dart';
 import '../inventory/consumables_service.dart';
@@ -1129,18 +1129,19 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Color(0xFF22C55E)),
             ),
-            onPressed: () async {
-              final ok = await PosService.instance.shareReceiptWhatsApp(
-                invoice: invoice,
-                shopName: Db.setting('shop_name', 'TEKFIX DIGITAL'),
-                shopPhone: Db.setting('shop_phone', '7034093101'),
-              );
-              if (!ok && ctx.mounted) {
-                ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                    content: Text(
-                        'WhatsApp തുറക്കാൻ പറ്റിയില്ല (Could not open WhatsApp)')));
-              }
-            },
+            // Text + invoice PDF (asks for the number if the bill has none).
+            onPressed: () => sendInvoiceWhatsApp(ctx, {
+              'invoice': invoice.invoiceId,
+              'customerName': invoice.customerName,
+              'customerPhone': invoice.customerPhone,
+              'items': invoice.items,
+              'total': invoice.total,
+              'cash': invoice.payment.cashAmount,
+              'upi': invoice.payment.upiAmount,
+              'card': invoice.payment.cardAmount,
+              'advanceApplied': invoice.serviceAdvanceApplied,
+              'createdAt': invoice.createdAt,
+            }),
             icon: const Icon(Icons.chat_rounded,
                 color: Color(0xFF22C55E), size: 18),
             label: const Text(TekStrings.btnShareWhatsApp,
