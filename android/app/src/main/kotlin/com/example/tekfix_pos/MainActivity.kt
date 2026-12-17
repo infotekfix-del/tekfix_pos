@@ -16,9 +16,11 @@ import android.util.Base64
 import androidx.annotation.NonNull
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -135,6 +137,36 @@ class MainActivity : FlutterActivity() {
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             opened = true
                             break
+                        } catch (e: Exception) {
+                        }
+                    }
+                    result.success(opened)
+                }
+                "shareWhatsAppFile" -> {
+                    // PDF straight into the customer's chat ("jid"), Business first.
+                    val phone = call.argument<String>("phone") ?: ""
+                    val message = call.argument<String>("message") ?: ""
+                    val bytes = call.argument<ByteArray>("bytes")
+                    val name = call.argument<String>("name") ?: "document.pdf"
+                    var opened = false
+                    if (bytes != null) {
+                        try {
+                            val dir = File(cacheDir, "share").apply { mkdirs() }
+                            val f = File(dir, name).apply { writeBytes(bytes) }
+                            val uri = FileProvider.getUriForFile(this, "$packageName.ota_update_provider", f)
+                            for (pkg in listOf("com.whatsapp.w4b", "com.whatsapp")) {
+                                try {
+                                    startActivity(Intent(Intent.ACTION_SEND).setType("application/pdf")
+                                        .setPackage(pkg)
+                                        .putExtra(Intent.EXTRA_STREAM, uri)
+                                        .putExtra(Intent.EXTRA_TEXT, message)
+                                        .putExtra("jid", "$phone@s.whatsapp.net")
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    opened = true
+                                    break
+                                } catch (e: Exception) {
+                                }
+                            }
                         } catch (e: Exception) {
                         }
                     }

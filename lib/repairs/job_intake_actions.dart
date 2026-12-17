@@ -139,8 +139,13 @@ Future<bool> _sms(String phone, String msg) async {
   }
 }
 
+/// Shown on the PC after the job sheet PDF is put on the clipboard.
+const kJobPdfPasteHint =
+    'WhatsApp chat തുറന്നു: Ctrl+V അമർത്തി ജോബ് ഷീറ്റ് PDF ചേർത്ത് Send ചെയ്യുക';
+
 /// Sends [kind] ('received' or 'ready') for [job] by [via].
-/// Returns null when sent/opened, otherwise a message for the user.
+/// Returns null when sent/opened, otherwise a message for the user
+/// ([kJobPdfPasteHint] is a hint, not an error).
 Future<String?> sendJobMessage(Map job, JobNotify via,
     {String kind = 'received'}) async {
   if (via == JobNotify.none) return null;
@@ -149,10 +154,25 @@ Future<String?> sendJobMessage(Map job, JobNotify via,
     return 'ഫോൺ നമ്പർ ശരിയല്ല, മെസ്സേജ് അയച്ചില്ല';
   }
   final ready = kind == 'ready';
-  final ok = via == JobNotify.sms
-      ? await _sms(phone, ready ? jobReadySms(job) : jobReceivedSms(job))
-      : await _whatsApp(
-          phone, ready ? jobReadyMessage(job) : jobReceivedMessage(job));
+  String? hint;
+  bool ok;
+  if (via == JobNotify.sms) {
+    ok = await _sms(phone, ready ? jobReadySms(job) : jobReceivedSms(job));
+  } else if (ready) {
+    ok = await _whatsApp(phone, jobReadyMessage(job));
+  } else {
+    // Job sheet PDF (with the device photos); plain text if that fails.
+    String? r;
+    try {
+      r = await ReminderService.instance.sendWhatsAppPdf(
+          phone,
+          jobReceivedMessage(job),
+          await jobSheetPdfBytes(job),
+          'JobSheet_${job['jobId']}.pdf');
+    } catch (_) {}
+    if (r == 'paste') hint = kJobPdfPasteHint;
+    ok = r != null || await _whatsApp(phone, jobReceivedMessage(job));
+  }
   if (!ok) {
     return via == JobNotify.sms
         ? 'SMS അയക്കാൻ പറ്റിയില്ല'
@@ -163,7 +183,7 @@ Future<String?> sendJobMessage(Map job, JobNotify via,
       entity: 'Service Job',
       entityId: '${job['jobId']}',
       newValue: via.name);
-  return null;
+  return hint;
 }
 
 /// After a new job is saved: sticker first (the device is still on the
@@ -181,7 +201,9 @@ Future<void> runJobIntakeActions(BuildContext context, Map job,
     if (e != null && context.mounted) toast(context, e, error: true);
   }
   final e = await sendJobMessage(job, notify);
-  if (e != null && context.mounted) toast(context, e, error: true);
+  if (e != null && context.mounted) {
+    toast(context, e, error: e != kJobPdfPasteHint);
+  }
 }
 
 /// Asks whether to tell the customer the device is ready.

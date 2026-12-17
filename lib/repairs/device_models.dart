@@ -211,7 +211,12 @@ List<String> modelSuggestions(String brand, String q,
   final b = brand.trim().toLowerCase();
   final all = <String>{};
   kPhoneModels.forEach((k, v) {
-    if (b.isEmpty || k.toLowerCase() == b) all.addAll(v);
+    // Brand typed as a model prefix ("iphone" -> Apple, "galaxy" -> Samsung).
+    if (b.isEmpty ||
+        k.toLowerCase() == b ||
+        v.any((m) => m.toLowerCase().startsWith(b))) {
+      all.addAll(v);
+    }
   });
   for (final j in jobs) {
     final jb = '${j['brand'] ?? ''}'.trim().toLowerCase();
