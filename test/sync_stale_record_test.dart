@@ -63,4 +63,22 @@ void main() {
     expect(item(k)['sellingPrice'], 2000.0);
     expect(item(k)['stock'], 0);
   });
+
+  test('cloud stock -1 shows 0, and its repair to 0 is not a phantom 1',
+      () async {
+    final e = SyncEngine.instance;
+    final k = await Db.items.add({'_id': 'c2', 'name': 'COMBO A11', 'stock': 0});
+    await Future.delayed(const Duration(milliseconds: 100));
+    final u = item(k)['_u'] as int;
+    await Hive.box('tek_sync_meta').put('ls:$boxItems|c2', 0);
+    await e.applyForTesting(boxItems, 'c2',
+        {'_id': 'c2', 'name': 'COMBO A11', 'stock': -1, '_u': u + 1});
+    expect(item(k)['stock'], 0);
+    await e.applyForTesting(boxItems, 'c2',
+        {'_id': 'c2', 'name': 'COMBO A11', 'stock': 0, '_u': u + 2});
+    expect(item(k)['stock'], 0); // was 1
+    await e.applyForTesting(boxItems, 'c2',
+        {'_id': 'c2', 'name': 'COMBO A11', 'stock': 2, '_u': u + 3});
+    expect(item(k)['stock'], 2);
+  });
 }
