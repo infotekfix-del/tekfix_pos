@@ -45,6 +45,7 @@ class InvoiceLine {
   final String? serialNo;
   final int? warrantyMonths;
   final bool noWarranty; // marked "No Warranty" on the bill
+  final String warrantyText; // typed warranty that is not a plain month count
   const InvoiceLine({
     required this.name,
     required this.qty,
@@ -52,6 +53,7 @@ class InvoiceLine {
     this.serialNo,
     this.warrantyMonths,
     this.noWarranty = false,
+    this.warrantyText = '',
   });
   double get amount => qty * rate;
   bool get hasWarranty => (warrantyMonths ?? 0) > 0;
@@ -178,6 +180,13 @@ class InvoiceData {
         serialNo: (sn != null && sn.isNotEmpty) ? sn : null,
         warrantyMonths: wMonths,
         noWarranty: wStr.toLowerCase().contains('no warranty'),
+        // "3 Months" etc. go in warrantyMonths; anything else typed shows as is.
+        warrantyText: !wStr.toLowerCase().contains('no warranty') &&
+                !RegExp(r'^\s*0\b').hasMatch(wStr) &&
+                !RegExp(r'^\s*\d+\s*(months?|years?)\s*$', caseSensitive: false)
+                    .hasMatch(wStr)
+            ? wStr.trim()
+            : '',
       ));
     }
 
@@ -316,6 +325,8 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
 
   final warrantyLines = d.lines.where((l) => l.hasWarranty).toList();
   final noWarrantyLines = d.lines.where((l) => l.noWarranty).toList();
+  final textWarrantyLines =
+      d.lines.where((l) => l.warrantyText.isNotEmpty && !l.hasWarranty).toList();
 
   final doc = pw.Document(title: d.invoiceNo, author: shop.name);
 
@@ -524,6 +535,12 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                             children: [
                               pw.Text(d.lines[i].name,
                                   style: t(10, font: semi)),
+                              if (d.lines[i].warrantyText.isNotEmpty)
+                                pw.Padding(
+                                    padding: const pw.EdgeInsets.only(top: 2),
+                                    child: pw.Text(
+                                        'WARRANTY: ${d.lines[i].warrantyText}',
+                                        style: t(7.5, font: bold, color: _green))),
                               if (d.lines[i].noWarranty)
                                 pw.Padding(
                                     padding: const pw.EdgeInsets.only(top: 2),
@@ -620,7 +637,18 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                             crossAxisAlignment: pw.CrossAxisAlignment.start,
                             children: [
                               label('YOUR WARRANTY', color: _red),
-                              if (warrantyLines.isEmpty)
+                              for (final l in textWarrantyLines)
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.only(top: 4),
+                                  child: pw.Row(children: [
+                                    pw.Expanded(
+                                        child: pw.Text(l.name,
+                                            style: t(9, font: semi))),
+                                    pw.Text(l.warrantyText,
+                                        style: t(9, font: bold)),
+                                  ]),
+                                ),
+                              if (warrantyLines.isEmpty && textWarrantyLines.isEmpty)
                                 pw.Text(
                                     'No warranty applies to the items on this invoice.',
                                     style: t(8.5, color: _body))
@@ -644,7 +672,7 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                                                 style: t(10.5, font: bold)),
                                           ]),
                                           pw.Text(
-                                              '${l.warrantyMonths} months'
+                                              '${l.warrantyText.isNotEmpty ? l.warrantyText : '${l.warrantyMonths} months'}'
                                               '${(l.serialNo ?? '').isNotEmpty ? ' · S/N ${l.serialNo}' : ''}',
                                               style: t(7.5, color: _muted)),
                                         ]),

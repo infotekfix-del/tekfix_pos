@@ -113,9 +113,16 @@ void main() {
       'items': [
         {'name': 'Service #SRV-1 • Redmi A1', 'qty': 1, 'price': 0.0, 'warranty': '30 days'},
         {'name': 'COMBO MI A1 [INVENTORY]', 'qty': 1, 'price': 1250.0, 'warranty': 'No Warranty'},
+        {'name': 'BATTERY MI A1 [INVENTORY]', 'qty': 1, 'price': 0.0, 'warranty': '3 Months, no physical damage'},
+        {'name': 'Charging port', 'qty': 1, 'price': 0.0, 'warranty': '0 days'},
       ],
     });
     expect(inv.lines[1].noWarranty, isTrue);
+    expect(inv.lines[0].warrantyText, '30 days');
+    expect(inv.lines[1].warrantyText, '');
+    expect(inv.lines[2].warrantyMonths, 3);
+    expect(inv.lines[2].warrantyText, '3 Months, no physical damage');
+    expect(inv.lines[3].warrantyText, '');
     final bytes = await buildInvoicePdf(inv);
     expect(bytes.length, greaterThan(1000));
     final out = Platform.environment['INVOICE_OUT'];

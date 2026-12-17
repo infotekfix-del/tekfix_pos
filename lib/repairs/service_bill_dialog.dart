@@ -40,7 +40,11 @@ class ServiceSparePartItem {
   double costPrice; // In Rupees
   final int availableStock; // Live stock from inventory (0 for external)
   final SparePartSource source; // inventory or external
-  bool noWarranty = true; // displays / combos usually go without warranty
+  bool hasWarranty = false; // asked at checkout; displays / combos usually have none
+  String warrantyText = ''; // period / condition typed at checkout, e.g. "3 Months"
+  String get warrantyLabel => !hasWarranty
+      ? 'No Warranty'
+      : (warrantyText.trim().isEmpty ? 'Warranty' : warrantyText.trim());
 
   ServiceSparePartItem({
     this.itemId,
@@ -73,7 +77,8 @@ class ServiceSparePartItem {
         'unitPricePaise': unitPricePaise,
         'totalPricePaise': totalPricePaise,
         'source': isInventory ? 'INVENTORY' : 'EXTERNAL',
-        'noWarranty': noWarranty,
+        'noWarranty': !hasWarranty,
+        'warranty': warrantyLabel,
       };
 
   Map<String, dynamic> toInvoiceLineMap() => {
@@ -85,7 +90,7 @@ class ServiceSparePartItem {
         'lineTotal': lineTotal,
         'isExternal': isExternal,
         'source': isInventory ? 'INVENTORY' : 'EXTERNAL',
-        if (noWarranty) 'warranty': 'No Warranty',
+        'warranty': warrantyLabel,
       };
 }
 
@@ -2150,15 +2155,37 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                           ),
 
                                           FilterChip(
-                                            key: ValueKey('bill-nowarranty-$idx'),
-                                            label: const Text(
-                                                'വാറന്റി ഇല്ല (No warranty)',
-                                                style: TextStyle(fontSize: 11)),
-                                            selected: part.noWarranty,
+                                            key: ValueKey('bill-warranty-$idx'),
+                                            label: Text(
+                                                part.hasWarranty
+                                                    ? 'വാറന്റി ഉണ്ട് (Warranty)'
+                                                    : 'വാറന്റി ഉണ്ടോ? ടിക്ക് ചെയ്യുക',
+                                                style: const TextStyle(fontSize: 11)),
+                                            selected: part.hasWarranty,
                                             visualDensity: VisualDensity.compact,
                                             onSelected: (v) => setState(
-                                                () => part.noWarranty = v),
+                                                () => part.hasWarranty = v),
                                           ),
+                                          if (part.hasWarranty)
+                                            SizedBox(
+                                              width: 280,
+                                              child: TextFormField(
+                                                key: ObjectKey(part),
+                                                initialValue: part.warrantyText,
+                                                style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12),
+                                                decoration: const InputDecoration(
+                                                  isDense: true,
+                                                  labelText:
+                                                      'Warranty / condition (eg: 3 Months, touch only)',
+                                                  labelStyle: TextStyle(fontSize: 11),
+                                                  border: OutlineInputBorder(),
+                                                ),
+                                                onChanged: (v) =>
+                                                    part.warrantyText = v,
+                                              ),
+                                            ),
                                         ],
                                       ),
                                     ],
