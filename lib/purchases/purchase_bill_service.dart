@@ -2246,6 +2246,54 @@ class PurchaseBillService {
   /// Runs once sync is live: an edit made before that is undone by the
   /// cloud copy (v1.0.97 put the cash and vendor balance right, but the bill
   /// and the payment record came back from the cloud).
+  /// Items bought on a spare vendor's bills are spare parts: in Spares,
+  /// not "Mobile Phones", no IMEI. Bill import used to file a combo whose
+  /// name has a phone brand ("iPhone XS Max combo") as a phone. Returns the
+  /// number of items changed.
+  Future<int> fixSpareVendorItems() async {
+    var n = 0;
+    for (final raw in _billsBox.values) {
+      if (raw is! Map) continue;
+      final v = Db.parties.get(Db.partyKey(raw['vendorKey']));
+      if (v is! Map || !isSpareVendor(v)) continue;
+      for (final line in (raw['items'] as List? ?? const [])) {
+        if (line is! Map) continue;
+        final k = line['itemKey'];
+        final item = k == null ? null : Db.items.get(k);
+        if (item is! Map) continue;
+        final m = Map<String, dynamic>.from(item);
+        final g = '${m['itemGroup'] ?? ''}';
+        if (g.isNotEmpty && g != kItemGroupSpare) continue; // owner chose
+        final phone = m['category'] == 'Mobile Phones';
+        if (g == kItemGroupSpare && !phone) continue;
+        m['itemGroup'] = kItemGroupSpare;
+        if (phone) {
+          m['category'] = 'General';
+          m['imeiRequired'] = false;
+        }
+        await Db.items.put(k, m);
+        n++;
+      }
+    }
+    return n;
+  }
+
+  /// One-time [fixSpareVendorItems] on the shop PC, once sync is live.
+  Future<void> repairSpareVendorItemsOnce() async {
+    const flag = 'fix_spare_vendor_items_20261218';
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) return;
+    if (Db.settings.get(flag) == true) return;
+    for (var i = 0; i < 90 && !SyncEngine.instance.live; i++) {
+      await Future.delayed(const Duration(seconds: 10));
+    }
+    if (!SyncEngine.instance.live) return; // next start
+    await Future.delayed(const Duration(seconds: 30)); // first cloud pull
+    if (Db.settings.get(flag) == true) return;
+    await Db.settings.put(flag, true);
+    final n = await fixSpareVendorItems();
+    debugPrint('[TekFix] spare vendor items moved to Spares: $n');
+  }
+
   Future<void> repairGnextDuplicatePayment() async {
     const moneyFlag = 'fix_gnext_dup_payment_20261217'; // cash + party done
     const flag = 'fix_gnext_dup_payment_20261217_b';

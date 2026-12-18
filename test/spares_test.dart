@@ -42,6 +42,7 @@ void main() {
     await setVendorSpare(v, true);
     expect(isSpareVendor(Db.parties.get(v) as Map), isTrue);
     expect(spareGroupFor(v), {'itemGroup': 'Spare'});
+    expect(spareGroupFor('$v'), {'itemGroup': 'Spare'}); // bills keep "47"
     await setVendorSpare(v, false);
     expect(spareGroupFor(v), isEmpty);
   });
@@ -79,6 +80,30 @@ void main() {
         .cast<Map>()
         .firstWhere((m) => m['name'] == 'Redmi 9 Display');
     expect(isSpareItem(made), isTrue);
+  });
+
+  test('fixSpareVendorItems: combo filed as a phone moves to Spares', () async {
+    final v = await Db.parties.add({
+      'name': 'JAS', 'type': 'Supplier', 'balance': 0.0, 'vendorGroup': 'Spare'});
+    final combo = await Db.items.add({
+      'name': 'IPHONE XS MAX COMBO', 'category': 'Mobile Phones',
+      'imeiRequired': true, 'stock': 1});
+    final mine = await Db.items.add({
+      'name': 'CASE', 'category': 'Covers', 'itemGroup': 'Accessory', 'stock': 1});
+    await Hive.box(boxPurchaseBills).put('PB-FIX-1', {
+      'billNumber': 'PB-FIX-1', 'vendorKey': '$v',
+      'items': [
+        {'name': 'IPHONE XS MAX COMBO', 'itemKey': combo},
+        {'name': 'CASE', 'itemKey': mine},
+      ],
+    });
+    expect(await PurchaseBillService.instance.fixSpareVendorItems(), 1);
+    final c = Db.items.get(combo) as Map;
+    expect(c['itemGroup'], 'Spare');
+    expect(c['category'], 'General');
+    expect(c['imeiRequired'], false);
+    expect((Db.items.get(mine) as Map)['itemGroup'], 'Accessory');
+    expect(await PurchaseBillService.instance.fixSpareVendorItems(), 0);
   });
 
   testWidgets('party edit keeps its fields and an advance stays an advance',
@@ -193,4 +218,5 @@ void main() {
     expect(t.takeException(), isNull);
     t.view.resetPhysicalSize();
   });
+
 }

@@ -23,6 +23,7 @@ import '../manual_purchase_entry_screen.dart';
 import '../purchase_bill_service.dart';
 import '../purchase_models.dart';
 import '../quick_register_drawer.dart';
+import '../../spares/spare_groups.dart';
 import '../supplier_search_sheet.dart';
 import 'bill_item_matcher.dart';
 import 'bill_import_service.dart';
@@ -434,6 +435,9 @@ class _BillImportScreenState extends State<BillImportScreen> {
 
   Future<void> _addAsNew(_ReviewLine l) async {
     final mrp = l.mrpPaise / 100.0;
+    // Spare vendor: "iPhone XS Max combo" is a spare part, not a handset.
+    final spare = spareGroupFor(_vendor?['key']).isNotEmpty;
+    final phone = !spare && _looksLikePhone(l.name.text);
     final r = await QuickRegisterDrawer.show(
       context,
       prefillName: l.name.text.trim(),
@@ -442,11 +446,14 @@ class _BillImportScreenState extends State<BillImportScreen> {
       prefillMrp: mrp,
       prefillSellingPrice: mrp,
       prefillUnit: _unitForDrawer(l.unit.text),
-      prefillTrackImei: _looksLikePhone(l.name.text) || l.serials.isNotEmpty,
-      prefillCategory:
-          _looksLikePhone(l.name.text) ? 'Mobile Phones' : '',
+      prefillTrackImei: phone || l.serials.isNotEmpty,
+      prefillCategory: phone ? 'Mobile Phones' : '',
     );
     if (r == null || !mounted) return;
+    if (spare) {
+      await setItemsSpare([r['key']], true);
+      r['itemGroup'] = kItemGroupSpare;
+    }
     final item = CatalogItem.fromMap(r['key'], r);
     setState(() {
       l.linked = item;

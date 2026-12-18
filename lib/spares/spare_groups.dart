@@ -43,7 +43,7 @@ Future<void> setVendorSpare(dynamic key, bool spare) async {
 
 /// Fields for an item created on [vendorKey]'s purchase bill.
 Map<String, dynamic> spareGroupFor(dynamic vendorKey) {
-  final v = vendorKey == null ? null : Db.parties.get(vendorKey);
+  final v = vendorKey == null ? null : Db.parties.get(Db.partyKey(vendorKey));
   return v is Map && isSpareVendor(v)
       ? const {'itemGroup': kItemGroupSpare}
       : const {};
