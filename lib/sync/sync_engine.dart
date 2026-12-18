@@ -198,6 +198,11 @@ class SyncEngine extends ChangeNotifier {
   /// for the cloud. (Firestore's own network is never switched off: Android
   /// can report "no network" wrongly at start, which left the app dead.)
   bool get online => _online;
+
+  /// Running and listening to the cloud: local edits now reach the cloud
+  /// (edits made before this can be undone by the cloud copy).
+  bool get live =>
+      _running && _listening && _boxesOpen && _meta.get('seed_done') == true;
   SyncState _state = SyncState.offline;
   DateTime? lastSyncAt;
   String? lastError;
