@@ -11,7 +11,7 @@ import '../storage/supabase_storage_bridge_client.dart';
 import 'purchase_models.dart';
 import '../spares/spare_groups.dart';
 import '../auth/auth_controller.dart';
-import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/sync_engine.dart' show SyncEngine, cloudWrite;
 
 /// Stock after applying [delta], never below zero (units may already be sold).
 int nonNegativeStock(int current, int delta) {
@@ -2180,9 +2180,12 @@ class PurchaseBillService {
   /// Undoes bill payment [paymentId]: the bill owes the amount again, the
   /// money goes back to cash/bank and the payment record is removed.
   /// [partyCredited]: the vendor balance was reduced when it was paid.
+  /// [refundMoney]: false when the money was already put back.
   /// Returns false when the payment or its bill is not found.
   Future<bool> reverseBillPayment(String paymentId,
-      {bool partyCredited = true, String reason = ''}) async {
+      {bool partyCredited = true,
+      bool refundMoney = true,
+      String reason = ''}) async {
     dynamic payKey;
     for (final k in _paymentsBox.keys) {
       final v = _paymentsBox.get(k);
@@ -2218,9 +2221,11 @@ class PurchaseBillService {
     if (partyCredited && bill.vendorKey != null) {
       await Db.adjustParty(bill.vendorKey, -pay.amountPaise / 100.0);
     }
-    await Db.moveMoney(pay.paymentMethod, pay.amountPaise / 100.0,
-        'Reversed Vendor Payment ${bill.billNumber} ($paymentId)',
-        category: 'vendor');
+    if (refundMoney) {
+      await Db.moveMoney(pay.paymentMethod, pay.amountPaise / 100.0,
+          'Reversed Vendor Payment ${bill.billNumber} ($paymentId)',
+          category: 'vendor');
+    }
     await Db.logAction(
         action: 'Vendor Payment Reversed',
         entity: 'Payment',
@@ -2238,17 +2243,31 @@ class PurchaseBillService {
   /// PB-2026-0026 (G NEXT VENGARA) because the vendor balance did not move
   /// (text vendor key, fixed in Db.partyKey). Keeps PAY-2026-0067 and moves
   /// the vendor balance for it; undoes PAY-2026-0068.
+  /// Runs once sync is live: an edit made before that is undone by the
+  /// cloud copy (v1.0.97 put the cash and vendor balance right, but the bill
+  /// and the payment record came back from the cloud).
   Future<void> repairGnextDuplicatePayment() async {
-    const flag = 'fix_gnext_dup_payment_20261217';
+    const moneyFlag = 'fix_gnext_dup_payment_20261217'; // cash + party done
+    const flag = 'fix_gnext_dup_payment_20261217_b';
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) return;
+    if (Db.settings.get(flag) == true) return;
+    for (var i = 0; i < 90 && !SyncEngine.instance.live; i++) {
+      await Future.delayed(const Duration(seconds: 10));
+    }
+    if (!SyncEngine.instance.live) return; // next start
+    await Future.delayed(const Duration(seconds: 30)); // first cloud pull
     if (!Hive.isBoxOpen(boxVendorPayments) || !Hive.isBoxOpen(boxPurchaseBills)) {
       return;
     }
     if (Db.settings.get(flag) == true) return;
+    final moneyDone = Db.settings.get(moneyFlag) == true;
     await Db.settings.put(flag, true); // never twice, even if a step fails
+    await Db.settings.put(moneyFlag, true);
     final reversed = await reverseBillPayment('PAY-2026-0068',
-        partyCredited: false, reason: 'Duplicate of PAY-2026-0067');
-    if (!reversed) return;
+        partyCredited: false,
+        refundMoney: !moneyDone,
+        reason: 'Duplicate of PAY-2026-0067');
+    if (!reversed || moneyDone) return;
     final kept = _paymentsBox.values.any(
         (v) => v is Map && v['paymentId'] == 'PAY-2026-0067');
     if (kept) await Db.adjustParty(47, 500);

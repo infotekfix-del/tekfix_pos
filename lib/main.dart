@@ -866,11 +866,9 @@ Future<void> main() async {
     }
 
     // 4.3b One-time fix: duplicate G NEXT VENGARA payment of 17 Dec 2026.
-    try {
-      await PurchaseBillService.instance.repairGnextDuplicatePayment();
-    } catch (e) {
-      debugPrint('[TekFix Startup] G NEXT payment repair warning: $e');
-    }
+    // Not awaited: it waits for sync to be live.
+    PurchaseBillService.instance.repairGnextDuplicatePayment().catchError(
+        (e) => debugPrint('[TekFix Startup] G NEXT payment repair warning: $e'));
 
     // 4.4 Customer CRM: phone -> customer indexes (local, rebuildable)
     try {
