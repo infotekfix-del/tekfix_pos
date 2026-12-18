@@ -36,9 +36,24 @@ class AgentVisit {
   final String distributorName;
   final int paidPaise; // 0 = came, nothing paid
   final String note;
-  final dynamic localKey; // null for server payments
+  final dynamic localKey; // null for server rows
+  final String mode; // Cash / UPI ... of a payment
+  final int creditPaise; // balance the agent gave on credit
   const AgentVisit(this.at, this.operator, this.distributorName, this.paidPaise,
-      this.note, [this.localKey]);
+      this.note,
+      [this.localKey, this.mode = '', this.creditPaise = 0]);
+}
+
+/// What we owed [op]'s agents right after [at]: today's dues, minus credit
+/// given since, plus payments made since.
+int agentBalanceAfter(
+    List<AgentVisit> visits, RechargeOperator op, DateTime at, int nowPaise) {
+  var b = nowPaise;
+  for (final v in visits) {
+    if (v.operator != op || !v.at.isAfter(at)) continue;
+    b += v.paidPaise - v.creditPaise;
+  }
+  return b;
 }
 
 class AgentVisitStats {
@@ -75,9 +90,12 @@ Future<({List<AgentVisit> visits, SettlementSummary? summary, String? error})>
       final rows = await RechargeAccountingService.instance
           .distributorEntries(shopId, id, null);
       for (final r in rows) {
-        if (!r.isPayment || r.voided) continue;
-        visits.add(AgentVisit(r.at.toLocal(), r.operator, names[id] ?? '',
-            r.amountPaise, r.notes));
+        if (r.voided) continue;
+        visits.add(r.isPayment
+            ? AgentVisit(r.at.toLocal(), r.operator, names[id] ?? '',
+                r.amountPaise, r.notes, null, r.paymentMode)
+            : AgentVisit(r.at.toLocal(), r.operator, names[id] ?? '', 0,
+                r.notes, null, '', r.amountPaise));
       }
     }));
   } catch (e) {
@@ -142,6 +160,51 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
     });
   }
 
+  /// "കൊടുത്തു ₹1,000 (Cash) · ബാക്കി ₹500 · note"
+  String _what(AgentVisit v) => [
+        if (v.paidPaise > 0)
+          'കൊടുത്തു ${formatInrPaise(v.paidPaise)}${v.mode.isEmpty ? '' : ' (${v.mode})'}',
+        if (v.creditPaise > 0) 'ബാലൻസ് തന്നു ${formatInrPaise(v.creditPaise)}',
+        if (v.paidPaise == 0 && v.creditPaise == 0) 'വന്നു, പണം കൊടുത്തില്ല',
+        if (_summary != null)
+          'ബാക്കി കൊടുക്കാൻ ${formatInrPaise(agentBalanceAfter(_visits, v.operator, v.at, _outstanding(v.operator)))}',
+        if (v.note.isNotEmpty) v.note,
+      ].join(' · ');
+
+  Widget _history() {
+    final f = DateFormat('dd MMM, hh:mm a');
+    final rows = [
+      for (final v in _visits)
+        if (v.at.year == _month.year && v.at.month == _month.month) v
+    ].reversed.toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('ഹിസ്റ്ററി · ${DateFormat('MMMM yyyy').format(_month)}',
+          style: const TextStyle(
+              color: TekColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 6),
+      if (rows.isEmpty)
+        const Text('ഈ മാസം രേഖകളില്ല.',
+            style: TextStyle(color: TekColors.textSecondary, fontSize: 12)),
+      for (final v in rows)
+        Container(
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: TekColors.cardBg,
+            borderRadius: BorderRadius.circular(8),
+            border: Border(left: BorderSide(color: agentOperatorColor(v.operator), width: 3)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${f.format(v.at)} · ${operatorShortName(v.operator)}'
+                '${v.distributorName.isEmpty ? '' : ' · ${v.distributorName}'}',
+                style: const TextStyle(color: TekColors.textPrimary, fontSize: 13)),
+            Text(_what(v),
+                style: const TextStyle(color: TekColors.textSecondary, fontSize: 12)),
+          ]),
+        ),
+    ]);
+  }
+
   List<AgentVisit> _on(DateTime day) =>
       [for (final v in _visits) if (_day(v.at) == day) v];
 
@@ -175,6 +238,16 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
                     child: Text('Payments could not load: $_error',
                         style: const TextStyle(color: TekColors.warning, fontSize: 12)),
                   ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    key: const ValueKey('agent-today'),
+                    onPressed: () => _openDay(_day(DateTime.now())),
+                    icon: const Icon(Icons.how_to_reg_rounded),
+                    label: const Text('ഇന്ന് ഹാജർ രേഖപ്പെടുത്തുക (Agent came today)'),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Wrap(spacing: 12, runSpacing: 12, children: [
                   for (final op in kAgentOperators) _operatorCard(op),
                 ]),
@@ -188,6 +261,8 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
                   _Legend(TekColors.warning, 'വന്നു, പണം കൊടുത്തില്ല'),
                   _Legend(TekColors.primaryLight, 'വരാൻ സാധ്യത'),
                 ]),
+                const SizedBox(height: 20),
+                _history(),
               ],
             ),
     );
@@ -348,13 +423,7 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
                 title: Text(
                     '${operatorShortName(v.operator)} · ${v.distributorName}',
                     style: const TextStyle(color: TekColors.textPrimary, fontSize: 14)),
-                subtitle: Text(
-                    [
-                      v.paidPaise > 0
-                          ? 'കൊടുത്തു ${formatInrPaise(v.paidPaise)}'
-                          : 'വന്നു, പണം കൊടുത്തില്ല',
-                      if (v.note.isNotEmpty) v.note,
-                    ].join(' · '),
+                subtitle: Text(_what(v),
                     style: const TextStyle(color: TekColors.textSecondary, fontSize: 12)),
                 trailing: v.localKey == null
                     ? null
