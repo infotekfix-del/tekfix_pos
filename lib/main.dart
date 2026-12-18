@@ -380,8 +380,17 @@ class Db {
         date: date, category: 'transfer');
   }
 
+  /// Party box key for [key]: bills store the vendor key as text ("47")
+  /// while the parties box uses the number 47.
+  static dynamic partyKey(dynamic key) {
+    if (key == null || parties.containsKey(key)) return key;
+    final n = int.tryParse('$key');
+    return n != null && parties.containsKey(n) ? n : key;
+  }
+
   static Future<void> adjustParty(dynamic key, double delta) async {
     if (key == null) return;
+    key = partyKey(key);
     final raw = parties.get(key);
     if (raw == null) return;
     final p = _m(raw);
@@ -854,6 +863,13 @@ Future<void> main() async {
       debugPrint('[TekFix Startup] 4.3 FeatureUpgradeMigration check finished');
     } catch (e) {
       debugPrint('[TekFix Startup] FeatureUpgradeMigration warning: $e');
+    }
+
+    // 4.3b One-time fix: duplicate G NEXT VENGARA payment of 17 Dec 2026.
+    try {
+      await PurchaseBillService.instance.repairGnextDuplicatePayment();
+    } catch (e) {
+      debugPrint('[TekFix Startup] G NEXT payment repair warning: $e');
     }
 
     // 4.4 Customer CRM: phone -> customer indexes (local, rebuildable)
