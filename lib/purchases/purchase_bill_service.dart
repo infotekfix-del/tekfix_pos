@@ -116,7 +116,7 @@ class PurchaseBillService {
   /// positive = we owe the vendor, negative = vendor holds our advance.
   int getVendorPayablePaise(dynamic vendorKey) {
     if (vendorKey == null || !Hive.isBoxOpen(boxParties)) return 0;
-    final raw = Db.parties.get(vendorKey);
+    final raw = Db.parties.get(Db.partyKey(vendorKey));
     if (raw is! Map) return 0;
     final bal = (raw['balance'] as num?)?.toDouble() ?? 0.0;
     return (-bal * 100).round();
@@ -2176,6 +2176,83 @@ class PurchaseBillService {
   // ---------------------------------------------------------------------------
   // 5. RECORD VENDOR PAYMENT ON A BILL
   // ---------------------------------------------------------------------------
+
+  /// Undoes bill payment [paymentId]: the bill owes the amount again, the
+  /// money goes back to cash/bank and the payment record is removed.
+  /// [partyCredited]: the vendor balance was reduced when it was paid.
+  /// Returns false when the payment or its bill is not found.
+  Future<bool> reverseBillPayment(String paymentId,
+      {bool partyCredited = true, String reason = ''}) async {
+    dynamic payKey;
+    for (final k in _paymentsBox.keys) {
+      final v = _paymentsBox.get(k);
+      if (v is Map && v['paymentId'] == paymentId) payKey = k;
+    }
+    if (payKey == null) return false;
+    final billKey = (_paymentsBox.get(payKey) as Map)['billKey'];
+    final raw = billKey == null ? null : _billsBox.get(billKey);
+    if (raw is! Map) return false;
+    final bill = PurchaseBill.fromMap(raw, billKey);
+    final pays = bill.payments.where((p) => p.paymentId == paymentId).toList();
+    if (pays.isEmpty) return false;
+    final pay = pays.first;
+    final newPaidPaise = bill.paidAmountPaise - pay.amountPaise;
+    await _billsBox.put(
+        billKey,
+        bill
+            .copyWith(
+              paidAmount: newPaidPaise / 100.0,
+              balanceDue: (bill.balanceDuePaise + pay.amountPaise) / 100.0,
+              paymentStatus: BillPaymentStatus.computeStatus(
+                grandTotalPaise: bill.grandTotalPaise,
+                paidAmountPaise: newPaidPaise,
+                isDraft: bill.isDraft,
+              ),
+              payments: bill.payments
+                  .where((p) => p.paymentId != paymentId)
+                  .toList(),
+              updatedAt: DateTime.now(),
+            )
+            .toMap());
+    await _paymentsBox.delete(payKey);
+    if (partyCredited && bill.vendorKey != null) {
+      await Db.adjustParty(bill.vendorKey, -pay.amountPaise / 100.0);
+    }
+    await Db.moveMoney(pay.paymentMethod, pay.amountPaise / 100.0,
+        'Reversed Vendor Payment ${bill.billNumber} ($paymentId)',
+        category: 'vendor');
+    await Db.logAction(
+        action: 'Vendor Payment Reversed',
+        entity: 'Payment',
+        entityId: paymentId,
+        newValue: {
+          'bill': bill.billNumber,
+          'vendor': bill.vendorName,
+          'amount': pay.amountPaise / 100.0,
+          'reason': reason,
+        });
+    return true;
+  }
+
+  /// One-time fix (shop PC): on 17 Dec 2026 ₹500 was paid twice on
+  /// PB-2026-0026 (G NEXT VENGARA) because the vendor balance did not move
+  /// (text vendor key, fixed in Db.partyKey). Keeps PAY-2026-0067 and moves
+  /// the vendor balance for it; undoes PAY-2026-0068.
+  Future<void> repairGnextDuplicatePayment() async {
+    const flag = 'fix_gnext_dup_payment_20261217';
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) return;
+    if (!Hive.isBoxOpen(boxVendorPayments) || !Hive.isBoxOpen(boxPurchaseBills)) {
+      return;
+    }
+    if (Db.settings.get(flag) == true) return;
+    await Db.settings.put(flag, true); // never twice, even if a step fails
+    final reversed = await reverseBillPayment('PAY-2026-0068',
+        partyCredited: false, reason: 'Duplicate of PAY-2026-0067');
+    if (!reversed) return;
+    final kept = _paymentsBox.values.any(
+        (v) => v is Map && v['paymentId'] == 'PAY-2026-0067');
+    if (kept) await Db.adjustParty(47, 500);
+  }
 
   Future<PurchaseBill> recordBillPayment({
     required dynamic billKey,
