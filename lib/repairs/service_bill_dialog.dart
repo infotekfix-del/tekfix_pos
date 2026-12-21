@@ -722,11 +722,17 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                 TekFeedback.error('Please enter the spare part name');
                 return;
               }
+              // A price typed into the name box ("680") left the rate 0.
+              if (double.tryParse(nameCtrl.text.trim()) != null) {
+                TekFeedback.error('Name-ൽ part-ന്റെ പേര് എഴുതുക, '
+                    'തുക Unit Rate-ൽ (eg: DISPLAY, ₹680)');
+                return;
+              }
               final qty = int.tryParse(qtyCtrl.text.trim()) ?? 0;
               final rate = double.tryParse(priceCtrl.text.trim()) ?? -1.0;
-              if (qty <= 0 || rate < 0) {
-                TekFeedback.error(
-                    'Please enter valid positive quantity and rate');
+              if (qty <= 0 || rate <= 0) {
+                TekFeedback.error('Quantity-ഉം Unit Rate-ഉം നൽകുക '
+                    '(Rate 0 ആകരുത്)');
                 return;
               }
               Navigator.pop(ctx, true);

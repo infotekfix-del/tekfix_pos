@@ -2294,6 +2294,93 @@ class PurchaseBillService {
     debugPrint('[TekFix] spare vendor items moved to Spares: $n');
   }
 
+  /// INV-UNAIS-1083 (Samsung M32 display, ₹1,900): the spare was entered
+  /// as an external part named "680" at ₹0. It was the shop's own A32 4G
+  /// combo (item 457, cost ₹680): bill it from stock, total unchanged.
+  Future<bool> fixM32DisplayBill() async {
+    const inv = 'INV-UNAIS-1083', job = 'SRV-20261220-M003';
+    const itemId = 'u3jrUSMpYP0QyVNIYSMw';
+    final itemKey = Db.items.keys.firstWhere(
+        (k) => (Db.items.get(k) as Map?)?['_id'] == itemId,
+        orElse: () => null);
+    final saleKey = Db.sales.keys.firstWhere(
+        (k) => (Db.sales.get(k) as Map?)?['invoice'] == inv,
+        orElse: () => null);
+    if (itemKey == null || saleKey == null) return false;
+    final item = Map<String, dynamic>.from(Db.items.get(itemKey) as Map);
+    final sale = Map<String, dynamic>.from(Db.sales.get(saleKey) as Map);
+    final lines = [
+      for (final l in (sale['items'] as List)) Map<String, dynamic>.from(l)
+    ];
+    final ext = lines.indexWhere((l) => l['name'] == '680 [EXTERNAL SPARE]');
+    if (ext < 0) return false; // already fixed
+    final total = (sale['total'] as num).toDouble();
+    final cost = (item['costPrice'] as num).toDouble();
+    final price = (item['sellingPrice'] as num).toDouble().clamp(0, total);
+    final name = '${item['name']}';
+    lines[ext] = {
+      'itemId': itemId,
+      'name': '$name [INVENTORY]',
+      'qty': 1,
+      'price': price,
+      'costPrice': cost,
+      'lineTotal': price,
+      'isExternal': false,
+      'source': 'INVENTORY',
+      'warranty': 'No Warranty',
+    };
+    lines[0]['price'] = total - price; // service charge
+    sale['items'] = lines;
+    if (sale['profit'] is num) sale['profit'] = total - cost;
+    await Db.sales.put(saleKey, sale);
+
+    for (final k in Db.services.keys) {
+      final j = Db.services.get(k);
+      if (j is! Map || j['jobId'] != job) continue;
+      final m = Map<String, dynamic>.from(j);
+      m['parts'] = [
+        {
+          'itemId': itemId,
+          'itemName': name,
+          'model': '',
+          'category': '${item['category'] ?? ''}',
+          'quantity': 1,
+          'unitPricePaise': (price * 100).round(),
+          'totalPricePaise': (price * 100).round(),
+          'source': 'INVENTORY',
+          'noWarranty': true,
+          'warranty': 'No Warranty',
+        }
+      ];
+      await Db.services.put(k, m);
+    }
+    final stock = (item['stock'] as num?)?.toInt() ?? 0;
+    item['stock'] = stock > 0 ? stock - 1 : 0;
+    await Db.items.put(itemKey, item);
+    await Db.stockMove(itemKey, name, -1, 'Service $job Consumption');
+    await Db.logAction(
+        action: 'Service Bill Corrected',
+        entity: 'Invoice',
+        entityId: inv,
+        newValue: 'External "680" ₹0 → $name from stock (cost ₹$cost)');
+    return true;
+  }
+
+  /// One-time [fixM32DisplayBill] on the shop PC, once sync is live.
+  Future<void> repairM32DisplayBillOnce() async {
+    const flag = 'fix_m32_display_bill_20261221';
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) return;
+    if (Db.settings.get(flag) == true) return;
+    for (var i = 0; i < 90 && !SyncEngine.instance.live; i++) {
+      await Future.delayed(const Duration(seconds: 10));
+    }
+    if (!SyncEngine.instance.live) return; // next start
+    await Future.delayed(const Duration(seconds: 30)); // first cloud pull
+    if (Db.settings.get(flag) == true) return;
+    await Db.settings.put(flag, true);
+    debugPrint('[TekFix] M32 bill fixed: ${await fixM32DisplayBill()}');
+  }
+
   Future<void> repairGnextDuplicatePayment() async {
     const moneyFlag = 'fix_gnext_dup_payment_20261217'; // cash + party done
     const flag = 'fix_gnext_dup_payment_20261217_b';
