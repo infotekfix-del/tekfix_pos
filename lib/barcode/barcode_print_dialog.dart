@@ -1118,6 +1118,16 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                                   fontWeight: FontWeight.w900,
                                                 ),
                                               ),
+                                              if (previewItem.salePrice != null)
+                                                Text(
+                                                  'SALE: ₹${previewItem.salePrice!.toStringAsFixed(2)}',
+                                                  maxLines: 1,
+                                                  style: const TextStyle(
+                                                    color: Colors.black,
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w900,
+                                                  ),
+                                                ),
                                             ] else if (_showPrice) ...[
                                               const Text(
                                                 '⚠️ MRP NOT SET',

@@ -132,6 +132,15 @@ class TsplGenerator {
           maxDots: config.widthDots,
           margin: config.safeMarginDots);
       buffer.writeln('TEXT $mrpX,144,"2",0,1,1,"$mrpText"');
+      final sale = item.salePrice;
+      if (sale != null) {
+        final saleText = 'SALE: Rs.${sale.toStringAsFixed(2)}';
+        final saleX = _calculateCenterX(saleText.length,
+            charWidth: font2Advance,
+            maxDots: config.widthDots,
+            margin: config.safeMarginDots);
+        buffer.writeln('TEXT $saleX,168,"2",0,1,1,"$saleText"');
+      }
     }
 
     // 7. END OF LABEL: PRINT 1,1

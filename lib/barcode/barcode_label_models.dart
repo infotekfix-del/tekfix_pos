@@ -81,6 +81,14 @@ class BarcodeLabelItem {
     return null;
   }
 
+  /// Shop's sale price, printed under MRP only when it is lower.
+  double? get salePrice => (sellingPrice != null &&
+          sellingPrice! > 0 &&
+          hasValidPrice &&
+          sellingPrice! < effectivePrice!)
+      ? sellingPrice
+      : null;
+
   /// Whether a valid non-zero price is available.
   bool get hasValidPrice => effectivePrice != null && effectivePrice! > 0;
 
