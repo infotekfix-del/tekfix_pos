@@ -42,6 +42,10 @@ class AgentVisit {
   const AgentVisit(this.at, this.operator, this.distributorName, this.paidPaise,
       this.note,
       [this.localKey, this.mode = '', this.creditPaise = 0]);
+
+  /// The agent came (paid or not). Credit loads and auto-refills are
+  /// recharge wallet moves: they only feed the balance, never the calendar.
+  bool get isVisit => creditPaise == 0;
 }
 
 /// What we owed [op]'s agents right after [at]: today's dues, minus credit
@@ -160,53 +164,72 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
     });
   }
 
-  /// "കൊടുത്തു ₹1,000 (Cash) · ബാക്കി ₹500 · note"
-  String _what(AgentVisit v) => [
-        if (v.paidPaise > 0)
-          'കൊടുത്തു ${formatInrPaise(v.paidPaise)}${v.mode.isEmpty ? '' : ' (${v.mode})'}',
-        if (v.creditPaise > 0) 'ബാലൻസ് തന്നു ${formatInrPaise(v.creditPaise)}',
-        if (v.paidPaise == 0 && v.creditPaise == 0) 'വന്നു, പണം കൊടുത്തില്ല',
-        if (_summary != null)
-          'ബാക്കി കൊടുക്കാൻ ${formatInrPaise(agentBalanceAfter(_visits, v.operator, v.at, _outstanding(v.operator)))}',
-        if (v.note.isNotEmpty) v.note,
-      ].join(' · ');
+  int? _balanceAfter(AgentVisit v) => _summary == null
+      ? null
+      : agentBalanceAfter(_visits, v.operator, v.at, _outstanding(v.operator));
+
+  /// Paid (green) and still to give (orange) for one visit.
+  Widget _amounts(AgentVisit v) {
+    final bal = _balanceAfter(v);
+    return Wrap(spacing: 8, runSpacing: 4, children: [
+      if (v.paidPaise > 0)
+        _Chip('കൊടുത്തത് ${formatInrPaise(v.paidPaise)}'
+            '${v.mode.isEmpty ? '' : ' · ${v.mode}'}', TekColors.success)
+      else
+        const _Chip('വന്നു, പണം കൊടുത്തില്ല', TekColors.warning),
+      if (bal != null)
+        _Chip('കൊടുക്കാനുള്ളത് ${formatInrPaise(bal)}',
+            bal > 0 ? TekColors.warning : TekColors.textMuted),
+    ]);
+  }
 
   Widget _history() {
-    final f = DateFormat('dd MMM, hh:mm a');
+    final f = DateFormat('dd MMM yyyy · hh:mm a');
     final rows = [
-      for (final v in _visits)
+      for (final v in _came)
         if (v.at.year == _month.year && v.at.month == _month.month) v
     ].reversed.toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('ഹിസ്റ്ററി · ${DateFormat('MMMM yyyy').format(_month)}',
+      Text('ഏജന്റ് വന്നത് · ${DateFormat('MMMM yyyy').format(_month)}',
           style: const TextStyle(
               color: TekColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
+      const SizedBox(height: 8),
       if (rows.isEmpty)
-        const Text('ഈ മാസം രേഖകളില്ല.',
+        const Text('ഈ മാസം ഏജന്റ് വന്നതായി രേഖയില്ല.',
             style: TextStyle(color: TekColors.textSecondary, fontSize: 12)),
       for (final v in rows)
         Container(
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.all(10),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: TekColors.cardBg,
             borderRadius: BorderRadius.circular(8),
             border: Border(left: BorderSide(color: agentOperatorColor(v.operator), width: 3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${f.format(v.at)} · ${operatorShortName(v.operator)}'
+            Text('${operatorShortName(v.operator)}'
                 '${v.distributorName.isEmpty ? '' : ' · ${v.distributorName}'}',
-                style: const TextStyle(color: TekColors.textPrimary, fontSize: 13)),
-            Text(_what(v),
+                style: const TextStyle(
+                    color: TekColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+            Text(f.format(v.at),
                 style: const TextStyle(color: TekColors.textSecondary, fontSize: 12)),
+            const SizedBox(height: 6),
+            _amounts(v),
+            if (v.note.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(v.note,
+                  style: const TextStyle(color: TekColors.textMuted, fontSize: 12)),
+            ],
           ]),
         ),
     ]);
   }
 
   List<AgentVisit> _on(DateTime day) =>
-      [for (final v in _visits) if (_day(v.at) == day) v];
+      [for (final v in _came) if (_day(v.at) == day) v];
+
+  /// Agent visits only (no recharge credit rows).
+  List<AgentVisit> get _came => [for (final v in _visits) if (v.isVisit) v];
 
   int _outstanding(RechargeOperator op) => [
         for (final a in _summary?.accounts ?? const <SettlementAccount>[])
@@ -269,29 +292,25 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
   }
 
   Widget _operatorCard(RechargeOperator op) {
-    final mine = [for (final v in _visits) if (v.operator == op) v];
+    final mine = [for (final v in _came) if (v.operator == op) v];
     final st = agentVisitStats(mine.map((v) => v.at));
     final today = _day(DateTime.now());
     final paidMonth = mine
         .where((v) => v.at.year == _month.year && v.at.month == _month.month)
         .fold(0, (s, v) => s + v.paidPaise);
     final f = DateFormat('dd MMM');
-    String line2 = 'ഇതുവരെ വന്നിട്ടില്ല';
-    if (st.last != null) {
-      final ago = today.difference(st.last!).inDays;
-      line2 = 'അവസാനം: ${f.format(st.last!)} ($ago ദിവസം മുമ്പ്)';
-    }
-    String? line3;
-    if (st.next != null) {
-      final d = st.next!.difference(today).inDays;
-      line3 = d == 0
-          ? 'ഇന്ന് വരാൻ സാധ്യത'
-          : d > 0
-              ? 'അടുത്ത വരവ്: ${f.format(st.next!)} (~${st.avgGapDays} ദിവസം കൂടുമ്പോൾ)'
-              : 'വരേണ്ടത് ${f.format(st.next!)} (${-d} ദിവസം വൈകി)';
-    }
+    final due = _outstanding(op);
+    Widget row(String k, String v, [Color c = TekColors.textSecondary]) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(children: [
+            Expanded(
+                child: Text(k,
+                    style: const TextStyle(color: TekColors.textMuted, fontSize: 12))),
+            Text(v, style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600)),
+          ]),
+        );
     return Container(
-      width: 250,
+      width: 290,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: TekColors.cardBg,
@@ -302,15 +321,20 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
         Text(operatorShortName(op),
             style: const TextStyle(
                 color: TekColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 15)),
-        const SizedBox(height: 6),
-        Text('കൊടുക്കാനുള്ളത്: ${formatInrPaise(_outstanding(op))}',
-            style: const TextStyle(color: TekColors.textPrimary, fontSize: 13)),
-        Text(line2, style: const TextStyle(color: TekColors.textSecondary, fontSize: 12)),
-        if (line3 != null)
-          Text(line3,
-              style: const TextStyle(color: TekColors.primaryLight, fontSize: 12)),
-        Text('ഈ മാസം കൊടുത്തത്: ${formatInrPaise(paidMonth)}',
-            style: const TextStyle(color: TekColors.textMuted, fontSize: 12)),
+        row('കൊടുക്കാനുള്ളത്', _summary == null ? '—' : formatInrPaise(due),
+            due > 0 ? TekColors.warning : TekColors.success),
+        row('ഈ മാസം കൊടുത്തത്', formatInrPaise(paidMonth), TekColors.success),
+        row('അവസാനം വന്നത്',
+            st.last == null ? 'ഇതുവരെ ഇല്ല' : f.format(st.last!)),
+        if (st.next != null)
+          row(
+              'അടുത്ത വരവ്',
+              st.next!.isBefore(today)
+                  ? '${f.format(st.next!)} (വൈകി)'
+                  : st.next == today
+                      ? 'ഇന്ന്'
+                      : f.format(st.next!),
+              TekColors.primaryLight),
       ]),
     );
   }
@@ -337,7 +361,7 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
     final today = _day(DateTime.now());
     final expected = <DateTime, List<RechargeOperator>>{};
     for (final op in kAgentOperators) {
-      final n = agentVisitStats([for (final v in _visits) if (v.operator == op) v.at]).next;
+      final n = agentVisitStats([for (final v in _came) if (v.operator == op) v.at]).next;
       if (n != null) (expected[n] ??= []).add(op);
     }
     const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -423,8 +447,18 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
                 title: Text(
                     '${operatorShortName(v.operator)} · ${v.distributorName}',
                     style: const TextStyle(color: TekColors.textPrimary, fontSize: 14)),
-                subtitle: Text(_what(v),
-                    style: const TextStyle(color: TekColors.textSecondary, fontSize: 12)),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(DateFormat('hh:mm a').format(v.at),
+                        style: const TextStyle(color: TekColors.textSecondary, fontSize: 12)),
+                    const SizedBox(height: 4),
+                    _amounts(v),
+                    if (v.note.isNotEmpty)
+                      Text(v.note,
+                          style: const TextStyle(color: TekColors.textMuted, fontSize: 12)),
+                  ]),
+                ),
                 trailing: v.localKey == null
                     ? null
                     : IconButton(
@@ -544,7 +578,8 @@ class _AgentVisitReminderState extends State<AgentVisitReminder> {
     final today = _day(DateTime.now());
     final parts = <String>[];
     for (final op in kAgentOperators) {
-      final next = agentVisitStats([for (final v in r.visits) if (v.operator == op) v.at]).next;
+      final next = agentVisitStats(
+          [for (final v in r.visits) if (v.operator == op && v.isVisit) v.at]).next;
       if (next == null || next.isAfter(today)) continue;
       final owe = [
         for (final a in r.summary?.accounts ?? const <SettlementAccount>[])
@@ -583,6 +618,23 @@ class _AgentVisitReminderState extends State<AgentVisitReminder> {
             ),
           );
         },
+      );
+}
+
+class _Chip extends StatelessWidget {
+  final String text;
+  final Color color;
+  const _Chip(this.text, this.color);
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: color.withValues(alpha: 0.5)),
+        ),
+        child: Text(text,
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
       );
 }
 
