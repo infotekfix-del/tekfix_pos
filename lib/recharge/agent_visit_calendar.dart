@@ -572,7 +572,11 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
         final appDue = acc.balancePaise;
-        final diff = agentCheckDiff(appDuePaise: appDue, agentDuePaise: agentDue());
+        // Nothing typed is not ₹0: no difference until the agent's figure is in.
+        final typed = double.tryParse(amt.text.trim()) != null;
+        final diff = typed
+            ? agentCheckDiff(appDuePaise: appDue, agentDuePaise: agentDue())
+            : 0;
         String show(int p) => p >= 0
             ? 'കൊടുക്കാനുള്ളത് ${formatInrPaise(p)}'
             : 'അഡ്വാൻസ് ${formatInrPaise(-p)}';
@@ -623,12 +627,18 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                  diff == 0
+                  !typed
+                      ? 'Agent പറഞ്ഞ തുക അടിക്കുക'
+                      : diff == 0
                       ? 'വ്യത്യാസമില്ല - കണക്ക് ശരിയാണ്'
                       : 'വ്യത്യാസം: ${diff > 0 ? '+' : '−'}${formatInrPaise(diff.abs())} '
                           '(${diff > 0 ? 'കൊടുക്കാനുള്ളത് കൂടും' : 'കൊടുക്കാനുള്ളത് കുറയും'})',
                   style: TextStyle(
-                      color: diff == 0 ? TekColors.success : TekColors.warning,
+                      color: !typed
+                          ? TekColors.textMuted
+                          : diff == 0
+                              ? TekColors.success
+                              : TekColors.warning,
                       fontSize: 13,
                       fontWeight: FontWeight.w600)),
             ]),
@@ -643,7 +653,9 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
         );
       }),
     );
-    final diff = agentCheckDiff(appDuePaise: acc.balancePaise, agentDuePaise: agentDue());
+    final diff = double.tryParse(amt.text.trim()) == null
+        ? 0
+        : agentCheckDiff(appDuePaise: acc.balancePaise, agentDuePaise: agentDue());
     final text = note.text.trim();
     amt.dispose();
     note.dispose();
