@@ -791,6 +791,10 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                               brand: it.brand,
                               existingBarcode:
                                   it.sku.isNotEmpty ? it.sku : null,
+                              // Bill lines can lack itemKey; use the line's own prices.
+                              sellingPrice:
+                                  it.sellingPrice > 0 ? it.sellingPrice : null,
+                              mrp: it.mrp > 0 ? it.mrp : null,
                               initialQuantity: it.quantity,
                             );
                           },

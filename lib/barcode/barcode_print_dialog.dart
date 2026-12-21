@@ -40,6 +40,7 @@ class BarcodePrintDialog extends StatefulWidget {
         mrp = (rec['mrp'] as num?)?.toDouble();
       }
       sellingPrice ??= (it.sellingPrice > 0 ? it.sellingPrice : null);
+      mrp ??= (it.mrp > 0 ? it.mrp : null);
       final barcode = await service.ensureItemHasBarcode(
         it.itemKey,
         defaultBarcode: it.sku.isNotEmpty ? it.sku : null,
