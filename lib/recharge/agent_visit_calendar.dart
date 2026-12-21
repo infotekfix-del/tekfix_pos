@@ -166,7 +166,7 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
 
   int? _balanceAfter(AgentVisit v) => _summary == null
       ? null
-      : agentBalanceAfter(_visits, v.operator, v.at, _outstanding(v.operator));
+      : agentBalanceAfter(_visits, v.operator, v.at, _balance(v.operator));
 
   /// Paid (green) and still to give (orange) for one visit.
   Widget _amounts(AgentVisit v) {
@@ -174,12 +174,10 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
     return Wrap(spacing: 8, runSpacing: 4, children: [
       if (v.paidPaise > 0)
         _Chip('കൊടുത്തത് ${formatInrPaise(v.paidPaise)}'
-            '${v.mode.isEmpty ? '' : ' · ${v.mode}'}', TekColors.success)
+            '${v.mode.isEmpty ? '' : ' · ${v.mode.toUpperCase()}'}', TekColors.success)
       else
         const _Chip('വന്നു, പണം കൊടുത്തില്ല', TekColors.warning),
-      if (bal != null)
-        _Chip('കൊടുക്കാനുള്ളത് ${formatInrPaise(bal)}',
-            bal > 0 ? TekColors.warning : TekColors.textMuted),
+      if (bal != null) _balanceChip(bal),
     ]);
   }
 
@@ -231,10 +229,17 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
   /// Agent visits only (no recharge credit rows).
   List<AgentVisit> get _came => [for (final v in _visits) if (v.isVisit) v];
 
-  int _outstanding(RechargeOperator op) => [
+  /// What we owe [op]'s agents now; negative = we paid ahead (advance).
+  int _balance(RechargeOperator op) => [
         for (final a in _summary?.accounts ?? const <SettlementAccount>[])
-          if (a.operator == op) a.outstandingPaise
+          if (a.operator == op) a.balancePaise
       ].fold(0, (s, p) => s + p);
+
+  Widget _balanceChip(int bal) => bal > 0
+      ? _Chip('കൊടുക്കാനുള്ളത് ${formatInrPaise(bal)}', TekColors.warning)
+      : bal < 0
+          ? _Chip('അഡ്വാൻസ് ${formatInrPaise(-bal)}', TekColors.primaryLight)
+          : const _Chip('ബാക്കിയില്ല', TekColors.textMuted);
 
   @override
   Widget build(BuildContext context) {
@@ -299,7 +304,7 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
         .where((v) => v.at.year == _month.year && v.at.month == _month.month)
         .fold(0, (s, v) => s + v.paidPaise);
     final f = DateFormat('dd MMM');
-    final due = _outstanding(op);
+    final due = _balance(op);
     Widget row(String k, String v, [Color c = TekColors.textSecondary]) => Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Row(children: [
@@ -321,8 +326,11 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
         Text(operatorShortName(op),
             style: const TextStyle(
                 color: TekColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 15)),
-        row('കൊടുക്കാനുള്ളത്', _summary == null ? '—' : formatInrPaise(due),
-            due > 0 ? TekColors.warning : TekColors.success),
+        due < 0
+            ? row('അഡ്വാൻസ് (കൂടുതൽ കൊടുത്തത്)', formatInrPaise(-due),
+                TekColors.primaryLight)
+            : row('കൊടുക്കാനുള്ളത്', _summary == null ? '—' : formatInrPaise(due),
+                due > 0 ? TekColors.warning : TekColors.success),
         row('ഈ മാസം കൊടുത്തത്', formatInrPaise(paidMonth), TekColors.success),
         row('അവസാനം വന്നത്',
             st.last == null ? 'ഇതുവരെ ഇല്ല' : f.format(st.last!)),
