@@ -867,6 +867,8 @@ Future<void> main() async {
 
     // 4.3b One-time fix: duplicate G NEXT VENGARA payment of 17 Dec 2026.
     // Not awaited: it waits for sync to be live.
+    PurchaseBillService.instance.repairM32DisplayBillOnce().catchError(
+        (e) => debugPrint('[TekFix Startup] M32 bill repair warning: $e'));
     PurchaseBillService.instance.repairSpareVendorItemsOnce().catchError(
         (e) => debugPrint('[TekFix Startup] spare items repair warning: $e'));
     PurchaseBillService.instance.repairGnextDuplicatePayment().catchError(
