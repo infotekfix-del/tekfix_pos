@@ -38,15 +38,25 @@ class AgentVisit {
   final String note;
   final dynamic localKey; // null for server rows
   final String mode; // Cash / UPI ... of a payment
-  final int creditPaise; // balance the agent gave on credit
+  final int creditPaise; // balance the agent gave on credit (+ = we owe more)
+  final bool isAdjust; // dues set to what the agent said
   const AgentVisit(this.at, this.operator, this.distributorName, this.paidPaise,
       this.note,
-      [this.localKey, this.mode = '', this.creditPaise = 0]);
+      [this.localKey, this.mode = '', this.creditPaise = 0, this.isAdjust = false]);
 
   /// The agent came (paid or not). Credit loads and auto-refills are
   /// recharge wallet moves: they only feed the balance, never the calendar.
-  bool get isVisit => creditPaise == 0;
+  bool get isVisit => creditPaise == 0 && !isAdjust;
 }
+
+/// Marks the server entry of an agent balance check; the local record of the
+/// check stands for it (a reversal has no ledger row).
+const kAgentCheckTag = '[AGENT-CHECK]';
+
+/// Agent's figure minus the app's (paise): + we owe more, - we owe less.
+/// Both are dues; an advance is a negative due.
+int agentCheckDiff({required int appDuePaise, required int agentDuePaise}) =>
+    agentDuePaise - appDuePaise;
 
 /// What we owed [op]'s agents right after [at]: today's dues, minus credit
 /// given since, plus payments made since.
@@ -94,7 +104,7 @@ Future<({List<AgentVisit> visits, SettlementSummary? summary, String? error})>
       final rows = await RechargeAccountingService.instance
           .distributorEntries(shopId, id, null);
       for (final r in rows) {
-        if (r.voided) continue;
+        if (r.voided || r.notes.contains(kAgentCheckTag)) continue;
         visits.add(r.isPayment
             ? AgentVisit(r.at.toLocal(), r.operator, names[id] ?? '',
                 r.amountPaise, r.notes, null, r.paymentMode)
@@ -112,8 +122,12 @@ Future<({List<AgentVisit> visits, SettlementSummary? summary, String? error})>
       if (m is! Map) continue;
       final at = DateTime.tryParse('${m['date']}');
       if (at == null) continue;
-      visits.add(AgentVisit(at.toLocal(), RechargeOperator.fromString('${m['operator']}'),
-          '${m['distributorName'] ?? ''}', 0, '${m['note'] ?? ''}', k));
+      final op = RechargeOperator.fromString('${m['operator']}');
+      final name = '${m['distributorName'] ?? ''}';
+      visits.add(m['type'] == 'adjust'
+          ? AgentVisit(at.toLocal(), op, name, 0, '${m['note'] ?? ''}', k, '',
+              (m['diffPaise'] as num?)?.toInt() ?? 0, true)
+          : AgentVisit(at.toLocal(), op, name, 0, '${m['note'] ?? ''}', k));
     }
   }
   visits.sort((a, b) => a.at.compareTo(b.at));
@@ -172,7 +186,11 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
   Widget _amounts(AgentVisit v) {
     final bal = _balanceAfter(v);
     return Wrap(spacing: 8, runSpacing: 4, children: [
-      if (v.paidPaise > 0)
+      if (v.isAdjust)
+        _Chip('ബാക്കി ശരിയാക്കി (Agent പറഞ്ഞത്) '
+            '${v.creditPaise > 0 ? '+' : '−'}${formatInrPaise(v.creditPaise.abs())}',
+            TekColors.primaryLight)
+      else if (v.paidPaise > 0)
         _Chip('കൊടുത്തത് ${formatInrPaise(v.paidPaise)}'
             '${v.mode.isEmpty ? '' : ' · ${v.mode.toUpperCase()}'}', TekColors.success)
       else
@@ -184,8 +202,11 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
   Widget _history() {
     final f = DateFormat('dd MMM yyyy · hh:mm a');
     final rows = [
-      for (final v in _came)
-        if (v.at.year == _month.year && v.at.month == _month.month) v
+      for (final v in _visits)
+        if ((v.isVisit || v.isAdjust) &&
+            v.at.year == _month.year &&
+            v.at.month == _month.month)
+          v
     ].reversed.toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('ഏജന്റ് വന്നത് · ${DateFormat('MMMM yyyy').format(_month)}',
@@ -498,6 +519,12 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
                 icon: const Icon(Icons.how_to_reg_rounded),
                 label: const Text('വന്നു, പണം കൊടുത്തില്ല'),
               ),
+              OutlinedButton.icon(
+                key: const ValueKey('agent-check'),
+                onPressed: () => Navigator.pop(ctx, 'check'),
+                icon: const Icon(Icons.fact_check_rounded),
+                label: const Text('ബാക്കി ശരിയാക്കുക (Agent പറഞ്ഞത്)'),
+              ),
             ]),
           ]),
         ),
@@ -512,9 +539,145 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
           summary: _summary,
           initialDate: day);
       if (ok != true) return;
+      await _load(); // balance after this payment
+      if (mounted) await _checkBalance();
+      return;
     } else if (action == 'came') {
       if (!await _addCame(day)) return;
+    } else if (action == 'check') {
+      await _checkBalance();
+      return;
     }
+    _load();
+  }
+
+  /// Agent says what we owe (or our advance); the app's dues are set to it.
+  Future<void> _checkBalance() async {
+    final accounts = _summary?.accounts ?? const <SettlementAccount>[];
+    if (accounts.isEmpty) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+          content: Text('Distributor കണക്ക് load ആയില്ല. Refresh ചെയ്യുക.')));
+      return;
+    }
+    var acc = accounts.first;
+    var advance = false;
+    final amt = TextEditingController();
+    final note = TextEditingController();
+    int agentDue() {
+      final p = ((double.tryParse(amt.text.trim()) ?? 0) * 100).round();
+      return advance ? -p : p;
+    }
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
+        final appDue = acc.balancePaise;
+        final diff = agentCheckDiff(appDuePaise: appDue, agentDuePaise: agentDue());
+        String show(int p) => p >= 0
+            ? 'കൊടുക്കാനുള്ളത് ${formatInrPaise(p)}'
+            : 'അഡ്വാൻസ് ${formatInrPaise(-p)}';
+        return AlertDialog(
+          backgroundColor: TekColors.cardBg,
+          title: const Text('ബാക്കി ശരിയാക്കുക (Agent പറഞ്ഞത്)',
+              style: TextStyle(color: TekColors.textPrimary, fontSize: 16)),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              DropdownButtonFormField<SettlementAccount>(
+                initialValue: acc,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Agent'),
+                items: [
+                  for (final a in accounts)
+                    DropdownMenuItem(
+                        value: a,
+                        child: Text('${operatorShortName(a.operator)} · ${a.distributorName}',
+                            overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (v) => setLocal(() => acc = v ?? acc),
+              ),
+              const SizedBox(height: 10),
+              Text('App-ൽ ഇപ്പോൾ: ${show(appDue)}',
+                  style: const TextStyle(color: TekColors.textSecondary, fontSize: 13)),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, children: [
+                ChoiceChip(
+                    label: const Text('കൊടുക്കാനുള്ളത്'),
+                    selected: !advance,
+                    onSelected: (_) => setLocal(() => advance = false)),
+                ChoiceChip(
+                    label: const Text('അഡ്വാൻസ് (കൂടുതൽ കൊടുത്തത്)'),
+                    selected: advance,
+                    onSelected: (_) => setLocal(() => advance = true)),
+              ]),
+              TextField(
+                key: const ValueKey('agent-check-amount'),
+                controller: amt,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                    labelText: 'Agent പറഞ്ഞ തുക ₹', prefixText: '₹ '),
+                onChanged: (_) => setLocal(() {}),
+              ),
+              TextField(
+                controller: note,
+                decoration: const InputDecoration(labelText: 'കുറിപ്പ് (optional)'),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                  diff == 0
+                      ? 'വ്യത്യാസമില്ല - കണക്ക് ശരിയാണ്'
+                      : 'വ്യത്യാസം: ${diff > 0 ? '+' : '−'}${formatInrPaise(diff.abs())} '
+                          '(${diff > 0 ? 'കൊടുക്കാനുള്ളത് കൂടും' : 'കൊടുക്കാനുള്ളത് കുറയും'})',
+                  style: TextStyle(
+                      color: diff == 0 ? TekColors.success : TekColors.warning,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600)),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('വേണ്ട')),
+            FilledButton(
+                key: const ValueKey('agent-check-save'),
+                onPressed: diff == 0 ? null : () => Navigator.pop(ctx, true),
+                child: const Text('ശരിയാക്കുക')),
+          ],
+        );
+      }),
+    );
+    final diff = agentCheckDiff(appDuePaise: acc.balancePaise, agentDuePaise: agentDue());
+    final text = note.text.trim();
+    amt.dispose();
+    note.dispose();
+    if (ok != true || diff == 0 || !mounted) return;
+    final now = DateTime.now();
+    final reason = '$kAgentCheckTag Agent statement ${DateFormat('dd MMM yyyy').format(now)}'
+        '${text.isEmpty ? '' : ': $text'}';
+    try {
+      if (diff > 0) {
+        await RechargeAccountingService.instance.distributorOpeningDues(
+            shopId: _shop, actor: widget.actor, distributorId: acc.distributorId,
+            operator: acc.operator, amountPaise: diff, reason: reason);
+      } else {
+        await RechargeAccountingService.instance.distributorCreditReversal(
+            shopId: _shop, actor: widget.actor, distributorId: acc.distributorId,
+            operator: acc.operator, amountPaise: -diff, reason: reason,
+            referenceNo: 'AGENT_CHECK_${now.millisecondsSinceEpoch}');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+            content: Text(accountingErrorText(e)), backgroundColor: TekColors.error));
+      }
+      return;
+    }
+    await Hive.box(boxAgentVisits).add({
+      'type': 'adjust',
+      'date': now.toIso8601String(),
+      'operator': acc.operator.name,
+      'distributorName': acc.distributorName,
+      'diffPaise': diff,
+      'note': text,
+      'staffName': widget.actor.name,
+    });
     _load();
   }
 
@@ -574,6 +737,34 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
   }
 }
 
+/// Dashboard text: what we now owe each agent (the wallet ran past ₹0 and
+/// the rest went on the agent's credit), and agents expected today.
+String? agentReminderText(
+    List<AgentVisit> visits, SettlementSummary? summary, DateTime now) {
+  final today = _day(now);
+  int owe(RechargeOperator op) => [
+        for (final a in summary?.accounts ?? const <SettlementAccount>[])
+          if (a.operator == op) a.outstandingPaise
+      ].fold(0, (s, p) => s + p);
+  final owed = [
+    for (final op in kAgentOperators)
+      if (owe(op) > 0) '${operatorShortName(op)}-ന് ${formatInrPaise(owe(op))}'
+  ];
+  final due = [
+    for (final op in kAgentOperators)
+      if ((agentVisitStats([for (final v in visits) if (v.operator == op && v.isVisit) v.at])
+                  .next ??
+              DateTime(9999))
+          .isBefore(today.add(const Duration(days: 1))))
+        operatorShortName(op)
+  ];
+  final lines = [
+    if (owed.isNotEmpty) 'കൊടുക്കാനായി: ${owed.join(', ')}',
+    if (due.isNotEmpty) 'ഇന്ന് വരാൻ സാധ്യത: ${due.join(', ')}',
+  ];
+  return lines.isEmpty ? null : lines.join('\n');
+}
+
 /// Dashboard line: agents expected today (or overdue), with what we owe.
 class AgentVisitReminder extends StatefulWidget {
   final VoidCallback? onTap;
@@ -589,19 +780,7 @@ class _AgentVisitReminderState extends State<AgentVisitReminder> {
     final shop = AuthController.instance.shopId;
     if (shop.isEmpty) return null;
     final r = await loadAgentVisits(shop);
-    final today = _day(DateTime.now());
-    final parts = <String>[];
-    for (final op in kAgentOperators) {
-      final next = agentVisitStats(
-          [for (final v in r.visits) if (v.operator == op && v.isVisit) v.at]).next;
-      if (next == null || next.isAfter(today)) continue;
-      final owe = [
-        for (final a in r.summary?.accounts ?? const <SettlementAccount>[])
-          if (a.operator == op) a.outstandingPaise
-      ].fold(0, (s, p) => s + p);
-      parts.add('${operatorShortName(op)} (കൊടുക്കാൻ ${formatInrPaise(owe)})');
-    }
-    return parts.isEmpty ? null : 'ഇന്ന് വരാൻ സാധ്യത: ${parts.join(', ')}';
+    return agentReminderText(r.visits, r.summary, DateTime.now());
   }
 
   @override
