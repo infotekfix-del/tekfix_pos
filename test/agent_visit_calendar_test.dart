@@ -33,6 +33,8 @@ void main() {
     // Owe 0 now -> 500 after the 1 Dec payment, 1500 after the credit.
     expect(agentBalanceAfter(v, vi, v[3].at, 0), 0);
     expect(agentBalanceAfter(v, vi, v[1].at, 0), 50000);
-    expect(agentBalanceAfter(v, vi, v[0].at, 0), 150000);
+    expect(agentBalanceAfter(v, vi, v[0].at, 0), 150000);    // Credit loads feed the balance but are not agent visits.
+    expect(v.where((x) => x.isVisit).length, 3);
+    expect(v[0].isVisit, isFalse);
   });
 }
