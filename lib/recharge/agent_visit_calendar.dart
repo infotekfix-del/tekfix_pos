@@ -23,8 +23,8 @@ const kAgentOperators = [
 ];
 
 Color agentOperatorColor(RechargeOperator op) => switch (op) {
-      RechargeOperator.vi => const Color(0xFFEF4444),
-      RechargeOperator.airtel => const Color(0xFFF97316),
+      RechargeOperator.vi => const Color(0xFFFACC15), // yellow
+      RechargeOperator.airtel => const Color(0xFFEF4444), // red
       RechargeOperator.jio => const Color(0xFF3B82F6),
       RechargeOperator.bsnl => const Color(0xFF22C55E),
       _ => TekColors.textMuted,
@@ -416,14 +416,20 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
                         color: TekColors.textPrimary,
                         fontWeight: day == today ? FontWeight.w800 : FontWeight.w400,
                         fontSize: 12)),
-                const Spacer(),
-                Wrap(spacing: 3, runSpacing: 3, children: [
-                  for (final op in {for (final v in vs) v.operator})
-                    _Dot(agentOperatorColor(op)),
-                  if (vs.isEmpty)
-                    for (final op in exp ?? const <RechargeOperator>[])
-                      _Dot(agentOperatorColor(op), hollow: true),
-                ]),
+                Expanded(
+                  child: ClipRect(
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Wrap(spacing: 3, runSpacing: 3, children: [
+                        for (final op in {for (final v in vs) v.operator})
+                          _OpBadge(op),
+                        if (vs.isEmpty)
+                          for (final op in exp ?? const <RechargeOperator>[])
+                            _OpBadge(op, hollow: true),
+                      ]),
+                    ),
+                  ),
+                ),
               ]),
             ),
           );
@@ -451,7 +457,7 @@ class _AgentVisitCalendarState extends State<AgentVisitCalendarScreen> {
             for (final v in vs)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: _Dot(agentOperatorColor(v.operator)),
+                leading: _OpBadge(v.operator),
                 title: Text(
                     '${operatorShortName(v.operator)} · ${v.distributorName}',
                     style: const TextStyle(color: TekColors.textPrimary, fontSize: 14)),
@@ -646,20 +652,30 @@ class _Chip extends StatelessWidget {
       );
 }
 
-class _Dot extends StatelessWidget {
-  final Color color;
-  final bool hollow;
-  const _Dot(this.color, {this.hollow = false});
+/// Operator name on its brand colour: Vi yellow, Airtel red, Jio blue.
+class _OpBadge extends StatelessWidget {
+  final RechargeOperator op;
+  final bool hollow; // expected visit
+  const _OpBadge(this.op, {this.hollow = false});
   @override
-  Widget build(BuildContext context) => Container(
-        width: 9,
-        height: 9,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: hollow ? null : color,
-          border: Border.all(color: color, width: 1.5),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final c = agentOperatorColor(op);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: hollow ? null : c,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: c, width: 1.2),
+      ),
+      child: Text(operatorShortName(op),
+          style: TextStyle(
+              color: hollow
+                  ? c
+                  : (op == RechargeOperator.vi ? Colors.black : Colors.white),
+              fontSize: 9.5,
+              fontWeight: FontWeight.w800)),
+    );
+  }
 }
 
 class _Legend extends StatelessWidget {
