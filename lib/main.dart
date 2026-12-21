@@ -4150,7 +4150,7 @@ class _ItemsViewState extends State<ItemsView> {
 // -----------------------------------------------------------------------------
 // 4. PARTIES
 // -----------------------------------------------------------------------------
-void showPartyForm(BuildContext context,
+Future<void> showPartyForm(BuildContext context,
     [dynamic key, Map<String, dynamic>? party]) {
   final name = TextEditingController(text: '${party?['name'] ?? ''}');
   final phone = TextEditingController(text: '${party?['phone'] ?? ''}');
@@ -4169,7 +4169,7 @@ void showPartyForm(BuildContext context,
   bool doNotMessage = party?['doNotMessage'] == true;
   String birthday = '${party?['birthday'] ?? ''}';
 
-  formDialog(
+  return formDialog(
     context,
     title: party == null ? 'പാർട്ടി ചേർക്കുക' : 'പാർട്ടി മാറ്റുക',
     body: (set) => Column(

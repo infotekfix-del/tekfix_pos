@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../auth/auth_controller.dart';
-import '../main.dart' show Db;
+import '../main.dart' show Db, showPartyForm;
 import '../security/device_security_service.dart';
 import '../theme/tek_tokens.dart';
 import 'recharge_backend_bridge.dart';
@@ -478,6 +478,30 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
       ? (_retailAmount - _costPrice)
       : 0.0;
 
+  void _selectParty(dynamic key, String name, String phone) {
+    setState(() {
+      _selectedPartyKey = key;
+      _selectedPartyName = name;
+      if (phone.isNotEmpty) {
+        final digits = phone.replaceAll(RegExp(r'\D'), '');
+        _mobileController.text =
+            digits.length >= 10 ? digits.substring(digits.length - 10) : digits;
+      }
+    });
+  }
+
+  /// New credit customer: the normal party form, then select whoever was added.
+  Future<void> _addCustomer() async {
+    final before = Db.parties.keys.toSet();
+    await showPartyForm(context);
+    if (!mounted) return;
+    final added = Db.parties.keys.where((k) => !before.contains(k)).toList();
+    if (added.isEmpty) return;
+    final p = Db.parties.get(added.last);
+    if (p is! Map) return;
+    _selectParty(added.last, '${p['name'] ?? ''}', '${p['phone'] ?? ''}');
+  }
+
   void _pickCustomer() {
     showModalBottomSheet<void>(
       context: context,
@@ -506,6 +530,15 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
                       ),
                     ),
                     const Spacer(),
+                    TextButton.icon(
+                      key: const ValueKey('recharge-add-customer'),
+                      icon: const Icon(Icons.person_add_alt_1_rounded),
+                      label: const Text('പുതിയ കസ്റ്റമർ'),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _addCustomer();
+                      },
+                    ),
                     IconButton(
                       icon: const Icon(Icons.close, color: Colors.white70),
                       onPressed: () => Navigator.pop(ctx),
@@ -556,19 +589,7 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
                               ),
                             ),
                             onTap: () {
-                              setState(() {
-                                _selectedPartyKey = key;
-                                _selectedPartyName = name;
-                                if (phone.isNotEmpty) {
-                                  // Clean digits
-                                  final digits = phone.replaceAll(RegExp(r'\D'), '');
-                                  if (digits.length >= 10) {
-                                    _mobileController.text = digits.substring(digits.length - 10);
-                                  } else {
-                                    _mobileController.text = digits;
-                                  }
-                                }
-                              });
+                              _selectParty(key, name, phone);
                               Navigator.pop(ctx);
                             },
                           );
