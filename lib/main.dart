@@ -876,6 +876,8 @@ Future<void> main() async {
         (e) => debugPrint('[TekFix Startup] G NEXT payment repair warning: $e'));
     importKhatabookCustomersOnce().catchError(
         (e) => debugPrint('[TekFix Startup] Khatabook import warning: $e'));
+    applyKhatabookBalancesOnce().catchError(
+        (e) => debugPrint('[TekFix Startup] Khatabook balances warning: $e'));
 
     // 4.4 Customer CRM: phone -> customer indexes (local, rebuildable)
     try {
