@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../auth/auth_controller.dart';
 import '../main.dart' show Db, showPartyForm;
+import '../repairs/job_photos.dart' show JobPhotosField, jobPhotos;
 import '../security/device_security_service.dart';
 import '../theme/tek_tokens.dart';
 import 'recharge_backend_bridge.dart';
@@ -388,6 +389,7 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
   String _serviceType = 'Prepaid';
   String _paymentMode = 'Cash'; // Cash, UPI, Credit / Due
   dynamic _selectedPartyKey;
+  List<String> _creditPhotos = [];
   String _selectedPartyName = '';
   bool _isCustomCost = false;
   bool _isSubmitting = false;
@@ -458,6 +460,7 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
       _paymentMode = 'Cash';
       _selectedPartyKey = null;
       _selectedPartyName = '';
+      _creditPhotos = [];
       _isCustomCost = false;
       _dialogError = null;
     });
@@ -487,6 +490,18 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
         _mobileController.text =
             digits.length >= 10 ? digits.substring(digits.length - 10) : digits;
       }
+    });
+  }
+
+  /// Credit photos go on the customer (parties sync to every phone).
+  Future<void> _saveCreditPhotos() async {
+    final key = _selectedPartyKey;
+    if (_paymentMode != 'Credit / Due' || _creditPhotos.isEmpty || key == null) return;
+    final p = Db.parties.get(key);
+    if (p is! Map) return;
+    await Db.parties.put(key, {
+      ...Map<String, dynamic>.from(p),
+      'creditPhotos': [...jobPhotos({'photos': p['creditPhotos']}), ..._creditPhotos],
     });
   }
 
@@ -668,6 +683,7 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
       );
 
       debugPrint('[RECHARGE_SAVE] UI_SUCCESS');
+      await _saveCreditPhotos();
 
       if (mounted) {
         Navigator.pop(context);
@@ -1150,6 +1166,17 @@ class _QuickRechargeDialogState extends State<QuickRechargeDialog> {
                           _buildPaymentModeOption('Credit / Due', Icons.history_edu_rounded, const Color(0xFFF59E0B)),
                         ],
                       ),
+                      if (_paymentMode == 'Credit / Due') ...[
+                        const SizedBox(height: 12),
+                        JobPhotosField(
+                          key: const ValueKey('recharge-credit-photo'),
+                          photos: _creditPhotos,
+                          onChanged: (v) => setState(() => _creditPhotos = v),
+                          title: 'കടത്തിന്റെ ഫോട്ടോ (optional)',
+                          subtitle: 'കസ്റ്റമറുടെ പേരിൽ സേവ് ആകും',
+                          max: 2,
+                        ),
+                      ],
 
                       const SizedBox(height: 12),
 

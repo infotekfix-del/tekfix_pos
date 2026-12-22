@@ -94,6 +94,7 @@ import 'repairs/service_bill_dialog.dart';
 import 'migration/feature_upgrade_migration.dart';
 import 'crm/crm_app.dart';
 import 'crm/customer_crm.dart';
+import 'crm/khatabook_import.dart';
 import 'crm/customer_models.dart';
 import 'crm/pos_customer_panel.dart';
 import 'crm/customer_history_screen.dart';
@@ -873,6 +874,8 @@ Future<void> main() async {
         (e) => debugPrint('[TekFix Startup] spare items repair warning: $e'));
     PurchaseBillService.instance.repairGnextDuplicatePayment().catchError(
         (e) => debugPrint('[TekFix Startup] G NEXT payment repair warning: $e'));
+    importKhatabookCustomersOnce().catchError(
+        (e) => debugPrint('[TekFix Startup] Khatabook import warning: $e'));
 
     // 4.4 Customer CRM: phone -> customer indexes (local, rebuildable)
     try {
@@ -4168,6 +4171,8 @@ Future<void> showPartyForm(BuildContext context,
   bool waOptIn = party?['whatsappOptIn'] != false;
   bool doNotMessage = party?['doNotMessage'] == true;
   String birthday = '${party?['birthday'] ?? ''}';
+  var photos = jobPhotos({'photos': party?['photos']});
+  var creditPhotos = jobPhotos({'photos': party?['creditPhotos']});
 
   return formDialog(
     context,
@@ -4205,6 +4210,25 @@ Future<void> showPartyForm(BuildContext context,
             onChanged: (v) => set(() => spareVendor = v),
           ),
         if (type == 'Customer') ...[
+          const SizedBox(height: 8),
+          JobPhotosField(
+            key: const ValueKey('party-photo'),
+            photos: photos,
+            onChanged: (v) => set(() => photos = v),
+            title: 'കസ്റ്റമറുടെ ഫോട്ടോ',
+            subtitle: '',
+            max: 1,
+          ),
+          if (creditPhotos.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            JobPhotosField(
+              photos: creditPhotos,
+              onChanged: (v) => set(() => creditPhotos = v),
+              title: 'കടത്തിന്റെ ഫോട്ടോകൾ (Credit photos)',
+              subtitle: '',
+              max: 0,
+            ),
+          ],
           const Divider(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -4299,6 +4323,8 @@ Future<void> showPartyForm(BuildContext context,
         'reminderCount': party?['reminderCount'] ?? 0,
         'lastReminderAt': party?['lastReminderAt'],
         if (type == 'Customer') ...{
+          'photos': photos,
+          'creditPhotos': creditPhotos,
           'whatsappOptIn': waOptIn && !doNotMessage,
           'doNotMessage': doNotMessage,
           'birthday': birthday.isEmpty ? null : birthday,

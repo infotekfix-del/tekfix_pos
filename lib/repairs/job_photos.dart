@@ -135,8 +135,16 @@ Future<int> purgeOldJobPhotos(
 class JobPhotosField extends StatefulWidget {
   final List<String> photos;
   final ValueChanged<List<String>> onChanged;
+  final String title;
+  final String subtitle;
+  final int max;
   const JobPhotosField(
-      {super.key, required this.photos, required this.onChanged});
+      {super.key,
+      required this.photos,
+      required this.onChanged,
+      this.title = 'ഉപകരണത്തിന്റെ ഫോട്ടോ (കേടുപാടുകളുടെ തെളിവ്)',
+      this.subtitle = '3 മാസം കഴിഞ്ഞാൽ ഫോട്ടോ തനിയെ ഡിലീറ്റ് ആകും',
+      this.max = kMaxJobPhotos});
 
   @override
   State<JobPhotosField> createState() => _JobPhotosFieldState();
@@ -181,10 +189,10 @@ class _JobPhotosFieldState extends State<JobPhotosField> {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('ഉപകരണത്തിന്റെ ഫോട്ടോ (കേടുപാടുകളുടെ തെളിവ്)',
+      Text(widget.title,
           style: TextStyle(fontWeight: FontWeight.w700, color: muted)),
-      Text('3 മാസം കഴിഞ്ഞാൽ ഫോട്ടോ തനിയെ ഡിലീറ്റ് ആകും',
-          style: TextStyle(fontSize: 11.5, color: muted)),
+      if (widget.subtitle.isNotEmpty)
+        Text(widget.subtitle, style: TextStyle(fontSize: 11.5, color: muted)),
       const SizedBox(height: 6),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final p in widget.photos)
@@ -195,7 +203,7 @@ class _JobPhotosFieldState extends State<JobPhotosField> {
               child: _JobPhoto(p, size: 72),
             ),
           ),
-        if (widget.photos.length < kMaxJobPhotos)
+        if (widget.photos.length < widget.max)
           SizedBox(
             width: 72,
             height: 72,
