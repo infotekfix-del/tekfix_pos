@@ -4434,6 +4434,17 @@ void showPartyPayment(
   );
 }
 
+/// Parties list order: biggest amount first (customer due, or what we owe a
+/// supplier), advances last; equal amounts A to Z.
+int partyDueOrder(Map a, Map b) {
+  double owed(Map p) =>
+      p['type'] == 'Supplier' ? -_d(p['balance']) : _d(p['balance']);
+  final c = owed(b).compareTo(owed(a));
+  return c != 0
+      ? c
+      : '${a['name'] ?? ''}'.toUpperCase().compareTo('${b['name'] ?? ''}'.toUpperCase());
+}
+
 class PartiesView extends StatefulWidget {
   final String? initialType;
   final bool filterDueOnly;
@@ -4522,6 +4533,8 @@ class _PartiesViewState extends State<PartiesView>
           if (_q.isNotEmpty) {
             all.sort((a, b) => partyMatchScore(b.value, _q)
                 .compareTo(partyMatchScore(a.value, _q)));
+          } else {
+            all.sort((a, b) => partyDueOrder(a.value, b.value));
           }
 
           final customers = all.where((e) {
