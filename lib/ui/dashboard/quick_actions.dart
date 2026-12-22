@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dashboard_tokens.dart';
 import 'quick_calculator.dart';
+import '../../compat/model_finder.dart';
 
 /// Quick Actions grid (v2): flat tiles with one accent colour.
 /// "New Sale" lives in the dashboard header as the primary button, so it is
@@ -149,6 +150,19 @@ class TekQuickActionsGrid extends StatelessWidget {
         ),
         glowColor: const Color(0xFF14B8A6),
         onTap: () => showQuickCalculator(context),
+      ),
+      _ActionTileData(
+        title: 'Model Finder',
+        subtitle: 'ഗ്ലാസ് / പൗച്ച്',
+        icon: Icons.search_rounded,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF97316), Color(0xFFC2410C)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        glowColor: const Color(0xFFF97316),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const ModelFinderScreen())),
       ),
       _ActionTileData(
         title: 'Reports',
