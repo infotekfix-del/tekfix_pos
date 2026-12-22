@@ -131,10 +131,20 @@ class MainActivity : FlutterActivity() {
                         "https://api.whatsapp.com/send?phone=$phone&text=" + Uri.encode(message)
                     )
                     var opened = false
+                    // A long text (job sheet message) is dropped from the link,
+                    // so it goes as shared text straight into the chat.
+                    val long = uri.toString().length > 2000
                     for (pkg in listOf("com.whatsapp.w4b", "com.whatsapp")) {
                         try {
-                            startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            startActivity(
+                                if (long) Intent(Intent.ACTION_SEND).setType("text/plain")
+                                    .setPackage(pkg)
+                                    .putExtra(Intent.EXTRA_TEXT, message)
+                                    .putExtra("jid", "$phone@s.whatsapp.net")
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                else Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
                             opened = true
                             break
                         } catch (e: Exception) {
