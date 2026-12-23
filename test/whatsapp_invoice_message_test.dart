@@ -327,4 +327,18 @@ void main() {
       expect(pending, isNot(contains('പേയ്‌മെന്റ്:')));
     });
   });
+
+  test('caption with the PDF stays within the WhatsApp limit', () {
+    Map bill(int n) => inv(due: 0, cash: 1500, items: [
+          for (var i = 1; i <= n; i++)
+            {'name': 'LONG NAME TEST ITEM $i', 'qty': 1, 'price': 100, 'warranty': '6 Months'}
+        ]);
+    expect(buildWhatsAppInvoiceCaption(bill(1), emoji: false),
+        buildWhatsAppInvoiceMessage(bill(1), emoji: false));
+    final m = buildWhatsAppInvoiceCaption(bill(20), emoji: false);
+    expect(m.length, lessThanOrEqualTo(kWaCaptionLimit));
+    expect(m, contains('TEST ITEM 1*'));
+    expect(m, contains('സാധനങ്ങൾ PDF ബില്ലിൽ'));
+    expect(m, contains('നന്ദി, വീണ്ടും കാണാം!'));
+  });
 }

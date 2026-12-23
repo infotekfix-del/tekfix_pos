@@ -8387,15 +8387,18 @@ Future<void> sendInvoiceWhatsApp(BuildContext context, Map invoice) async {
         '';
     if (!context.mounted || phone.isEmpty) return;
   }
-  final msg = buildWhatsAppInvoiceMessage(invoice,
-      // After-Sales Follow-ups -> Settings -> Google review URL
-      reviewUrl: Db.setting('google_review_url'));
   // Text, then the A4 invoice PDF in the same chat.
   Uint8List? pdf;
   try {
     pdf = await buildInvoicePdf(InvoiceData.fromMap(invoice),
         shop: shopInfoFromSettings());
   } catch (_) {}
+  // On the PC the text goes along with the PDF, so it has a length limit.
+  final build = pdf != null && Platform.isWindows
+      ? buildWhatsAppInvoiceCaption
+      : buildWhatsAppInvoiceMessage;
+  // After-Sales Follow-ups -> Settings -> Google review URL
+  final msg = build(invoice, reviewUrl: Db.setting('google_review_url'));
   final r = await sendWhatsAppTextThenPdf(
       phone, msg, pdf, 'Invoice_${invoice['invoice'] ?? 'bill'}.pdf');
   if (!context.mounted) return;
