@@ -194,13 +194,20 @@ String waItemLine(Map line, {WaIcons icons = WaIcons.emoji}) {
       (w.isEmpty ? '' : '\n    ${icons.warranty} _വാറന്റി: ${w}_');
 }
 
-String waItemsList(Map invoice, {WaIcons icons = WaIcons.emoji}) {
+/// [maxItems]: lists only that many; the rest are "in the PDF bill".
+String waItemsList(Map invoice,
+    {WaIcons icons = WaIcons.emoji, int? maxItems}) {
   final items = [
     for (final e in (invoice['items'] as List?) ?? const [])
       if (e is Map) e
   ];
   if (items.isEmpty) return '▸ _വിവരങ്ങൾ ലഭ്യമല്ല (No item details)_';
-  return items.map((l) => waItemLine(l, icons: icons)).join('\n');
+  final shown = items.take(maxItems ?? items.length);
+  final more = items.length - shown.length;
+  return [
+    ...shown.map((l) => waItemLine(l, icons: icons)),
+    if (more > 0) '▸ _${shown.isEmpty ? '' : 'മറ്റ് '}$more സാധനങ്ങൾ PDF ബില്ലിൽ_',
+  ].join('\n');
 }
 
 /// Invoice moment: saleDate (backdated bills) else createdAt else date.
@@ -221,11 +228,29 @@ DateTime? waInvoiceDate(Map invoice) {
   return null;
 }
 
+/// WhatsApp's limit for the text sent along with a file.
+const int kWaCaptionLimit = 1024;
+
+/// The message shortened to [kWaCaptionLimit] for sending along with the PDF
+/// bill: item lines that do not fit are left to the PDF.
+String buildWhatsAppInvoiceCaption(Map invoice,
+    {String? reviewUrl, bool? emoji}) {
+  String build(int? n) => buildWhatsAppInvoiceMessage(invoice,
+      reviewUrl: reviewUrl, emoji: emoji, maxItems: n);
+  var msg = build(null);
+  for (var n = ((invoice['items'] as List?)?.length ?? 0) - 1;
+      n >= 0 && msg.length > kWaCaptionLimit;
+      n--) {
+    msg = build(n);
+  }
+  return msg;
+}
+
 /// The full branded message (template supplied by the owner).
 /// [reviewUrl]: the shop's Google review link (Settings); falls back to
 /// [kWaGoogleReviewFallbackUrl]. [emoji]: null = automatic (see [WaIcons]).
 String buildWhatsAppInvoiceMessage(Map invoice,
-    {DateTime? fallbackDate, String? reviewUrl, bool? emoji}) {
+    {DateTime? fallbackDate, String? reviewUrl, bool? emoji, int? maxItems}) {
   final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
   final when = waInvoiceDate(invoice) ?? fallbackDate ?? DateTime.now();
   final invNo = _clean('${invoice['invoice'] ?? invoice['invoiceId'] ?? '-'}');
@@ -251,7 +276,7 @@ String buildWhatsAppInvoiceMessage(Map invoice,
       '*തീയതി:* ${_date.format(when)} | ${_time.format(when)}\n'
       '\n'
       '*പർച്ചേസ് വിവരങ്ങൾ:*\n'
-      '${waItemsList(invoice, icons: ic)}\n'
+      '${waItemsList(invoice, icons: ic, maxItems: maxItems)}\n'
       '$totals'
       '\n'
       '$kWaRule\n'

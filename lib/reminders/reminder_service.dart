@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
 import '../main.dart' show Db, rs;
+import '../pos/whatsapp_invoice_message.dart' show kWaCaptionLimit;
 import '../utils/tek_helpers.dart';
+import 'whatsapp_auto_paste.dart';
 
 double _d(dynamic v) => tekD(v);
 int _i(dynamic v) => tekI(v);
@@ -163,8 +165,9 @@ class ReminderService {
   /// Opens the customer's chat with [pdf] attached and [message] as its
   /// caption. Android: WhatsApp Business share straight into that chat.
   /// Windows: WhatsApp takes no file by link, so the PDF goes on the
-  /// clipboard and the chat opens: press Ctrl+V there. Returns 'sent',
-  /// 'paste' (Windows) or null when it could not be done.
+  /// clipboard, the chat opens and Ctrl+V is pressed there; the shop only
+  /// presses Send. Returns 'sent' (attached), 'paste' (Windows: could not
+  /// attach, press Ctrl+V by hand) or null when it could not be done.
   Future<String?> sendWhatsAppPdf(
       String phone, String message, Uint8List pdf, String fileName) async {
     final p = _waNumber(phone);
@@ -186,7 +189,10 @@ class ReminderService {
           "Set-Clipboard -LiteralPath '${f.path.replaceAll("'", "''")}'",
         ]);
         if (r.exitCode == 0 && await sendWhatsApp(phone, message)) {
-          return 'paste';
+          // A longer text would not fit along with the file.
+          return message.length <= kWaCaptionLimit && await pasteIntoWhatsApp()
+              ? 'sent'
+              : 'paste';
         }
       }
     } catch (_) {}
