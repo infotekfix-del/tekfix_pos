@@ -8393,12 +8393,12 @@ Future<void> sendInvoiceWhatsApp(BuildContext context, Map invoice) async {
     pdf = await buildInvoicePdf(InvoiceData.fromMap(invoice),
         shop: shopInfoFromSettings());
   } catch (_) {}
-  // On the PC the text goes along with the PDF, so it has a length limit.
-  final build = pdf != null && Platform.isWindows
-      ? buildWhatsAppInvoiceCaption
-      : buildWhatsAppInvoiceMessage;
+  // The PDF has the bill details, so its text is only the links.
   // After-Sales Follow-ups -> Settings -> Google review URL
-  final msg = build(invoice, reviewUrl: Db.setting('google_review_url'));
+  final reviewUrl = Db.setting('google_review_url');
+  final msg = pdf == null
+      ? buildWhatsAppInvoiceMessage(invoice, reviewUrl: reviewUrl)
+      : buildWhatsAppPdfCaption(reviewUrl: reviewUrl);
   final r = await sendWhatsAppTextThenPdf(
       phone, msg, pdf, 'Invoice_${invoice['invoice'] ?? 'bill'}.pdf');
   if (!context.mounted) return;

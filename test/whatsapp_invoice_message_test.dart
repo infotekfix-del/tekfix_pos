@@ -328,17 +328,17 @@ void main() {
     });
   });
 
-  test('caption with the PDF stays within the WhatsApp limit', () {
-    Map bill(int n) => inv(due: 0, cash: 1500, items: [
-          for (var i = 1; i <= n; i++)
-            {'name': 'LONG NAME TEST ITEM $i', 'qty': 1, 'price': 100, 'warranty': '6 Months'}
-        ]);
-    expect(buildWhatsAppInvoiceCaption(bill(1), emoji: false),
-        buildWhatsAppInvoiceMessage(bill(1), emoji: false));
-    final m = buildWhatsAppInvoiceCaption(bill(20), emoji: false);
-    expect(m.length, lessThanOrEqualTo(kWaCaptionLimit));
-    expect(m, contains('TEST ITEM 1*'));
-    expect(m, contains('സാധനങ്ങൾ PDF ബില്ലിൽ'));
-    expect(m, contains('നന്ദി, വീണ്ടും കാണാം!'));
+  test('text sent with the PDF has only the links, not the bill details', () {
+    for (final emoji in [true, false]) {
+      final m = buildWhatsAppPdfCaption(reviewUrl: '  ', emoji: emoji);
+      expect(m, contains(kWaGoogleReviewFallbackUrl));
+      expect(m, contains(kWaOfferGroupUrl));
+      expect(m, contains(kWaInstagramUrl));
+      expect(m, isNot(contains('₹')));
+      expect(m, isNot(contains(kWaCustomerCare)));
+      expect(m.length, lessThan(kWaCaptionLimit));
+    }
+    expect(buildWhatsAppPdfCaption(reviewUrl: 'https://g.page/r/x/review'),
+        contains('https://g.page/r/x/review'));
   });
 }

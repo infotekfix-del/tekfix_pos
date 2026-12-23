@@ -22,6 +22,9 @@ const String kWaGoogleReviewFallbackUrl =
 const String kWaCustomerCare = '+91 70340 93101';
 // Full URL: a bare "tekfix.digital" is auto-linked by WhatsApp as a website.
 const String kWaInstagramUrl = 'https://www.instagram.com/tekfix.digital';
+/// The shop's offer group for customers (same link as the CRM templates).
+const String kWaOfferGroupUrl =
+    'https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv';
 const String kWaRule = '━━━━━━━━━━━━━━━';
 
 /// Icons used in the message. WhatsApp Desktop on Windows turns emojis in a
@@ -194,20 +197,13 @@ String waItemLine(Map line, {WaIcons icons = WaIcons.emoji}) {
       (w.isEmpty ? '' : '\n    ${icons.warranty} _വാറന്റി: ${w}_');
 }
 
-/// [maxItems]: lists only that many; the rest are "in the PDF bill".
-String waItemsList(Map invoice,
-    {WaIcons icons = WaIcons.emoji, int? maxItems}) {
+String waItemsList(Map invoice, {WaIcons icons = WaIcons.emoji}) {
   final items = [
     for (final e in (invoice['items'] as List?) ?? const [])
       if (e is Map) e
   ];
   if (items.isEmpty) return '▸ _വിവരങ്ങൾ ലഭ്യമല്ല (No item details)_';
-  final shown = items.take(maxItems ?? items.length);
-  final more = items.length - shown.length;
-  return [
-    ...shown.map((l) => waItemLine(l, icons: icons)),
-    if (more > 0) '▸ _${shown.isEmpty ? '' : 'മറ്റ് '}$more സാധനങ്ങൾ PDF ബില്ലിൽ_',
-  ].join('\n');
+  return items.map((l) => waItemLine(l, icons: icons)).join('\n');
 }
 
 /// Invoice moment: saleDate (backdated bills) else createdAt else date.
@@ -231,26 +227,29 @@ DateTime? waInvoiceDate(Map invoice) {
 /// WhatsApp's limit for the text sent along with a file.
 const int kWaCaptionLimit = 1024;
 
-/// The message shortened to [kWaCaptionLimit] for sending along with the PDF
-/// bill: item lines that do not fit are left to the PDF.
-String buildWhatsAppInvoiceCaption(Map invoice,
-    {String? reviewUrl, bool? emoji}) {
-  String build(int? n) => buildWhatsAppInvoiceMessage(invoice,
-      reviewUrl: reviewUrl, emoji: emoji, maxItems: n);
-  var msg = build(null);
-  for (var n = ((invoice['items'] as List?)?.length ?? 0) - 1;
-      n >= 0 && msg.length > kWaCaptionLimit;
-      n--) {
-    msg = build(n);
-  }
-  return msg;
+/// The short text sent with the PDF bill (owner, 2026-12-23): only what the
+/// PDF does not have, i.e. the review, offer group and Instagram links.
+String buildWhatsAppPdfCaption({String? reviewUrl, bool? emoji}) {
+  final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
+  final review = (reviewUrl ?? '').trim().isEmpty
+      ? kWaGoogleReviewFallbackUrl
+      : reviewUrl!.trim();
+  return 'നന്ദി! നിങ്ങളുടെ ബിൽ PDF ആയി ഇതോടൊപ്പം അയക്കുന്നു.\n'
+      '\n'
+      '${ic.review} *ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?* Google-ൽ അഭിപ്രായം രേഖപ്പെടുത്തൂ:\n'
+      '${ic.link} $review\n'
+      '\n'
+      '*പുതിയ ഓഫറുകൾ അറിയാൻ* WhatsApp ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യൂ:\n'
+      '${ic.link} $kWaOfferGroupUrl\n'
+      '\n'
+      '${ic.instagram} *Instagram:* $kWaInstagramUrl';
 }
 
 /// The full branded message (template supplied by the owner).
 /// [reviewUrl]: the shop's Google review link (Settings); falls back to
 /// [kWaGoogleReviewFallbackUrl]. [emoji]: null = automatic (see [WaIcons]).
 String buildWhatsAppInvoiceMessage(Map invoice,
-    {DateTime? fallbackDate, String? reviewUrl, bool? emoji, int? maxItems}) {
+    {DateTime? fallbackDate, String? reviewUrl, bool? emoji}) {
   final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
   final when = waInvoiceDate(invoice) ?? fallbackDate ?? DateTime.now();
   final invNo = _clean('${invoice['invoice'] ?? invoice['invoiceId'] ?? '-'}');
@@ -276,7 +275,7 @@ String buildWhatsAppInvoiceMessage(Map invoice,
       '*തീയതി:* ${_date.format(when)} | ${_time.format(when)}\n'
       '\n'
       '*പർച്ചേസ് വിവരങ്ങൾ:*\n'
-      '${waItemsList(invoice, icons: ic, maxItems: maxItems)}\n'
+      '${waItemsList(invoice, icons: ic)}\n'
       '$totals'
       '\n'
       '$kWaRule\n'
