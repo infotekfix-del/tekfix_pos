@@ -22,6 +22,7 @@ import '../main.dart' show Db, boxRecharges, boxRechargeQueue, boxRechargeDeadLe
 import 'recharge_models.dart';
 import 'recharge_period_accounting.dart' show rechargeFreshStartUtc;
 import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/shop_transaction.dart';
 
 /// Master Service for Operator Wallets, Distributor Credit, and Recharge Accounting
 class RechargeService {
@@ -1033,7 +1034,7 @@ class RechargeService {
               .collection('recharge_wallet_logs')
               .doc(txnId);
 
-          await firestore.runTransaction((transaction) async {
+          await runShopTransaction(firestore, (transaction) async {
             final snap = await transaction.get(logRef);
             if (snap.exists) {
               throw Exception('Duplicate top-up transaction in Firestore: $txnId');
@@ -1253,7 +1254,7 @@ class RechargeService {
               .collection('recharge_distributor_ledger')
               .doc('DL_$txnId');
 
-          await firestore.runTransaction((transaction) async {
+          await runShopTransaction(firestore, (transaction) async {
             final snap = await transaction.get(wLogRef);
             if (snap.exists) {
               throw Exception('Duplicate credit load transaction: $txnId');
@@ -1689,7 +1690,7 @@ class RechargeService {
             'notes': notes,
           };
 
-          await firestore.runTransaction((transaction) async {
+          await runShopTransaction(firestore, (transaction) async {
             final snap = await transaction.get(dLogRef);
             if (snap.exists) {
               throw Exception('Duplicate payment transaction: $txnId');
@@ -1885,7 +1886,7 @@ class RechargeService {
               ? 'Cash'
               : (paymentMode.toUpperCase() == 'UPI' ? 'UPI' : 'Bank');
 
-          await firestore.runTransaction((transaction) async {
+          await runShopTransaction(firestore, (transaction) async {
             final snap = await transaction.get(dLogRef);
             if (snap.exists) {
               throw Exception('Duplicate settlement transaction: $txnId');
@@ -2113,7 +2114,7 @@ class RechargeService {
             'notes': notes,
           };
 
-          await firestore.runTransaction((transaction) async {
+          await runShopTransaction(firestore, (transaction) async {
             final snap = await transaction.get(dLogRef);
             if (snap.exists) {
               throw Exception('Duplicate return transaction: $txnId');
@@ -5597,7 +5598,7 @@ class RechargeService {
             .collection('recharge_daily_reconciliation')
             .doc(businessDate);
 
-        await FirebaseFirestore.instance.runTransaction((transaction) async {
+        await runShopTransaction(FirebaseFirestore.instance, (transaction) async {
           final snap = await transaction.get(docRef);
           if (snap.exists) {
             final data = snap.data() ?? {};
@@ -5966,7 +5967,7 @@ class RechargeService {
             .collection('recharge_daily_reconciliation')
             .doc(businessDate);
 
-        await FirebaseFirestore.instance.runTransaction((transaction) async {
+        await runShopTransaction(FirebaseFirestore.instance, (transaction) async {
           final snap = await transaction.get(docRef);
           if (snap.exists) {
             final data = snap.data() ?? {};

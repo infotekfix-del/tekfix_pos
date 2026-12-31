@@ -13,6 +13,7 @@ import 'pos_models.dart';
 import '../crm/customer_crm.dart';
 import '../crm/customer_models.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/shop_transaction.dart';
 
 class PosService {
   PosService._();
@@ -291,7 +292,7 @@ class PosService {
       // 3. Firestore Atomic Transaction
       if (shopId.isNotEmpty && Firebase.apps.isNotEmpty && !DefaultFirebaseOptions.isUatMode) {
         try {
-          await FirebaseFirestore.instance.runTransaction((transaction) async {
+          await runShopTransaction(FirebaseFirestore.instance, (transaction) async {
             final invRef = FirebaseFirestore.instance
                 .collection('shops')
                 .doc(shopId)

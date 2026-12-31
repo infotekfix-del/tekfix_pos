@@ -20,6 +20,7 @@ import '../ui/tek_feedback.dart';
 import '../utils/tek_helpers.dart';
 import 'job_items.dart' show jobItemsOf;
 import 'repair_models.dart';
+import '../sync/shop_transaction.dart';
 
 /// Source of the spare part.
 enum SparePartSource {
@@ -892,7 +893,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
       if (_shopId.isNotEmpty) {
         if (Firebase.apps.isNotEmpty && !DefaultFirebaseOptions.isUatMode && FirebaseAuth.instance.currentUser != null) {
           try {
-            await FirebaseFirestore.instance.runTransaction((transaction) async {
+            await runShopTransaction(FirebaseFirestore.instance, (transaction) async {
               final shopDocRef =
                   FirebaseFirestore.instance.collection('shops').doc(_shopId);
 

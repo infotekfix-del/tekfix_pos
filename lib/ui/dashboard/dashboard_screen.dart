@@ -65,6 +65,7 @@ import 'sales_chart.dart';
 import 'quick_actions.dart';
 import 'recent_activity.dart';
 import 'service_summary.dart';
+import '../stable_stream_builder.dart';
 
 /// Pixel-faithful Home / Dashboard Screen for TekFix ERP.
 /// Responsive desktop 3-area layout (Fixed Sidebar, Top Bar, Scrollable Content)
@@ -236,15 +237,17 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
       },
       child: Focus(
         autofocus: true,
-        child: StreamBuilder<List<AttendanceRecord>>(
-          stream: (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty)
+        child: StableStreamBuilder<List<AttendanceRecord>>(
+          id: auth.shopId,
+          create: () => (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty)
               ? const Stream.empty()
               : AttendanceService.instance.streamPendingApprovals(auth.shopId),
           builder: (context, attendanceSnap) {
             final pendingAttendance = attendanceSnap.data?.length ?? 0;
 
-            return StreamBuilder<int>(
-              stream: NotificationService.instance
+            return StableStreamBuilder<int>(
+              id: '${auth.shopId}|${auth.uid}',
+              create: () => NotificationService.instance
                   .streamUnreadCount(auth.shopId, auth.uid),
               builder: (context, notifSnap) {
                 final unreadNotifs = notifSnap.data ?? 0;
@@ -575,8 +578,9 @@ class TekDashboardContent extends StatelessWidget {
               },
             );
 
-        return StreamBuilder<List<AttendanceRecord>>(
-          stream: (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty)
+        return StableStreamBuilder<List<AttendanceRecord>>(
+          id: auth.shopId,
+          create: () => (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty)
               ? const Stream.empty()
               : AttendanceService.instance.streamPendingApprovals(auth.shopId),
           builder: (context, snap) {

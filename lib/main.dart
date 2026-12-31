@@ -126,6 +126,7 @@ import 'pos/new_pos/pos_hold_logic.dart';
 import 'security/auto_lock_service.dart';
 import 'security/admin_pass.dart';
 import 'reports/profit_loss_view.dart';
+import 'ui/stable_stream_builder.dart';
 export 'utils/tek_helpers.dart';
 export 'theme/tek_tokens.dart';
 export 'ui/dashboard/dashboard_screen.dart';
@@ -2020,13 +2021,16 @@ class _AppShellState extends State<AppShell> {
     final safeIndex = _index < mods.length ? _index : 0;
     final auth = context.watch<AuthController>();
 
-    return StreamBuilder<List<AttendanceRecord>>(
-      stream: AttendanceService.instance.streamPendingApprovals(auth.shopId),
+    return StableStreamBuilder<List<AttendanceRecord>>(
+      id: auth.shopId,
+      create: () =>
+          AttendanceService.instance.streamPendingApprovals(auth.shopId),
       builder: (context, attendanceSnap) {
         final pendingAttendance = attendanceSnap.data?.length ?? 0;
 
-        return StreamBuilder<int>(
-          stream: NotificationService.instance
+        return StableStreamBuilder<int>(
+          id: '${auth.shopId}|${auth.uid}',
+          create: () => NotificationService.instance
               .streamUnreadCount(auth.shopId, auth.uid),
           builder: (context, notifSnap) {
             final unreadNotifs = notifSnap.data ?? 0;

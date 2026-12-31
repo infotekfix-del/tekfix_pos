@@ -10,6 +10,7 @@ import '../storage/storage_bridge.dart';
 import '../storage/supabase_storage_bridge_client.dart';
 import 'rent_models.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/shop_transaction.dart';
 
 class DuplicateRentPaymentException implements Exception {
   final String message;
@@ -320,7 +321,7 @@ class RentService {
           firestore.collection('shops').doc(sId).collection('audit_logs').doc();
 
       try {
-        await firestore.runTransaction((tx) async {
+        await runShopTransaction(firestore, (tx) async {
           final snapshot = await tx.get(rentDocRef);
           if (snapshot.exists && !forceAllowCorrection) {
             final data = snapshot.data();

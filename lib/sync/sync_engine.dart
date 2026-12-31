@@ -27,6 +27,7 @@ import '../main.dart'
         boxVendorPayments;
 import '../crm/crm_messaging.dart'
     show kBoxCrmTemplates, kBoxCrmCampaigns, kBoxMessageLog, kBoxCrmSettings;
+import 'shop_transaction.dart';
 
 enum SyncState { synced, syncing, offline, error }
 
@@ -374,7 +375,7 @@ class SyncEngine extends ChangeNotifier {
     var created = false;
     final snap = await ref.get();
     if (!snap.exists && _owner) {
-      await _fs.runTransaction((tx) async {
+      await runShopTransaction(_fs, (tx) async {
         final s = await tx.get(ref);
         if (!s.exists) {
           tx.set(
@@ -772,7 +773,16 @@ class SyncEngine extends ChangeNotifier {
           donePh['ph:$kk'] = h;
         }
         try {
-          await batch.commit();
+          // After the PC sleeps the cloud connection can stay dead and this never
+          // completes. Keep waiting (sending again would count money twice) but
+          // open a new connection.
+          final stalled = Timer.periodic(
+              const Duration(seconds: 30), (_) => reconnectCloud());
+          try {
+            await batch.commit();
+          } finally {
+            stalled.cancel();
+          }
         } catch (e) {
           // revert optimistic counter baselines so deltas are re-sent
           restoreLs
@@ -1201,6 +1211,27 @@ class SyncEngine extends ChangeNotifier {
     if (next != _state) {
       _state = next;
       notifyListeners();
+    }
+  }
+
+  bool _reconnecting = false;
+
+  /// Drops a dead Firestore connection and opens a new one. Unsent writes stay
+  /// queued.
+  Future<void> reconnectCloud() async {
+    if (_reconnecting) return;
+    _reconnecting = true;
+    try {
+      await _fs.disableNetwork().timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('[SyncEngine] reconnect: $e');
+    } finally {
+      try {
+        await _fs.enableNetwork().timeout(const Duration(seconds: 5));
+      } catch (e) {
+        debugPrint('[SyncEngine] reconnect: $e');
+      }
+      _reconnecting = false;
     }
   }
 

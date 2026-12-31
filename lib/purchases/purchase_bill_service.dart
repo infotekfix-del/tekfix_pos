@@ -12,6 +12,7 @@ import 'purchase_models.dart';
 import '../spares/spare_groups.dart';
 import '../auth/auth_controller.dart';
 import '../sync/sync_engine.dart' show SyncEngine, cloudWrite;
+import '../sync/shop_transaction.dart';
 
 /// Stock after applying [delta], never below zero (units may already be sold).
 int nonNegativeStock(int current, int delta) {
@@ -1087,7 +1088,7 @@ class PurchaseBillService {
               .doc(imei);
         }
 
-        await firestore.runTransaction((transaction) async {
+        await runShopTransaction(firestore, (transaction) async {
           // READ PHASE
           // Vendor balance comes from the local party (source of truth). The
           // old code re-read it here AFTER the local adjust (double counting
@@ -2493,7 +2494,7 @@ class PurchaseBillService {
             .collection('vendors')
             .doc(vDocId);
 
-        await firestore.runTransaction((transaction) async {
+        await runShopTransaction(firestore, (transaction) async {
           // READ PHASE
           final billSnap = await transaction.get(billRef);
           DocumentSnapshot<Map<String, dynamic>>? partySnap;

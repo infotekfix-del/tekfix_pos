@@ -8,6 +8,7 @@ import '../pos/whatsapp_invoice_message.dart' show whatsAppInvoiceUri;
 import '../staff/activity_log.dart';
 import 'order_models.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/shop_transaction.dart';
 
 class OrderService {
   OrderService._();
@@ -31,7 +32,7 @@ class OrderService {
         .doc('orders_$dateStr');
 
     try {
-      final sequence = await _db.runTransaction((tx) async {
+      final sequence = await runShopTransaction(_db, (tx) async {
         final snap = await tx.get(counterRef);
         final current = (snap.data()?['seq'] as num?)?.toInt() ?? 0;
         final next = current + 1;
