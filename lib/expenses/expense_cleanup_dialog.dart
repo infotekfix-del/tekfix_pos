@@ -8,8 +8,8 @@ import '../theme/tek_tokens.dart';
 import 'expense_cleanup_service.dart';
 
 class _CleanupColors {
-  static const Color neonOrange = Color(0xFFD4B73A);
-  static const Color neonGreen = Color(0xFF3E9B5F);
+  static const Color neonOrange = Color(0xFF7D6200);
+  static const Color neonGreen = Color(0xFF2A7A45);
 }
 
 class ExpenseCleanupDialog extends StatefulWidget {
@@ -376,7 +376,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14.5,
-                    color: Color(0xFFD9534F),
+                    color: Color(0xFFC23B34),
                   ),
                 ),
               ],
@@ -411,7 +411,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                           color: _CleanupColors.neonGreen)),
-                  backgroundColor: Color(0x1F3E9B5F),
+                  backgroundColor: Color(0x1F2A7A45),
                   padding: EdgeInsets.zero,
                 ),
               ),

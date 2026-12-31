@@ -6,6 +6,7 @@
 // Step 3  Continue to the normal Purchase Entry screen, which saves through the
 //         same path as a manual bill (stock, vendor ledger, payments).
 
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -354,9 +355,9 @@ class _BillImportScreenState extends State<BillImportScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         title: const Text('Add vendor (വെണ്ടർ ചേർക്കുക)',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: TekColors.textPrimary)),
         content: SizedBox(
           width: 420,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -404,7 +405,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
       child: TextField(
         controller: c,
         keyboardType: keyboard,
-        style: const TextStyle(color: Colors.white),
+        style: const TextStyle(color: TekColors.textPrimary),
         decoration: InputDecoration(
           labelText: label,
           labelStyle: const TextStyle(color: DashboardColors.textMuted),
@@ -474,7 +475,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     final picked = await showModalBottomSheet<CatalogItem>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E2022),
+      backgroundColor: const Color(0xFFFFFFFF),
       builder: (_) => _ItemPickerSheet(
         matcher: _matcher!,
         initialQuery: l.name.text,
@@ -611,8 +612,8 @@ class _BillImportScreenState extends State<BillImportScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
-        title: Text(title, style: const TextStyle(color: Colors.white)),
+        backgroundColor: const Color(0xFFF3EEE8),
+        title: Text(title, style: const TextStyle(color: TekColors.textPrimary)),
         content: Text(body,
             style: const TextStyle(color: DashboardColors.textMuted)),
         actions: [
@@ -630,10 +631,10 @@ class _BillImportScreenState extends State<BillImportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1B1D),
+      backgroundColor: const Color(0xFFFFFFFF),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E2022),
-        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFFFFFF),
+        foregroundColor: TekColors.textPrimary,
         title: const Text('Import Vendor Bill (വെണ്ടർ ബിൽ ഇംപോർട്ട്)',
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -658,7 +659,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
               CircularProgressIndicator(),
               SizedBox(height: 14),
               Text('Reading bill… (ബിൽ വായിക്കുന്നു…)',
-                  style: TextStyle(color: Colors.white70)),
+                  style: TextStyle(color: TekColors.textSecondary)),
             ]))
           : (_bill == null ? _buildPickStep() : _buildReview()),
       bottomNavigationBar: _bill == null || _busy ? null : _buildBottomBar(),
@@ -680,7 +681,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
               'Upload the vendor\'s bill and the items will be filled in for '
               'you.\n(വെണ്ടറുടെ ബിൽ അപ്‌ലോഡ് ചെയ്യൂ — ഐറ്റങ്ങൾ തനിയെ വരും)',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white, fontSize: 15),
+              style: TextStyle(color: TekColors.textPrimary, fontSize: 15),
             ),
             const SizedBox(height: 8),
             Text(
@@ -695,7 +696,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: DashboardColors.positive,
-                foregroundColor: Colors.black,
+                foregroundColor: Colors.white,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
               ),
@@ -724,9 +725,9 @@ class _BillImportScreenState extends State<BillImportScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF282A2D),
+          color: const Color(0xFFF3EEE8),
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: Colors.white12),
+          border: Border.all(color: TekColors.border),
         ),
         child: child,
       );
@@ -773,7 +774,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
             children: [
               Text('Items (ഐറ്റങ്ങൾ): ${_lines.length}',
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w700)),
+                      color: TekColors.textPrimary, fontWeight: FontWeight.w700)),
               _chip('$linked linked (ലിങ്ക്)', DashboardColors.positive),
               if (suggested > 0)
                 _chip('$suggested check (പരിശോധിക്കുക)',
@@ -831,7 +832,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                   child: SelectableText(
                     bill.rawText,
                     style: const TextStyle(
-                        color: Colors.white70,
+                        color: TekColors.textSecondary,
                         fontFamily: 'monospace',
                         fontSize: 11.5),
                   ),
@@ -875,7 +876,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                         ? 'Vendor not found (വെണ്ടർ കണ്ടെത്തിയില്ല)'
                         : _vName,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700),
                   ),
@@ -911,7 +912,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                 label: const Text('Add as new vendor (പുതിയ വെണ്ടർ)'),
               ),
           ]),
-          const Divider(color: Colors.white12, height: 22),
+          const Divider(color: TekColors.border, height: 22),
           Wrap(
             spacing: 12,
             runSpacing: 10,
@@ -921,7 +922,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                 width: 240,
                 child: TextField(
                   controller: _billNoCtrl,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: TekColors.textPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Vendor bill no. (ബിൽ നമ്പർ)',
                     labelStyle: TextStyle(color: DashboardColors.textMuted),
@@ -1009,7 +1010,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.positive,
-              foregroundColor: Colors.black,
+              foregroundColor: Colors.white,
               visualDensity: VisualDensity.compact,
             ),
             onPressed: () => _addAsNew(l),
@@ -1027,7 +1028,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF282A2D),
+        color: const Color(0xFFF3EEE8),
         borderRadius: BorderRadius.circular(4),
         border: Border(left: BorderSide(color: status, width: 4)),
       ),
@@ -1071,7 +1072,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
               child: Text(
                 _money.format(l.totalPaise / 100),
                 style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w700),
+                    color: TekColors.textPrimary, fontWeight: FontWeight.w700),
               ),
             ),
           ]),
@@ -1112,7 +1113,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
       inputFormatters: numeric
           ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))]
           : null,
-      style: const TextStyle(color: Colors.white, fontSize: 13.5),
+      style: const TextStyle(color: TekColors.textPrimary, fontSize: 13.5),
       decoration: InputDecoration(
         labelText: label,
         labelStyle:
@@ -1140,7 +1141,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                         fontWeight: bold ? FontWeight.w700 : null))),
             Text(b,
                 style: TextStyle(
-                    color: c ?? Colors.white,
+                    color: c ?? TekColors.textPrimary,
                     fontWeight: bold ? FontWeight.w700 : null)),
           ]),
         );
@@ -1179,7 +1180,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        color: const Color(0xFF1E2022),
+        color: const Color(0xFFFFFFFF),
         child: Row(children: [
           const Expanded(
             child: Text(
@@ -1194,7 +1195,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.positive,
-              foregroundColor: Colors.black,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             ),
             onPressed: _lines.isEmpty ? null : _continue,
@@ -1270,7 +1271,7 @@ class _ItemPickerSheetState extends State<_ItemPickerSheet> {
               controller: _q,
               autofocus: true,
               onChanged: (_) => setState(() {}),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: TekColors.textPrimary),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search_rounded),
                 labelText: 'Search stock item (ഐറ്റം തിരയുക)',
@@ -1286,12 +1287,12 @@ class _ItemPickerSheetState extends State<_ItemPickerSheet> {
                 : ListView.separated(
                     itemCount: results.length,
                     separatorBuilder: (_, __) =>
-                        const Divider(color: Colors.white10, height: 1),
+                        const Divider(color: TekColors.borderSubtle, height: 1),
                     itemBuilder: (_, i) {
                       final c = results[i];
                       return ListTile(
                         title: Text(c.name,
-                            style: const TextStyle(color: Colors.white)),
+                            style: const TextStyle(color: TekColors.textPrimary)),
                         subtitle: Text(
                           [
                             if (c.sku.isNotEmpty) 'SKU ${c.sku}',

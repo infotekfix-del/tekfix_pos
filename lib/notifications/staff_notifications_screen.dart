@@ -295,7 +295,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
       case NotificationType.announcement:
         return TekColors.primary;
       case NotificationType.repairUpdate:
-        return const Color(0xFF3E9B5F);
+        return const Color(0xFF2A7A45);
       case NotificationType.systemAlert:
         return const Color(0xFF8A7718);
       case NotificationType.attendance:

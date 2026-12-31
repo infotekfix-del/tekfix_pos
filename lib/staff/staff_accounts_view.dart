@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -29,20 +30,20 @@ class StaffAccountsView extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF33301A),
-                border: Border.all(color: const Color(0xFFE8D05A)),
+                color: const Color(0xFFFAF3D3),
+                border: Border.all(color: const Color(0xFF7D6200)),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 children: [
                   Icon(Icons.info_outline,
-                      size: 18, color: const Color(0xFFE8D05A)),
+                      size: 18, color: const Color(0xFF7D6200)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'പുതിയ ക്രെഡൻഷ്യൽ വിവരങ്ങൾ infotekfix@gmail.com ലേക്ക് അയക്കപ്പെടും.\n(Notice is sent to infotekfix@gmail.com).',
                       style:
-                          TextStyle(fontSize: 11, color: const Color(0xFFE8D05A)),
+                          TextStyle(fontSize: 11, color: const Color(0xFF7D6200)),
                     ),
                   ),
                 ],
@@ -65,7 +66,7 @@ class StaffAccountsView extends StatelessWidget {
             if (err != null)
               Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(err!, style: const TextStyle(color: const Color(0xFFEE8078)))),
+                  child: Text(err!, style: const TextStyle(color: const Color(0xFFB93A33)))),
           ]),
           actions: [
             TextButton(
@@ -121,7 +122,7 @@ class StaffAccountsView extends StatelessWidget {
           ? const Center(
               child: Text(
                 'Staff accounts are managed in Cloud Firestore (disabled in isolated Staging UAT mode).',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: TekColors.textSecondary),
               ),
             )
           : StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -156,19 +157,19 @@ class StaffAccountsView extends StatelessWidget {
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: isOwnerRole
-                              ? const Color(0xFF3D2B1E)
+                              ? const Color(0xFFFBE8DB)
                               : (isApproved
-                                  ? const Color(0xFF1F3328)
-                                  : const Color(0xFF3A2524)),
+                                  ? const Color(0xFFE6F4EA)
+                                  : const Color(0xFFFBE6E4)),
                           child: Icon(
                             isOwnerRole
                                 ? Icons.admin_panel_settings
                                 : Icons.badge_rounded,
                             color: isOwnerRole
-                                ? const Color(0xFFF7B27A)
+                                ? const Color(0xFFA8430C)
                                 : (isApproved
-                                    ? const Color(0xFF7CC893)
-                                    : const Color(0xFFEE8078)),
+                                    ? const Color(0xFF2A7A45)
+                                    : const Color(0xFFB93A33)),
                           ),
                         ),
                         title: Row(
@@ -195,17 +196,17 @@ class StaffAccountsView extends StatelessWidget {
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     color: isApproved
-                                        ? const Color(0xFF7CC893)
-                                        : const Color(0xFFEE8078),
+                                        ? const Color(0xFF2A7A45)
+                                        : const Color(0xFFB93A33),
                                   ),
                                 ),
                                 backgroundColor: isApproved
-                                    ? const Color(0xFF1F3328)
-                                    : const Color(0xFF3A2524),
+                                    ? const Color(0xFFE6F4EA)
+                                    : const Color(0xFFFBE6E4),
                                 side: BorderSide(
                                   color: isApproved
-                                      ? const Color(0xFF35573F)
-                                      : const Color(0xFF6B3B38),
+                                      ? const Color(0xFFA9D3B7)
+                                      : const Color(0xFFE9B8B4),
                                 ),
                               ),
                             ],
@@ -241,7 +242,7 @@ class StaffAccountsView extends StatelessWidget {
                                   ),
                                   IconButton(
                                     icon: const Icon(Icons.delete_outline,
-                                        color: const Color(0xFFEE8078), size: 20),
+                                        color: const Color(0xFFB93A33), size: 20),
                                     tooltip: 'Delete Staff Login',
                                     onPressed: () async {
                                       final ok = await showDialog<bool>(
@@ -262,7 +263,7 @@ class StaffAccountsView extends StatelessWidget {
                                               onPressed: () =>
                                                   Navigator.pop(ctx, true),
                                               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                                                  backgroundColor: const Color(0xFFD9534F)),
+                                                  backgroundColor: const Color(0xFFC23B34)),
                                               child: const Text(
                                                   'ഡിലീറ്റ്'),
                                             ),

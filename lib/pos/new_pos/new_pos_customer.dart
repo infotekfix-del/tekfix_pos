@@ -792,7 +792,7 @@ class _PosNewCustomerDialogState extends State<_PosNewCustomerDialog> {
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: PosTokens.onBright))
+                      strokeWidth: 2, color: PosTokens.primary))
               : const Icon(Icons.check_rounded),
           label: const Text('Save customer'),
         ),

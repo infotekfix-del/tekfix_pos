@@ -198,14 +198,14 @@ class _OwnerAttendanceApprovalsViewState
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF3A2524),
+                        color: const Color(0xFFFBE6E4),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFF6B3B38)),
+                        border: Border.all(color: const Color(0xFFE9B8B4)),
                       ),
                       child: Text(
                         'അറ്റൻഡൻസ് നിരസിച്ചാൽ ഈ ദിവസത്തെ ഹാജർ പെറോൾ ശമ്പളത്തിൽ കണക്കാക്കില്ല.',
                         style:
-                            TextStyle(color: const Color(0xFFEE8078), fontSize: 12),
+                            TextStyle(color: const Color(0xFFB93A33), fontSize: 12),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -233,7 +233,7 @@ class _OwnerAttendanceApprovalsViewState
                     const SizedBox(height: 8),
                     Text(err!,
                         style:
-                            const TextStyle(color: const Color(0xFFEE8078), fontSize: 12)),
+                            const TextStyle(color: const Color(0xFFB93A33), fontSize: 12)),
                   ],
                 ],
               ),
@@ -316,12 +316,12 @@ class _OwnerAttendanceApprovalsViewState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.error_outline_rounded,
-                        color: const Color(0xFFEE8078), size: 48),
+                        color: const Color(0xFFB93A33), size: 48),
                     const SizedBox(height: 12),
                     Text(
                         'അപ്രൂവൽ വിവരങ്ങൾ ലഭിക്കുന്നതിൽ പിശക്: ${snapshot.error}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: const Color(0xFFEE8078))),
+                        style: const TextStyle(color: const Color(0xFFB93A33))),
                   ],
                 ),
               ),
@@ -350,20 +350,20 @@ class _OwnerAttendanceApprovalsViewState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF33301A),
+                  color: const Color(0xFFFAF3D3),
                   border:
-                      Border(bottom: BorderSide(color: const Color(0xFF5F5728))),
+                      Border(bottom: BorderSide(color: const Color(0xFFDCCB7A))),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF33301A),
+                        color: const Color(0xFFFAF3D3),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.pending_actions_rounded,
-                          color: const Color(0xFFE8D05A), size: 28),
+                          color: const Color(0xFF7D6200), size: 28),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -375,7 +375,7 @@ class _OwnerAttendanceApprovalsViewState
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFFE8D05A),
+                              color: const Color(0xFF7D6200),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -390,7 +390,7 @@ class _OwnerAttendanceApprovalsViewState
                     if (allPending.isNotEmpty)
                       FilledButton.icon(
                         style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                          backgroundColor: const Color(0xFF3E9B5F),
+                          backgroundColor: const Color(0xFF2A7A45),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
                         ),
@@ -454,13 +454,13 @@ class _OwnerAttendanceApprovalsViewState
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.task_alt_rounded,
-                                size: 56, color: const Color(0xFF7CC893)),
+                                size: 56, color: const Color(0xFF2A7A45)),
                             const SizedBox(height: 12),
                             const Text(
                               'അപ്രൂവ് ചെയ്യാൻ ബാക്കിയില്ല!\n(No pending attendance approvals)',
                               textAlign: TextAlign.center,
                               style:
-                                  TextStyle(color: Colors.grey, fontSize: 15),
+                                  TextStyle(color: TekColors.textMuted, fontSize: 15),
                             ),
                           ],
                         ),
@@ -497,7 +497,7 @@ class _OwnerAttendanceApprovalsViewState
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(4),
         side: BorderSide(
-          color: hasMismatch ? const Color(0xFF6B3B38) : Colors.grey.shade300,
+          color: hasMismatch ? const Color(0xFFE9B8B4) : Colors.grey.shade300,
           width: hasMismatch ? 1.5 : 1.0,
         ),
       ),
@@ -530,7 +530,7 @@ class _OwnerAttendanceApprovalsViewState
                       Text(
                         inTime != null ? _dateFormat.format(inTime) : r.date,
                         style:
-                            const TextStyle(fontSize: 12, color: Colors.grey),
+                            const TextStyle(fontSize: 12, color: TekColors.textMuted),
                       ),
                     ],
                   ),
@@ -540,7 +540,7 @@ class _OwnerAttendanceApprovalsViewState
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3A2524),
+                      color: const Color(0xFFFBE6E4),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Text(
@@ -548,7 +548,7 @@ class _OwnerAttendanceApprovalsViewState
                       style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFFEE8078)),
+                          color: const Color(0xFFB93A33)),
                     ),
                   ),
               ],
@@ -569,7 +569,7 @@ class _OwnerAttendanceApprovalsViewState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('ചെക്ക്-ഇൻ',
-                            style: TextStyle(fontSize: 11, color: Colors.grey)),
+                            style: TextStyle(fontSize: 11, color: TekColors.textMuted)),
                         const SizedBox(height: 2),
                         Row(
                           children: [
@@ -586,14 +586,14 @@ class _OwnerAttendanceApprovalsViewState
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 4, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF33301A),
+                                  color: const Color(0xFFFAF3D3),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   TekStrings.lateArrival,
                                   style: TextStyle(
                                       fontSize: 9,
-                                      color: const Color(0xFFE8D05A),
+                                      color: const Color(0xFF7D6200),
                                       fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -608,7 +608,7 @@ class _OwnerAttendanceApprovalsViewState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('ചെക്ക്-ഔട്ട്',
-                            style: TextStyle(fontSize: 11, color: Colors.grey)),
+                            style: TextStyle(fontSize: 11, color: TekColors.textMuted)),
                         const SizedBox(height: 2),
                         Text(
                           outTime != null
@@ -617,7 +617,7 @@ class _OwnerAttendanceApprovalsViewState
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: outTime != null ? null : const Color(0xFF7CC893),
+                            color: outTime != null ? null : const Color(0xFF2A7A45),
                           ),
                         ),
                       ],
@@ -628,7 +628,7 @@ class _OwnerAttendanceApprovalsViewState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('ജോലി സമയം',
-                            style: TextStyle(fontSize: 11, color: Colors.grey)),
+                            style: TextStyle(fontSize: 11, color: TekColors.textMuted)),
                         const SizedBox(height: 2),
                         Text(
                           '${r.workingHours.toStringAsFixed(1)} hrs',
@@ -638,7 +638,7 @@ class _OwnerAttendanceApprovalsViewState
                         Text(
                           r.dutyStage,
                           style:
-                              const TextStyle(fontSize: 10, color: Colors.grey),
+                              const TextStyle(fontSize: 10, color: TekColors.textMuted),
                         ),
                       ],
                     ),
@@ -654,12 +654,12 @@ class _OwnerAttendanceApprovalsViewState
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color:
-                      hasMismatch ? const Color(0xFF3A2524) : const Color(0xFF1F3328),
+                      hasMismatch ? const Color(0xFFFBE6E4) : const Color(0xFFE6F4EA),
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                     color: hasMismatch
-                        ? const Color(0xFF6B3B38)
-                        : const Color(0xFF35573F),
+                        ? const Color(0xFFE9B8B4)
+                        : const Color(0xFFA9D3B7),
                   ),
                 ),
                 child: Row(
@@ -669,7 +669,7 @@ class _OwnerAttendanceApprovalsViewState
                           ? Icons.warning_amber_rounded
                           : Icons.check_circle_outline,
                       size: 20,
-                      color: hasMismatch ? const Color(0xFFEE8078) : const Color(0xFF7CC893),
+                      color: hasMismatch ? const Color(0xFFB93A33) : const Color(0xFF2A7A45),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -681,8 +681,8 @@ class _OwnerAttendanceApprovalsViewState
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: hasMismatch
-                              ? const Color(0xFFEE8078)
-                              : const Color(0xFF7CC893),
+                              ? const Color(0xFFB93A33)
+                              : const Color(0xFF2A7A45),
                         ),
                       ),
                     ),
@@ -704,7 +704,7 @@ class _OwnerAttendanceApprovalsViewState
                 const SizedBox(width: 10),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                    backgroundColor: const Color(0xFF3E9B5F),
+                    backgroundColor: const Color(0xFF2A7A45),
                   ),
                   onPressed: () => _approveRecord(r, ownerUid),
                   icon: const Icon(Icons.check_rounded, size: 18),

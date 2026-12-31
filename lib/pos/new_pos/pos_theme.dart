@@ -6,35 +6,35 @@ import 'package:flutter/material.dart';
 class PosTokens {
   PosTokens._();
 
-  static const primary = Color(0xFFF0883A);
-  static const primaryDark = Color(0xFFFBDCC0);
-  static const primarySoft = Color(0xFF3D2B1E);
-  static const secondary = Color(0xFFF7B27A);
-  static const secondarySoft = Color(0xFF3D2B1E);
-  static const accent = Color(0xFFF7B27A);
-  static const accentSoft = Color(0xFF3D2B1E);
+  static const primary = Color(0xFFC8500F);
+  static const primaryDark = Color(0xFF9A3C08);
+  static const primarySoft = Color(0xFFFBE8DB);
+  static const secondary = Color(0xFFA8430C);
+  static const secondarySoft = Color(0xFFFBE8DB);
+  static const accent = Color(0xFFA8430C);
+  static const accentSoft = Color(0xFFFBE8DB);
 
-  static const success = Color(0xFF7CC893);
-  static const successSoft = Color(0xFF21352A);
-  static const warning = Color(0xFFE8D05A);
-  static const warningSoft = Color(0xFF38341F);
-  static const error = Color(0xFFEE8078);
-  static const errorSoft = Color(0xFF402725);
+  static const success = Color(0xFF2A7A45);
+  static const successSoft = Color(0xFFE6F4EA);
+  static const warning = Color(0xFF7D6200);
+  static const warningSoft = Color(0xFFFAF3D3);
+  static const error = Color(0xFFB93A33);
+  static const errorSoft = Color(0xFFFBE6E4);
 
   /// Text/icon colour on a bright status fill (success, warning...).
-  static const onBright = Color(0xFF141516);
+  static const onBright = Color(0xFFFFFFFF);
 
-  static const bg = Color(0xFF141516);
-  static const surface = Color(0xFF1E2022);
-  static const surfaceAlt = Color(0xFF282A2D);
-  static const border = Color(0xFF34373B);
-  static const borderStrong = Color(0xFF55595F);
-  static const text = Color(0xFFECECEA);
-  static const muted = Color(0xFFB0B3B8);
-  static const subtle = Color(0xFF92969C);
+  static const bg = Color(0xFFF7F4F0);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceAlt = Color(0xFFF3EEE8);
+  static const border = Color(0xFFE4DCD2);
+  static const borderStrong = Color(0xFFCFC4B7);
+  static const text = Color(0xFF211C18);
+  static const muted = Color(0xFF5C534A);
+  static const subtle = Color(0xFF756B61);
 
   static const cash = success;
-  static const upi = Color(0xFF8DB4F0);
+  static const upi = Color(0xFF2B62C4);
   static const credit = warning;
 
   static const double radius = 6;
@@ -72,7 +72,7 @@ class PosTokens {
 ThemeData posTheme(ThemeData outer) {
   final scheme = ColorScheme.fromSeed(
     seedColor: PosTokens.primary,
-    brightness: Brightness.dark,
+    brightness: Brightness.light,
   ).copyWith(
     primary: PosTokens.primary,
     onPrimary: PosTokens.onBright,
@@ -108,7 +108,7 @@ ThemeData posTheme(ThemeData outer) {
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: outer.textTheme.bodyMedium?.fontFamily,
-    brightness: Brightness.dark,
+    brightness: Brightness.light,
     scaffoldBackgroundColor: PosTokens.bg,
     canvasColor: PosTokens.surface,
     appBarTheme: const AppBarTheme(
@@ -131,8 +131,8 @@ ThemeData posTheme(ThemeData outer) {
     popupMenuTheme: const PopupMenuThemeData(
         color: PosTokens.surfaceAlt, surfaceTintColor: Colors.transparent),
     snackBarTheme: const SnackBarThemeData(
-        backgroundColor: PosTokens.surfaceAlt,
-        contentTextStyle: TextStyle(color: PosTokens.text)),
+        backgroundColor: Color(0xFF2B2622),
+        contentTextStyle: TextStyle(color: Colors.white)),
     tooltipTheme: TooltipThemeData(
       waitDuration: const Duration(milliseconds: 400),
       decoration: BoxDecoration(
@@ -292,7 +292,7 @@ class PosBiText extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     color: mlColor ??
                         (base.color ?? PosTokens.text)
-                            .withValues(alpha: 0.72))),
+                            .withValues(alpha: 0.85))),
         ],
       ),
     );

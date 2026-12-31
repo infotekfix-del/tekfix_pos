@@ -215,7 +215,7 @@ class _Summary extends StatelessWidget {
 
   Color _on(Color c) =>
       ThemeData.estimateBrightnessForColor(c) == Brightness.dark
-          ? Colors.white
+          ? TekColors.textPrimary
           : TekColors.onPrimary;
 
   Widget _tile(String label, double v, Color c, {bool money = true}) =>
@@ -249,10 +249,10 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) => _Panel(
         "ഇന്നത്തെ വിൽപന (Today)",
         Row(children: [
-          _tile('Sales', total, const Color(0xFFF0883A)),
+          _tile('Sales', total, const Color(0xFFC8500F)),
           _tile('Cash', cash, const Color(0xFF2F7D4B)),
           _tile('UPI', upi, const Color(0xFF2B62C4)),
-          _tile('Bills', bills.toDouble(), const Color(0xFF34373B),
+          _tile('Bills', bills.toDouble(), const Color(0xFFE4DCD2),
               money: false),
         ]),
         trailing: const _LiveDot(),
@@ -284,7 +284,7 @@ class _LiveDotState extends State<_LiveDot>
               width: 9,
               height: 9,
               decoration: const BoxDecoration(
-                  color: const Color(0xFFEE8078), shape: BoxShape.circle)),
+                  color: const Color(0xFFB93A33), shape: BoxShape.circle)),
           const SizedBox(width: 5),
           const Text('LIVE',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
@@ -391,7 +391,7 @@ class _Warnings extends StatelessWidget {
         'Audit warnings (voided / deleted)',
         w.isEmpty
             ? const Row(children: [
-                Icon(Icons.verified_rounded, color: const Color(0xFF7CC893)),
+                Icon(Icons.verified_rounded, color: const Color(0xFF2A7A45)),
                 SizedBox(width: 8),
                 Text('ഇന്ന് മുന്നറിയിപ്പുകൾ ഇല്ല')
               ])
@@ -528,7 +528,7 @@ class RoleBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: BoxDecoration(
-            color: owner ? const Color(0xFFF0883A) : TekColors.success,
+            color: owner ? const Color(0xFFC8500F) : TekColors.success,
             borderRadius: BorderRadius.circular(4)),
         child: Text(owner ? 'OWNER' : 'STAFF',
             style: const TextStyle(
@@ -550,7 +550,7 @@ class _Online extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 8.0),
               child: Text(
                 'Presence tracking is disabled in isolated Staging UAT mode.',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
+                style: TextStyle(color: TekColors.textSecondary, fontSize: 13),
               ),
             )
           : StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -574,14 +574,14 @@ class _Online extends StatelessWidget {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.circle,
-                      size: 12, color: on ? const Color(0xFF7CC893) : Colors.grey),
+                      size: 12, color: on ? const Color(0xFF2A7A45) : TekColors.textMuted),
                   title: Text('${m['name'] ?? d.id} (${m['role'] ?? ''})'),
                   subtitle: Text(
                       ts == null ? '-' : 'Last seen ${dtFormat.format(ts)}'),
                   trailing: Text(on ? 'ONLINE' : 'OFFLINE',
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: on ? const Color(0xFF7CC893) : Colors.grey)),
+                          color: on ? const Color(0xFF2A7A45) : TekColors.textMuted)),
                 );
               }),
           ]);

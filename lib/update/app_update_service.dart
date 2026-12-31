@@ -348,7 +348,7 @@ class AppUpdateService {
           const SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: const Color(0xFF7CC893)),
+                Icon(Icons.check_circle_rounded, color: Colors.white),
                 SizedBox(width: 10),
                 Text('ആപ്പ് ഏറ്റവും പുതിയ പതിപ്പിലാണ്'),
               ],
@@ -529,7 +529,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('ഡൗൺലോഡ് ലിങ്ക് ലഭ്യമല്ല'),
-            backgroundColor: const Color(0xFFD9534F),
+            backgroundColor: const Color(0xFFC23B34),
           ),
         );
       }
@@ -541,7 +541,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('വിശ്വസനീയമല്ലാത്ത ഡൗൺലോഡ് ലിങ്ക്'),
-            backgroundColor: const Color(0xFFD9534F),
+            backgroundColor: const Color(0xFFC23B34),
           ),
         );
       }
@@ -566,7 +566,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('ബ്രൗസർ തുറക്കാൻ സാധിച്ചില്ല. URL:\n$rawUrl'),
-              backgroundColor: const Color(0xFFD9534F),
+              backgroundColor: const Color(0xFFC23B34),
               duration: const Duration(seconds: 8),
             ),
           );
@@ -578,7 +578,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('ബ്രൗസർ തുറക്കാൻ സാധിച്ചില്ല: $e\nURL: $rawUrl'),
-            backgroundColor: const Color(0xFFD9534F),
+            backgroundColor: const Color(0xFFC23B34),
             duration: const Duration(seconds: 8),
           ),
         );
@@ -616,7 +616,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0883A).withAlpha(30),
+                      color: const Color(0xFFC8500F).withAlpha(30),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -647,15 +647,15 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEE8078).withAlpha(30),
+                                  color: const Color(0xFFB93A33).withAlpha(30),
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                      color: const Color(0xFFEE8078).withAlpha(100)),
+                                      color: const Color(0xFFB93A33).withAlpha(100)),
                                 ),
                                 child: const Text(
                                   'MANDATORY',
                                   style: TextStyle(
-                                    color: const Color(0xFFEE8078),
+                                    color: const Color(0xFFB93A33),
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -735,14 +735,14 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3A2524),
+                    color: const Color(0xFFFBE6E4),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0xFF6B3B38)),
+                    border: Border.all(color: const Color(0xFFE9B8B4)),
                   ),
                   child: Text(
                     _errorMessage!,
                     style: TextStyle(
-                      color: const Color(0xFFEE8078),
+                      color: const Color(0xFFB93A33),
                       fontSize: 12,
                       height: 1.3,
                     ),
@@ -759,7 +759,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     minHeight: 8,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFFF0883A)),
+                        const AlwaysStoppedAnimation<Color>(Color(0xFFC8500F)),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -810,7 +810,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   FilledButton.icon(
                     onPressed: _isDownloading ? null : _startUpdate,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFF0883A),
+                      backgroundColor: const Color(0xFFC8500F),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 12),
                       shape: RoundedRectangleBorder(

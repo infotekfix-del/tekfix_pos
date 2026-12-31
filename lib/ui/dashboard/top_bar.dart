@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'dashboard_tokens.dart';
 
@@ -53,7 +54,7 @@ class TekTopBar extends StatelessWidget {
             IconButton(
               tooltip: 'Open Menu',
               icon:
-                  const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
+                  const Icon(Icons.menu_rounded, color: TekColors.textPrimary, size: 24),
               onPressed: onMenuTap,
             ),
             const SizedBox(width: 8),
@@ -85,7 +86,7 @@ class TekTopBar extends StatelessWidget {
                           const Icon(
                             Icons.search_rounded,
                             size: 19,
-                            color: Color(0xFFA6A6A8),
+                            color: Color(0xFF6B6157),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -95,7 +96,7 @@ class TekTopBar extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: DashboardTypography.inter(
                                 fontSize: 13,
-                                color: const Color(0xFFA6A6A8),
+                                color: const Color(0xFF6B6157),
                               ),
                             ),
                           ),
@@ -112,7 +113,7 @@ class TekTopBar extends StatelessWidget {
                                 style: DashboardTypography.inter(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFFD6D6D8),
+                                  color: DashboardColors.textMuted,
                                 ),
                               ),
                             ),
@@ -149,7 +150,7 @@ class TekTopBar extends StatelessWidget {
                   children: [
                     const Icon(
                       Icons.notifications_none_rounded,
-                      color: Colors.white,
+                      color: TekColors.textPrimary,
                       size: 21,
                     ),
                     if (unreadNotificationsCount > 0)
@@ -203,7 +204,7 @@ class TekTopBar extends StatelessWidget {
                       style: DashboardTypography.inter(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -222,7 +223,7 @@ class TekTopBar extends StatelessWidget {
                 child: Row(
                   children: [
                     const Icon(Icons.person_outline_rounded,
-                        size: 18, color: Colors.white70),
+                        size: 18, color: TekColors.textSecondary),
                     const SizedBox(width: 10),
                     Text('Shop details',
                         style: DashboardTypography.inter(fontSize: 13)),
@@ -269,14 +270,14 @@ class TekTopBar extends StatelessWidget {
                         style: DashboardTypography.inter(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: TekColors.textPrimary,
                         ),
                       ),
                     ),
                     const SizedBox(width: 4),
                     const Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFFA6A6A8),
+                      color: Color(0xFF6B6157),
                       size: 18,
                     ),
                   ],

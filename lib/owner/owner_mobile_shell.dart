@@ -726,7 +726,7 @@ class _Approvals extends StatelessWidget {
               trailing: Badge(
                 label: Text('$count'),
                 backgroundColor: TekColors.warning,
-                textColor: Colors.black,
+                textColor: Colors.white,
               ),
               onTap: onTap,
             );
@@ -768,7 +768,7 @@ class _Tiles extends StatelessWidget {
       ('owner-tile-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
           TekColors.primaryLight, () => shell._go(_OwnerMobileShellState._tabSales)),
       ('owner-tile-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
-          'New service', const Color(0xFFF7B27A), shell.newJobSheet),
+          'New service', const Color(0xFFA8430C), shell.newJobSheet),
       ('owner-tile-expense', Icons.receipt_long_rounded, 'ചെലവ്', 'Expense',
           TekColors.error, shell.addExpense),
       ('owner-tile-orders', Icons.shopping_bag_rounded, 'ഓർഡറുകൾ', 'Orders',
@@ -776,9 +776,9 @@ class _Tiles extends StatelessWidget {
       ('owner-tile-price', Icons.sell_rounded, 'വില നോക്കുക', 'Price',
           TekColors.success, shell.priceCheck),
       ('owner-tile-staff', Icons.badge_rounded, 'സ്റ്റാഫ്', 'Staff & pay',
-          const Color(0xFFF7B27A), shell.staff),
+          const Color(0xFFA8430C), shell.staff),
       ('owner-tile-reports', Icons.bar_chart_rounded, 'റിപ്പോർട്ട്', 'Reports',
-          const Color(0xFFEE8078), shell.reports),
+          const Color(0xFFB93A33), shell.reports),
       ('owner-tile-more', Icons.menu_rounded, 'എല്ലാം', 'All options',
           TekColors.textSecondary, shell.openMenu),
     ];

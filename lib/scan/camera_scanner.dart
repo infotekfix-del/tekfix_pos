@@ -149,7 +149,7 @@ class _ScannerPageState extends State<_ScannerPage> {
             width: 260,
             height: 160,
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFF7CC893), width: 3),
+              border: Border.all(color: const Color(0xFF2A7A45), width: 3),
               borderRadius: BorderRadius.circular(4),
             ),
           ),

@@ -1,6 +1,7 @@
 // UI: segment builder, campaigns + report, automations, templates
 // and the one-tap WhatsApp send queue. Owner only.
 
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -246,7 +247,7 @@ class _SegmentTabState extends State<_SegmentTab> {
                 const Expanded(
                     child: Text('ചേരുന്ന കസ്റ്റമർമാർ (Matching customers)',
                         style: TextStyle(fontWeight: FontWeight.w700))),
-                Pill(r == null ? '…' : '${r.length}', const Color(0xFFF7B27A)),
+                Pill(r == null ? '…' : '${r.length}', const Color(0xFFA8430C)),
               ]),
               const SizedBox(height: 6),
               if (r != null)
@@ -303,7 +304,7 @@ class _SegmentTabState extends State<_SegmentTab> {
                   margin: const EdgeInsets.only(top: 4),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7CC893).withAlpha(25),
+                    color: const Color(0xFF2A7A45).withAlpha(25),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: SelectableText(preview),
@@ -367,13 +368,13 @@ class _CampaignsTabState extends State<_CampaignsTab> {
                     style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  Pill('Targeted ${r.targeted}', const Color(0xFFF7B27A)),
-                  Pill('Sent ${r.sent}', const Color(0xFF7CC893)),
-                  Pill('Skipped ${r.skipped}', Colors.grey),
+                  Pill('Targeted ${r.targeted}', const Color(0xFFA8430C)),
+                  Pill('Sent ${r.sent}', const Color(0xFF2A7A45)),
+                  Pill('Skipped ${r.skipped}', TekColors.textMuted),
                   Pill('Bought in 7 days ${r.purchasedWithin7Days}',
-                      const Color(0xFFE8D05A)),
+                      const Color(0xFF7D6200)),
                   if (r.revenuePaise > 0)
-                    Pill('Revenue ${_rsP(r.revenuePaise)}', const Color(0xFFF7B27A)),
+                    Pill('Revenue ${_rsP(r.revenuePaise)}', const Color(0xFFA8430C)),
                 ]),
               ],
             ),
@@ -602,9 +603,9 @@ class _TemplatesTabState extends State<_TemplatesTab> {
                         child: Text(t.name,
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700))),
-                    Pill(t.kind, const Color(0xFFF7B27A)),
+                    Pill(t.kind, const Color(0xFFA8430C)),
                     const SizedBox(width: 4),
-                    if (t.promotional) const Pill('promo', const Color(0xFFE8D05A)),
+                    if (t.promotional) const Pill('promo', const Color(0xFF7D6200)),
                   ]),
                   const SizedBox(height: 4),
                   Text(t.body,
@@ -756,7 +757,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             margin: const EdgeInsets.only(top: 4),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF7CC893).withAlpha(25),
+              color: const Color(0xFF2A7A45).withAlpha(25),
               borderRadius: BorderRadius.circular(4),
             ),
             child: SelectableText(preview),
@@ -916,11 +917,11 @@ class _SendQueueScreenState extends State<SendQueueScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
-            Pill('Left ${_queue.length}', const Color(0xFFF7B27A)),
-            Pill('Sent $_sent', const Color(0xFF7CC893)),
-            Pill('Skipped $_skipped', Colors.grey),
+            Pill('Left ${_queue.length}', const Color(0xFFA8430C)),
+            Pill('Sent $_sent', const Color(0xFF2A7A45)),
+            Pill('Skipped $_skipped', TekColors.textMuted),
             Pill('Today ${_m.sentToday()} / ${_m.dailyCap}',
-                remaining > 0 ? const Color(0xFFF7B27A) : const Color(0xFFEE8078)),
+                remaining > 0 ? const Color(0xFFA8430C) : const Color(0xFFB93A33)),
           ]),
           const SizedBox(height: 12),
           if (q == null)
@@ -955,7 +956,7 @@ class _SendQueueScreenState extends State<SendQueueScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF7CC893).withAlpha(25),
+                      color: const Color(0xFF2A7A45).withAlpha(25),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: SelectableText(q.text),
