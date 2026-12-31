@@ -116,7 +116,7 @@ Future<void> posFlag(WidgetTester t, bool on) async {
 /// Closes the "bill saved" dialog of either screen (old: അടയ്ക്കുക,
 /// new: New bill).
 Future<void> posCloseDoneDialog(WidgetTester t) async {
-  expect(find.textContaining('ബില്ലിംഗ് പൂർത്തിയായി!'), findsOneWidget);
+  expect(find.textContaining('ബില്ലിംഗ് പൂർത്തിയായി'), findsOneWidget);
   final newBill = find.text('New bill (പുതിയ ബിൽ)');
   await t.tap(newBill.evaluate().isNotEmpty ? newBill : find.text('അടയ്ക്കുക'));
   await posSettle(t);

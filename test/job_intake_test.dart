@@ -32,7 +32,7 @@ Map<String, dynamic> job({
 void main() {
   group('received message', () {
     test('has job, device, complaint, money and delivery', () {
-      final m = jobReceivedMessage(job(), emoji: false);
+      final m = jobReceivedMessage(job());
       expect(m, contains('*TEKFIX DIGITAL*'));
       expect(m, contains('പ്രിയപ്പെട്ട *Unais*'));
       expect(m, contains('*Job ID:* `SRV-20261118-A001`'));
@@ -47,38 +47,36 @@ void main() {
     });
 
     test('never contains the phone lock code', () {
-      final m = jobReceivedMessage(job(lock: 'PIN-9988'), emoji: false);
+      final m = jobReceivedMessage(job(lock: 'PIN-9988'));
       expect(m, isNot(contains('9988')));
       expect(jobReceivedSms(job(lock: 'PIN-9988')), isNot(contains('9988')));
     });
 
     test('no estimate yet -> "amount after checking"', () {
-      final m = jobReceivedMessage(job(est: 0, adv: 0, delivery: ''),
-          emoji: false);
+      final m = jobReceivedMessage(job(est: 0, adv: 0, delivery: ''));
       expect(m, isNot(contains('എസ്റ്റിമേറ്റ്:*')));
       expect(m, contains('പരിശോധനയ്ക്ക് ശേഷം തുക അറിയിക്കും'));
     });
 
     test('Windows icons are not emoji', () {
-      final m = jobReceivedMessage(job(), emoji: false);
+      final m = jobReceivedMessage(job());
       expect(m.runes.any((r) => r >= 0x1F000), isFalse);
     });
 
     test('formatting characters in data do not break the message', () {
-      final m = jobReceivedMessage(job(complaint: '*bold*\nsecond line'),
-          emoji: false);
+      final m = jobReceivedMessage(job(complaint: '*bold*\nsecond line'));
       expect(m, contains('*പരാതി:* bold second line'));
     });
   });
 
   group('ready message', () {
     test('shows the balance due', () {
-      final m = jobReadyMessage(job(), emoji: false);
+      final m = jobReadyMessage(job());
       expect(m, contains('റിപ്പയർ പൂർത്തിയായി'));
       expect(m, contains('*അടയ്ക്കാനുള്ള തുക:* ₹2,000.00'));
     });
     test('fully paid -> no amount line', () {
-      final m = jobReadyMessage(job(est: 500, adv: 500), emoji: false);
+      final m = jobReadyMessage(job(est: 500, adv: 500));
       expect(m, isNot(contains('അടയ്ക്കാനുള്ള തുക')));
     });
     test('SMS is short English', () {

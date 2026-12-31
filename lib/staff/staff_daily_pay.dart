@@ -1,10 +1,8 @@
-// ============================================================================
 // TEKFIX ERP - STAFF DAILY PAY (ദിവസക്കൂലി) and HOURLY WORK
 // Like the daily room-rent entry: pick a day, mark how the staff member
 // worked (full day / half day / hours), and pay that day's wage in one step.
 // The day's pay counts in the month's salary, so the monthly balance and
 // advance keep working as before.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -68,7 +66,7 @@ Future<double?> askHours(BuildContext context,
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(error!,
                         style: TextStyle(
-                            color: Colors.red.shade400, fontSize: 13)),
+                            color: const Color(0xFFEE8078), fontSize: 13)),
                   ),
               ],
             ),
@@ -344,7 +342,7 @@ Future<void> showDailyPayDialog(BuildContext context, dynamic staffKey,
                   }
                 },
                 child: Text(DateFormat('dd MMM yyyy, EEEE').format(d),
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
             IconButton(

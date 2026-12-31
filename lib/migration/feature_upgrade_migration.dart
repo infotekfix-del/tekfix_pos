@@ -22,10 +22,9 @@ class FeatureUpgradeMigration {
 
       debugPrint('[Migration] Starting one-time migration for Backdated Sales...');
 
-      // 1. Take Hive safety backup
+      // Take Hive safety backup
       await takeSafetyBackup();
 
-      // 2. Migrate existing sales records
       int migratedSalesCount = 0;
       for (final key in Db.sales.keys) {
         final raw = Db.sales.get(key);
@@ -64,7 +63,6 @@ class FeatureUpgradeMigration {
         debugPrint('[Migration] Auto-healed $healedItemsCount item(s) with negative stock back to 0.');
       }
 
-      // 4. Mark migration complete
       await Db.settings.put(_keyMigrationDone, 'true');
       debugPrint('[Migration] Backdated sales migration complete. Migrated $migratedSalesCount sale(s).');
 
@@ -91,7 +89,6 @@ class FeatureUpgradeMigration {
       await Db.settings.put(_keyBackupJson, backupJson);
       await Db.settings.put(_keyBackupDate, DateTime.now().toIso8601String());
 
-      // Attempt file-based backup on desktop/mobile
       try {
         final tempDir = Directory.systemTemp;
         final timestamp = DateTime.now().millisecondsSinceEpoch;

@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -135,7 +136,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       useSafeArea: true,
       backgroundColor: TekColors.bgCard,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
       builder: (ctx) {
         void then(Future<void> Function() f) {
           Navigator.pop(ctx);
@@ -157,14 +158,14 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       style: const TextStyle(
                           color: TekColors.primaryLight,
                           fontSize: 18,
-                          fontWeight: FontWeight.w800)),
+                          fontWeight: FontWeight.w700)),
                 ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: _getStatusColor(job.status).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(job.status,
                       style: TextStyle(
@@ -219,7 +220,8 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                 OutlinedButton.icon(
                   onPressed: () => then(() => _showInvoiceDetails(job)),
                   icon: const Icon(Icons.receipt_rounded),
-                  label: Text('ബിൽ കാണുക${job.invoice != null ? ' (#${job.invoice})' : ''}'),
+                  label: Text(
+                      'ബിൽ കാണുക${job.invoice != null ? ' (#${job.invoice})' : ''}'),
                 ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -303,7 +305,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       case 'Received':
         return TekColors.info;
       case 'Delivered':
-        return const Color(0xFF0D9488); // Teal / Emerald for Delivered
+        return const Color(0xFF2F7D4B); // Teal / Emerald for Delivered
       case 'Cancelled':
         return TekColors.error;
       default:
@@ -366,13 +368,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
             title: 'ജോബ് കാർഡ് സ്കാൻ ചെയ്യുക',
             onScanned: _openScannedJob,
           ),
-          // Sort Menu
           PopupMenuButton<String>(
             tooltip: 'Sort Repairs',
             icon: const Icon(Icons.sort_rounded, color: TekColors.secondary),
             color: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             onSelected: (val) => setState(() => _sortBy = val),
@@ -391,15 +392,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
           final allJobs = snapshot.data ?? [];
           _lastJobs = allJobs;
 
-          // Compute Counts
           final activeCount = allJobs.where((j) => j.isActive).length;
           final readyCount = allJobs.where((j) => j.isReady).length;
           final waitingCount = allJobs.where((j) => j.isWaitingForParts).length;
           final overdueCount = allJobs.where((j) => j.isOverdue).length;
 
-          // Filter Jobs
           final filteredJobs = allJobs.where((j) {
-            // Tab filter
             if (_selectedFilter == 'Active' && !j.isActive) return false;
             if (_selectedFilter == 'My Jobs' &&
                 !(j.isActive && isMyJob(j.technician, widget.staffName))) {
@@ -412,7 +410,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
               return false;
             }
 
-            // Search query
             if (_searchQuery.isNotEmpty) {
               final q = _searchQuery.toLowerCase();
               final matchId = j.id.toLowerCase().contains(q);
@@ -431,7 +428,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
             return true;
           }).toList();
 
-          // Sort Jobs
           if (_sortBy == 'newest') {
             filteredJobs.sort((a, b) => (b.createdAt ?? DateTime(0))
                 .compareTo(a.createdAt ?? DateTime(0)));
@@ -444,15 +440,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
           return Column(
             children: [
-              // Top Metric Overview Cards
               _buildMetricsBar(
                 activeCount: activeCount,
                 readyCount: readyCount,
                 waitingCount: waitingCount,
                 overdueCount: overdueCount,
               ),
-
-              // Search Box
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: TextField(
@@ -481,23 +474,21 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(color: TekColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(color: TekColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(
                           color: TekColors.primary, width: 1.5),
                     ),
                   ),
                 ),
               ),
-
-              // Horizontal Filter Chips
               SizedBox(
                 height: 44,
                 child: ListView.separated(
@@ -524,7 +515,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       selectedColor: TekColors.primary,
                       backgroundColor: TekColors.bgSecondary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         side: BorderSide(
                           color:
                               isSelected ? TekColors.primary : TekColors.border,
@@ -540,10 +531,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   },
                 ),
               ),
-
               const SizedBox(height: 8),
-
-              // Repair Job List
               Expanded(
                 child: snapshot.connectionState == ConnectionState.waiting &&
                         allJobs.isEmpty
@@ -614,40 +602,20 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       child: Row(
         children: [
           Expanded(
-            child: _buildMetricTile(
-              label: 'Active',
-              count: '$activeCount',
-              color: TekColors.primary,
-              icon: Icons.handyman_rounded,
-            ),
+            child: TekStatBox('Active', '$activeCount'),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _buildMetricTile(
-              label: 'Waiting Parts',
-              count: '$waitingCount',
-              color: TekColors.warning,
-              icon: Icons.inventory_2_rounded,
-            ),
+            child: TekStatBox('Waiting Parts', '$waitingCount'),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _buildMetricTile(
-              label: 'Ready',
-              count: '$readyCount',
-              color: TekColors.success,
-              icon: Icons.check_circle_rounded,
-            ),
+            child: TekStatBox('Ready', '$readyCount'),
           ),
           if (overdueCount > 0) ...[
             const SizedBox(width: 8),
             Expanded(
-              child: _buildMetricTile(
-                label: 'Overdue',
-                count: '$overdueCount',
-                color: TekColors.error,
-                icon: Icons.alarm_rounded,
-              ),
+              child: TekStatBox('Overdue', '$overdueCount'),
             ),
           ],
         ],
@@ -655,50 +623,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
     );
   }
 
-  Widget _buildMetricTile({
-    required String label,
-    required String count,
-    required Color color,
-    required IconData icon,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-      decoration: BoxDecoration(
-        color: TekColors.bgSecondary,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 14, color: color),
-              const SizedBox(width: 4),
-              Text(
-                count,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style:
-                const TextStyle(fontSize: 10, color: TekColors.textSecondary),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 2. Comprehensive Repair Job Card
+  // 2. Repair Job Card
   Widget _buildRepairCard(RepairJob job) {
     // Tap anywhere on the card (outside its buttons) for the job's details.
     return GestureDetector(
@@ -716,7 +641,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: job.isReady
               ? TekColors.success.withValues(alpha: 0.6)
@@ -725,7 +650,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   : TekColors.border),
           width: job.isReady || job.isOverdue ? 1.5 : 1.1,
         ),
-        boxShadow: TekColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -736,75 +660,74 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
             children: [
               Expanded(
                 child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      gradient: TekColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(10),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: TekColors.primary,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Icon(productIcon, size: 18, color: Colors.white),
                     ),
-                    child: Icon(productIcon, size: 18, color: Colors.white),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Flexible(
-                            child: Text(
-                            job.id,
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  job.id,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: TekColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: () {
+                                  Clipboard.setData(
+                                      ClipboardData(text: job.id));
+                                  HapticFeedback.lightImpact();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content:
+                                          Text('Job ID copied to clipboard'),
+                                      duration: Duration(seconds: 1),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                },
+                                child: const Icon(Icons.copy_rounded,
+                                    size: 14, color: TekColors.textMuted),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            '${job.productType}${job.formattedCreatedAt.isNotEmpty ? ' • ${job.formattedCreatedAt}' : ''}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: TekColors.textPrimary,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          ),
-                          const SizedBox(width: 4),
-                          GestureDetector(
-                            onTap: () {
-                              Clipboard.setData(ClipboardData(text: job.id));
-                              HapticFeedback.lightImpact();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Job ID copied to clipboard'),
-                                  duration: Duration(seconds: 1),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                            child: const Icon(Icons.copy_rounded,
-                                size: 14, color: TekColors.textMuted),
+                                fontSize: 10.5, color: TekColors.textSecondary),
                           ),
                         ],
                       ),
-                      Text(
-                        '${job.productType}${job.formattedCreatedAt.isNotEmpty ? ' • ${job.formattedCreatedAt}' : ''}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 10.5, color: TekColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
-
-              // Status Pill with Glowing Dot
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: statusColor.withValues(alpha: 0.5)),
                 ),
                 child: Row(
@@ -816,12 +739,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       decoration: BoxDecoration(
                         color: statusColor,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: statusColor.withValues(alpha: 0.8),
-                            blurRadius: 4,
-                          ),
-                        ],
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -841,7 +758,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
           const SizedBox(height: 12),
 
-          // Customer details & Device Model
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -881,8 +797,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   ],
                 ),
               ),
-
-              // Call & WhatsApp quick action circle buttons
               Row(
                 children: [
                   IconButton(
@@ -899,10 +813,10 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   IconButton(
                     tooltip: 'WhatsApp Update',
                     icon: const Icon(Icons.chat_bubble_rounded,
-                        color: Color(0xFF22C55E), size: 19),
+                        color: Color(0xFF3E9B5F), size: 19),
                     style: IconButton.styleFrom(
                       backgroundColor:
-                          const Color(0xFF22C55E).withValues(alpha: 0.12),
+                          const Color(0xFF3E9B5F).withValues(alpha: 0.12),
                       shape: const CircleBorder(),
                     ),
                     onPressed: () => _sendWhatsAppMessage(job),
@@ -914,12 +828,11 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
           const SizedBox(height: 12),
 
-          // Reported Problem (Complaint) Box
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: TekColors.bgSecondary,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: TekColors.border),
             ),
             child: Row(
@@ -966,7 +879,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: TekColors.bgSecondary.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: TekColors.border),
             ),
             child: Row(
@@ -998,11 +911,9 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
           const SizedBox(height: 10),
 
-          // Delivery Date & Technician Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Delivery date pill
               Row(
                 children: [
                   Icon(
@@ -1048,8 +959,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   ],
                 ],
               ),
-
-              // Technician label
               if (job.technician.isNotEmpty)
                 Text(
                   'Tech: ${job.technician}',
@@ -1085,7 +994,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
 
           const SizedBox(height: 14),
 
-          // Premium Inline Actions: Sale to Customer & Update Status
+          // Inline Actions: Sale to Customer & Update Status
           LayoutBuilder(
             builder: (context, constraints) {
               final isBilled = _isJobBilled(job);
@@ -1095,12 +1004,12 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   ? OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
-                            color: Color(0xFF0D9488), width: 1.5),
+                            color: Color(0xFF2F7D4B), width: 1.5),
                         backgroundColor:
-                            const Color(0xFF0D9488).withValues(alpha: 0.1),
-                        foregroundColor: const Color(0xFF0D9488),
+                            const Color(0xFF2F7D4B).withValues(alpha: 0.1),
+                        foregroundColor: const Color(0xFF2F7D4B),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 12),
                         minimumSize: const Size(0, 44),
@@ -1120,7 +1029,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         foregroundColor: Colors.white,
                         elevation: 2,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 12),
                         minimumSize: const Size(0, 44),
@@ -1145,7 +1054,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   foregroundColor: TekColors.secondary,
                   backgroundColor: TekColors.secondary.withValues(alpha: 0.08),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   minimumSize: const Size(0, 44),
@@ -1171,14 +1080,14 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         backgroundColor:
                             TekColors.warning.withValues(alpha: 0.08),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 11),
                         minimumSize: const Size(0, 42),
                       ),
                       onPressed: () => _openJobItems(job),
-                      icon: const Icon(Icons.add_shopping_cart_rounded,
-                          size: 18),
+                      icon:
+                          const Icon(Icons.add_shopping_cart_rounded, size: 18),
                       label: Text(
                         items.isEmpty
                             ? 'ഐറ്റം ചേർക്കുക (ബില്ലിന് മുമ്പ്)'
@@ -1255,11 +1164,11 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       builder: (dCtx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(4),
             side: const BorderSide(color: TekColors.border)),
         icon: const Icon(Icons.check_circle_rounded,
             color: TekColors.success, size: 48),
-        title: const Text('Invoice Generated Successfully',
+        title: const Text('Bill saved',
             style: TextStyle(
                 color: TekColors.textPrimary, fontWeight: FontWeight.bold)),
         content: Column(
@@ -1284,7 +1193,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
         actions: [
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFF22C55E))),
+                side: const BorderSide(color: Color(0xFF3E9B5F))),
             onPressed: () {
               final text = 'പ്രിയ ${job.customerName},\n\n'
                   'TEKFIX DIGITAL-ൽ നിന്നുള്ള നിങ്ങളുടെ സർവീസ് ഇൻവോയ്സ് (#${invoice.invoiceId}).\n'
@@ -1294,9 +1203,9 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
               ReminderService.instance.sendWhatsApp(job.phone, text);
             },
             icon: const Icon(Icons.chat_bubble_rounded,
-                size: 16, color: Color(0xFF22C55E)),
+                size: 16, color: Color(0xFF3E9B5F)),
             label: const Text('WhatsApp Receipt',
-                style: TextStyle(color: Color(0xFF22C55E))),
+                style: TextStyle(color: Color(0xFF3E9B5F))),
           ),
           FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: TekColors.primary),
@@ -1339,7 +1248,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
         padding: const EdgeInsets.all(20),
         decoration: const BoxDecoration(
           color: TekColors.bgCard,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
         ),
         child: SingleChildScrollView(
@@ -1366,7 +1275,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: TekColors.success.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Icon(Icons.check_circle_rounded,
                             color: TekColors.success, size: 22),
@@ -1400,7 +1309,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: TekColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: TekColors.border),
                 ),
                 child: Column(
@@ -1491,9 +1400,9 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF22C55E)),
+                        side: const BorderSide(color: Color(0xFF3E9B5F)),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () {
@@ -1505,10 +1414,10 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         ReminderService.instance.sendWhatsApp(job.phone, text);
                       },
                       icon: const Icon(Icons.chat_bubble_rounded,
-                          size: 16, color: Color(0xFF22C55E)),
+                          size: 16, color: Color(0xFF3E9B5F)),
                       label: const Text('WhatsApp Receipt',
                           style: TextStyle(
-                              color: Color(0xFF22C55E), fontSize: 12.5)),
+                              color: Color(0xFF3E9B5F), fontSize: 12.5)),
                     ),
                   ),
                   if (sale != null) ...[
@@ -1518,7 +1427,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: TekColors.primary,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(4)),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed: () async {
@@ -1571,7 +1480,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
               ),
               decoration: const BoxDecoration(
                 color: TekColors.bgCard,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
                 border: Border(
                     top: BorderSide(color: TekColors.border, width: 1.5)),
               ),
@@ -1616,8 +1525,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-
-                    // Current status indicator
                     Row(
                       children: [
                         const Text('Current Status: ',
@@ -1630,7 +1537,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                           decoration: BoxDecoration(
                             color: _getStatusColor(job.status)
                                 .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                                 color: _getStatusColor(job.status)
                                     .withValues(alpha: 0.4)),
@@ -1646,8 +1553,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-
-                    // Status Choices
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -1669,7 +1574,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                           selectedColor: col,
                           backgroundColor: TekColors.bgSecondary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(4),
                             side: BorderSide(
                                 color: isSel ? col : TekColors.border),
                           ),
@@ -1683,8 +1588,6 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 16),
-
-                    // Technician Notes
                     const Text('Technician Notes (ഓപ്ഷണൽ കുറിപ്പുകൾ):',
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
@@ -1704,21 +1607,18 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         filled: true,
                         fillColor: TekColors.bgSecondary,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide:
                                 const BorderSide(color: TekColors.border)),
                       ),
                     ),
                     const SizedBox(height: 14),
-
                     if (localError != null) ...[
                       Text(localError!,
                           style: const TextStyle(
                               color: TekColors.error, fontSize: 12)),
                       const SizedBox(height: 8),
                     ],
-
-                    // Save Button
                     GestureDetector(
                       onTap: isSaving
                           ? null
@@ -1743,11 +1643,10 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                                   SnackBar(
                                     content: Text(
                                         'Job #${job.id} updated to "$selectedStatus" (Synced)'),
-                                    backgroundColor: TekColors.success,
+                                    backgroundColor: TekColors.successFill,
                                     behavior: SnackBarBehavior.floating,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12)),
+                                        borderRadius: BorderRadius.circular(4)),
                                   ),
                                 );
                               } catch (e) {
@@ -1760,10 +1659,8 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       child: Container(
                         height: 48,
                         decoration: BoxDecoration(
-                          gradient: isSaving ? null : TekColors.primaryGradient,
-                          color: isSaving ? Colors.grey : null,
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: TekColors.primaryGlow,
+                          color: isSaving ? Colors.grey : TekColors.primary,
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: Center(
                           child: isSaving
@@ -1883,7 +1780,7 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
     return Dialog(
       backgroundColor: TekColors.bgCard,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         side: const BorderSide(color: TekColors.border),
       ),
       child: Container(
@@ -1923,7 +1820,7 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                 filled: true,
                 fillColor: TekColors.bgSecondary,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     borderSide: const BorderSide(color: TekColors.border)),
               ),
               onChanged: (v) => setState(() => _query = v.trim()),

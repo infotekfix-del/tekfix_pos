@@ -1,9 +1,7 @@
-// ============================================================================
 // TEKFIX ERP - STAFF PRICE LOOKUP (വില നോക്കുക)
 // Phone tab for staff: search an item by name, SKU or barcode and see its
 // selling price, the lowest price allowed without owner approval, and stock.
 // Cost price is never shown (PosItem does not carry it).
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -47,7 +45,7 @@ List<PosItem> searchPriceItems(List<PosItem> items, String query) {
 
 /// Text a staff member can send a customer who asked for a price.
 String priceShareText(PosItem it, {String shopName = 'TEKFIX DIGITAL'}) =>
-    '${it.name}\nവില (Price): ${priceText(it.sellingPrice)}\n'
+    '${it.name}\nവില: ${priceText(it.sellingPrice)}\n'
     '${it.isOutOfStock ? 'ഇപ്പോൾ സ്റ്റോക്കില്ല (Out of stock)' : 'സ്റ്റോക്കുണ്ട് (In stock)'}\n– $shopName';
 
 Color stockColorOf(PosItem it) => it.isOutOfStock
@@ -72,7 +70,7 @@ Future<void> showItemDetailsSheet(
     backgroundColor: TekColors.bgCard,
     useSafeArea: true,
     shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
     builder: (ctx) {
       Widget row(String k, String v, {Color? color, bool bold = false}) =>
           Padding(
@@ -86,7 +84,7 @@ Future<void> showItemDetailsSheet(
                   style: TextStyle(
                       color: color ?? TekColors.textPrimary,
                       fontSize: bold ? 18 : 14,
-                      fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
+                      fontWeight: bold ? FontWeight.w700 : FontWeight.w600)),
             ]),
           );
       return Padding(
@@ -102,7 +100,7 @@ Future<void> showItemDetailsSheet(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: TekColors.success.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(banner,
                     style: const TextStyle(
@@ -112,12 +110,12 @@ Future<void> showItemDetailsSheet(
                 style: const TextStyle(
                     color: TekColors.textPrimary,
                     fontSize: 17,
-                    fontWeight: FontWeight.w800)),
+                    fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(it.category,
                 style: const TextStyle(color: TekColors.textMuted)),
             const Divider(height: 22, color: TekColors.border),
-            row('വില (Selling price)', priceText(it.sellingPrice),
+            row('വില', priceText(it.sellingPrice),
                 color: TekColors.success, bold: true),
             if (it.minPrice > 0 && it.minPrice < it.sellingPrice)
               row('കുറഞ്ഞ വില (ഇതിൽ താഴെ Owner അനുമതി)',
@@ -136,7 +134,7 @@ Future<void> showItemDetailsSheet(
                   backgroundColor: TekColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: Icon(actionIcon),
                 label: Text(actionLabel,
@@ -154,7 +152,7 @@ Future<void> showItemDetailsSheet(
                 side: const BorderSide(color: Color(0xFF25D366)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
               ),
               icon: const Icon(Icons.send_rounded, color: Color(0xFF25D366)),
               label: const Text('വില WhatsApp-ൽ അയക്കുക',
@@ -242,7 +240,7 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
               backgroundColor: TekColors.bgMain,
               foregroundColor: TekColors.textPrimary,
               title: const Text('വില നോക്കുക',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+                  style: TextStyle(fontWeight: FontWeight.w700)),
             )
           : null,
       body: SafeArea(
@@ -259,11 +257,11 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
                 if (!widget.asPage)
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 14, 16, 2),
-                    child: Text('വില നോക്കുക (Price check)',
+                    child: Text('വില നോക്കുക',
                         style: TextStyle(
                             color: TekColors.textPrimary,
                             fontSize: 19,
-                            fontWeight: FontWeight.w800)),
+                            fontWeight: FontWeight.w700)),
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -295,11 +293,11 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
                       filled: true,
                       fillColor: TekColors.bgCard,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(color: TekColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(color: TekColors.border),
                       ),
                     ),
@@ -336,10 +334,10 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
                             final c = _stockColor(it);
                             return Material(
                               color: TekColors.bgCard,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(4),
                               child: InkWell(
                                 key: ValueKey('price-item-${it.id}'),
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(4),
                                 onTap: () => _openDetails(it),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -380,7 +378,7 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
                                         Text(priceText(it.sellingPrice),
                                             style: const TextStyle(
                                                 color: TekColors.success,
-                                                fontWeight: FontWeight.w800,
+                                                fontWeight: FontWeight.w700,
                                                 fontSize: 16)),
                                         const SizedBox(height: 4),
                                         Container(
@@ -389,7 +387,7 @@ class _StaffPriceLookupScreenState extends State<StaffPriceLookupScreen> {
                                           decoration: BoxDecoration(
                                             color: c.withValues(alpha: 0.14),
                                             borderRadius:
-                                                BorderRadius.circular(8),
+                                                BorderRadius.circular(4),
                                           ),
                                           child: Text(_stockLabel(it),
                                               style: TextStyle(

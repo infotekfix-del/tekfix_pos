@@ -110,8 +110,8 @@ void main() {
     test('4. multiple products, one line each, exact format', () {
       final m = buildWhatsAppInvoiceMessage(inv(due: 0, cash: 1500));
       expect(m, contains('*പർച്ചേസ് വിവരങ്ങൾ:*\n'
-          '▸ *Tempered Glass* (2 Nos × ₹250.00) — *₹500.00*\n'
-          '▸ *Type-C Charger* (1 Nos × ₹1,000.00) — *₹1,000.00*\n'));
+          '- *Tempered Glass* (2 Nos × ₹250.00) — *₹500.00*\n'
+          '- *Type-C Charger* (1 Nos × ₹1,000.00) — *₹1,000.00*\n'));
     });
 
     test('header, invoice number, date/time, footer match the template', () {
@@ -147,7 +147,7 @@ void main() {
           items: [
             {'name': long, 'qty': 1, 'price': 129999}
           ]));
-      final line = m.split('\n').firstWhere((l) => l.startsWith('▸'));
+      final line = m.split('\n').firstWhere((l) => l.startsWith('- *Samsung'));
       expect(line, contains('Samsung Galaxy S24 Ultra 5G'));
       expect(line, contains('Official WarrantyPack with box'));
       expect(line, endsWith('— *₹1,29,999.00*'));
@@ -184,12 +184,12 @@ void main() {
         'total': 300.0,
         'cash': 300.0,
       });
-      expect(m, contains('▸ *Glass* (2 Nos × ₹150.00) — *₹300.00*'));
+      expect(m, contains('- *Glass* (2 Nos × ₹150.00) — *₹300.00*'));
     });
 
     test('empty item list is handled', () {
       final m = buildWhatsAppInvoiceMessage(inv(items: const [], due: 0));
-      expect(m, contains('*പർച്ചേസ് വിവരങ്ങൾ:*\n▸ _'));
+      expect(m, contains('*പർച്ചേസ് വിവരങ്ങൾ:*\n- _'));
       final noItems = inv(due: 0)..remove('items');
       expect(() => buildWhatsAppInvoiceMessage(noItems), returnsNormally);
     });
@@ -198,8 +198,7 @@ void main() {
   group('WhatsApp URL', () {
     test('9. Malayalam, emoji, ₹, line breaks and URL survive encoding once',
         () {
-      final msg = buildWhatsAppInvoiceMessage(inv(name: 'അനു 😊', due: 0),
-          emoji: true);
+      final msg = buildWhatsAppInvoiceMessage(inv(name: 'അനു 😊', due: 0));
       final uri = whatsAppInvoiceUri('+91 98470-12345', msg);
       expect(uri.host, 'wa.me');
       expect(uri.path, '/919847012345');
@@ -212,7 +211,6 @@ void main() {
       expect(Uri.decodeComponent(encodedPart), msg);
       expect(uri.queryParameters['text'], msg);
       expect(msg, contains('₹'));
-      expect(msg, contains('🛡️'));
     });
 
     test('phone normalisation (existing rule) and no-phone fallback', () {
@@ -268,22 +266,13 @@ void main() {
         r > 0xFFFF || // all pictographic emoji outside the BMP
         const {0x2B50, 0x2705, 0xFE0F, 0x260E, 0x2714}.contains(r));
 
-    test('Windows (plain) message contains no emoji (no ◆ in WhatsApp Desktop)',
+    test('the message contains no emoji',
         () {
-      final m = buildWhatsAppInvoiceMessage(inv(cash: 1500, due: 0),
-          emoji: false);
+      final m = buildWhatsAppInvoiceMessage(inv(cash: 1500, due: 0));
       expect(hasEmoji(m), isFalse);
-      expect(m, contains('★ *ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?*'));
-      expect(m, contains('✆ *കസ്റ്റമർ കെയർ:* +91 70340 93101'));
-      expect(m, contains('✓ *ആകെ അടച്ച തുക: ₹1,500.00* (PAID)'));
-    });
-
-    test('phone (emoji) message keeps emojis', () {
-      final m =
-          buildWhatsAppInvoiceMessage(inv(cash: 1500, due: 0), emoji: true);
-      expect(m, contains('🛡️ *കസ്റ്റമർ അഷ്വറൻസ്:*'));
-      expect(m, contains('⭐ *ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?*'));
-      expect(m, contains('✅ *ആകെ അടച്ച തുക'));
+      expect(m, contains('*ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?*'));
+      expect(m, contains('*കസ്റ്റമർ കെയർ:* +91 70340 93101'));
+      expect(m, contains('*ആകെ അടച്ച തുക: ₹1,500.00* (PAID)'));
     });
 
     test('Google review link: saved setting wins, otherwise working fallback',
@@ -303,8 +292,8 @@ void main() {
       final m = buildWhatsAppInvoiceMessage(inv(due: 0, items: [
         {'name': 'Redmi Note 13', 'qty': 1, 'price': 15000, 'warranty': '1 Year'},
         {'name': 'Glass', 'qty': 1, 'price': 200, 'warranty': 'No Warranty'},
-      ]), emoji: false);
-      expect(m, contains('— *₹15,000.00*\n    ↳ _വാറന്റി: 1 Year_\n▸ *Glass*'));
+      ]));
+      expect(m, contains('— *₹15,000.00*\n    _വാറന്റി: 1 Year_\n- *Glass*'));
       expect(m, isNot(contains('No Warranty')));
     });
 
@@ -323,21 +312,19 @@ void main() {
       expect(waPaymentModes({'total': 100, 'card': 100.0}), 'Card');
       expect(waPaymentModes(inv()), '');
       final pending =
-          buildWhatsAppInvoiceMessage(inv(cash: 0, due: 1500), emoji: false);
+          buildWhatsAppInvoiceMessage(inv(cash: 0, due: 1500));
       expect(pending, isNot(contains('പേയ്‌മെന്റ്:')));
     });
   });
 
   test('text sent with the PDF has only the links, not the bill details', () {
-    for (final emoji in [true, false]) {
-      final m = buildWhatsAppPdfCaption(reviewUrl: '  ', emoji: emoji);
-      expect(m, contains(kWaGoogleReviewFallbackUrl));
-      expect(m, contains(kWaOfferGroupUrl));
-      expect(m, contains(kWaInstagramUrl));
-      expect(m, isNot(contains('₹')));
-      expect(m, isNot(contains(kWaCustomerCare)));
-      expect(m.length, lessThan(kWaCaptionLimit));
-    }
+    final m = buildWhatsAppPdfCaption(reviewUrl: '  ');
+    expect(m, contains(kWaGoogleReviewFallbackUrl));
+    expect(m, contains(kWaOfferGroupUrl));
+    expect(m, contains(kWaInstagramUrl));
+    expect(m, isNot(contains('₹')));
+    expect(m, isNot(contains(kWaCustomerCare)));
+    expect(m.length, lessThan(kWaCaptionLimit));
     expect(buildWhatsAppPdfCaption(reviewUrl: 'https://g.page/r/x/review'),
         contains('https://g.page/r/x/review'));
   });

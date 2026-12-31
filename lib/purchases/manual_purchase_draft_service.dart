@@ -1,8 +1,6 @@
-// =============================================================================
 // TEKFIX ERP — MANUAL PURCHASE DRAFT SERVICE
 // Auto-saves the in-progress manual purchase draft to Hive so that a crash,
 // back-press or app restart never loses a half-entered bill.
-// =============================================================================
 
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -16,7 +14,7 @@ import 'purchase_models.dart';
 class ManualPurchaseDraft {
   static const _hiveKey = 'manual_purchase_draft_v1';
 
-  // ---- Supplier ----
+  // Supplier
   final dynamic vendorKey;
   final String vendorName;
   final String vendorPhone;
@@ -24,7 +22,7 @@ class ManualPurchaseDraft {
   final String vendorAddress;
   final String vendorState;
 
-  // ---- Invoice ----
+  // Invoice
   final String billNumber;
   final String vendorInvoiceNumber;
   final DateTime purchaseDate;
@@ -32,20 +30,20 @@ class ManualPurchaseDraft {
   final String notes;
   final bool hasAttachment;
 
-  // ---- Items (serialized) ----
+  // Items (serialized)
   final List<Map<String, dynamic>> itemMaps;
 
-  // ---- Charges ----
+  // Charges
   final double otherCharges;
   final double otherChargesGstRate;
 
-  // ---- Payment ----
+  // Payment
   final double paidAmount;
   final String paymentMethod;
   final String paymentRef;
   final bool applyRoundOff;
 
-  // ---- Meta ----
+  // Meta
   final DateTime savedAt;
   final String draftId;
 

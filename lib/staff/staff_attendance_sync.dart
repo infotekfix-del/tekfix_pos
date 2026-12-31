@@ -1,10 +1,8 @@
-// ============================================================================
 // TEKFIX ERP - Approved staff-app attendance -> salary attendance.
 // When the owner approves attendance from the staff app (check-in / check-out),
 // the day is written to the staff record used for salary, so it does not have
 // to be marked again by hand. Full duty -> Present, half duty -> Half Day,
 // absent / leave -> Absent; anything else is left for the owner to mark.
-// ============================================================================
 
 import '../attendance/attendance_models.dart';
 import '../main.dart' show Db;

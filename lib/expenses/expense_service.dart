@@ -81,12 +81,12 @@ class ExpenseService {
   }) async {
     final cleanTitle = (item?.title ?? title ?? '').trim();
     if (cleanTitle.isEmpty) {
-      throw ArgumentError('ചിലവിന്റെ വിവരണം നൽകുക (Expense title is required)');
+      throw ArgumentError('ചിലവിന്റെ വിവരണം നൽകുക');
     }
     final effectiveAmount = item?.amount ?? amount ?? 0.0;
     if (effectiveAmount <= 0 || effectiveAmount > 10000000) {
       throw ArgumentError(
-          'ശരിയായ തുക നൽകുക (Valid positive amount is required)');
+          'ശരിയായ തുക നൽകുക');
     }
 
     final int amountPaise =
@@ -310,7 +310,6 @@ class ExpenseService {
           after is Map ? tekM(after) : <String, dynamic>{}, expenseId);
     }
 
-    // Retrieve current expense record
     Map<String, dynamic>? currentMap;
     final localRaw = Db.expenses.get(expenseId);
     if (localRaw != null) {

@@ -1,4 +1,4 @@
-// Phase 6: who may do what in the Customer CRM. Pure Dart (unit-testable).
+// Who may do what in the Customer CRM. Pure Dart (unit-testable).
 //
 //   Staff / Biller : look up customers, see history, bill them, send ONE
 //                    WhatsApp/call from the history screen, edit a customer.
@@ -35,4 +35,4 @@ bool crmAllowed(CrmAction a, {required bool signedIn, required bool manager}) {
 
 /// Bilingual message for a blocked action.
 const String kCrmDenied =
-    'ഉടമ / അഡ്മിന് മാത്രം (Owner / Admin only)';
+    'ഉടമ / അഡ്മിന് മാത്രം';

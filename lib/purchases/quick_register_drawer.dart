@@ -1,8 +1,6 @@
-// =============================================================================
 // TEKFIX ERP — QUICK REGISTER PRODUCT DRAWER
 // Inline bottom sheet for registering a new product without navigating away.
 // Returns the newly created product data so the purchase line can be updated.
-// =============================================================================
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -280,7 +278,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       };
 
       if (mounted) {
-        TekFeedback.success('Product "$name" registered successfully');
+        TekFeedback.success('Product "$name" registered');
         Navigator.of(context).pop(resultMap);
       }
     } catch (e) {
@@ -300,30 +298,28 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       builder: (ctx, scrollCtrl) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF0B1030),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: Color(0xFF1E2022),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
             border: Border(
-              top: BorderSide(color: DashboardColors.neonGreen, width: 1.5),
+              top: BorderSide(color: DashboardColors.positive, width: 1.5),
             ),
           ),
           child: Form(
             key: _formKey,
             child: Column(
               children: [
-                // Handle
                 Center(
                   child: Container(
                     margin: const EdgeInsets.only(top: 10, bottom: 4),
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonGreen.withValues(alpha: 0.4),
+                      color: DashboardColors.positive.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
 
-                // Header
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -333,11 +329,11 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color:
-                              DashboardColors.neonGreen.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
+                              DashboardColors.positive.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Icon(Icons.add_box_rounded,
-                            color: DashboardColors.neonGreen, size: 20),
+                            color: DashboardColors.positive, size: 20),
                       ),
                       const SizedBox(width: 12),
                       Column(
@@ -362,16 +358,15 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: DashboardColors.glassBorder),
+                const Divider(height: 1, color: DashboardColors.border),
 
-                // Error banner
                 if (_saveError != null)
                   Container(
                     margin: const EdgeInsets.all(12),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: DashboardColors.alertRed.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
                               DashboardColors.alertRed.withValues(alpha: 0.3)),
@@ -391,7 +386,6 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                     ),
                   ),
 
-                // Form fields
                 Expanded(
                   child: ListView(
                     controller: scrollCtrl,
@@ -437,24 +431,23 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                         _dropdownWarranty(),
                       ]),
 
-                      // Track IMEI toggle
                       Container(
                         margin: const EdgeInsets.only(top: 12),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.03),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                               color: _trackImei
-                                  ? DashboardColors.neonGreen
+                                  ? DashboardColors.positive
                                       .withValues(alpha: 0.4)
-                                  : DashboardColors.glassBorder),
+                                  : DashboardColors.border),
                         ),
                         child: Row(
                           children: [
                             const Icon(Icons.qr_code_scanner_rounded,
-                                color: DashboardColors.neonBlue, size: 20),
+                                color: DashboardColors.accent, size: 20),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -473,7 +466,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                                     const Text(
                                       '(IMEI entry will be required during stock-in — Phase 3)',
                                       style: TextStyle(
-                                          color: DashboardColors.neonGreen,
+                                          color: DashboardColors.positive,
                                           fontSize: 10),
                                     ),
                                 ],
@@ -481,7 +474,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                             ),
                             Switch(
                               value: _trackImei,
-                              activeColor: DashboardColors.neonGreen,
+                              activeColor: DashboardColors.positive,
                               onChanged: (v) => setState(() => _trackImei = v),
                             ),
                           ],
@@ -490,14 +483,13 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
 
                       const SizedBox(height: 24),
 
-                      // Save button
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: DashboardColors.neonGreen,
+                          backgroundColor: DashboardColors.positive,
                           foregroundColor: Colors.black,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                              borderRadius: BorderRadius.circular(4)),
                         ),
                         icon: _isSaving
                             ? const SizedBox(
@@ -535,7 +527,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                 color: DashboardColors.textMuted,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.8)),
+)),
       );
 
   Widget _row(List<Widget> children) => Row(
@@ -577,20 +569,20 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             borderSide:
-                const BorderSide(color: DashboardColors.neonBlue, width: 1.5),
+                const BorderSide(color: DashboardColors.accent, width: 1.5),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: DashboardColors.alertRed),
           ),
         ),
@@ -603,7 +595,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<double>(
         value: _gstRate,
-        dropdownColor: const Color(0xFF0B1030),
+        dropdownColor: const Color(0xFF1E2022),
         style: const TextStyle(color: Colors.white, fontSize: 13),
         decoration: InputDecoration(
           labelText: 'GST Rate %',
@@ -613,12 +605,12 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
         ),
         items: _gstRates
@@ -639,7 +631,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
         value: _unit,
-        dropdownColor: const Color(0xFF0B1030),
+        dropdownColor: const Color(0xFF1E2022),
         style: const TextStyle(color: Colors.white, fontSize: 13),
         decoration: InputDecoration(
           labelText: 'Unit',
@@ -649,12 +641,12 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
         ),
         items: _units
@@ -673,7 +665,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       child: DropdownButtonFormField<String>(
         value:
             _warrantyCtrl.text.isNotEmpty ? _warrantyCtrl.text : 'No Warranty',
-        dropdownColor: const Color(0xFF0B1030),
+        dropdownColor: const Color(0xFF1E2022),
         style: const TextStyle(color: Colors.white, fontSize: 13),
         decoration: InputDecoration(
           labelText: 'Default Warranty',
@@ -683,12 +675,12 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: DashboardColors.glassBorder),
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(color: DashboardColors.border),
           ),
         ),
         items: const [

@@ -1,9 +1,7 @@
-// ============================================================================
 // TEKFIX ERP - CAMERA BARCODE SCANNER (phones)
 // Full-screen camera page that returns the first barcode it reads. Used by
 // Sales (adds the item), Price check (shows details) and Service (opens the
 // job from its job-card sticker). The PC keeps using the USB scanner.
-// ============================================================================
 
 import 'dart:io' show Platform;
 
@@ -67,7 +65,7 @@ class ScanButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!cameraScanAvailable) return const SizedBox.shrink();
     return IconButton(
-      tooltip: 'ക്യാമറ സ്കാൻ (Scan barcode)',
+      tooltip: 'ക്യാമറ സ്കാൻ',
       icon: Icon(Icons.qr_code_scanner_rounded, color: color),
       onPressed: () async {
         final code = await scanBarcode(context, title: title);
@@ -120,7 +118,7 @@ class _ScannerPageState extends State<_ScannerPage> {
         title: Text(widget.title),
         actions: [
           IconButton(
-            tooltip: 'ലൈറ്റ് (Torch)',
+            tooltip: 'ലൈറ്റ്',
             icon: const Icon(Icons.flashlight_on_rounded),
             onPressed: () => _controller.toggleTorch(),
           ),
@@ -146,14 +144,13 @@ class _ScannerPageState extends State<_ScannerPage> {
             ),
           ),
         ),
-        // Aim frame
         Center(
           child: Container(
             width: 260,
             height: 160,
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.greenAccent, width: 3),
-              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF7CC893), width: 3),
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
         ),

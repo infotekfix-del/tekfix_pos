@@ -31,7 +31,7 @@ int _posInBill(_SaleViewState h, dynamic key) {
   return 0;
 }
 
-// ---------------------------------------------------------------- landing
+// landing
 class _PosCatalog extends StatefulWidget {
   final _SaleViewState host;
   final bool showCost;
@@ -177,9 +177,9 @@ class _PosCatalogState extends State<_PosCatalog> {
           child: Ink(
             decoration: sel
                 ? BoxDecoration(
-                    gradient: PosTokens.gradient,
+                    color: PosTokens.primary,
                     borderRadius: PosTokens.br,
-                    boxShadow: PosTokens.glow)
+)
                 : null,
             child: InkWell(
               customBorder: RoundedRectangleBorder(borderRadius: PosTokens.br),
@@ -204,12 +204,12 @@ class _PosCatalogState extends State<_PosCatalog> {
                         color: sel
                             ? Colors.white.withValues(alpha: 0.22)
                             : PosTokens.surfaceAlt,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text('$count',
                           style: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               fontFeatures: PosTokens.tabular,
                               color: sel ? Colors.white : PosTokens.muted)),
                     ),
@@ -320,10 +320,10 @@ class _PosCatalogState extends State<_PosCatalog> {
         _grid(top),
       const SliverToBoxAdapter(child: SizedBox(height: 18)),
       _header('Favorites', 'പ്രിയപ്പെട്ടവ', Icons.star_rounded,
-          hint: 'tap ☆ on any item'),
+          hint: 'tap the star on an item'),
       if (favs.isEmpty)
-        _note('No favorites yet: tap ☆ on an item to pin it here '
-            '(☆ അമർത്തി ഇവിടെ ചേർക്കാം)')
+        _note('No favorites yet: tap the star on an item to keep it here '
+            '(സ്റ്റാർ അമർത്തി ഇവിടെ ചേർക്കാം)')
       else
         _grid(favs),
     ];
@@ -342,7 +342,7 @@ class _PosCatalogState extends State<_PosCatalog> {
   }
 }
 
-// ------------------------------------------------------------- the card
+// the card
 /// Every card has the same height; the name always takes two lines of
 /// space, and price, stock and "+ Add" sit on the same bottom lines.
 const double kPosCardHeight = 196;
@@ -383,7 +383,6 @@ class _PosProductCard extends StatelessWidget {
         border: Border.all(
             color: flash || inBill > 0 ? PosTokens.primary : PosTokens.border,
             width: flash ? 2 : 1),
-        boxShadow: PosTokens.shadow,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -411,12 +410,12 @@ class _PosProductCard extends StatelessWidget {
                             horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                             color: PosTokens.primary,
-                            borderRadius: BorderRadius.circular(20)),
+                            borderRadius: BorderRadius.circular(4)),
                         child: Text('In bill $inBill',
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w800)),
+                                fontWeight: FontWeight.w700)),
                       ),
                     SizedBox(
                       width: 34,
@@ -511,7 +510,7 @@ class _PosProductCard extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------------- View All
+// View All
 class _PosViewAll extends StatefulWidget {
   final _SaleViewState host;
   final bool Function() canSeeCost;
@@ -603,7 +602,7 @@ class _PosViewAllState extends State<_PosViewAll> {
         title: const PosBiText('All Items', 'എല്ലാ ഐറ്റംസ്',
             style: TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: PosTokens.text)),
         actions: [
           Container(
@@ -643,7 +642,6 @@ class _PosViewAllState extends State<_PosViewAll> {
                           color: PosTokens.surface,
                           borderRadius: PosTokens.br,
                           border: Border.all(color: PosTokens.border),
-                          boxShadow: PosTokens.shadow,
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Column(children: [
@@ -771,8 +769,7 @@ class _PosViewAllState extends State<_PosViewAll> {
   Widget _headRow(_ViewAllCols cols) {
     const st = TextStyle(
         fontSize: 11.5,
-        letterSpacing: 0.5,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: PosTokens.muted);
     return Container(
       color: PosTokens.surfaceAlt,

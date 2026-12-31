@@ -5,11 +5,9 @@
 // changes them: totals, GST, discount and round-off are read, not computed.
 // All money is handled as integer paise.
 
-import 'dart:io' show Platform;
-
 import 'package:intl/intl.dart';
 
-// ---- Brand details (fixed by the owner's template) -------------------------
+// Brand details (fixed by the owner's template)
 const String kWaBrandName = 'TEKFIX DIGITAL';
 const String kWaBrandTagline =
     'Smart Mobile Care & Digital Solutions | Irumbuzhi';
@@ -26,26 +24,6 @@ const String kWaInstagramUrl = 'https://www.instagram.com/tekfix.digital';
 const String kWaOfferGroupUrl =
     'https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv';
 const String kWaRule = '━━━━━━━━━━━━━━━';
-
-/// Icons used in the message. WhatsApp Desktop on Windows turns emojis in a
-/// pre-filled wa.me message into a diamond, so Windows uses plain Unicode
-/// symbols that WhatsApp does not treat as emoji; phones keep real emojis.
-class WaIcons {
-  final String assurance, review, link, phone, instagram, warranty, paid;
-  const WaIcons(this.assurance, this.review, this.link, this.phone,
-      this.instagram, this.warranty, this.paid);
-  static const emoji = WaIcons('🛡️', '⭐', '👉', '📞', '📸', '↳', '✅');
-  static const plain = WaIcons('✦', '★', '➤', '✆', '✦', '↳', '✓');
-}
-
-/// Emojis everywhere except Windows desktop (see [WaIcons]).
-bool get waUseEmoji {
-  try {
-    return !Platform.isWindows;
-  } catch (_) {
-    return true;
-  }
-}
 
 // Same formatter family as the app's rs(): en_IN currency, Indian grouping
 // (1,29,999.00), always two decimals; the template supplies the ₹.
@@ -128,11 +106,11 @@ String waPaymentModes(Map invoice) {
 
 /// Payment block between the two rules of the template.
 String paymentSummaryText(InvoicePaymentSummary s,
-    {String modes = '', WaIcons icons = WaIcons.emoji}) {
+    {String modes = ''}) {
   final via = modes.isEmpty ? '' : '\n_പേയ്‌മെന്റ്: ${modes}_';
   switch (s.status) {
     case InvoicePaymentStatus.paid:
-      return '${icons.paid} *ആകെ അടച്ച തുക: ₹${waAmount(s.totalPaise)}* (PAID)$via';
+      return '*ആകെ അടച്ച തുക: ₹${waAmount(s.totalPaise)}* (PAID)$via';
     case InvoicePaymentStatus.partial:
       return '*ആകെ ബിൽ തുക: ₹${waAmount(s.totalPaise)}*\n'
           '*അടച്ച തുക: ₹${waAmount(s.paidPaise)}* (PARTIAL)\n'
@@ -183,27 +161,27 @@ String waWarranty(Map line) {
 }
 
 /// One line per item:
-/// ▸ *Name* (2 Nos × ₹150.00) — *₹300.00*
+/// - *Name* (2 Nos × ₹150.00) — *₹300.00*
 /// plus an indented warranty line when the item has a warranty.
-String waItemLine(Map line, {WaIcons icons = WaIcons.emoji}) {
+String waItemLine(Map line) {
   final name = _clean('${line['name'] ?? line['itemName'] ?? 'Item'}');
   final qty = _qty(line['qty'] ?? line['quantity'] ?? 1);
   final unit = waPaise(line['price'] ?? line['unitPrice'] ?? line['rate']);
   final total = line['lineTotal'] ?? line['amount'];
   final lineTotal = total != null ? waPaise(total) : unit * qty;
   final w = waWarranty(line);
-  return '▸ *${name.isEmpty ? 'Item' : name}* '
+  return '- *${name.isEmpty ? 'Item' : name}* '
           '($qty Nos × ₹${waAmount(unit)}) — *₹${waAmount(lineTotal)}*' +
-      (w.isEmpty ? '' : '\n    ${icons.warranty} _വാറന്റി: ${w}_');
+      (w.isEmpty ? '' : '\n    _വാറന്റി: ${w}_');
 }
 
-String waItemsList(Map invoice, {WaIcons icons = WaIcons.emoji}) {
+String waItemsList(Map invoice) {
   final items = [
     for (final e in (invoice['items'] as List?) ?? const [])
       if (e is Map) e
   ];
-  if (items.isEmpty) return '▸ _വിവരങ്ങൾ ലഭ്യമല്ല (No item details)_';
-  return items.map((l) => waItemLine(l, icons: icons)).join('\n');
+  if (items.isEmpty) return '- _വിവരങ്ങൾ ലഭ്യമല്ല_';
+  return items.map(waItemLine).join('\n');
 }
 
 /// Invoice moment: saleDate (backdated bills) else createdAt else date.
@@ -229,28 +207,26 @@ const int kWaCaptionLimit = 1024;
 
 /// The short text sent with the PDF bill (owner, 2026-12-23): only what the
 /// PDF does not have, i.e. the review, offer group and Instagram links.
-String buildWhatsAppPdfCaption({String? reviewUrl, bool? emoji}) {
-  final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
+String buildWhatsAppPdfCaption({String? reviewUrl}) {
   final review = (reviewUrl ?? '').trim().isEmpty
       ? kWaGoogleReviewFallbackUrl
       : reviewUrl!.trim();
   return 'നന്ദി! നിങ്ങളുടെ ബിൽ PDF ആയി ഇതോടൊപ്പം അയക്കുന്നു.\n'
       '\n'
-      '${ic.review} *ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?* Google-ൽ അഭിപ്രായം രേഖപ്പെടുത്തൂ:\n'
-      '${ic.link} $review\n'
+      '*ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?* Google-ൽ അഭിപ്രായം രേഖപ്പെടുത്തൂ:\n'
+      '$review\n'
       '\n'
       '*പുതിയ ഓഫറുകൾ അറിയാൻ* WhatsApp ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യൂ:\n'
-      '${ic.link} $kWaOfferGroupUrl\n'
+      '$kWaOfferGroupUrl\n'
       '\n'
-      '${ic.instagram} *Instagram:* $kWaInstagramUrl';
+      '*Instagram:* $kWaInstagramUrl';
 }
 
 /// The full branded message (template supplied by the owner).
 /// [reviewUrl]: the shop's Google review link (Settings); falls back to
-/// [kWaGoogleReviewFallbackUrl]. [emoji]: null = automatic (see [WaIcons]).
+/// [kWaGoogleReviewFallbackUrl].
 String buildWhatsAppInvoiceMessage(Map invoice,
-    {DateTime? fallbackDate, String? reviewUrl, bool? emoji}) {
-  final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
+    {DateTime? fallbackDate, String? reviewUrl}) {
   final when = waInvoiceDate(invoice) ?? fallbackDate ?? DateTime.now();
   final invNo = _clean('${invoice['invoice'] ?? invoice['invoiceId'] ?? '-'}');
   final summary = invoicePaymentSummary(invoice);
@@ -275,22 +251,22 @@ String buildWhatsAppInvoiceMessage(Map invoice,
       '*തീയതി:* ${_date.format(when)} | ${_time.format(when)}\n'
       '\n'
       '*പർച്ചേസ് വിവരങ്ങൾ:*\n'
-      '${waItemsList(invoice, icons: ic)}\n'
+      '${waItemsList(invoice)}\n'
       '$totals'
       '\n'
       '$kWaRule\n'
-      '${paymentSummaryText(summary, modes: modes, icons: ic)}\n'
+      '${paymentSummaryText(summary, modes: modes)}\n'
       '$kWaRule\n'
       '\n'
-      '${ic.assurance} *കസ്റ്റമർ അഷ്വറൻസ്:*\n'
+      '*കസ്റ്റമർ അഷ്വറൻസ്:*\n'
       'ഭാവിയിലെ സർവീസ് ആവശ്യങ്ങൾക്കും ബാധകമായ വാറന്റി ക്ലെയിമുകൾക്കും ഈ ഡിജിറ്റൽ ബിൽ സൂക്ഷിക്കുക.\n'
       '\n'
-      '${ic.review} *ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?*\n'
+      '*ഞങ്ങളുടെ സേവനം ഇഷ്ടമായോ?*\n'
       'നിങ്ങളുടെ വിലയേറിയ അഭിപ്രായം Google-ൽ രേഖപ്പെടുത്തൂ:\n'
-      '${ic.link} $review\n'
+      '$review\n'
       '\n'
-      '${ic.phone} *കസ്റ്റമർ കെയർ:* $kWaCustomerCare\n'
-      '${ic.instagram} *Instagram:* $kWaInstagramUrl\n'
+      '*കസ്റ്റമർ കെയർ:* $kWaCustomerCare\n'
+      '*Instagram:* $kWaInstagramUrl\n'
       '\n'
       '_നന്ദി, വീണ്ടും കാണാം!_';
 }
@@ -326,14 +302,13 @@ Future<WhatsAppInvoiceResult> openWhatsAppInvoice(
   required Future<bool> Function(Uri uri) launcher,
   bool requirePhone = true,
   String? reviewUrl,
-  bool? emoji,
 }) async {
   final phone = '${invoice['customerPhone'] ?? ''}';
   if (requirePhone && waPhoneNumber(phone).isEmpty) {
     return WhatsAppInvoiceResult.noPhone;
   }
   final uri = whatsAppInvoiceUri(phone,
-      buildWhatsAppInvoiceMessage(invoice, reviewUrl: reviewUrl, emoji: emoji));
+      buildWhatsAppInvoiceMessage(invoice, reviewUrl: reviewUrl));
   try {
     return await launcher(uri)
         ? WhatsAppInvoiceResult.opened

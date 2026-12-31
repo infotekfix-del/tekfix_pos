@@ -1,4 +1,4 @@
-// Phase 3: Customer history screen.
+// Customer history screen.
 // Header (name, phone, total spent, bills, first/last visit, balance),
 // purchase timeline grouped by day with item search + date range filter,
 // service jobs and warranty items, and WhatsApp / call / new bill actions.
@@ -122,12 +122,12 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
     try {
       if (!await launchUrl(url, mode: LaunchMode.externalApplication) &&
           mounted) {
-        toast(context, 'WhatsApp തുറക്കാൻ പറ്റിയില്ല (Could not open WhatsApp)',
+        toast(context, 'WhatsApp തുറക്കാൻ പറ്റിയില്ല',
             error: true);
       }
     } catch (_) {
       if (mounted) {
-        toast(context, 'WhatsApp തുറക്കാൻ പറ്റിയില്ല (Could not open WhatsApp)',
+        toast(context, 'WhatsApp തുറക്കാൻ പറ്റിയില്ല',
             error: true);
       }
     }
@@ -143,12 +143,12 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
     try {
       if (!await launchUrl(Uri(scheme: 'tel', path: '+91${c.phone}')) &&
           mounted) {
-        toast(context, 'കോൾ ചെയ്യാൻ പറ്റിയില്ല (Calling not supported here)',
+        toast(context, 'കോൾ ചെയ്യാൻ പറ്റിയില്ല',
             error: true);
       }
     } catch (_) {
       if (mounted) {
-        toast(context, 'കോൾ ചെയ്യാൻ പറ്റിയില്ല (Calling not supported here)',
+        toast(context, 'കോൾ ചെയ്യാൻ പറ്റിയില്ല',
             error: true);
       }
     }
@@ -172,7 +172,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(now.year, now.month, now.day),
       initialDateRange: _range,
-      helpText: 'തീയതി പരിധി (Date range)',
+      helpText: 'തീയതി പരിധി',
     );
     if (r != null) setState(() => _range = r);
   }
@@ -184,7 +184,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Customer (കസ്റ്റമർ)')),
         body: const Center(
-            child: Text('കസ്റ്റമറെ കണ്ടെത്താനായില്ല (Customer not found)')),
+            child: Text('കസ്റ്റമറെ കണ്ടെത്താനായില്ല')),
       );
     }
     final days = groupHistory(_sales,
@@ -270,7 +270,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               const SizedBox(height: 2),
               Text(value,
                   style: TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 15, color: color)),
+                      fontWeight: FontWeight.w700, fontSize: 15, color: color)),
             ],
           ),
         );
@@ -288,25 +288,25 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                 children: [
                   Text(c.name,
                       style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 17)),
+                          fontWeight: FontWeight.w700, fontSize: 17)),
                   Text(c.phone.isEmpty ? '-' : c.phone,
                       style: TextStyle(color: muted)),
                 ],
               ),
             ),
             if (c.doNotMessage)
-              const Pill('Do not message', Colors.red)
+              const Pill('Do not message', const Color(0xFFEE8078))
             else if (c.whatsappOptIn)
-              const Pill('WhatsApp OK', Colors.green),
+              const Pill('WhatsApp OK', const Color(0xFF7CC893)),
           ]),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 10, children: [
-            stat('ആകെ (Total spent)', _rsP(c.totalSpentPaise)),
-            stat('ബില്ലുകൾ (Bills)', '${c.billCount}'),
-            stat('ആദ്യം (First visit)', _fmtDay(c.firstPurchaseAt)),
-            stat('അവസാനം (Last visit)', _fmtDay(c.lastPurchaseAt)),
-            stat('ബാക്കി (Balance)', _rsP(c.balancePaise),
-                color: c.balancePaise > 0 ? Colors.red.shade600 : null),
+            stat('ആകെ', _rsP(c.totalSpentPaise)),
+            stat('ബില്ലുകൾ', '${c.billCount}'),
+            stat('ആദ്യം', _fmtDay(c.firstPurchaseAt)),
+            stat('അവസാനം', _fmtDay(c.lastPurchaseAt)),
+            stat('ബാക്കി', _rsP(c.balancePaise),
+                color: c.balancePaise > 0 ? const Color(0xFFEE8078) : null),
           ]),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -341,7 +341,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
             controller: _search,
             onChanged: (v) => setState(() => _q = v),
             decoration: InputDecoration(
-              hintText: 'ഐറ്റം തിരയുക (Search item)',
+              hintText: 'ഐറ്റം തിരയുക',
               prefixIcon: const Icon(Icons.search_rounded, size: 20),
               suffixIcon: _q.isEmpty
                   ? null
@@ -358,7 +358,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
         const SizedBox(width: 8),
         r == null
             ? IconButton.outlined(
-                tooltip: 'തീയതി പരിധി (Date range)',
+                tooltip: 'തീയതി പരിധി',
                 onPressed: _pickRange,
                 icon: const Icon(Icons.date_range_rounded),
               )
@@ -379,8 +379,8 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
           padding: const EdgeInsets.all(24),
           child: Text(
               _sales.isEmpty
-                  ? 'ബില്ലുകൾ ഇല്ല (No bills yet)'
-                  : 'ഫിൽട്ടറിന് ചേരുന്ന ബില്ലുകൾ ഇല്ല (No bills match the filter)',
+                  ? 'ബില്ലുകൾ ഇല്ല'
+                  : 'ഫിൽട്ടറിന് ചേരുന്ന ബില്ലുകൾ ഇല്ല',
               textAlign: TextAlign.center),
         ),
       );
@@ -402,7 +402,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
             padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
             child: Row(children: [
               Text(_day.format(r.day),
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
               const Spacer(),
               Text(_rsP(r.totalPaise),
                   style: TextStyle(color: muted, fontWeight: FontWeight.w700)),
@@ -429,15 +429,15 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
           Row(children: [
             Expanded(
               child: Text('${s['invoice'] ?? '-'}',
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             if (returned) ...[
-              const Pill('RETURNED', Colors.red),
+              const Pill('RETURNED', const Color(0xFFEE8078)),
               const SizedBox(width: 6),
             ],
             Text(_rsP(toPaise(s['total'])),
                 style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 15,
                     decoration: returned ? TextDecoration.lineThrough : null)),
           ]),
@@ -466,7 +466,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
             Expanded(child: Text(k)),
             Text(v,
                 style: TextStyle(
-                    fontWeight: bold ? FontWeight.w800 : FontWeight.w500)),
+                    fontWeight: bold ? FontWeight.w700 : FontWeight.w500)),
           ]),
         );
     showModalBottomSheet(
@@ -482,12 +482,12 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
           children: [
             Text('${s['invoice'] ?? '-'}',
                 style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             Text(when == null ? '-' : _dayTime.format(when.toLocal())),
             if (isSaleReturnedMap(s))
               const Padding(
                 padding: EdgeInsets.only(top: 6),
-                child: Pill('RETURNED (തിരിച്ചു നൽകി)', Colors.red),
+                child: Pill('RETURNED (തിരിച്ചു നൽകി)', const Color(0xFFEE8078)),
               ),
             const Divider(height: 24),
             for (final l in lines)
@@ -537,13 +537,13 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
     return [
       const Padding(
         padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
-        child: Text('സർവീസ് / റിപ്പയർ (Service jobs)',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        child: Text('സർവീസ് / റിപ്പയർ',
+            style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       if (_jobs.isEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: Text('സർവീസ് ജോലികൾ ഇല്ല (No service jobs)',
+          child: Text('സർവീസ് ജോലികൾ ഇല്ല',
               style: TextStyle(color: muted)),
         ),
       for (final e in _jobs)
@@ -557,9 +557,9 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               Row(children: [
                 Expanded(
                   child: Text('${e.value['jobId'] ?? '-'}',
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
-                Pill('${e.value['status'] ?? '-'}', Colors.indigo),
+                Pill('${e.value['status'] ?? '-'}', const Color(0xFF8DB4F0)),
               ]),
               const SizedBox(height: 4),
               Text(
@@ -580,13 +580,13 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
         ),
       const Padding(
         padding: EdgeInsets.fromLTRB(4, 12, 4, 8),
-        child: Text('വാറന്റി (Warranty items)',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        child: Text('വാറന്റി',
+            style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       if (_warranty.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text('വാറന്റി ഉള്ള ഐറ്റങ്ങൾ ഇല്ല (No warranty items)',
+          child: Text('വാറന്റി ഉള്ള ഐറ്റങ്ങൾ ഇല്ല',
               style: TextStyle(color: muted)),
         ),
       for (final w in _warranty)
@@ -608,7 +608,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               ),
             ),
             w.activeOn(now)
-                ? const Pill('Active', Colors.green)
+                ? const Pill('Active', const Color(0xFF7CC893))
                 : const Pill('Expired', Colors.grey),
           ]),
         ),
@@ -618,7 +618,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
 
 /// "Last: 12 Nov 2026 • Redmi Note 13 • ₹15,000" (or "No purchases yet").
 String lastPurchaseLabel(CrmCustomer c, {Map<String, dynamic>? lastSale}) {
-  if (c.lastPurchaseAt == null) return 'വാങ്ങലുകൾ ഇല്ല (No purchases yet)';
+  if (c.lastPurchaseAt == null) return 'വാങ്ങലുകൾ ഇല്ല';
   final items = (lastSale?['items'] as List?) ?? const [];
   final item =
       items.isNotEmpty && items.first is Map ? '${(items.first as Map)['name']}' : null;

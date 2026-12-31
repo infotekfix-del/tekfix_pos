@@ -52,7 +52,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
     return null;
   }
 
-  // ---------------------------------------------------------------- search
+  // search
   void _onChanged(String v) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () => _search(v));
@@ -161,7 +161,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
     ];
   }
 
-  // ---------------------------------------------------------- new customer
+  // new customer
   Future<void> _newCustomer(String typed) async {
     final c = crm;
     if (c == null) {
@@ -189,7 +189,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
     if (made != null) _select(made);
   }
 
-  // ------------------------------------------------------------------- UI
+  // UI
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -267,7 +267,6 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
         color: PosTokens.surface,
         borderRadius: PosTokens.br,
         border: Border.all(color: PosTokens.border),
-        boxShadow: PosTokens.shadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -335,7 +334,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
                 child: Text('Due ${rs(c.balancePaise / 100)}',
                     style: const TextStyle(
                         fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: PosTokens.error,
                         fontFeatures: PosTokens.tabular)),
               ),
@@ -345,7 +344,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
     );
   }
 
-  // ----------------------------------------------------------- the card
+  // the card
   Widget _card(BuildContext context, CrmCustomer c) {
     final bills = crm?.salesOf(c.id) ?? const [];
     final due = c.balancePaise;
@@ -364,7 +363,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
             backgroundColor: PosTokens.primarySoft,
             child: Text(initial.toUpperCase(),
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800, color: PosTokens.primary)),
+                    fontWeight: FontWeight.w700, color: PosTokens.primary)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -375,7 +374,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: PosTokens.text)),
               Text(c.phone.isEmpty ? 'No phone (ഫോൺ ഇല്ല)' : c.phone,
                   style: PosTokens.label
@@ -428,7 +427,7 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
           SizedBox(width: 8),
           Text('No due (ബാക്കിയില്ല)',
               style: TextStyle(
-                  fontWeight: FontWeight.w800, color: PosTokens.success)),
+                  fontWeight: FontWeight.w700, color: PosTokens.success)),
         ]),
       );
     }
@@ -445,12 +444,12 @@ class _PosCustomerSectionState extends State<_PosCustomerSection> {
         const Expanded(
           child: Text('Old due (പഴയ ബാക്കി)',
               style: TextStyle(
-                  fontWeight: FontWeight.w800, color: PosTokens.error)),
+                  fontWeight: FontWeight.w700, color: PosTokens.error)),
         ),
         Text(rs(duePaise / 100),
             style: const TextStyle(
                 fontSize: 22,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 color: PosTokens.error,
                 fontFeatures: PosTokens.tabular)),
       ]),
@@ -588,7 +587,7 @@ class _PosBillRow extends StatelessWidget {
           Expanded(
             child: Text('$date · ${sale['invoice'] ?? '-'}',
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800, color: PosTokens.text)),
+                    fontWeight: FontWeight.w700, color: PosTokens.text)),
           ),
           Text(
               switch (s.status) {
@@ -598,7 +597,7 @@ class _PosBillRow extends StatelessWidget {
               },
               style: TextStyle(
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: s.status == InvoicePaymentStatus.paid
                       ? PosTokens.success
                       : PosTokens.error)),
@@ -725,7 +724,7 @@ class _PosNewCustomerDialogState extends State<_PosNewCustomerDialog> {
           child: PosBiText('New customer', 'പുതിയ കസ്റ്റമർ',
               style: TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: PosTokens.text)),
         ),
       ]),

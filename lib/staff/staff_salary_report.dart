@@ -1,9 +1,7 @@
-// ============================================================================
 // TEKFIX ERP - STAFF SALARY REPORT (all staff, one month)
 // Days worked, earned, bonus / deduction, last month's balance, paid and
 // what is still to pay (or advance) for every staff member, with totals.
 // Copy as text for WhatsApp. Read-only: nothing is changed here.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -61,7 +59,7 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
                             text: salaryReportText(rows, _month)));
                         if (context.mounted) {
                           toast(context,
-                              'റിപ്പോർട്ട് കോപ്പി ചെയ്തു (Report copied)');
+                              'റിപ്പോർട്ട് കോപ്പി ചെയ്തു');
                         }
                       },
               ),
@@ -81,7 +79,7 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
                   ),
                   Text(staffMonthText(_month),
                       style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w800)),
+                          fontSize: 17, fontWeight: FontWeight.w700)),
                   IconButton(
                     key: const ValueKey('salary-report-next'),
                     icon: const Icon(Icons.chevron_right_rounded),

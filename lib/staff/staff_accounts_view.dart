@@ -29,20 +29,20 @@ class StaffAccountsView extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.amber.shade50,
-                border: Border.all(color: Colors.amber.shade400),
-                borderRadius: BorderRadius.circular(6),
+                color: const Color(0xFF352C1A),
+                border: Border.all(color: const Color(0xFFE5BC62)),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 children: [
                   Icon(Icons.info_outline,
-                      size: 18, color: Colors.amber.shade900),
+                      size: 18, color: const Color(0xFFE5BC62)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'പുതിയ ക്രെഡൻഷ്യൽ വിവരങ്ങൾ infotekfix@gmail.com ലേക്ക് അയക്കപ്പെടും.\n(Notice is sent to infotekfix@gmail.com).',
                       style:
-                          TextStyle(fontSize: 11, color: Colors.amber.shade900),
+                          TextStyle(fontSize: 11, color: const Color(0xFFE5BC62)),
                     ),
                   ),
                 ],
@@ -65,7 +65,7 @@ class StaffAccountsView extends StatelessWidget {
             if (err != null)
               Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(err!, style: const TextStyle(color: Colors.red))),
+                  child: Text(err!, style: const TextStyle(color: const Color(0xFFEE8078)))),
           ]),
           actions: [
             TextButton(
@@ -76,7 +76,7 @@ class StaffAccountsView extends StatelessWidget {
                 if (name.text.trim().isEmpty ||
                     email.text.trim().isEmpty ||
                     pass.text.length < 6) {
-                  set(() => err = 'എല്ലാം ശരിയായി നൽകുക (Fill all fields)');
+                  set(() => err = 'എല്ലാം ശരിയായി നൽകുക');
                   return;
                 }
                 final e = await a.createStaff(name.text, email.text, pass.text);
@@ -86,7 +86,7 @@ class StaffAccountsView extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                           content: Text(
-                              'സ്റ്റാഫ് അക്കൗണ്ട് ചേർത്തു. മുന്നറിയിപ്പ് infotekfix@gmail.com ലേക്ക് അയച്ചു. (Warning sent to infotekfix@gmail.com)')),
+                              'സ്റ്റാഫ് അക്കൗണ്ട് ചേർത്തു. മുന്നറിയിപ്പ് infotekfix@gmail.com ലേക്ക് അയച്ചു.')),
                     );
                   }
                 } else {
@@ -135,7 +135,7 @@ class StaffAccountsView extends StatelessWidget {
           if (docs.isEmpty) {
             return const Center(
                 child: Text(
-                    'സ്റ്റാഫ് അക്കൗണ്ടുകൾ ചേർത്തിട്ടില്ല (No staff accounts)'));
+                    'സ്റ്റാഫ് അക്കൗണ്ടുകൾ ചേർത്തിട്ടില്ല'));
           }
           return ListView(
             padding: const EdgeInsets.all(12),
@@ -156,19 +156,19 @@ class StaffAccountsView extends StatelessWidget {
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: isOwnerRole
-                              ? Colors.indigo.shade100
+                              ? const Color(0xFF25364F)
                               : (isApproved
-                                  ? Colors.green.shade100
-                                  : Colors.red.shade100),
+                                  ? const Color(0xFF1F3328)
+                                  : const Color(0xFF3A2524)),
                           child: Icon(
                             isOwnerRole
                                 ? Icons.admin_panel_settings
                                 : Icons.badge_rounded,
                             color: isOwnerRole
-                                ? Colors.indigo.shade800
+                                ? const Color(0xFF8DB4F0)
                                 : (isApproved
-                                    ? Colors.green.shade800
-                                    : Colors.red.shade800),
+                                    ? const Color(0xFF7CC893)
+                                    : const Color(0xFFEE8078)),
                           ),
                         ),
                         title: Row(
@@ -190,22 +190,22 @@ class StaffAccountsView extends StatelessWidget {
                                 labelPadding:
                                     const EdgeInsets.symmetric(horizontal: 6),
                                 label: Text(
-                                  isApproved ? '✓ Approved' : '✕ Revoked',
+                                  isApproved ? 'Approved' : 'Revoked',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     color: isApproved
-                                        ? Colors.green.shade900
-                                        : Colors.red.shade900,
+                                        ? const Color(0xFF7CC893)
+                                        : const Color(0xFFEE8078),
                                   ),
                                 ),
                                 backgroundColor: isApproved
-                                    ? Colors.green.shade50
-                                    : Colors.red.shade50,
+                                    ? const Color(0xFF1F3328)
+                                    : const Color(0xFF3A2524),
                                 side: BorderSide(
                                   color: isApproved
-                                      ? Colors.green.shade300
-                                      : Colors.red.shade300,
+                                      ? const Color(0xFF35573F)
+                                      : const Color(0xFF6B3B38),
                                 ),
                               ),
                             ],
@@ -241,7 +241,7 @@ class StaffAccountsView extends StatelessWidget {
                                   ),
                                   IconButton(
                                     icon: const Icon(Icons.delete_outline,
-                                        color: Colors.red, size: 20),
+                                        color: const Color(0xFFEE8078), size: 20),
                                     tooltip: 'Delete Staff Login',
                                     onPressed: () async {
                                       final ok = await showDialog<bool>(
@@ -256,15 +256,15 @@ class StaffAccountsView extends StatelessWidget {
                                               onPressed: () =>
                                                   Navigator.pop(ctx, false),
                                               child:
-                                                  const Text('വേണ്ട (Cancel)'),
+                                                  const Text('വേണ്ട'),
                                             ),
                                             FilledButton(
                                               onPressed: () =>
                                                   Navigator.pop(ctx, true),
                                               style: FilledButton.styleFrom(
-                                                  backgroundColor: Colors.red),
+                                                  backgroundColor: const Color(0xFFD9534F)),
                                               child: const Text(
-                                                  'ഡിലീറ്റ് (Delete)'),
+                                                  'ഡിലീറ്റ്'),
                                             ),
                                           ],
                                         ),

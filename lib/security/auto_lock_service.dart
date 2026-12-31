@@ -80,7 +80,6 @@ class AutoLockService extends ChangeNotifier {
     final stored = _setting(kPinHashKey, '');
     if (salt.isEmpty || stored.isEmpty) return false;
     final h = _hash(salt, pin);
-    // Constant-time compare.
     if (h.length != stored.length) return false;
     var diff = 0;
     for (var i = 0; i < h.length; i++) {
@@ -105,7 +104,7 @@ class AutoLockService extends ChangeNotifier {
     if (_failedAttempts >= kMaxAttempts) {
       _failedAttempts = 0;
       _cooldownUntil = clock().add(kCooldown);
-      return 'തെറ്റായ PIN, 30 സെക്കൻഡ് കാത്തിരിക്കുക (Wrong PIN, wait 30 s)';
+      return 'തെറ്റായ PIN, 30 സെക്കൻഡ് കാത്തിരിക്കുക';
     }
     return 'തെറ്റായ PIN (Wrong PIN)';
   }
@@ -222,11 +221,11 @@ class AutoLockService extends ChangeNotifier {
             FilledButton(
               onPressed: () async {
                 if (!isValidPin(a.text.trim())) {
-                  setD(() => err = '4-8 അക്കങ്ങൾ മാത്രം (Digits only, 4-8)');
+                  setD(() => err = '4-8 അക്കങ്ങൾ മാത്രം');
                   return;
                 }
                 if (a.text.trim() != b.text.trim()) {
-                  setD(() => err = 'PIN ഒന്നല്ല (PINs do not match)');
+                  setD(() => err = 'PIN ഒന്നല്ല');
                   return;
                 }
                 final saved = await instance.setPin(a.text.trim());

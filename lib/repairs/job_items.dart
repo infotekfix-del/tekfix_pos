@@ -1,10 +1,8 @@
-// ============================================================================
 // TEKFIX ERP - ITEMS ON A SERVICE JOB (before billing)
 // Parts / accessories can be added to a job while it is being repaired, before
 // the customer comes. They are kept on the job (`parts`, same shape the bill
 // writes) and pre-filled in the bill when the customer comes to collect.
 // Stock is only reduced when the bill is made.
-// ============================================================================
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -115,7 +113,7 @@ Future<Map<String, dynamic>> saveJobItems({
       ? Map<String, dynamic>.from(Db.services.get(key) as Map)
       : Map<String, dynamic>.from(fallbackJob ?? {'jobId': jobId});
   if (current['billCreated'] == true) {
-    throw StateError('ഈ ജോബിന് ബിൽ ആയിക്കഴിഞ്ഞു (Already billed)');
+    throw StateError('ഈ ജോബിന് ബിൽ ആയിക്കഴിഞ്ഞു');
   }
   final now = DateTime.now().toIso8601String();
   final list = [for (final e in items) e.toMap()];

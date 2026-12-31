@@ -34,7 +34,7 @@ CustomerDisplayMode customerDisplayModeFrom(String v) =>
     CustomerDisplayMode.values
         .firstWhere((m) => m.name == v, orElse: () => CustomerDisplayMode.auto);
 
-// ------------------------------------------------- the display window app
+// the display window app
 /// Called at the very start of main(): when this engine is the customer
 /// display window, runs the display app and returns true (the POS start-up
 /// with Firebase / Hive is then skipped for this window).
@@ -103,7 +103,7 @@ class _CustomerDisplayWindowAppState extends State<_CustomerDisplayWindowApp> {
       );
 }
 
-// ------------------------------------------------------ the POS side host
+// the POS side host
 /// Opens / places / hides the display window and sends it the state.
 class CustomerDisplayHost {
   CustomerDisplayHost._();

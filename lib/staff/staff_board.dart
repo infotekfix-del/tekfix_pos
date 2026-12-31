@@ -1,9 +1,7 @@
-// ============================================================================
 // TEKFIX ERP - STAFF BOARD (attendance register and salary account)
 // * Today: marked once; a marked day changes only through "തിരുത്തുക".
 // * Forgotten days, last 7 days, and one account per staff member:
 //   last month's balance + this month's work - paid = still to pay.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -362,7 +360,7 @@ class _StaffBoardState extends State<StaffBoard> {
         child: child,
       );
 
-  // ---------------------------------------------------------------- missing
+  // missing
   Widget _missingList(List<MissingAttendance> missing) {
     final shown = _showAllMissing ? missing : missing.take(8).toList();
     return _box(
@@ -411,7 +409,7 @@ class _StaffBoardState extends State<StaffBoard> {
     );
   }
 
-  // ------------------------------------------------------------ one person
+  // one person
   Widget _staff(dynamic key, Map<String, dynamic> s, DateTime now) {
     final name = '${s['name'] ?? ''}';
     final todayKey = payrollDayKey(now);

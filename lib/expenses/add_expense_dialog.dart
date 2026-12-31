@@ -187,7 +187,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
     final double amount = double.tryParse(_amountCtrl.text.trim()) ?? 0.0;
     if (amount <= 0) {
       setState(
-          () => _errorMessage = 'സാധുതയുള്ള തുക നൽകുക (Enter a valid amount)');
+          () => _errorMessage = 'സാധുതയുള്ള തുക നൽകുക');
       return;
     }
 
@@ -243,7 +243,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
       if (mounted) {
         toast(
           context,
-          'ചിലവ് വിജയകരമായി ചേർത്തു (Expense ₹${amount.toStringAsFixed(2)} added)',
+          'ചിലവ് ചേർത്തു (Expense ₹${amount.toStringAsFixed(2)} added)',
         );
         widget.onExpenseSaved?.call();
         Navigator.pop(context, expense);
@@ -271,9 +271,8 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
     return Container(
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border, width: 1.2),
-        boxShadow: TekColors.cardShadow,
       ),
       child: Form(
         key: _formKey,
@@ -288,17 +287,14 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
               Row(
                 children: [
                   Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFF43F5E), Color(0xFFBE123C)],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
+                      color: Color(0xFFD9534F),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(
                       Icons.receipt_long_rounded,
@@ -321,7 +317,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'ചിലവുകൾ രേഖപ്പെടുത്തുക (Record Business Expense)',
+                          'ചിലവുകൾ രേഖപ്പെടുത്തുക',
                           style: TextStyle(
                             fontSize: 12,
                             color: TekColors.textSecondary,
@@ -348,7 +344,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: TekColors.error.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                         color: TekColors.error.withValues(alpha: 0.5)),
                   ),
@@ -361,7 +357,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
-                            color: Color(0xFFFECDD3),
+                            color: Color(0xFFE6E6E8),
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
                           ),
@@ -373,7 +369,6 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 const SizedBox(height: 14),
               ],
 
-              // Quick Title Suggestions Chips
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -408,7 +403,6 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 14),
 
-              // Field 1: Expense Title
               TextFormField(
                 controller: _titleCtrl,
                 autofocus: true,
@@ -422,7 +416,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'വിവരണം നൽകുക (Title is required)';
+                    return 'വിവരണം നൽകുക';
                   }
                   return null;
                 },
@@ -430,7 +424,6 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 14),
 
-              // Field 2: Category Dropdown
               DropdownButtonFormField<String>(
                 initialValue: _category,
                 dropdownColor: TekColors.bgCard,
@@ -459,7 +452,6 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 14),
 
-              // Field 3: Amount in INR
               TextFormField(
                 controller: _amountCtrl,
                 keyboardType:
@@ -474,14 +466,14 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                   hintText: '0.00',
                   prefixText: '₹ ',
                   prefixStyle: TextStyle(
-                    color: Color(0xFFF43F5E),
+                    color: Color(0xFFD9534F),
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                   ),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'തുക നൽകുക (Amount is required)';
+                    return 'തുക നൽകുക';
                   }
                   final parsed = double.tryParse(v.trim());
                   if (parsed == null || parsed <= 0) {
@@ -493,7 +485,6 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 16),
 
-              // Field 4: Payment Mode Toggle
               const Text(
                 'Payment Mode (പേയ്‌മെന്റ് രീതി) *',
                 style: TextStyle(
@@ -512,7 +503,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       subtitle: 'ക്യാഷ് ഡ്രോയർ',
                       icon: Icons.payments_rounded,
                       mode: ExpensePaymentMode.cash,
-                      activeColor: Colors.amber,
+                      activeColor: const Color(0xFFE5BC62),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -522,7 +513,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       subtitle: 'GPay / PhonePe',
                       icon: Icons.qr_code_rounded,
                       mode: ExpensePaymentMode.upi,
-                      activeColor: const Color(0xFF00D4FF),
+                      activeColor: const Color(0xFF8DB4F0),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -532,7 +523,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       subtitle: 'അക്കൗണ്ട് ട്രാൻസ്ഫർ',
                       icon: Icons.account_balance_rounded,
                       mode: ExpensePaymentMode.bank,
-                      activeColor: const Color(0xFF38BDF8),
+                      activeColor: const Color(0xFF8DB4F0),
                     ),
                   ),
                 ],
@@ -545,14 +536,14 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 children: [
                   Expanded(
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       onTap: _pickDateTime,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 12),
                         decoration: BoxDecoration(
                           color: TekColors.bgSecondary,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: TekColors.border),
                         ),
                         child: Row(
@@ -595,7 +586,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                           horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: TekColors.bgSecondary,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: TekColors.border),
                       ),
                       child: Row(
@@ -634,7 +625,6 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 14),
 
-              // Field 7: Optional Notes
               TextFormField(
                 controller: _notesCtrl,
                 maxLines: 2,
@@ -650,12 +640,11 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 14),
 
-              // Field 8: Receipt Attachment
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: TekColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: TekColors.border),
                 ),
                 child: Row(
@@ -726,15 +715,14 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
 
               const SizedBox(height: 20),
 
-              // Submit Action Button
               SizedBox(
                 height: 50,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF43F5E),
+                    backgroundColor: const Color(0xFFD9534F),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(4)),
                     elevation: 0,
                   ),
                   onPressed: _isSubmitting ? null : _submit,
@@ -775,7 +763,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
   }) {
     final isSelected = _paymentMode == mode;
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(4),
       onTap: () => setState(() => _paymentMode = mode),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -784,7 +772,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
           color: isSelected
               ? activeColor.withValues(alpha: 0.12)
               : TekColors.bgSecondary,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: isSelected ? activeColor : TekColors.border,
             width: isSelected ? 1.6 : 1.0,

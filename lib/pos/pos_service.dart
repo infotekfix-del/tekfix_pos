@@ -56,7 +56,7 @@ class PosService {
         success: false,
         approvalId: null,
         error:
-            '3 തവണ തെറ്റായ പിൻ നൽകി. കുറച്ചു സമയം കഴിഞ്ഞ് ശ്രമിക്കുക (PIN Locked).'
+            '3 തവണ തെറ്റായ പിൻ നൽകി. കുറച്ചു സമയം കഴിഞ്ഞ് ശ്രമിക്കുക.'
       );
     }
 
@@ -68,7 +68,7 @@ class PosService {
           success: false,
           approvalId: null,
           error:
-              '3 തവണ തെറ്റായ പിൻ നൽകി. 15 മിനിറ്റ് കാത്തിരിക്കുക (PIN Locked for 15 mins).'
+              '3 തവണ തെറ്റായ പിൻ നൽകി. 15 മിനിറ്റ് കാത്തിരിക്കുക.'
         );
       }
       final left = 3 - _failedPinAttempts;
@@ -183,14 +183,13 @@ class PosService {
     DateTime? saleDate,
   }) async {
     if (cartItems.isEmpty) {
-      throw Exception('കാർട്ടിൽ ഉൽപ്പന്നങ്ങളൊന്നുമില്ല (Cart is empty).');
+      throw Exception('കാർട്ടിൽ ഉൽപ്പന്നങ്ങളൊന്നുമില്ല.');
     }
 
-    // 1. Unauthorized discount verification
     for (final line in cartItems) {
       if (line.isBelowFloor && !line.hasValidOverride) {
         throw Exception(
-          'അംഗീകാരമില്ലാത്ത ഡിസ്കൗണ്ട് അനുവദനീയമല്ല: "${line.item.name}" മിനിമം വില ₹${line.item.minPrice.toStringAsFixed(0)} ആണ് (Unauthorized price below floor price).',
+          'അംഗീകാരമില്ലാത്ത ഡിസ്കൗണ്ട് അനുവദനീയമല്ല: "${line.item.name}" മിനിമം വില ₹${line.item.minPrice.toStringAsFixed(0)} ആണ്.',
         );
       }
     }
@@ -202,7 +201,7 @@ class PosService {
       });
       if (discount > (allowedMaxDiscount + 0.01)) {
         throw Exception(
-          'ഡിസ്കൗണ്ട് തുക അനുവദനീയമായ പരിധിക്ക് പുറത്താണ് (Discount exceeds maximum allowed limit).',
+          'ഡിസ്കൗണ്ട് തുക അനുവദനീയമായ പരിധിക്ക് പുറത്താണ്.',
         );
       }
     }
@@ -211,7 +210,7 @@ class PosService {
     // second tap neither burns a sequence number nor runs a parallel sale.
     if (_saleInFlight) {
       throw Exception(
-          'ഈ ഇൻവോയ്സ് ഇതിനകം സമർപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ് (Duplicate submission blocked).');
+          'ഈ ഇൻവോയ്സ് ഇതിനകം സമർപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്.');
     }
     _saleInFlight = true;
     final String invoiceId;
@@ -503,7 +502,6 @@ class PosService {
         await Db.adjustParty(crmCustomer!.key, due);
       }
 
-      // 4c. Update Service Job in Hive
       if (serviceJobId != null && serviceJobId.isNotEmpty) {
         dynamic keyToUpdate = serviceJobKey;
         Map<String, dynamic>? currentJob;

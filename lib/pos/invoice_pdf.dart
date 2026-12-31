@@ -1,4 +1,4 @@
-// invoice_pdf.dart — Premium A4 invoice for TekFix POS (v2)
+// Invoice_pdf.dart — A4 invoice for TekFix POS (v2)
 //
 // Inter is used because it has the ₹ glyph (default Helvetica does not).
 //
@@ -14,7 +14,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-// ───────────────────────── Data model ─────────────────────────
+// Data model
 
 class ShopInfo {
   final String name, tagline, address, phone, email;
@@ -115,7 +115,6 @@ class InvoiceData {
     final name = (custName != null && custName.isNotEmpty) ? custName : 'Counter Customer';
     final phone = map['customerPhone']?.toString().trim();
 
-    // Payment mode & amounts
     final cash = (map['cash'] as num?)?.toDouble() ?? 0.0;
     final upi = (map['upi'] as num?)?.toDouble() ?? 0.0;
     final card = (map['card'] as num?)?.toDouble() ?? 0.0;
@@ -204,7 +203,7 @@ class InvoiceData {
   }
 }
 
-// ───────────────────────── Style ─────────────────────────
+// Style
 
 const _ink = PdfColor.fromInt(0xFF111111);
 const _red = PdfColor.fromInt(0xFFE31E24);
@@ -226,14 +225,14 @@ DateTime _addMonths(DateTime d, int m) {
   return DateTime(y, mo, d.day > lastDay ? lastDay : d.day);
 }
 
-// ───────────────────────── Font Cache ─────────────────────────
+// Font Cache
 
 pw.Font? _cachedRegular;
 pw.Font? _cachedSemi;
 pw.Font? _cachedBold;
 pw.Font? _cachedLight;
 
-// ───────────────────────── Builder ─────────────────────────
+// Builder
 
 Future<Uint8List> buildInvoicePdf(InvoiceData d,
     {ShopInfo shop = const ShopInfo()}) async {
@@ -335,7 +334,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
     margin: pw.EdgeInsets.zero,
     theme: pw.ThemeData.withFont(base: regular, bold: bold),
 
-    // Brand bar: red + black
     header: (ctx) => pw.Row(children: [
       pw.Expanded(flex: 28, child: pw.Container(height: 5, color: _red)),
       pw.Expanded(flex: 72, child: pw.Container(height: 5, color: _ink)),
@@ -378,7 +376,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
         child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              // ── Brand + shop details
               pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -412,7 +409,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                         ]),
                   ]),
 
-              // ── Title + meta
               pw.SizedBox(height: 22),
               pw.Container(
                 padding: const pw.EdgeInsets.only(bottom: 10),
@@ -478,7 +474,7 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                                 horizontal: 9, vertical: 3),
                             decoration: pw.BoxDecoration(
                                 color: d.isPaid ? _greenBg : const PdfColor.fromInt(0xFFFDECEC),
-                                borderRadius: pw.BorderRadius.circular(20)),
+                                borderRadius: pw.BorderRadius.circular(4)),
                             child: pw.Text(
                                 d.isPaid
                                     ? 'PAID IN FULL'
@@ -491,7 +487,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                         ])),
                   ]),
 
-              // ── Items table
               pw.SizedBox(height: 18),
               pw.Table(
                 columnWidths: const {
@@ -564,7 +559,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                 ],
               ),
 
-              // ── Words + totals
               pw.SizedBox(height: 14),
               pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -616,7 +610,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                     ),
                   ]),
 
-              // ── Warranty card + WhatsApp help
               pw.SizedBox(height: 18),
               pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -728,7 +721,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                     ),
                   ]),
 
-              // ── Terms
               pw.SizedBox(height: 14),
               label('WARRANTY TERMS'),
               for (var i = 0; i < d.terms.length; i++)
@@ -737,7 +729,6 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
                     child: pw.Text('${i + 1}. ${d.terms[i]}',
                         style: t(7.8, color: _body))),
 
-              // ── Signatures + seal
               pw.SizedBox(
                   height: seal != null || signature != null ? 6 : 40),
               pw.Row(
@@ -769,9 +760,9 @@ Future<Uint8List> buildInvoicePdf(InvoiceData d,
   return doc.save();
 }
 
-// ───────────────────────── High-level Print & Share APIs ─────────────────────────
+// High-level Print & Share APIs
 
-/// Prints the premium A4 invoice using the system print dialog.
+/// Prints the A4 invoice using the system print dialog.
 Future<void> printA4Invoice(InvoiceData data, {ShopInfo shop = const ShopInfo()}) async {
   final bytes = await buildInvoicePdf(data, shop: shop);
   await Printing.layoutPdf(
@@ -780,7 +771,7 @@ Future<void> printA4Invoice(InvoiceData data, {ShopInfo shop = const ShopInfo()}
   );
 }
 
-/// Shares the premium A4 invoice as a PDF file (e.g. via WhatsApp or email).
+/// Shares the A4 invoice as a PDF file (e.g. via WhatsApp or email).
 Future<void> shareA4InvoicePdf(InvoiceData data, {ShopInfo shop = const ShopInfo()}) async {
   final bytes = await buildInvoicePdf(data, shop: shop);
   await Printing.sharePdf(
@@ -789,7 +780,7 @@ Future<void> shareA4InvoicePdf(InvoiceData data, {ShopInfo shop = const ShopInfo
   );
 }
 
-// ───────────────────────── Amount in words (Indian system) ─────────────────────────
+// Amount in words (Indian system)
 
 String amountInWords(double amount) {
   final rupees = amount.floor();

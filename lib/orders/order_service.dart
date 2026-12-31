@@ -232,24 +232,24 @@ class OrderService {
     await cloudWrite(orderRef.update(updates));
   }
 
-  /// Formats the order text according to Section 13 specification
+  /// Formats the order text sent to the owner
   String formatWhatsAppMessage(StaffOrder order) {
     const divider = '━━━━━━━━━━━━━━━━━━';
     final sb = StringBuffer();
 
-    sb.writeln('📦 NEW PRODUCT ORDER\n');
-    sb.writeln('🏢 Company: Tekfix Digital\n');
+    sb.writeln('New order\n');
+    sb.writeln('Company: Tekfix Digital\n');
     sb.writeln('$divider\n');
 
-    sb.writeln('📋 ORDER INFORMATION\n');
-    sb.writeln('🆔 Order ID: ${order.orderId}');
-    sb.writeln('📅 Date: ${order.createdDate}');
-    sb.writeln('🕒 Time: ${order.createdTime}');
-    sb.writeln('👤 Ordered By: ${order.staffName}\n');
+    sb.writeln('Order\n');
+    sb.writeln('Order ID: ${order.orderId}');
+    sb.writeln('Date: ${order.createdDate}');
+    sb.writeln('Time: ${order.createdTime}');
+    sb.writeln('Ordered By: ${order.staffName}\n');
     sb.writeln('$divider\n');
 
     if (order.hasCustomer) {
-      sb.writeln('🙋 CUSTOMER\n');
+      sb.writeln('Customer\n');
       if (order.customerName.isNotEmpty) {
         sb.writeln('Name: ${order.customerName}');
       }
@@ -260,7 +260,7 @@ class OrderService {
       sb.writeln('$divider\n');
     }
 
-    sb.writeln('🛒 PRODUCT DETAILS\n');
+    sb.writeln('Items\n');
     for (var i = 0; i < order.products.length; i++) {
       final p = order.products[i];
       sb.writeln('${i + 1}. ${p.name}');
@@ -277,19 +277,19 @@ class OrderService {
     }
 
     sb.writeln('$divider\n');
-    sb.writeln('📊 ORDER SUMMARY\n');
-    sb.writeln('Total Product Types: ${order.totalTypes}');
+    sb.writeln('Total\n');
+    sb.writeln('Items: ${order.totalTypes}');
     final unitLabel =
         order.products.isNotEmpty ? order.products.first.unit : 'Pcs';
     sb.writeln('Total Quantity: ${order.totalQuantity} $unitLabel\n');
 
     if (order.generalRemarks.trim().isNotEmpty) {
-      sb.writeln('📝 General Remarks:');
+      sb.writeln('Remarks:');
       sb.writeln('${order.generalRemarks.trim()}\n');
       sb.writeln('$divider\n');
     }
 
-    sb.write('Submitted through Tekfix Orders App.');
+    sb.write('Sent from the TekFix staff app');
     return sb.toString();
   }
 
@@ -302,7 +302,7 @@ class OrderService {
     sb.writeln('നിങ്ങളുടെ ഓർഡർ ഞങ്ങൾക്ക് ലഭിച്ചു. സാധനം എത്തിയാൽ ഉടൻ അറിയിക്കാം.');
     sb.writeln('Your order has been noted. We will inform you when it arrives.');
     sb.writeln('');
-    sb.writeln('🆔 ${order.orderId}');
+    sb.writeln('Order ID: ${order.orderId}');
     for (var i = 0; i < order.products.length; i++) {
       final p = order.products[i];
       final extra = p.model.trim().isNotEmpty ? ' (${p.model.trim()})' : '';
@@ -373,7 +373,7 @@ class OrderService {
   String exportOrdersToCsv(List<StaffOrder> orders) {
     final sb = StringBuffer();
     sb.writeln(
-        'Order ID,Date,Time,Staff Name,Customer,Customer Phone,Total Types,Total Quantity,Status,WhatsApp Status,Products Summary,General Remarks');
+        'Order ID,Date,Time,Staff Name,Customer,Customer Phone,Total Types,Total Quantity,Status,WhatsApp Status,Products Summary,Remarks');
 
     for (final o in orders) {
       final productsSummary = o.products

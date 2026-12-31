@@ -8,8 +8,8 @@ import '../theme/tek_tokens.dart';
 import 'expense_cleanup_service.dart';
 
 class _CleanupColors {
-  static const Color neonOrange = Color(0xFFF59E0B);
-  static const Color neonGreen = Color(0xFF10B981);
+  static const Color neonOrange = Color(0xFFD9A03C);
+  static const Color neonGreen = Color(0xFF3E9B5F);
 }
 
 class ExpenseCleanupDialog extends StatefulWidget {
@@ -92,7 +92,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         title: const Row(
@@ -117,7 +117,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                 style: TextStyle(color: TekColors.textSecondary)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: TekColors.error),
+            style: FilledButton.styleFrom(backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Backup & Delete Duplicates'),
           ),
@@ -161,22 +161,20 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
     return Container(
       decoration: BoxDecoration(
         color: TekColors.mainBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border, width: 1.5),
-        boxShadow: TekColors.cardShadow,
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: _CleanupColors.neonOrange.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.cleaning_services_rounded,
                     color: _CleanupColors.neonOrange, size: 22),
@@ -215,7 +213,6 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
           const Divider(color: TekColors.border, height: 1),
           const SizedBox(height: 14),
 
-          // Body
           Expanded(
             child: _scanning
                 ? const Center(
@@ -234,7 +231,6 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                     : _buildScanResultsList(),
           ),
 
-          // Footer Actions
           if (!_scanning && _result == null) ...[
             const SizedBox(height: 14),
             const Divider(color: TekColors.border, height: 1),
@@ -312,7 +308,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'No Duplicate Expenses Found!',
+              'No duplicate expenses',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -340,7 +336,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
             color: TekColors.bgCard,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: TekColors.border),
           ),
           child: ExpansionTile(
@@ -354,13 +350,13 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: TekColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     group.category,
                     style: const TextStyle(
                         fontSize: 11,
-                        color: TekColors.primary,
+                        color: TekColors.primaryLight,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -380,7 +376,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14.5,
-                    color: Color(0xFFF43F5E),
+                    color: Color(0xFFD9534F),
                   ),
                 ),
               ],
@@ -415,11 +411,10 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                           fontSize: 9.5,
                           fontWeight: FontWeight.bold,
                           color: _CleanupColors.neonGreen)),
-                  backgroundColor: Color(0x1F10B981),
+                  backgroundColor: Color(0x1F3E9B5F),
                   padding: EdgeInsets.zero,
                 ),
               ),
-              // Duplicate newer entries with checkboxes
               for (final dup in group.duplicateItems)
                 CheckboxListTile(
                   dense: true,
@@ -472,7 +467,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
             ),
             const SizedBox(height: 14),
             const Text(
-              'Deduplication Successfully Executed!',
+              'Duplicates removed',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -487,12 +482,11 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
             ),
             const SizedBox(height: 20),
 
-            // Summary Table
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: TekColors.bgCard,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: TekColors.border),
               ),
               child: Column(
@@ -549,4 +543,3 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
     );
   }
 }
-

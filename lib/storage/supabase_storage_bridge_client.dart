@@ -2,10 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-/// ============================================================================
 /// TEKFIX ERP - PHASE 13.3.0: SUPABASE STORAGE BRIDGE CLIENT
 /// TARGET: Staging Environment (`tekfix-staging` / Supabase Storage)
-/// ============================================================================
 ///
 /// This client interacts exclusively with the server-side Supabase Edge Function
 /// (`storage-bridge`) using the user's authentic Firebase ID Token.
@@ -15,7 +13,6 @@ import 'package:http/http.dart' as http;
 /// 2. All uploads are negotiated via short-lived signed upload tickets (upsert: false).
 /// 3. All downloads are negotiated via short-lived signed download tickets (max 3600s).
 /// 4. Client-side validates: file size <= 10MB, allowed MIME types, and path boundaries.
-/// ============================================================================
 
 enum StorageCategory {
   expenseReceipts('expense_receipts'),
@@ -62,7 +59,6 @@ class SupabaseStorageBridgeClient {
     required Uint8List bytes,
     required String mimeType,
   }) async {
-    // 1. Client-Side Pre-Flight Security Validations
     if (shopId.trim().isEmpty) {
       throw ArgumentError('Invalid shopId: shopId cannot be empty.');
     }
@@ -84,7 +80,6 @@ class SupabaseStorageBridgeClient {
       );
     }
 
-    // 2. Obtain Firebase ID Token
     final token = await getFirebaseIdToken();
     if (token == null || token.isEmpty) {
       throw StateError('Authentication required: Firebase ID Token is missing or null.');
@@ -143,7 +138,6 @@ class SupabaseStorageBridgeClient {
       );
     }
 
-    // Return immutable canonical storage path
     return storagePath;
   }
 
@@ -194,4 +188,3 @@ class SupabaseStorageBridgeClient {
     return downloadUrl;
   }
 }
-

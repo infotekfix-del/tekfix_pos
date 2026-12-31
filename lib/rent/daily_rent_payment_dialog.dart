@@ -207,7 +207,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
     final amt = double.tryParse(_amountCtrl.text.trim()) ?? 0.0;
     if (amt <= 0) {
-      toast(context, 'ശരിയായ തുക നൽകുക (Enter a valid positive amount)',
+      toast(context, 'ശരിയായ തുക നൽകുക',
           error: true);
       return;
     }
@@ -249,7 +249,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
       if (mounted) {
         toast(
           context,
-          'കട വാടക രേഖപ്പെടുത്തി (Daily Rent of ₹${amt.toStringAsFixed(0)} recorded for $dateKey)!',
+          'കട വാടക രേഖപ്പെടുത്തി (Daily Rent of ₹${amt.toStringAsFixed(0)} recorded for $dateKey)',
         );
         widget.onPaymentSuccess?.call();
         Navigator.pop(context, true);
@@ -312,7 +312,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                 style: TextStyle(color: TekColors.textMuted)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: TekColors.error),
+            style: ElevatedButton.styleFrom(backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Confirm Void',
                 style: TextStyle(color: Colors.white)),
@@ -336,7 +336,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
         );
         if (mounted) {
           toast(context,
-              'Rent payment reversed and balance restored successfully!');
+              'Rent payment reversed and balance restored');
           widget.onPaymentSuccess?.call();
           Navigator.pop(context, true);
         }
@@ -364,13 +364,13 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
         ),
         decoration: const BoxDecoration(
           color: TekColors.bgCard,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
         ),
         child: _isLoading
             ? const Center(
                 heightFactor: 4,
-                child: CircularProgressIndicator(color: Color(0xFFF59E0B)),
+                child: CircularProgressIndicator(color: Color(0xFFD9A03C)),
               )
             : Form(
                 key: _formKey,
@@ -379,7 +379,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Header
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -388,13 +387,8 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFF59E0B),
-                                      Color(0xFFD97706)
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: Color(0xFFD9A03C),
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: const Icon(
                                   Icons.store_mall_directory_rounded,
@@ -437,20 +431,19 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 16),
 
-                      // Status Tag / Badge Banner
                       if (isAlreadyPaid)
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color:
-                                const Color(0xFF10B981).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF10B981)),
+                                const Color(0xFF3E9B5F).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFF3E9B5F)),
                           ),
                           child: Row(
                             children: [
                               const Icon(Icons.check_circle_rounded,
-                                  color: Color(0xFF10B981), size: 18),
+                                  color: Color(0xFF3E9B5F), size: 18),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -461,7 +454,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                           ? 'Rent Paid for Today: $displayDate (₹${_existingRecord!.paidAmount.toStringAsFixed(0)})'
                                           : 'Rent Paid: $displayDate (₹${_existingRecord!.paidAmount.toStringAsFixed(0)})',
                                       style: const TextStyle(
-                                        color: Color(0xFF10B981),
+                                        color: Color(0xFF3E9B5F),
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -485,23 +478,23 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color:
-                                const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                                const Color(0xFFD9A03C).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: const Color(0xFFF59E0B)
+                                color: const Color(0xFFD9A03C)
                                     .withValues(alpha: 0.4)),
                           ),
                           child: Row(
                             children: [
                               const Icon(Icons.info_outline_rounded,
-                                  color: Color(0xFFF59E0B), size: 16),
+                                  color: Color(0xFFD9A03C), size: 16),
                               const SizedBox(width: 8),
                               Text(
                                 isToday
                                     ? 'Rent Pending for Today ($displayDate)'
                                     : 'Rent Pending for $displayDate',
                                 style: const TextStyle(
-                                  color: Color(0xFFF59E0B),
+                                  color: Color(0xFFD9A03C),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -512,7 +505,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 16),
 
-                      // Date selector button
                       InkWell(
                         onTap: isAlreadyPaid
                             ? null
@@ -528,13 +520,13 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                   _onDateChanged(picked);
                                 }
                               },
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
                             color: TekColors.bgSecondary,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: TekColors.border),
                           ),
                           child: Row(
@@ -557,7 +549,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                               if (!isAlreadyPaid)
                                 const Text('Change',
                                     style: TextStyle(
-                                        color: TekColors.primary,
+                                        color: TekColors.primaryLight,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold)),
                             ],
@@ -567,7 +559,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 14),
 
-                      // Amount Input (INR)
                       TextFormField(
                         controller: _amountCtrl,
                         enabled: !isAlreadyPaid,
@@ -583,17 +574,17 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                               color: TekColors.textSecondary, fontSize: 13),
                           prefixText: '₹ ',
                           prefixStyle: const TextStyle(
-                              color: TekColors.primary,
+                              color: TekColors.primaryLight,
                               fontSize: 18,
                               fontWeight: FontWeight.bold),
                           filled: true,
                           fillColor: TekColors.bgSecondary,
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(4),
                               borderSide:
                                   const BorderSide(color: TekColors.border)),
                           enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(4),
                               borderSide:
                                   const BorderSide(color: TekColors.border)),
                         ),
@@ -607,7 +598,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 14),
 
-                      // Payment Mode Toggle: Cash vs Bank/UPI
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -627,21 +617,21 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                       ? null
                                       : () => setState(() => _paymentMode =
                                           ExpensePaymentMode.cash),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(4),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 12),
                                     decoration: BoxDecoration(
                                       color: _paymentMode ==
                                               ExpensePaymentMode.cash
-                                          ? const Color(0xFFF59E0B)
+                                          ? const Color(0xFFD9A03C)
                                               .withValues(alpha: 0.15)
                                           : TekColors.bgSecondary,
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(4),
                                       border: Border.all(
                                         color: _paymentMode ==
                                                 ExpensePaymentMode.cash
-                                            ? const Color(0xFFF59E0B)
+                                            ? const Color(0xFFD9A03C)
                                             : TekColors.border,
                                         width: _paymentMode ==
                                                 ExpensePaymentMode.cash
@@ -658,7 +648,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                           size: 18,
                                           color: _paymentMode ==
                                                   ExpensePaymentMode.cash
-                                              ? const Color(0xFFF59E0B)
+                                              ? const Color(0xFFD9A03C)
                                               : TekColors.textSecondary,
                                         ),
                                         const SizedBox(width: 8),
@@ -667,7 +657,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                           style: TextStyle(
                                             color: _paymentMode ==
                                                     ExpensePaymentMode.cash
-                                                ? const Color(0xFFF59E0B)
+                                                ? const Color(0xFFD9A03C)
                                                 : TekColors.textSecondary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
@@ -685,7 +675,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                       ? null
                                       : () => setState(() => _paymentMode =
                                           ExpensePaymentMode.bank),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(4),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 12),
@@ -695,7 +685,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                           ? TekColors.secondary
                                               .withValues(alpha: 0.15)
                                           : TekColors.bgSecondary,
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(4),
                                       border: Border.all(
                                         color: _paymentMode ==
                                                 ExpensePaymentMode.bank
@@ -743,7 +733,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 14),
 
-                      // Optional fields: Landlord Name & Ref
                       Row(
                         children: [
                           Expanded(
@@ -760,7 +749,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                 filled: true,
                                 fillColor: TekColors.bgSecondary,
                                 border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(4),
                                     borderSide: const BorderSide(
                                         color: TekColors.border)),
                               ),
@@ -781,7 +770,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                 filled: true,
                                 fillColor: TekColors.bgSecondary,
                                 border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(4),
                                     borderSide: const BorderSide(
                                         color: TekColors.border)),
                               ),
@@ -792,7 +781,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 14),
 
-                      // Notes
                       TextFormField(
                         controller: _notesCtrl,
                         enabled: !isAlreadyPaid,
@@ -806,7 +794,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                           filled: true,
                           fillColor: TekColors.bgSecondary,
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(4),
                               borderSide:
                                   const BorderSide(color: TekColors.border)),
                         ),
@@ -814,18 +802,17 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
 
                       const SizedBox(height: 14),
 
-                      // Attachment / Receipt Photo
                       if (!isAlreadyPaid) ...[
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: TekColors.border),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(4)),
                             padding: const EdgeInsets.symmetric(vertical: 11),
                           ),
                           onPressed: _pickAttachment,
                           icon: const Icon(Icons.attach_file_rounded,
-                              size: 16, color: TekColors.primary),
+                              size: 16, color: TekColors.primaryLight),
                           label: Text(
                             _attachedFileName != null
                                 ? 'Receipt: $_attachedFileName'
@@ -838,7 +825,6 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                         const SizedBox(height: 18),
                       ],
 
-                      // Actions
                       if (isAlreadyPaid) ...[
                         Row(
                           children: [
@@ -848,7 +834,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                   side:
                                       const BorderSide(color: TekColors.border),
                                   shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
+                                      borderRadius: BorderRadius.circular(4)),
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 12),
                                 ),
@@ -861,10 +847,10 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                             Expanded(
                               child: ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: TekColors.error,
+                                  backgroundColor: TekColors.errorFill,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
+                                      borderRadius: BorderRadius.circular(4)),
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 12),
                                 ),
@@ -878,11 +864,11 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                       ] else ...[
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF59E0B),
+                            backgroundColor: const Color(0xFFD9A03C),
                             foregroundColor: Colors.black,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
+                                borderRadius: BorderRadius.circular(4)),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                           onPressed: _isSubmitting ? null : _submitPayment,

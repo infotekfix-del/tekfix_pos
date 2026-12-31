@@ -1,3 +1,5 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -49,7 +51,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
 
   Future<void> _openMap(double? lat, double? lng) async {
     if (lat == null || lng == null) {
-      toast(context, 'ലൊക്കേഷൻ വിവരങ്ങൾ ലഭ്യമല്ല (Coordinates missing)');
+      toast(context, 'ലൊക്കേഷൻ വിവരങ്ങൾ ലഭ്യമല്ല');
       return;
     }
     final uri =
@@ -64,7 +66,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
   void _showManualEntryDialog([AttendanceRecord? existing]) {
     final staffList = _getAllStaff();
     if (staffList.isEmpty) {
-      toast(context, 'ജീവനക്കാരെ ചേർത്തിട്ടില്ല (No staff found)');
+      toast(context, 'ജീവനക്കാരെ ചേർത്തിട്ടില്ല');
       return;
     }
 
@@ -90,9 +92,8 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) {
           return AlertDialog(
-            title: Text(existing == null
-                ? 'ഹാജർ ചേർക്കുക (Add Missing)'
-                : 'വിവരങ്ങൾ മാറ്റുക (Edit)'),
+            title:
+                Text(existing == null ? 'ഹാജർ ചേർക്കുക' : 'വിവരങ്ങൾ മാറ്റുക'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -100,8 +101,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: selectedStaffId,
-                    decoration:
-                        const InputDecoration(labelText: 'ജീവനക്കാരൻ (Staff)'),
+                    decoration: const InputDecoration(labelText: 'ജീവനക്കാരൻ'),
                     items: [
                       for (final s in staffList)
                         DropdownMenuItem(
@@ -123,7 +123,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                   const SizedBox(height: 12),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('തീയതി (Date)'),
+                    title: const Text('തീയതി'),
                     subtitle: Text(_dateFormat.format(entryDate)),
                     trailing: const Icon(Icons.calendar_today_rounded),
                     onTap: () async {
@@ -172,7 +172,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                   TextField(
                     controller: reasonCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'മാറ്റം വരുത്താനുള്ള കാരണം (Reason) *',
+                      labelText: 'മാറ്റം വരുത്താനുള്ള കാരണം *',
                       hintText: 'ഉദാ: മറന്നുപോയി, ഫീൽഡ് വർക്ക്...',
                     ),
                   ),
@@ -208,7 +208,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                     );
                     if (ctx.mounted) Navigator.pop(ctx);
                     if (mounted) {
-                      toast(context, 'ഹാജർ വിജയകരമായി രേഖപ്പെടുത്തി');
+                      toast(context, 'ഹാജർ രേഖപ്പെടുത്തി');
                     }
                   } catch (e) {
                     if (ctx.mounted) {
@@ -275,8 +275,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
   Widget _buildTodayLiveTab() {
     final staffList = _getAllStaff();
     if (staffList.isEmpty) {
-      return const Center(
-          child: Text('ജീവനക്കാരെ ചേർത്തിട്ടില്ല (No staff found)'));
+      return const Center(child: Text('ജീവനക്കാരെ ചേർത്തിട്ടില്ല'));
     }
 
     return StreamBuilder<List<AttendanceRecord>>(
@@ -311,23 +310,20 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
             Row(
               children: [
                 Expanded(
-                  child: _summaryCard('ഹാജർ (Present)', '$presentCount',
-                      Colors.green, Icons.check_circle_outline),
+                  child: TekStatBox('ഹാജർ', '$presentCount'),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _summaryCard('ഷിഫ്റ്റ് പൂർത്തിയായി', '$completedCount',
-                      Colors.indigo, Icons.done_all_rounded),
+                  child: TekStatBox('ഷിഫ്റ്റ് പൂർത്തിയായി', '$completedCount'),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _summaryCard('വന്നിട്ടില്ല (Pending)', '$absentCount',
-                      Colors.orange, Icons.schedule_rounded),
+                  child: TekStatBox('വന്നിട്ടില്ല', '$absentCount'),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            const Text('ജീവനക്കാരുടെ വിവരങ്ങൾ (Live Status)',
+            const Text('ജീവനക്കാരുടെ വിവരങ്ങൾ',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             const SizedBox(height: 10),
             for (final s in staffList) ...[
@@ -338,12 +334,12 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                 final hasOut = rec?.checkOut != null;
 
                 Color badgeColor = Colors.grey;
-                String statusLabel = 'വന്നിട്ടില്ല (Not In)';
+                String statusLabel = 'വന്നിട്ടില്ല';
                 if (hasOut) {
-                  badgeColor = Colors.blueGrey;
+                  badgeColor = const Color(0xFF92969C);
                   statusLabel = 'Completed';
                 } else if (hasIn) {
-                  badgeColor = Colors.green;
+                  badgeColor = const Color(0xFF7CC893);
                   statusLabel = 'Present';
                 }
 
@@ -413,7 +409,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                   style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.teal)),
+                                      color: const Color(0xFF8DB4F0))),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -422,15 +418,15 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                             Icon(Icons.location_on_rounded,
                                 size: 16,
                                 color: rec.checkInStatus == 'Inside shop'
-                                    ? Colors.green
-                                    : Colors.orange),
+                                    ? const Color(0xFF7CC893)
+                                    : const Color(0xFFE5BC62)),
                             const SizedBox(width: 4),
                             Text(rec.checkInStatus,
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: rec.checkInStatus == 'Inside shop'
-                                        ? Colors.green
-                                        : Colors.orange,
+                                        ? const Color(0xFF7CC893)
+                                        : const Color(0xFFE5BC62),
                                     fontWeight: FontWeight.w600)),
                             const Spacer(),
                             if (rec.checkInLat != null)
@@ -552,7 +548,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                   final staffRecs =
                       records.where((r) => r.staffId == id).toList();
 
-                  // Requirement 4: Payroll must count ONLY approved attendance records
+                  // Payroll must count ONLY approved attendance records
                   final approvedRecs =
                       staffRecs.where((r) => r.isApproved).toList();
                   final pendingRecs =
@@ -599,7 +595,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                         child: Text(
                           '${s['name']}'.substring(0, 1).toUpperCase(),
                           style: const TextStyle(
-                              fontWeight: FontWeight.bold, color: kPrimary),
+                              fontWeight: FontWeight.bold, color: TekColors.primaryLight),
                         ),
                       ),
                       title: Text('${s['name']}',
@@ -618,23 +614,23 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                   padding: const EdgeInsets.all(10),
                                   margin: const EdgeInsets.only(bottom: 10),
                                   decoration: BoxDecoration(
-                                    color: Colors.amber.shade50,
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: const Color(0xFF352C1A),
+                                    borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
-                                        color: Colors.amber.shade300),
+                                        color: const Color(0xFF66522A)),
                                   ),
                                   child: Row(
                                     children: [
                                       Icon(Icons.info_outline,
                                           size: 18,
-                                          color: Colors.amber.shade900),
+                                          color: const Color(0xFFE5BC62)),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           'ശ്രദ്ധിക്കുക: ${pendingRecs.length} ദിവസത്തെ ഹാജർ അപ്രൂവ് ചെയ്യാൻ ബാക്കിയുണ്ട്. ഇത് ശമ്പളത്തിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല.\n(Pending: ${pendingRecs.length} days, not counted in payroll yet).',
                                           style: TextStyle(
                                               fontSize: 11.5,
-                                              color: Colors.amber.shade900,
+                                              color: const Color(0xFFE5BC62),
                                               fontWeight: FontWeight.w600),
                                         ),
                                       ),
@@ -664,12 +660,12 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                 children: [
                                   Text('Days Worked: $presentDays days',
                                       style: const TextStyle(
-                                          color: Colors.teal,
+                                          color: const Color(0xFF8DB4F0),
                                           fontWeight: FontWeight.w600,
                                           fontSize: 12)),
-                                  Text('നേടിയത് (Earned): ${rs(earnedSoFar)}',
+                                  Text('നേടിയത്: ${rs(earnedSoFar)}',
                                       style: const TextStyle(
-                                          color: Colors.teal,
+                                          color: const Color(0xFF8DB4F0),
                                           fontWeight: FontWeight.bold)),
                                 ],
                               ),
@@ -678,13 +674,12 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                 width: double.infinity,
                                 child: FilledButton.tonalIcon(
                                   icon: const Icon(Icons.payments_rounded),
-                                  label: const Text(
-                                      'ശമ്പളം കൊടുക്കുക'),
+                                  label: const Text('ശമ്പളം കൊടുക്കുക'),
                                   onPressed: () => _paySalary(s),
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              const Text('ദിവസേനയുള്ള വിവരങ്ങൾ (Daily Logs):',
+                              const Text('ദിവസേനയുള്ള വിവരങ്ങൾ:',
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13)),
@@ -699,7 +694,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                         .colorScheme
                                         .surfaceContainerHighest
                                         .withAlpha(60),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Row(
                                     children: [
@@ -725,7 +720,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                           style: const TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
-                                              color: Colors.teal)),
+                                              color: const Color(0xFF8DB4F0))),
                                       if (r.checkInLat != null)
                                         IconButton(
                                           visualDensity: VisualDensity.compact,
@@ -749,35 +744,6 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
           ),
         ),
       ],
-    );
-  }
-
-  Widget _summaryCard(String title, String val, Color color, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withAlpha(60)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: color),
-              const Spacer(),
-              Text(val,
-                  style: TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(title,
-              style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-        ],
-      ),
     );
   }
 }

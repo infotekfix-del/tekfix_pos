@@ -183,7 +183,7 @@ class _Panel extends StatelessWidget {
       elevation: 0,
       color: cs.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(4),
           side: BorderSide(color: cs.outlineVariant)),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -192,7 +192,7 @@ class _Panel extends StatelessWidget {
             Expanded(
                 child: Text(title,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15))),
+                        fontWeight: FontWeight.w700, fontSize: 15))),
             if (trailing != null) trailing!
           ]),
           const SizedBox(height: 10),
@@ -222,7 +222,7 @@ class _Summary extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
-                color: c, borderRadius: BorderRadius.circular(14)),
+                color: c, borderRadius: BorderRadius.circular(4)),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               FittedBox(
@@ -231,7 +231,7 @@ class _Summary extends StatelessWidget {
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
-                          fontWeight: FontWeight.w800))),
+                          fontWeight: FontWeight.w700))),
               const SizedBox(height: 2),
               Text(label,
                   style: const TextStyle(color: Colors.white, fontSize: 11.5)),
@@ -244,10 +244,10 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) => _Panel(
         "ഇന്നത്തെ വിൽപന (Today)",
         Row(children: [
-          _tile('Sales', total, const Color(0xFF1E3A8A)),
-          _tile('Cash', cash, const Color(0xFF166534)),
-          _tile('UPI', upi, const Color(0xFF6D28D9)),
-          _tile('Bills', bills.toDouble(), const Color(0xFF374151),
+          _tile('Sales', total, const Color(0xFF2B62C4)),
+          _tile('Cash', cash, const Color(0xFF2F7D4B)),
+          _tile('UPI', upi, const Color(0xFF2B62C4)),
+          _tile('Bills', bills.toDouble(), const Color(0xFF34373B),
               money: false),
         ]),
         trailing: const _LiveDot(),
@@ -279,10 +279,10 @@ class _LiveDotState extends State<_LiveDot>
               width: 9,
               height: 9,
               decoration: const BoxDecoration(
-                  color: Colors.red, shape: BoxShape.circle)),
+                  color: const Color(0xFFEE8078), shape: BoxShape.circle)),
           const SizedBox(width: 5),
           const Text('LIVE',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
         ]),
       );
 }
@@ -303,11 +303,11 @@ class _PerStaff extends StatelessWidget {
       list.isEmpty
           ? const Padding(
               padding: EdgeInsets.all(8),
-              child: Text('ഇന്ന് ഇതുവരെ ബില്ലുകൾ ഇല്ല (No bills yet today)'))
+              child: Text('ഇന്ന് ഇതുവരെ ബില്ലുകൾ ഇല്ല'))
           : Column(children: [
               for (final e in list)
                 InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   onTap: () => onPick(e.key),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
@@ -317,7 +317,7 @@ class _PerStaff extends StatelessWidget {
                       color: selected == e.key
                           ? cs.primaryContainer
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: cs.outlineVariant),
                     ),
                     child: Row(children: [
@@ -328,7 +328,7 @@ class _PerStaff extends StatelessWidget {
                               e.key.isEmpty ? '?' : e.key[0].toUpperCase(),
                               style: TextStyle(
                                   color: cs.onPrimary,
-                                  fontWeight: FontWeight.w800))),
+                                  fontWeight: FontWeight.w700))),
                       const SizedBox(width: 10),
                       Expanded(
                           child: Column(
@@ -343,7 +343,7 @@ class _PerStaff extends StatelessWidget {
                           ])),
                       Text(rs(e.value.sales),
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 15)),
+                              fontWeight: FontWeight.w700, fontSize: 15)),
                     ]),
                   ),
                 ),
@@ -372,7 +372,7 @@ class _Counters extends StatelessWidget {
                         : Icons.smartphone_rounded),
                     title: Text(e.key),
                     trailing: Text(rs(e.value),
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
               ]),
       );
@@ -386,9 +386,9 @@ class _Warnings extends StatelessWidget {
         'Audit warnings (voided / deleted)',
         w.isEmpty
             ? const Row(children: [
-                Icon(Icons.verified_rounded, color: Colors.green),
+                Icon(Icons.verified_rounded, color: const Color(0xFF7CC893)),
                 SizedBox(width: 8),
-                Text('ഇന്ന് മുന്നറിയിപ്പുകൾ ഇല്ല (No warnings today)')
+                Text('ഇന്ന് മുന്നറിയിപ്പുകൾ ഇല്ല')
               ])
             : Column(children: [
                 for (final r in w.take(20))
@@ -396,12 +396,12 @@ class _Warnings extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(vertical: 3),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                        color: const Color(0xFFFEE2E2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFB91C1C))),
+                        color: const Color(0xFFF0F0F2),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: const Color(0xFFB03A36))),
                     child: Row(children: [
                       const Icon(Icons.warning_amber_rounded,
-                          color: Color(0xFFB91C1C)),
+                          color: Color(0xFFB03A36)),
                       const SizedBox(width: 10),
                       Expanded(
                           child: Column(
@@ -409,12 +409,12 @@ class _Warnings extends StatelessWidget {
                               children: [
                             Text('${r['action']} • ${r['entityId']}',
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF7F1D1D))),
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFB03A36))),
                             Text(
                                 '${r['staffName']} (${r['device'] ?? '-'}) • ${dtFormat.format(DateTime.parse('${r['date']}')).split(', ').last}${r['amount'] == null ? '' : ' • ${rs(_n(r['amount']))}'}',
                                 style: const TextStyle(
-                                    fontSize: 12, color: Color(0xFF7F1D1D))),
+                                    fontSize: 12, color: Color(0xFFB03A36))),
                           ])),
                     ]),
                   ),
@@ -506,7 +506,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-            color: color, borderRadius: BorderRadius.circular(20)),
+            color: color, borderRadius: BorderRadius.circular(4)),
         child: Text(text,
             style: const TextStyle(
                 color: Colors.white,
@@ -523,12 +523,12 @@ class RoleBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: BoxDecoration(
-            color: owner ? const Color(0xFF5B21B6) : const Color(0xFF0F766E),
-            borderRadius: BorderRadius.circular(20)),
+            color: owner ? const Color(0xFF2B62C4) : const Color(0xFF2F7D4B),
+            borderRadius: BorderRadius.circular(4)),
         child: Text(owner ? 'OWNER' : 'STAFF',
             style: const TextStyle(
                 color: Colors.white,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 11)),
       );
 }
@@ -555,7 +555,7 @@ class _Online extends StatelessWidget {
         builder: (context, snap) {
           final docs = snap.data?.docs ?? [];
           if (docs.isEmpty) {
-            return const Text('ഡാറ്റ ഇല്ല (No data yet)');
+            return const Text('ഡാറ്റ ഇല്ല');
           }
           return Column(children: [
             for (final d in docs)
@@ -569,14 +569,14 @@ class _Online extends StatelessWidget {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.circle,
-                      size: 12, color: on ? Colors.green : Colors.grey),
+                      size: 12, color: on ? const Color(0xFF7CC893) : Colors.grey),
                   title: Text('${m['name'] ?? d.id} (${m['role'] ?? ''})'),
                   subtitle: Text(
                       ts == null ? '-' : 'Last seen ${dtFormat.format(ts)}'),
                   trailing: Text(on ? 'ONLINE' : 'OFFLINE',
                       style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: on ? Colors.green : Colors.grey)),
+                          fontWeight: FontWeight.w700,
+                          color: on ? const Color(0xFF7CC893) : Colors.grey)),
                 );
               }),
           ]);

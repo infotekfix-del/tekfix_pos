@@ -67,7 +67,7 @@ class _RemindersScreenState extends State<RemindersScreen>
         builder: (ctx, setD) => AlertDialog(
           backgroundColor: TekColors.bgCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(4),
             side: const BorderSide(color: TekColors.border),
           ),
           icon: const Icon(Icons.lock_person_rounded,
@@ -112,7 +112,7 @@ class _RemindersScreenState extends State<RemindersScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('റദ്ദാക്കുക (Cancel)',
+              child: const Text('റദ്ദാക്കുക',
                   style: TextStyle(color: TekColors.textSecondary)),
             ),
             FilledButton(
@@ -126,10 +126,10 @@ class _RemindersScreenState extends State<RemindersScreen>
                         AdminPass.verify(entered))) {
                   Navigator.pop(ctx, true);
                 } else {
-                  setD(() => pinErr = 'PIN തെറ്റാണ് (Invalid Owner PIN)');
+                  setD(() => pinErr = 'PIN തെറ്റാണ്');
                 }
               },
-              child: const Text('സ്ഥിരീകരിക്കുക (Verify)'),
+              child: const Text('സ്ഥിരീകരിക്കുക'),
             ),
           ],
         ),
@@ -140,7 +140,7 @@ class _RemindersScreenState extends State<RemindersScreen>
 
   void _showSettingsModal() async {
     if (!_isEffectiveOwner) {
-      final allowed = await _verifyOwnerPin('റിമൈൻഡർ ക്രമീകരണങ്ങൾ (Settings)');
+      final allowed = await _verifyOwnerPin('റിമൈൻഡർ ക്രമീകരണങ്ങൾ');
       if (!allowed) return;
     }
 
@@ -173,7 +173,7 @@ class _RemindersScreenState extends State<RemindersScreen>
             ),
             decoration: const BoxDecoration(
               color: TekColors.bgCard,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
               border:
                   Border(top: BorderSide(color: TekColors.border, width: 1.5)),
             ),
@@ -250,7 +250,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                     onChanged: (v) => set(() => autoOn = v),
                   ),
                   const SizedBox(height: 12),
-                  const Text('സന്ദേശ രൂപം (Message Template)',
+                  const Text('സന്ദേശ രൂപം',
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -269,11 +269,11 @@ class _RemindersScreenState extends State<RemindersScreen>
                       hintStyle: const TextStyle(
                           color: TekColors.textMuted, fontSize: 11),
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           borderSide:
                               const BorderSide(color: TekColors.border)),
                       enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           borderSide:
                               const BorderSide(color: TekColors.border)),
                     ),
@@ -309,7 +309,7 @@ class _RemindersScreenState extends State<RemindersScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         title: Row(
@@ -337,7 +337,7 @@ class _RemindersScreenState extends State<RemindersScreen>
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: TekColors.error.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border:
                     Border.all(color: TekColors.error.withValues(alpha: 0.4)),
               ),
@@ -362,7 +362,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: TekColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: TekColors.border),
                 ),
                 child: const Row(
@@ -385,7 +385,7 @@ class _RemindersScreenState extends State<RemindersScreen>
               ),
               const SizedBox(height: 12),
               const Text(
-                'കഴിഞ്ഞ ബില്ലുകൾ (Past Transactions):',
+                'കഴിഞ്ഞ ബില്ലുകൾ:',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 12.5,
@@ -397,7 +397,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                       padding: EdgeInsets.symmetric(vertical: 20),
                       child: Center(
                         child: Text(
-                            'പഴയ ഇടപാടുകൾ ലഭ്യമല്ല (No sales history found)',
+                            'പഴയ ഇടപാടുകൾ ലഭ്യമല്ല',
                             style: TextStyle(
                                 color: TekColors.textMuted, fontSize: 12)),
                       ),
@@ -426,7 +426,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                               decoration: BoxDecoration(
                                 color:
                                     TekColors.primary.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Icon(Icons.point_of_sale_rounded,
                                   color: TekColors.secondary, size: 16),
@@ -513,7 +513,6 @@ class _RemindersScreenState extends State<RemindersScreen>
     );
 
     HapticFeedback.lightImpact();
-    // Launch device SMS intent with prepared text
     final success = await ReminderService.instance.openSmsIntent(phone, msg);
     if (success) {
       // NOTE: strictly record without deducting balance!
@@ -565,7 +564,7 @@ class _RemindersScreenState extends State<RemindersScreen>
           controller: _tabController,
           indicatorColor: TekColors.primary,
           indicatorWeight: 3,
-          labelColor: TekColors.primary,
+          labelColor: TekColors.primaryLight,
           unselectedLabelColor: TekColors.textSecondary,
           labelStyle:
               const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
@@ -619,7 +618,6 @@ class _RemindersScreenState extends State<RemindersScreen>
           }
         }
 
-        // Apply real-time search query
         final filtered = pendingParties.where((entry) {
           if (_searchQuery.isEmpty) return true;
           final q = _searchQuery.toLowerCase();
@@ -642,7 +640,6 @@ class _RemindersScreenState extends State<RemindersScreen>
 
         return Column(
           children: [
-            // Search Bar
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
               child: TextField(
@@ -671,37 +668,29 @@ class _RemindersScreenState extends State<RemindersScreen>
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(color: TekColors.border)),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(color: TekColors.border)),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(
                           color: TekColors.primary, width: 1.5)),
                 ),
               ),
             ),
 
-            // Due Customers List & Header
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 85),
                 children: [
-                  // Outstanding Balance Summary Gradient Card
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF312E81), Color(0xFF1E1B4B)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                          color: TekColors.secondary.withValues(alpha: 0.3)),
-                      boxShadow: TekColors.cardShadow,
+                      color: TekColors.bgCard,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: TekColors.border),
                     ),
                     child: Row(
                       children: [
@@ -710,7 +699,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'ആകെ കിട്ടാനുള്ള ബാക്കി (Total Dues):',
+                                'ആകെ കിട്ടാനുള്ള ബാക്കി:',
                                 style: TextStyle(
                                     color: TekColors.textSecondary,
                                     fontSize: 12,
@@ -734,7 +723,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: TekColors.warning.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: TekColors.warning),
                           ),
                           child: Row(
@@ -772,7 +761,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                             Text(
                               _searchQuery.isNotEmpty
                                   ? 'യോജിച്ച ഉപഭോക്താക്കളെ കണ്ടെത്തിയില്ല'
-                                  : 'ബാക്കി തുകയുള്ള ഉപഭോക്താക്കൾ ഇല്ല (No pending dues)',
+                                  : 'ബാക്കി തുകയുള്ള ഉപഭോക്താക്കൾ ഇല്ല',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 color: TekColors.textSecondary,
@@ -803,7 +792,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: TekColors.bgCard,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: isOver30
                                   ? TekColors.error.withValues(alpha: 0.6)
@@ -811,7 +800,6 @@ class _RemindersScreenState extends State<RemindersScreen>
                                       ? TekColors.warning.withValues(alpha: 0.5)
                                       : TekColors.border),
                             ),
-                            boxShadow: TekColors.cardShadow,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -889,7 +877,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                             Text(
                                               phone.isNotEmpty
                                                   ? phone
-                                                  : 'ഫോൺ നമ്പർ നൽകിയിട്ടില്ല (No Phone)',
+                                                  : 'ഫോൺ നമ്പർ നൽകിയിട്ടില്ല',
                                               style: TextStyle(
                                                 fontSize: 11.5,
                                                 color: phone.isNotEmpty
@@ -917,7 +905,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                                   color: TekColors.error
                                                       .withValues(alpha: 0.2),
                                                   borderRadius:
-                                                      BorderRadius.circular(6),
+                                                      BorderRadius.circular(4),
                                                   border: Border.all(
                                                       color: TekColors.error
                                                           .withValues(
@@ -943,7 +931,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                                         : TekColors.primary)
                                                     .withValues(alpha: 0.15),
                                                 borderRadius:
-                                                    BorderRadius.circular(6),
+                                                    BorderRadius.circular(4),
                                                 border: Border.all(
                                                   color: (isDue
                                                       ? TekColors.warning
@@ -969,7 +957,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                               decoration: BoxDecoration(
                                                 color: TekColors.bgSecondary,
                                                 borderRadius:
-                                                    BorderRadius.circular(6),
+                                                    BorderRadius.circular(4),
                                                 border: Border.all(
                                                     color: TekColors.border),
                                               ),
@@ -991,10 +979,8 @@ class _RemindersScreenState extends State<RemindersScreen>
                               const Divider(
                                   height: 20, color: TekColors.border),
 
-                              // Actions Row: Statement / WhatsApp / SMS
                               Row(
                                 children: [
-                                  // Statement / Ledger
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
                                       side: const BorderSide(
@@ -1003,7 +989,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                           horizontal: 10, vertical: 8),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
-                                              BorderRadius.circular(10)),
+                                              BorderRadius.circular(4)),
                                     ),
                                     icon: const Icon(Icons.receipt_long_rounded,
                                         size: 15, color: TekColors.secondary),
@@ -1016,17 +1002,16 @@ class _RemindersScreenState extends State<RemindersScreen>
                                   ),
                                   const Spacer(),
                                   if (phone.isNotEmpty) ...[
-                                    // WhatsApp Action
                                     ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
-                                            const Color(0xFF22C55E),
+                                            const Color(0xFF3E9B5F),
                                         foregroundColor: Colors.white,
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 8),
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(10)),
+                                                BorderRadius.circular(4)),
                                       ),
                                       icon: const Icon(
                                           Icons.chat_bubble_rounded,
@@ -1039,7 +1024,6 @@ class _RemindersScreenState extends State<RemindersScreen>
                                           _handleWhatsApp(partyKey, p),
                                     ),
                                     const SizedBox(width: 8),
-                                    // Device SMS Intent Action
                                     FilledButton.icon(
                                       style: FilledButton.styleFrom(
                                         backgroundColor: TekColors.primary,
@@ -1048,7 +1032,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                             horizontal: 10, vertical: 8),
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(10)),
+                                                BorderRadius.circular(4)),
                                       ),
                                       icon: const Icon(Icons.sms_rounded,
                                           size: 14),
@@ -1116,9 +1100,8 @@ class _RemindersScreenState extends State<RemindersScreen>
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: TekColors.bgCard,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: TekColors.border),
-            boxShadow: TekColors.cardShadow,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1137,7 +1120,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                           ? Icons.done_rounded
                           : Icons.error_outline_rounded),
                   color: isWhatsApp
-                      ? const Color(0xFF22C55E)
+                      ? const Color(0xFF3E9B5F)
                       : (success ? TekColors.success : TekColors.error),
                   size: 18,
                 ),
@@ -1167,7 +1150,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                             color:
                                 (success ? TekColors.success : TekColors.error)
                                     .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             '${log['status']}',
@@ -1226,7 +1209,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                       size: 54, color: TekColors.success),
                   SizedBox(height: 12),
                   Text(
-                    'എല്ലാ ബാക്കിയുള്ള ഉപഭോക്താക്കൾക്കും സാധുവായ ഫോൺ നമ്പർ ഉണ്ട് 👍',
+                    'എല്ലാ ബാക്കിയുള്ള ഉപഭോക്താക്കൾക്കും സാധുവായ ഫോൺ നമ്പർ ഉണ്ട്',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         color: TekColors.textPrimary,
@@ -1246,7 +1229,7 @@ class _RemindersScreenState extends State<RemindersScreen>
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: TekColors.warning.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(4),
                 border:
                     Border.all(color: TekColors.warning.withValues(alpha: 0.4)),
               ),
@@ -1275,9 +1258,8 @@ class _RemindersScreenState extends State<RemindersScreen>
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: TekColors.bgCard,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: TekColors.border),
-                  boxShadow: TekColors.cardShadow,
                 ),
                 child: Row(
                   children: [
@@ -1304,7 +1286,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                           ),
                           const SizedBox(height: 2),
                           const Text(
-                            '⚠️ ഫോൺ നമ്പർ ലഭ്യമല്ല (Missing Contact Number)',
+                            'ഫോൺ നമ്പർ ലഭ്യമല്ല',
                             style:
                                 TextStyle(fontSize: 11, color: TekColors.error),
                           ),

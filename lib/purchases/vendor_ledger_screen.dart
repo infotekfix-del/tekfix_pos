@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../auth/auth_controller.dart';
@@ -6,7 +7,7 @@ import '../ui/dashboard/dashboard_tokens.dart';
 import 'purchase_models.dart';
 import 'purchase_bill_service.dart';
 
-/// Comprehensive Vendor Account Ledger Screen.
+/// Vendor Account Ledger Screen.
 /// Displays overall outstanding balance, chronological debit/credit ledger,
 /// transaction references, running balances, and allows recording payments or advances.
 class VendorLedgerScreen extends StatefulWidget {
@@ -68,13 +69,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
 
     if (_activeVendorKey == null) {
       return Scaffold(
-        backgroundColor: DashboardColors.bgDarkNavyStart,
+        backgroundColor: DashboardColors.bg,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0C1236),
+          backgroundColor: const Color(0xFF1E2022),
           title: const Text('Vendor Ledgers'),
         ),
         body: const Center(
-          child: Text('No vendors found. Please add a vendor first.',
+          child: Text('No vendors found. Add a vendor first.',
               style: TextStyle(color: Colors.white)),
         ),
       );
@@ -89,7 +90,6 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     final outstandingBalance = PurchaseBillService.instance
         .getVendorOutstandingBalance(_activeVendorKey);
 
-    // Apply filters
     final filtered = ledger.where((e) {
       if (_filterType != 'All' && e.type != _filterType) return false;
       if (_startDate != null && e.date.isBefore(_startDate!)) return false;
@@ -99,17 +99,17 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: DashboardColors.bgDarkNavyStart,
+      backgroundColor: DashboardColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0C1236),
+        backgroundColor: const Color(0xFF1E2022),
         elevation: 0,
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                gradient: DashboardColors.activePillGradient,
-                borderRadius: BorderRadius.circular(10),
+                color: DashboardColors.primaryBlue,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(Icons.account_balance_wallet_rounded,
                   color: Colors.white, size: 20),
@@ -121,13 +121,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 DropdownButtonHideUnderline(
                   child: DropdownButton<dynamic>(
                     value: _activeVendorKey,
-                    dropdownColor: const Color(0xFF101846),
+                    dropdownColor: const Color(0xFF282A2D),
                     style: DashboardTypography.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.white),
                     icon: const Icon(Icons.arrow_drop_down,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                     items: vendors.map((v) {
                       return DropdownMenuItem<dynamic>(
                         value: v['key'],
@@ -160,10 +160,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: DashboardColors.neonOrange,
-                  side: const BorderSide(color: DashboardColors.neonOrange),
+                  foregroundColor: DashboardColors.caution,
+                  side: const BorderSide(color: DashboardColors.caution),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () => _showRecordReturnDialog(),
                 icon: const Icon(Icons.assignment_return_rounded, size: 16),
@@ -172,7 +172,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   style: DashboardTypography.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: DashboardColors.neonOrange),
+                      color: DashboardColors.caution),
                 ),
               ),
             ),
@@ -180,9 +180,9 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: DashboardColors.neonGreen,
+                backgroundColor: DashboardColors.positive,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(4)),
               ),
               onPressed: () => _showRecordAdvancePaymentDialog(),
               icon: const Icon(Icons.payment_rounded,
@@ -200,13 +200,12 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       ),
       body: Container(
         decoration:
-            const BoxDecoration(gradient: DashboardColors.backgroundGradient),
+            const BoxDecoration(color: DashboardColors.bg),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Vendor Summary Card
               _buildVendorSummaryCard(
                 phone: vendorPhone,
                 gst: vendorGst,
@@ -219,12 +218,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
               _buildPaymentTotals(),
               const SizedBox(height: 20),
 
-              // 2. Filter Toolbar
               _buildFilterToolbar(),
 
               const SizedBox(height: 16),
 
-              // 3. Ledger Table
               _buildLedgerTable(filtered),
             ],
           ),
@@ -246,7 +243,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: c.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: c.withValues(alpha: 0.4)),
           ),
           child: Column(
@@ -266,24 +263,24 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       spacing: 10,
       runSpacing: 10,
       children: [
-        chip('ആകെ വാങ്ങിയത് (Purchases)',
-            '₹${f.format(st['totalPurchases'])}', DashboardColors.neonBlue),
-        chip('ആകെ കൊടുത്തത് (Paid)', '₹${f.format(st['totalPaid'])}',
-            DashboardColors.neonGreen),
+        chip('ആകെ വാങ്ങിയത്',
+            '₹${f.format(st['totalPurchases'])}', DashboardColors.accent),
+        chip('ആകെ കൊടുത്തത്', '₹${f.format(st['totalPaid'])}',
+            DashboardColors.positive),
         if (returns > 0)
-          chip('റിട്ടേൺ (Returns)', '₹${f.format(returns)}',
-              DashboardColors.neonPurple),
+          chip('റിട്ടേൺ', '₹${f.format(returns)}',
+              DashboardColors.accentSoft),
         chip(
             balance < 0
-                ? 'അഡ്വാൻസ് ഉണ്ട് (Advance)'
-                : 'ഇനി കൊടുക്കാനുള്ളത് (Balance)',
+                ? 'അഡ്വാൻസ് ഉണ്ട്'
+                : 'ഇനി കൊടുക്കാനുള്ളത്',
             '₹${f.format(balance.abs())}',
             balance > 0
                 ? DashboardColors.alertOrange
-                : DashboardColors.neonGreen),
+                : DashboardColors.positive),
         if (last != null)
           chip(
-              'അവസാനം കൊടുത്തത് (Last paid)',
+              'അവസാനം കൊടുത്തത്',
               '₹${f.format(last.amount)} · '
                   '${DateFormat('dd MMM yyyy').format(last.paymentDate)}',
               Colors.white70),
@@ -291,9 +288,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // VENDOR SUMMARY CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildVendorSummaryCard({
     required String phone,
@@ -304,9 +299,9 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        glow: outstandingBalance > 0,
-        glowColor: DashboardColors.alertOrange,
+      decoration: DashboardColors.panel(
+        borderColor:
+            outstandingBalance > 0 ? DashboardColors.alertOrange : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,7 +310,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             radius: 28,
             backgroundColor: DashboardColors.primaryBlue.withValues(alpha: 0.2),
             child: const Icon(Icons.store_rounded,
-                color: DashboardColors.neonBlue, size: 30),
+                color: DashboardColors.accent, size: 30),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -336,15 +331,15 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0x3300D4FF),
-                        borderRadius: BorderRadius.circular(6),
+                        color: const Color(0x338DB4F0),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         'Verified Supplier',
                         style: DashboardTypography.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: DashboardColors.neonBlue),
+                            color: DashboardColors.accent),
                       ),
                     ),
                   ],
@@ -371,13 +366,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             decoration: BoxDecoration(
               color: outstandingBalance > 0
-                  ? const Color(0x26EF4444)
-                  : const Color(0x2610B981),
-              borderRadius: BorderRadius.circular(14),
+                  ? const Color(0x26D9534F)
+                  : const Color(0x263E9B5F),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: outstandingBalance > 0
-                    ? const Color(0x80EF4444)
-                    : const Color(0x8010B981),
+                    ? const Color(0x80D9534F)
+                    : const Color(0x803E9B5F),
                 width: 1.5,
               ),
             ),
@@ -394,10 +389,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   '₹${outstandingBalance.toStringAsFixed(2)}',
                   style: DashboardTypography.poppins(
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: outstandingBalance > 0
                         ? DashboardColors.alertOrange
-                        : DashboardColors.neonGreen,
+                        : DashboardColors.positive,
                   ),
                 ),
                 Text(
@@ -406,8 +401,8 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                     color: outstandingBalance > 0
-                        ? const Color(0xFFF87171)
-                        : DashboardColors.neonGreen,
+                        ? const Color(0xFFEE8078)
+                        : DashboardColors.positive,
                   ),
                 ),
               ],
@@ -433,18 +428,16 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // FILTER TOOLBAR
-  // ---------------------------------------------------------------------------
 
   Widget _buildFilterToolbar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: DashboardColors.glassCard(radius: 12),
+      decoration: DashboardColors.panel(),
       child: Row(
         children: [
           const Icon(Icons.filter_list_rounded,
-              color: DashboardColors.neonBlue, size: 18),
+              color: DashboardColors.accent, size: 18),
           const SizedBox(width: 8),
           Text(
             'Filter Ledger:',
@@ -477,14 +470,14 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: _startDate != null
-                  ? DashboardColors.neonBlue
+                  ? DashboardColors.accent
                   : DashboardColors.textLight,
               side: BorderSide(
                   color: _startDate != null
-                      ? DashboardColors.neonBlue
+                      ? DashboardColors.accent
                       : const Color(0x33FFFFFF)),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             onPressed: () async {
@@ -499,7 +492,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   data: ThemeData.dark().copyWith(
                     colorScheme: const ColorScheme.dark(
                       primary: DashboardColors.primaryBlue,
-                      surface: Color(0xFF0F172A),
+                      surface: Color(0xFF1E2022),
                     ),
                   ),
                   child: child!,
@@ -536,16 +529,14 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // LEDGER TABLE
-  // ---------------------------------------------------------------------------
 
   Widget _buildLedgerTable(List<VendorLedgerEntry> entries) {
     if (entries.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(48),
-        decoration: DashboardColors.glassCard(),
+        decoration: DashboardColors.panel(),
         child: Column(
           children: [
             const Icon(Icons.account_balance_wallet_outlined,
@@ -560,7 +551,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Purchase bills and payments for this vendor will appear here in real-time.',
+              'No bills or payments for this vendor yet.',
               style: DashboardTypography.inter(
                   fontSize: 12.5, color: DashboardColors.textMuted),
             ),
@@ -570,9 +561,9 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     }
 
     return Container(
-      decoration: DashboardColors.glassCard(radius: 16),
+      decoration: DashboardColors.panel(),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
@@ -580,7 +571,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             columnSpacing: 24,
             headingRowHeight: 46,
             dataRowMaxHeight: 56,
-            headingRowColor: WidgetStateProperty.all(const Color(0xFF0C1236)),
+            headingRowColor: WidgetStateProperty.all(const Color(0xFF1E2022)),
             columns: [
               DataColumn(label: Text('DATE', style: _headerStyle)),
               DataColumn(label: Text('TRANSACTION TYPE', style: _headerStyle)),
@@ -598,12 +589,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
 
               return DataRow(
                 cells: [
-                  // Date
                   DataCell(Text(_dateFormat.format(e.date),
                       style: DashboardTypography.inter(
                           fontSize: 12, color: Colors.white))),
 
-                  // Type
                   DataCell(
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -613,25 +602,25 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                             ? DashboardColors.primaryBlue
                                 .withValues(alpha: 0.15)
                             : (isAdvance
-                                ? DashboardColors.neonPurple
+                                ? DashboardColors.accentSoft
                                     .withValues(alpha: 0.15)
                                 : (isReturn
-                                    ? DashboardColors.neonOrange
+                                    ? DashboardColors.caution
                                         .withValues(alpha: 0.15)
-                                    : DashboardColors.neonGreen
+                                    : DashboardColors.positive
                                         .withValues(alpha: 0.15))),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: isBill
                               ? DashboardColors.primaryBlue
                                   .withValues(alpha: 0.5)
                               : (isAdvance
-                                  ? DashboardColors.neonPurple
+                                  ? DashboardColors.accentSoft
                                       .withValues(alpha: 0.5)
                                   : (isReturn
-                                      ? DashboardColors.neonOrange
+                                      ? DashboardColors.caution
                                           .withValues(alpha: 0.5)
-                                      : DashboardColors.neonGreen
+                                      : DashboardColors.positive
                                           .withValues(alpha: 0.5))),
                         ),
                       ),
@@ -641,30 +630,27 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: isBill
-                              ? DashboardColors.neonBlue
+                              ? DashboardColors.accent
                               : (isAdvance
-                                  ? DashboardColors.neonPurple
+                                  ? DashboardColors.accentSoft
                                   : (isReturn
-                                      ? DashboardColors.neonOrange
-                                      : DashboardColors.neonGreen)),
+                                      ? DashboardColors.caution
+                                      : DashboardColors.positive)),
                         ),
                       ),
                     ),
                   ),
 
-                  // Reference
                   DataCell(Text(e.reference,
                       style: DashboardTypography.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: Colors.white))),
 
-                  // Vendor Invoice #
                   DataCell(Text(e.vendorInvoiceNumber ?? '—',
                       style: DashboardTypography.inter(
                           fontSize: 12, color: DashboardColors.textLight))),
 
-                  // Debit (Bills amount)
                   DataCell(
                     Text(
                       e.debit > 0 ? '₹${e.debit.toStringAsFixed(2)}' : '—',
@@ -678,7 +664,6 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                     ),
                   ),
 
-                  // Credit (Payments made)
                   DataCell(
                     Text(
                       e.credit > 0 ? '₹${e.credit.toStringAsFixed(2)}' : '—',
@@ -686,27 +671,25 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: e.credit > 0
-                            ? DashboardColors.neonGreen
+                            ? DashboardColors.positive
                             : DashboardColors.textMuted,
                       ),
                     ),
                   ),
 
-                  // Running Balance
                   DataCell(
                     Text(
                       '₹${e.runningBalance.toStringAsFixed(2)}',
                       style: DashboardTypography.poppins(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: e.runningBalance > 0
                             ? DashboardColors.alertOrange
-                            : DashboardColors.neonGreen,
+                            : DashboardColors.positive,
                       ),
                     ),
                   ),
 
-                  // Notes
                   DataCell(
                     SizedBox(
                       width: 180,
@@ -734,9 +717,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
         color: DashboardColors.textLight,
       );
 
-  // ---------------------------------------------------------------------------
   // MODAL: RECORD ADVANCE / DIRECT PAYMENT
-  // ---------------------------------------------------------------------------
 
   void _showRecordAdvancePaymentDialog() {
     final amountCtrl = TextEditingController();
@@ -751,15 +732,15 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0x3310B981)),
+            borderRadius: BorderRadius.circular(4),
+            side: const BorderSide(color: Color(0x333E9B5F)),
           ),
           title: Row(
             children: [
               const Icon(Icons.payment_rounded,
-                  color: DashboardColors.neonGreen),
+                  color: DashboardColors.positive),
               const SizedBox(width: 10),
               Text(
                 'Record Vendor Payment / Advance',
@@ -792,7 +773,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                     labelStyle: TextStyle(color: Colors.white70),
                     prefixText: '₹ ',
                     prefixStyle: TextStyle(
-                        color: DashboardColors.neonGreen,
+                        color: DashboardColors.positive,
                         fontWeight: FontWeight.bold),
                     filled: true,
                     fillColor: Color(0x26000000),
@@ -808,13 +789,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: const Color(0x26000000),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: method,
                       items: [
                         'Cash',
@@ -868,20 +849,20 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen),
+                  backgroundColor: TekColors.successFill),
               onPressed: submitting
                   ? null
                   : () async {
                       final amt =
                           double.tryParse(amountCtrl.text.trim()) ?? 0.0;
                       if (amt <= 0) {
-                        toast(context, 'Please enter a valid amount',
+                        toast(context, 'Enter a valid amount',
                             error: true);
                         return;
                       }
                       if (refCtrl.text.trim().isEmpty) {
                         toast(
-                            context, 'Please enter transaction reference / UTR',
+                            context, 'Enter transaction reference / UTR',
                             error: true);
                         return;
                       }
@@ -944,13 +925,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.assignment_return_rounded,
-                  color: DashboardColors.neonOrange),
+                  color: DashboardColors.caution),
               const SizedBox(width: 10),
               Text(
                 'Record Purchase Return (പർച്ചേസ് റിട്ടേൺ)',
@@ -970,16 +951,16 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0x2600D4FF),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0x4D00D4FF)),
+                    color: const Color(0x268DB4F0),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: const Color(0x4D8DB4F0)),
                   ),
                   child: Text(
                     'Vendor: $_activeVendorName • Return ID: $returnId',
                     style: DashboardTypography.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -993,7 +974,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                     labelStyle: TextStyle(color: Colors.white70),
                     prefixText: '₹ ',
                     prefixStyle: TextStyle(
-                        color: DashboardColors.neonOrange,
+                        color: DashboardColors.caution,
                         fontWeight: FontWeight.bold),
                     filled: true,
                     fillColor: Color(0x26000000),
@@ -1009,13 +990,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: const Color(0x26000000),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: returnType,
                       items: const [
                         DropdownMenuItem(
@@ -1069,19 +1050,19 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonOrange),
+                  backgroundColor: TekColors.warningFill),
               onPressed: submitting
                   ? null
                   : () async {
                       final amt =
                           double.tryParse(amountCtrl.text.trim()) ?? 0.0;
                       if (amt <= 0) {
-                        toast(context, 'Please enter a valid return amount',
+                        toast(context, 'Enter a valid return amount',
                             error: true);
                         return;
                       }
                       if (reasonCtrl.text.trim().isEmpty) {
-                        toast(context, 'Please enter a reason for the return',
+                        toast(context, 'Enter a reason for the return',
                             error: true);
                         return;
                       }

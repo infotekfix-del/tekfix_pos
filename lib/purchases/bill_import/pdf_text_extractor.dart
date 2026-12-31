@@ -1,4 +1,3 @@
-// =============================================================================
 // TEKFIX ERP — Pure-Dart PDF text extractor (offline, no plugins)
 //
 // Reads the text layer of a "digital" PDF (bills exported from Tally, Busy,
@@ -12,7 +11,6 @@
 //
 // Not supported (falls back to OCR on Windows): scanned/photo PDFs that have no
 // text layer, encrypted PDFs, CID fonts without a ToUnicode map.
-// =============================================================================
 
 import 'dart:convert';
 import 'dart:io' show zlib, ZLibDecoder;
@@ -94,9 +92,7 @@ class PdfTextExtractor {
       BillTextLayout.toText(BillTextLayout.groupRuns(extract(bytes).runs));
 }
 
-// ---------------------------------------------------------------------------
 // PDF object model
-// ---------------------------------------------------------------------------
 
 class _Name {
   final String v;
@@ -133,9 +129,7 @@ class _Stream {
   const _Stream(this.dict, this.raw);
 }
 
-// ---------------------------------------------------------------------------
 // Lexer / parser
-// ---------------------------------------------------------------------------
 
 class _Lexer {
   final Uint8List d;
@@ -156,7 +150,6 @@ class _Lexer {
       if (isWs(c)) {
         p++;
       } else if (c == 37) {
-        // % comment
         while (p < d.length && d[p] != 10 && d[p] != 13) {
           p++;
         }
@@ -219,7 +212,6 @@ class _Lexer {
       }
       return n;
     }
-    // keyword
     final start = p;
     while (p < d.length && !isWs(d[p]) && !isDelim(d[p])) {
       p++;
@@ -292,7 +284,6 @@ class _Lexer {
     while (p < d.length) {
       final c = d[p];
       if (c == 92) {
-        // backslash escape
         p++;
         if (p >= d.length) break;
         final e = d[p];
@@ -404,9 +395,7 @@ class _Lexer {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Document: object index, resolution, streams, page tree
-// ---------------------------------------------------------------------------
 
 class _Page {
   final List<Uint8List> contents;
@@ -637,7 +626,7 @@ class _PdfDoc {
     return null;
   }
 
-  // ---- Page tree ----
+  // Page tree
 
   List<_Page> pages() {
     Map<String, dynamic>? root;
@@ -727,9 +716,7 @@ class _PdfDoc {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Fonts
-// ---------------------------------------------------------------------------
 
 class _Glyph {
   final int code;
@@ -755,7 +742,6 @@ class _FontInfo {
     final subtype = doc.resolve(d['Subtype']);
     f.composite = subtype == const _Name('Type0');
 
-    // ToUnicode CMap
     final tu = doc.resolve(d['ToUnicode']);
     if (tu is _Stream) {
       final dec = doc.decodeStream(tu);
@@ -905,7 +891,6 @@ class _FontInfo {
                 final base = c.bytes;
                 for (var code = lo; code <= hi; code++) {
                   final bytes = Uint8List.fromList(base);
-                  // increment last byte(s)
                   var add = code - lo;
                   for (var k = bytes.length - 1; k >= 0 && add > 0; k--) {
                     final v = bytes[k] + add;
@@ -1003,9 +988,7 @@ class _FontInfo {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Matrices
-// ---------------------------------------------------------------------------
 
 class _Matrix {
   final double a, b, c, d, e, f;
@@ -1054,9 +1037,7 @@ class _GState {
     ..rise = rise;
 }
 
-// ---------------------------------------------------------------------------
 // Content stream interpreter
-// ---------------------------------------------------------------------------
 
 class _ContentInterpreter {
   final _PdfDoc doc;
@@ -1355,9 +1336,7 @@ class _ContentInterpreter {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Encodings
-// ---------------------------------------------------------------------------
 
 final List<String?> _winAnsi = () {
   final t = List<String?>.filled(256, null);

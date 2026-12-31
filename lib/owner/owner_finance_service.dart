@@ -300,7 +300,7 @@ class OwnerFinanceService {
   }) async {
     if (amount <= 0) {
       throw ArgumentError(
-          'ശരിയായ തുക നൽകുക (Valid positive withdrawal amount is required)');
+          'ശരിയായ തുക നൽകുക');
     }
 
     final sId = shopId.isNotEmpty ? shopId : Db.setting('shop_id', 'tekfix');
@@ -309,7 +309,6 @@ class OwnerFinanceService {
     final normalizedMode =
         paymentMode.toUpperCase() == 'BANK' ? 'BANK' : 'CASH';
 
-    // 1. DYNAMIC AUTO-CLASSIFICATION & AUTO-SPLIT LOGIC
     final metrics = await getQuotaMetrics(shopId: sId, forDate: txDate);
     final remainingSalaryQuota = metrics.remainingSalaryThisMonth;
 
@@ -390,7 +389,6 @@ class OwnerFinanceService {
       };
     }
 
-    // Ledger Debit entry
     final ledgerMap = {
       'txId': ledgerTxId,
       'shopId': sId,
@@ -512,7 +510,6 @@ class OwnerFinanceService {
   }) async {
     final sId = shopId.isNotEmpty ? shopId : Db.setting('shop_id', 'tekfix');
 
-    // Retrieve existing withdrawal
     OwnerWithdrawalItem? existing;
     final local = Db.settings.get('owner_wth_$withdrawalId');
     if (local is Map) {

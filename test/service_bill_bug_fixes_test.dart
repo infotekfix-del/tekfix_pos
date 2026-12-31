@@ -308,7 +308,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check header and content
-      expect(find.text('Service Bill Created Successfully'), findsOneWidget);
+      expect(find.text('Service bill saved'), findsOneWidget);
       expect(find.text('Invoice #INV-2026-0042'), findsOneWidget);
       expect(find.text('Abhinav Krishna'), findsOneWidget);
       expect(find.text('₹1300'), findsOneWidget);

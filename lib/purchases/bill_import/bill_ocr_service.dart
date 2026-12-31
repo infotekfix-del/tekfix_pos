@@ -1,4 +1,3 @@
-// =============================================================================
 // TEKFIX ERP — Offline OCR for photographed / scanned bills
 //
 // Windows 10/11 ships an offline OCR engine (Windows.Media.Ocr). We call it
@@ -10,7 +9,6 @@
 // (google_mlkit_text_recognition, free & offline). Until that is added,
 // image bills on Android report "OCR not available" and the user can type
 // the bill or upload the vendor's PDF instead.
-// =============================================================================
 
 import 'dart:convert';
 import 'dart:io';
@@ -38,7 +36,7 @@ class BillOcrService {
       {String extension = 'png', int page = 0}) async {
     if (!isSupported) {
       throw const BillOcrUnavailable(
-          'Photo/scan reading works on the Windows app only. Please upload '
+          'Photo/scan reading works on the Windows app only. Upload '
           'the PDF bill or enter items manually. '
           '(ഫോട്ടോ വായിക്കൽ Windows ആപ്പിൽ മാത്രം. PDF ബിൽ ഉപയോഗിക്കുക.)');
     }

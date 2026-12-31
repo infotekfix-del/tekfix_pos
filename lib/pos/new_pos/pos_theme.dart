@@ -1,66 +1,49 @@
-// New POS design tokens (premium dark theme). Every colour, radius and
-// text style the new POS uses comes from here: widgets never hard-code
-// colours.
-//
-// Contrast on the card surface (#151B2C, WCAG): text 14:1, muted 8:1,
-// subtle 4.9:1, primary-light 10:1, success 9:1, warning 10:1, error 6:1.
+// Colours, corners and text styles for the billing screen. Status colours are
+// always shown with an icon or text, never alone.
 
 import 'package:flutter/material.dart';
 
 class PosTokens {
   PosTokens._();
 
-  // Brand: indigo -> violet, used for the main action and selection.
-  static const primary = Color(0xFF6366F1); // indigo 500 (white text 4.5:1)
-  static const primaryDark = Color(0xFFC7CBFF); // light indigo: text on soft
-  static const primarySoft = Color(0xFF242A57); // indigo tint on dark
-  static const secondary = Color(0xFF2DD4BF); // teal 400
-  static const secondarySoft = Color(0xFF0E2E2C);
-  static const accent = Color(0xFFA78BFA); // violet 400
-  static const accentSoft = Color(0xFF2A2253);
+  static const primary = Color(0xFF2B62C4);
+  static const primaryDark = Color(0xFFC9DBF7);
+  static const primarySoft = Color(0xFF25364F);
+  static const secondary = Color(0xFF8DB4F0);
+  static const secondarySoft = Color(0xFF25364F);
+  static const accent = Color(0xFF8DB4F0);
+  static const accentSoft = Color(0xFF25364F);
 
-  // Status (always paired with an icon or text, never colour alone)
-  static const success = Color(0xFF34D399);
-  static const successSoft = Color(0xFF0F2C24);
-  static const warning = Color(0xFFFBBF24);
-  static const warningSoft = Color(0xFF2E2511);
-  static const error = Color(0xFFF87171);
-  static const errorSoft = Color(0xFF341B21);
+  static const success = Color(0xFF7CC893);
+  static const successSoft = Color(0xFF21352A);
+  static const warning = Color(0xFFE5BC62);
+  static const warningSoft = Color(0xFF3A3120);
+  static const error = Color(0xFFEE8078);
+  static const errorSoft = Color(0xFF402725);
 
   /// Text/icon colour on a bright status fill (success, warning...).
-  static const onBright = Color(0xFF0A0E19);
+  static const onBright = Color(0xFF141516);
 
-  // Neutrals: deep navy layers, lighter = closer to the user.
-  static const bg = Color(0xFF0B0F1A);
-  static const surface = Color(0xFF151B2C);
-  static const surfaceAlt = Color(0xFF1C2338);
-  static const border = Color(0xFF283149);
-  static const borderStrong = Color(0xFF3A4562);
-  static const text = Color(0xFFEDF0F7);
-  static const muted = Color(0xFFAAB4CB);
-  static const subtle = Color(0xFF8590AB);
+  static const bg = Color(0xFF141516);
+  static const surface = Color(0xFF1E2022);
+  static const surfaceAlt = Color(0xFF282A2D);
+  static const border = Color(0xFF34373B);
+  static const borderStrong = Color(0xFF55595F);
+  static const text = Color(0xFFECECEA);
+  static const muted = Color(0xFFB0B3B8);
+  static const subtle = Color(0xFF92969C);
 
-  /// Main action gradient (Complete payment, selected chip).
-  static const gradient = LinearGradient(
-    colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  // Payment method colours (subtle, distinct)
   static const cash = success;
   static const upi = accent;
   static const credit = warning;
 
-  // Shape and spacing
-  static const double radius = 12;
-  static const double radiusSm = 8;
+  static const double radius = 6;
+  static const double radiusSm = 4;
   static const double gap = 12;
   static const double focusWidth = 2;
   static BorderRadius get br => BorderRadius.circular(radius);
   static BorderRadius get brSm => BorderRadius.circular(radiusSm);
 
-  // Motion: short only.
   static const Duration fast = Duration(milliseconds: 150);
 
   // Layout breakpoints (logical px)
@@ -69,29 +52,18 @@ class PosTokens {
   static const double cartPanelWide = 420;
   static const double cartPanelNarrow = 340;
 
-  static List<BoxShadow> get shadow => const [
-        BoxShadow(
-            color: Color(0x59000000), blurRadius: 18, offset: Offset(0, 6)),
-      ];
-
-  /// Soft indigo glow under the main action.
-  static List<BoxShadow> get glow => const [
-        BoxShadow(
-            color: Color(0x666366F1), blurRadius: 22, offset: Offset(0, 8)),
-      ];
-
   /// Money: bold with tabular (fixed-width) digits so columns line up.
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
   static const TextStyle money = TextStyle(
-      fontWeight: FontWeight.w800, color: text, fontFeatures: tabular);
+      fontWeight: FontWeight.w700, color: text, fontFeatures: tabular);
   static const TextStyle grandTotal = TextStyle(
       fontSize: 30,
       height: 1.1,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       color: primaryDark,
       fontFeatures: tabular);
   static const TextStyle sectionTitle =
-      TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: text);
+      TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: text);
   static const TextStyle label =
       TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: muted);
 }
@@ -150,7 +122,7 @@ ThemeData posTheme(ThemeData outer) {
       backgroundColor: PosTokens.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(PosTokens.radius),
           side: const BorderSide(color: PosTokens.border)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -201,7 +173,7 @@ ThemeData posTheme(ThemeData outer) {
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 46),
         shape: shape,
-        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ).copyWith(
         side: WidgetStateProperty.resolveWith((s) =>
             s.contains(WidgetState.focused)
@@ -237,7 +209,7 @@ ThemeData posTheme(ThemeData outer) {
   );
 }
 
-// --------------------------------------------------------- bilingual text
+// bilingual text
 final RegExp _kBi = RegExp(r'^(.*?)\s*\(([^()]*[ഀ-ൿ][^()]*)\)\s*(.*)$');
 
 /// "Customer View (കസ്റ്റമർ വ്യൂ)  F11" -> (en: "Customer View F11",
@@ -327,7 +299,7 @@ class PosBiText extends StatelessWidget {
   }
 }
 
-/// Small section label used to group the bill panel ("CUSTOMER · കസ്റ്റമർ").
+/// Small section label used to group the bill panel .
 class PosSectionLabel extends StatelessWidget {
   final String en;
   final String ml;
@@ -342,11 +314,10 @@ class PosSectionLabel extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 16, color: PosTokens.subtle),
           const SizedBox(width: 6),
-          Text(en.toUpperCase(),
+          Text(en,
               style: const TextStyle(
                   fontSize: 11.5,
-                  letterSpacing: 0.6,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: PosTokens.muted)),
           const SizedBox(width: 6),
           Flexible(

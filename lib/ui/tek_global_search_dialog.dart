@@ -40,7 +40,6 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
   Widget build(BuildContext context) {
     final query = _query.trim().toLowerCase();
 
-    // 1. Search in Items / Stock
     final matchedItems = <Map<String, dynamic>>[];
     if (query.isNotEmpty) {
       for (final v in Db.items.values) {
@@ -89,7 +88,6 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
       }
     }
 
-    // 3. Search in Invoices
     final matchedSales = <Map<String, dynamic>>[];
     if (query.isNotEmpty) {
       for (var i = Db.sales.length - 1;
@@ -106,7 +104,6 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
       }
     }
 
-    // 4. Quick Nav Modules
     final navItems = [
       {
         'title': 'Dashboard / Home',
@@ -170,20 +167,18 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
         constraints: const BoxConstraints(maxWidth: 580, maxHeight: 560),
         child: Material(
           color: TekColors.cardBg,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           elevation: 24,
           child: Container(
             decoration: BoxDecoration(
               color: TekColors.cardBg,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: TekColors.border, width: 1.5),
-              boxShadow: TekColors.cardShadow,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Search Input Header
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -193,7 +188,7 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                   child: Row(
                     children: [
                       const Icon(Icons.search_rounded,
-                          color: TekColors.electricCyan, size: 22),
+                          color: TekColors.primaryLight, size: 22),
                       const SizedBox(width: 12),
                       Expanded(
                         child: TextField(
@@ -223,7 +218,7 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                             horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
                           color: TekColors.sidebarBg,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: TekColors.border),
                         ),
                         child: const Text(
@@ -239,13 +234,11 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                   ),
                 ),
 
-                // Search Results List
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(
                         vertical: 10, horizontal: 12),
                     children: [
-                      // Items results
                       if (matchedItems.isNotEmpty) ...[
                         _buildSectionHeader(
                             'ITEMS & STOCK (${matchedItems.length})'),
@@ -263,7 +256,6 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                           ),
                       ],
 
-                      // Customers results
                       if (matchedParties.isNotEmpty) ...[
                         _buildSectionHeader(
                             'CUSTOMERS / PARTIES (${matchedParties.length})'),
@@ -277,7 +269,6 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                             onTap: () {
                               final nav = Navigator.of(context);
                               nav.pop();
-                              // CRM: customers open their purchase history
                               if (!openCustomerHistoryForParty(
                                   nav.context, party)) {
                                 widget.onNavigateModule?.call(5); // PartiesView
@@ -286,14 +277,13 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                           ),
                       ],
 
-                      // Invoices results
                       if (matchedSales.isNotEmpty) ...[
                         _buildSectionHeader(
                             'INVOICES (${matchedSales.length})'),
                         for (final sale in matchedSales)
                           _buildResultTile(
                             icon: Icons.receipt_long_rounded,
-                            iconColor: TekColors.premiumPurple,
+                            iconColor: TekColors.secondary,
                             title:
                                 '${sale['invoice']} • ${sale['customerName']}',
                             subtitle:
@@ -305,14 +295,13 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                           ),
                       ],
 
-                      // Quick Nav / Screens
                       _buildSectionHeader(query.isEmpty
                           ? 'QUICK NAVIGATION'
                           : 'MATCHING MODULES'),
                       for (final m in matchedNav)
                         _buildResultTile(
                           icon: m['icon'] as IconData,
-                          iconColor: TekColors.electricCyan,
+                          iconColor: TekColors.primaryLight,
                           title: m['title'] as String,
                           subtitle: 'Jump to screen',
                           onTap: () {
@@ -340,7 +329,6 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
           color: TekColors.textMuted,
           fontSize: 10.5,
           fontWeight: FontWeight.bold,
-          letterSpacing: 0.8,
         ),
       ),
     );
@@ -355,9 +343,9 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
   }) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(4),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -367,7 +355,7 @@ class _TekGlobalSearchDialogState extends State<TekGlobalSearchDialog> {
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Icon(icon, size: 16, color: iconColor),
               ),

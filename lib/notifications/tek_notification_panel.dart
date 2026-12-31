@@ -4,7 +4,7 @@ import '../theme/tek_tokens.dart';
 import 'notification_models.dart';
 import 'notification_service.dart';
 
-/// Enterprise slide-in Notification Panel with live alerts, unread filter, and direct action routing
+/// Slide-in Notification Panel with live alerts, unread filter, and direct action routing
 class TekNotificationPanel extends StatefulWidget {
   final String shopId;
   final String staffId;
@@ -65,7 +65,6 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
         color: TekColors.sidebarBg,
         border:
             const Border(left: BorderSide(color: TekColors.border, width: 1.5)),
-        boxShadow: TekColors.floatingNavShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -82,7 +81,6 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 20, 16, 16),
                   decoration: const BoxDecoration(
@@ -99,8 +97,8 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  gradient: TekColors.cyanBlueGradient,
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: TekColors.primary,
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: const Icon(
                                     Icons.notifications_active_rounded,
@@ -130,7 +128,6 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          // Filter tab
                           ChoiceChip(
                             label: Text('All (${allNotifications.length})'),
                             selected: !_onlyUnread,
@@ -138,7 +135,7 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
                                 TekColors.primaryBlue.withValues(alpha: 0.25),
                             labelStyle: TextStyle(
                               color: !_onlyUnread
-                                  ? TekColors.electricCyan
+                                  ? TekColors.primaryLight
                                   : TekColors.textSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -182,11 +179,11 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
                                     horizontal: 8, vertical: 4),
                               ),
                               icon: const Icon(Icons.done_all_rounded,
-                                  size: 16, color: TekColors.electricCyan),
+                                  size: 16, color: TekColors.primaryLight),
                               label: const Text(
                                 'Mark All Read',
                                 style: TextStyle(
-                                  color: TekColors.electricCyan,
+                                  color: TekColors.primaryLight,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -204,7 +201,6 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
                   ),
                 ),
 
-                // Notifications List
                 Expanded(
                   child: displayList.isEmpty
                       ? Center(
@@ -270,7 +266,7 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
         badgeIcon = Icons.notifications_rounded;
         break;
       case NotificationPriority.info:
-        badgeColor = TekColors.electricCyan;
+        badgeColor = TekColors.primaryLight;
         badgeIcon = Icons.info_outline_rounded;
         break;
     }
@@ -278,7 +274,7 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
     return Container(
       decoration: BoxDecoration(
         color: n.isRead ? TekColors.cardBg : TekColors.elevatedSurface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: n.isRead
               ? TekColors.border
@@ -288,9 +284,9 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           onTap: () {
             NotificationService.instance.markAsRead(widget.staffId, n.id);
             _handleNotificationTap(n);

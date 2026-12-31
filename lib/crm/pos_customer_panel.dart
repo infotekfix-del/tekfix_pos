@@ -154,11 +154,11 @@ class PosCustomerPanel extends StatelessWidget {
                 onChanged: (_) => onChanged?.call(),
                 onSubmitted: (_) => controller.lookupNow(),
                 decoration: InputDecoration(
-                  labelText: 'മൊബൈൽ നമ്പർ (Mobile number — optional)',
+                  labelText: 'മൊബൈൽ നമ്പർ',
                   prefixIcon: const Icon(Icons.phone_rounded, size: 20),
                   errorText: controller.phoneErr,
                   suffixIcon: c != null
-                      ? Icon(Icons.verified_rounded, color: Colors.green.shade600)
+                      ? Icon(Icons.verified_rounded, color: const Color(0xFF7CC893))
                       : controller.isNewCustomer
                           ? Icon(Icons.person_add_alt_1_rounded, color: cs.primary)
                           : null,
@@ -175,10 +175,10 @@ class PosCustomerPanel extends StatelessWidget {
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   labelText: controller.isNewCustomer
-                      ? 'പുതിയ കസ്റ്റമർ പേര് (New customer name)'
-                      : 'കസ്റ്റമർ പേര് (Customer name)',
+                      ? 'പുതിയ കസ്റ്റമർ പേര്'
+                      : 'കസ്റ്റമർ പേര്',
                   helperText: controller.isNewCustomer
-                      ? 'ബിൽ സേവ് ചെയ്യുമ്പോൾ കസ്റ്റമറെ ചേർക്കും (Customer is saved with the bill)'
+                      ? 'ബിൽ സേവ് ചെയ്യുമ്പോൾ കസ്റ്റമറെ ചേർക്കും'
                       : null,
                   prefixIcon: const Icon(Icons.person_rounded, size: 20),
                   suffixIcon: controller.nameLocked
@@ -198,7 +198,7 @@ class PosCustomerPanel extends StatelessWidget {
                 value: controller.whatsappOptIn,
                 onChanged: (v) => controller.setOptIn(v ?? false),
                 title: const Text(
-                    'WhatsApp ഓഫറുകൾ അയക്കാം (Customer agrees to WhatsApp offers)',
+                    'WhatsApp ഓഫറുകൾ അയക്കാം',
                     style: TextStyle(fontSize: 13)),
               ),
           ],
@@ -217,7 +217,7 @@ class PosCustomerPanel extends StatelessWidget {
               const SizedBox(height: 2),
               Text(value,
                   style: TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 14, color: color)),
+                      fontWeight: FontWeight.w700, fontSize: 14, color: color)),
             ],
           ),
         );
@@ -236,18 +236,18 @@ class PosCustomerPanel extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15)),
+                        fontWeight: FontWeight.w700, fontSize: 15)),
               ),
-              Pill('${c.billCount} bills', Colors.indigo),
+              Pill('${c.billCount} bills', const Color(0xFF8DB4F0)),
             ],
           ),
           const SizedBox(height: 10),
           Row(children: [
-            stat('ആകെ (Total spent)', _rsPaise(c.totalSpentPaise)),
-            stat('അവസാനം (Last visit)', _dayOf(c.lastPurchaseAt?.toIso8601String())),
+            stat('ആകെ', _rsPaise(c.totalSpentPaise)),
+            stat('അവസാനം', _dayOf(c.lastPurchaseAt?.toIso8601String())),
             if (c.balancePaise > 0)
-              stat('ബാക്കി (Pending)', _rsPaise(c.balancePaise),
-                  color: Colors.red.shade600),
+              stat('ബാക്കി', _rsPaise(c.balancePaise),
+                  color: const Color(0xFFEE8078)),
           ]),
           if (controller.recent.isNotEmpty) ...[
             const Divider(height: 18),

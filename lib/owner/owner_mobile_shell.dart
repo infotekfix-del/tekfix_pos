@@ -1,4 +1,3 @@
-// ============================================================================
 // TEKFIX ERP - OWNER PHONE APP
 // When the owner signs in on an Android phone: a phone-first layout with
 //  * bottom bar: Home, Sales, Service, Credit, ☰ Menu
@@ -6,7 +5,6 @@
 //    search), sign out
 //  * Home: today's figures, things waiting for approval, quick work tiles.
 // The owner can bill (no attendance check-in) and do everything staff can.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -137,7 +135,7 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
                 backgroundColor: TekColors.bgMain,
                 foregroundColor: TekColors.textPrimary,
                 title: Text(title,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
               body: page,
             )
@@ -274,7 +272,7 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
             height: 64,
             decoration: BoxDecoration(
               color: TekColors.bgSecondary.withValues(alpha: 0.98),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: TekColors.border, width: 1.2),
             ),
             child: Row(children: [
@@ -293,9 +291,8 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 6),
                         decoration: BoxDecoration(
-                          gradient:
-                              _tab == idx ? TekColors.primaryGradient : null,
-                          borderRadius: BorderRadius.circular(16),
+                          color: _tab == idx ? TekColors.primary : null,
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           Icon(icon,
@@ -334,7 +331,7 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
   }
 }
 
-// --------------------------------------------------------------------- menu
+// menu
 class _OwnerMenu extends StatefulWidget {
   final String name;
   final String shopId;
@@ -358,7 +355,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
   Widget build(BuildContext context) {
     final sync = context.watch<SyncEngine>();
     final (syncText, syncColor) = switch (sync.state) {
-      SyncState.synced => ('സിങ്ക് ആയി ✓', TekColors.success),
+      SyncState.synced => ('സിങ്ക് ആയി', TekColors.success),
       SyncState.syncing => ('സിങ്ക് ചെയ്യുന്നു...', TekColors.info),
       SyncState.offline => ('ഓഫ്‌ലൈൻ', TekColors.warning),
       SyncState.error => ('സിങ്ക് പിശക്', TekColors.error),
@@ -383,7 +380,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                 child: Text(
                     widget.name.isEmpty ? 'O' : widget.name[0].toUpperCase(),
                     style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w800)),
+                        color: Colors.white, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -396,7 +393,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                         style: const TextStyle(
                             color: TekColors.textPrimary,
                             fontSize: 16,
-                            fontWeight: FontWeight.w800)),
+                            fontWeight: FontWeight.w700)),
                     Text(
                         'ഉടമ • ${widget.shopId.toUpperCase()} • $syncText',
                         maxLines: 1,
@@ -413,7 +410,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
               key: const ValueKey('owner-menu-search'),
               style: staffText,
               onChanged: (v) => setState(() => _q = v),
-              decoration: staffInput('മെനുവിൽ തിരയുക (Search)',
+              decoration: staffInput('മെനുവിൽ തിരയുക',
                   icon: Icons.search_rounded),
             ),
           ),
@@ -468,7 +465,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
   }
 }
 
-// --------------------------------------------------------------------- home
+// home
 class _OwnerHomeScreen extends StatelessWidget {
   final _OwnerMobileShellState shell;
   const _OwnerHomeScreen({required this.shell});
@@ -501,7 +498,6 @@ class _OwnerHomeScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                // Header: ☰, greeting, bell
                 Row(children: [
                   IconButton(
                     key: const ValueKey('owner-menu-button'),
@@ -520,7 +516,7 @@ class _OwnerHomeScreen extends StatelessWidget {
                             style: const TextStyle(
                                 color: TekColors.textPrimary,
                                 fontSize: 18,
-                                fontWeight: FontWeight.w800)),
+                                fontWeight: FontWeight.w700)),
                         Text(
                             DateFormat('EEE, dd MMM yyyy')
                                 .format(DateTime.now()),
@@ -557,7 +553,7 @@ class _OwnerHomeScreen extends StatelessWidget {
                       style: TextStyle(
                           color: TekColors.textPrimary,
                           fontSize: 15,
-                          fontWeight: FontWeight.w800)),
+                          fontWeight: FontWeight.w700)),
                 ),
                 _Tiles(shell: shell),
                 const SizedBox(height: 14),
@@ -594,7 +590,7 @@ class _TodayCard extends StatelessWidget {
       Expanded(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
             child: Column(
@@ -613,7 +609,7 @@ class _TodayCard extends StatelessWidget {
                       style: TextStyle(
                           color: color,
                           fontSize: 17,
-                          fontWeight: FontWeight.w800)),
+                          fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
@@ -628,8 +624,8 @@ class _TodayCard extends StatelessWidget {
       key: const ValueKey('owner-today'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: TekColors.heroGradient,
-        borderRadius: BorderRadius.circular(20),
+        color: TekColors.cardBg,
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -641,7 +637,7 @@ class _TodayCard extends StatelessWidget {
               style: const TextStyle(
                   color: TekColors.textPrimary,
                   fontSize: 30,
-                  fontWeight: FontWeight.w900)),
+                  fontWeight: FontWeight.w700)),
           const SizedBox(width: 10),
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -671,12 +667,12 @@ class _TodayCard extends StatelessWidget {
         InkWell(
           key: const ValueKey('owner-receivable'),
           onTap: onCredit,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: TekColors.error.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Row(children: [
               const Icon(Icons.menu_book_rounded,
@@ -691,7 +687,7 @@ class _TodayCard extends StatelessWidget {
                   style: const TextStyle(
                       color: TekColors.error,
                       fontSize: 16,
-                      fontWeight: FontWeight.w800)),
+                      fontWeight: FontWeight.w700)),
               const Icon(Icons.chevron_right_rounded,
                   color: TekColors.textMuted),
             ]),
@@ -748,7 +744,7 @@ class _Approvals extends StatelessWidget {
                   child: Text('അനുമതി വേണ്ടവ',
                       style: TextStyle(
                           color: TekColors.warning,
-                          fontWeight: FontWeight.w800)),
+                          fontWeight: FontWeight.w700)),
                 ),
                 row('owner-approve-attendance', Icons.fact_check_rounded,
                     'ഹാജർ അനുമതി', attendance.length,
@@ -772,7 +768,7 @@ class _Tiles extends StatelessWidget {
       ('owner-tile-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
           TekColors.primaryLight, () => shell._go(_OwnerMobileShellState._tabSales)),
       ('owner-tile-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
-          'New service', const Color(0xFFA78BFA), shell.newJobSheet),
+          'New service', const Color(0xFF8DB4F0), shell.newJobSheet),
       ('owner-tile-expense', Icons.receipt_long_rounded, 'ചെലവ്', 'Expense',
           TekColors.error, shell.addExpense),
       ('owner-tile-orders', Icons.shopping_bag_rounded, 'ഓർഡറുകൾ', 'Orders',
@@ -780,9 +776,9 @@ class _Tiles extends StatelessWidget {
       ('owner-tile-price', Icons.sell_rounded, 'വില നോക്കുക', 'Price',
           TekColors.success, shell.priceCheck),
       ('owner-tile-staff', Icons.badge_rounded, 'സ്റ്റാഫ്', 'Staff & pay',
-          const Color(0xFF22D3EE), shell.staff),
+          const Color(0xFF8DB4F0), shell.staff),
       ('owner-tile-reports', Icons.bar_chart_rounded, 'റിപ്പോർട്ട്', 'Reports',
-          const Color(0xFFF472B6), shell.reports),
+          const Color(0xFFEE8078), shell.reports),
       ('owner-tile-more', Icons.menu_rounded, 'എല്ലാം', 'All options',
           TekColors.textSecondary, shell.openMenu),
     ];
@@ -798,7 +794,7 @@ class _Tiles extends StatelessWidget {
           Material(
             color: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             clipBehavior: Clip.antiAlias,
@@ -818,7 +814,7 @@ class _Tiles extends StatelessWidget {
                       height: 40,
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Icon(icon, color: color, size: 22),
                     ),

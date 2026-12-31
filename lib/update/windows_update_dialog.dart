@@ -66,36 +66,35 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
     return PopScope(
       canPop: !isDownloading && !isInstalling,
       child: Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         elevation: 16,
-        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF282A2D) : Colors.white,
         child: Container(
           width: 520,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            color: isDark ? const Color(0xFF282A2D) : Colors.white,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              color: isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB),
             ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withAlpha(30),
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFF5B8DE0).withAlpha(30),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(
                       Icons.system_update_rounded,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF5B8DE0),
                       size: 28,
                     ),
                   ),
@@ -105,7 +104,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്! (Update Available)',
+                          'പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -119,9 +118,9 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                                   horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
                                 color: isDark
-                                    ? const Color(0xFF334155)
-                                    : const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(6),
+                                    ? const Color(0xFF34373B)
+                                    : const Color(0xFFF5F5F7),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 'Current: v${widget.currentVersion}',
@@ -134,24 +133,24 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             ),
                             const SizedBox(width: 8),
                             const Icon(Icons.arrow_forward_rounded,
-                                size: 14, color: Color(0xFF3B82F6)),
+                                size: 14, color: Color(0xFF5B8DE0)),
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF10B981).withAlpha(30),
-                                borderRadius: BorderRadius.circular(6),
+                                color: const Color(0xFF3E9B5F).withAlpha(30),
+                                borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                     color:
-                                        const Color(0xFF10B981).withAlpha(80)),
+                                        const Color(0xFF3E9B5F).withAlpha(80)),
                               ),
                               child: Text(
                                 'Latest: ${widget.release.tagName}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF10B981),
+                                  color: Color(0xFF3E9B5F),
                                 ),
                               ),
                             ),
@@ -174,7 +173,6 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
 
               const SizedBox(height: 18),
 
-              // Release notes
               if (widget.release.body.isNotEmpty) ...[
                 const Text(
                   'പുതിയ മാറ്റങ്ങൾ (What\'s New):',
@@ -189,13 +187,13 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF0F172A)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(10),
+                        ? const Color(0xFF1E2022)
+                        : const Color(0xFFFAFAFC),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFE2E8F0),
+                          ? const Color(0xFF34373B)
+                          : const Color(0xFFE9E9EB),
                     ),
                   ),
                   child: SingleChildScrollView(
@@ -205,8 +203,8 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                         fontSize: 12.5,
                         height: 1.4,
                         color: isDark
-                            ? const Color(0xFFCBD5E1)
-                            : const Color(0xFF475569),
+                            ? const Color(0xFFD6D6D8)
+                            : const Color(0xFF58585A),
                       ),
                     ),
                   ),
@@ -214,15 +212,14 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 const SizedBox(height: 16),
               ],
 
-              // Downloading Progress Section
               if (isDownloading) ...[
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withAlpha(15),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFF5B8DE0).withAlpha(15),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFF3B82F6).withAlpha(60)),
+                        color: const Color(0xFF5B8DE0).withAlpha(60)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,7 +234,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF3B82F6),
+                              color: Color(0xFF5B8DE0),
                             ),
                           ),
                           Text(
@@ -245,23 +242,23 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF3B82F6),
+                              color: Color(0xFF5B8DE0),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 10),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
                           value:
                               progress.progress > 0 ? progress.progress : null,
                           minHeight: 8,
                           backgroundColor: isDark
-                              ? const Color(0xFF334155)
-                              : const Color(0xFFE2E8F0),
+                              ? const Color(0xFF34373B)
+                              : const Color(0xFFE9E9EB),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFF3B82F6)),
+                              Color(0xFF5B8DE0)),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -296,15 +293,15 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withAlpha(20),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFF3E9B5F).withAlpha(20),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFF10B981).withAlpha(80)),
+                        color: const Color(0xFF3E9B5F).withAlpha(80)),
                   ),
                   child: const Row(
                     children: [
                       Icon(Icons.check_circle_rounded,
-                          color: Color(0xFF10B981), size: 24),
+                          color: Color(0xFF3E9B5F), size: 24),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -314,7 +311,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                               'Update Ready! (ഇൻസ്റ്റാളേഷൻ തയ്യാർ)',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF10B981),
+                                color: Color(0xFF3E9B5F),
                                 fontSize: 14,
                               ),
                             ),
@@ -332,26 +329,25 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 const SizedBox(height: 16),
               ],
 
-              // Error display
               if (isFailed && _service.errorMessage != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444).withAlpha(20),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFFD9534F).withAlpha(20),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFFEF4444).withAlpha(80)),
+                        color: const Color(0xFFD9534F).withAlpha(80)),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.error_outline_rounded,
-                          color: Color(0xFFEF4444), size: 22),
+                          color: Color(0xFFD9534F), size: 22),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _service.errorMessage!,
                           style: const TextStyle(
-                            color: Color(0xFFEF4444),
+                            color: Color(0xFFD9534F),
                             fontSize: 12.5,
                             height: 1.3,
                           ),
@@ -363,16 +359,14 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 const SizedBox(height: 16),
               ],
 
-              // Action buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  // Cancel / Later Button
                   if (isDownloading)
                     TextButton.icon(
                       onPressed: () => _service.cancelDownload(),
                       icon: const Icon(Icons.cancel_outlined, size: 16),
-                      label: const Text('റദ്ദാക്കുക (Cancel)'),
+                      label: const Text('റദ്ദാക്കുക'),
                     )
                   else if (!isInstalling)
                     TextButton(
@@ -380,21 +374,20 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                         _service.postponeUpdate();
                         Navigator.of(context).pop();
                       },
-                      child: const Text('പിന്നീട് (Later)'),
+                      child: const Text('പിന്നീട്'),
                     ),
 
                   const SizedBox(width: 10),
 
-                  // Primary Action Button
                   if (isReady)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981),
+                        backgroundColor: const Color(0xFF3E9B5F),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: isInstalling
                           ? null
@@ -403,19 +396,19 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             },
                       icon: const Icon(Icons.restart_alt_rounded, size: 18),
                       label: const Text(
-                        'റീസ്റ്റാർട്ട് & അപ്ഡേറ്റ് (Restart & Update)',
+                        'റീസ്റ്റാർട്ട് & അപ്ഡേറ്റ്',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     )
                   else if (!isDownloading && !isInstalling)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B82F6),
+                        backgroundColor: const Color(0xFF5B8DE0),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: () {
                         _service.downloadUpdate();
@@ -428,8 +421,8 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                       ),
                       label: Text(
                         isFailed
-                            ? 'വീണ്ടും ശ്രമിക്കുക (Retry)'
-                            : 'ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക (Update Now)',
+                            ? 'വീണ്ടും ശ്രമിക്കുക'
+                            : 'ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),

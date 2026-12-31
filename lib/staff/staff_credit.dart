@@ -1,10 +1,8 @@
-// ============================================================================
 // TEKFIX ERP - STAFF CREDIT BOOK (കടം) rules
 // Who owes the shop money, adding a credit entry, and collecting a payment.
 // Uses the same records as the PC: the customer party's `balance` (positive =
 // customer owes us) and a sale record with `due` for every credit given, so
 // the owner's Parties, Sales and Reminders screens show the same numbers.
-// ============================================================================
 
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';

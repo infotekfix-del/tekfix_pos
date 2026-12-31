@@ -215,7 +215,7 @@ class RentService {
 
     if (paidAmount <= 0) {
       throw ArgumentError(
-          'ശരിയായ വാടക തുക നൽകുക (Valid positive rent amount is required)');
+          'ശരിയായ വാടക തുക നൽകുക');
     }
 
     // 1. DUPLICATE CHECK: verify if active payment already exists
@@ -254,7 +254,7 @@ class RentService {
       isVoided: false,
     );
 
-    // Linked General Expense object (for seamless integration with Expense module)
+    // Linked General Expense object (for integration with Expense module)
     final expenseMap = {
       'id': expenseId,
       '_id': expenseId,
@@ -278,7 +278,6 @@ class RentService {
       'updatedAt': DateTime.now().toIso8601String(),
     };
 
-    // Ledger Debit entry
     final ledgerMap = {
       'txId': ledgerTxId,
       'shopId': sId,
@@ -419,7 +418,6 @@ class RentService {
       ],
     );
 
-    // Reversal ledger entry
     final revLedgerId = 'CB_REV_RENT_$dateKey';
     final ledgerMode = existing.isCash ? 'Cash' : 'Bank';
 
@@ -580,7 +578,6 @@ class RentService {
       }
     }
 
-    // Merge with Hive cached records
     for (int i = 0; i <= endDate.difference(startDate).inDays; i++) {
       final curDate = startDate.add(Duration(days: i));
       final k = toDateKey(curDate);
@@ -610,7 +607,6 @@ class RentService {
       }
     }
 
-    // Generate complete chronological calendar list
     final List<DailyRentRecord> results = [];
     for (int i = 0; i <= endDate.difference(startDate).inDays; i++) {
       final curDate = startDate.add(Duration(days: i));
@@ -640,7 +636,6 @@ class RentService {
       }
     }
 
-    // Sort descending (newest date first)
     results.sort((a, b) => b.date.compareTo(a.date));
     return results;
   }

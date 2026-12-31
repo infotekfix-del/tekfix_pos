@@ -1,7 +1,5 @@
-// =============================================================================
 // TEKFIX ERP — SUPPLIER SEARCH & QUICK ADD BOTTOM SHEET
 // Reusable sheet for selecting an existing supplier or quickly adding a new one.
-// =============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -74,7 +72,6 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
     final clean = val.trim().toUpperCase();
     if (clean.length >= 2) {
       final code = clean.substring(0, 2);
-      // Derive state from GSTIN prefix
       final stateMap = {
         '01': 'Jammu & Kashmir',
         '02': 'Himachal Pradesh',
@@ -117,7 +114,6 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
       setState(() {
         _stateCode = code;
         if (stateMap.containsKey(code)) {
-          // Optionally pre-fill state field with label
         }
       });
     }
@@ -166,36 +162,34 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
       builder: (ctx, scrollCtrl) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF0B1030),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: Color(0xFF1E2022),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
             border: Border(
               top: BorderSide(
-                  color: DashboardColors.glassBorderHover, width: 1.5),
+                  color: DashboardColors.borderHover, width: 1.5),
             ),
           ),
           child: Column(
             children: [
-              // Handle
               Center(
                 child: Container(
                   margin: const EdgeInsets.only(top: 10, bottom: 8),
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: DashboardColors.glassBorder,
+                    color: DashboardColors.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
 
-              // Header
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 child: Row(
                   children: [
                     const Icon(Icons.business_rounded,
-                        color: DashboardColors.neonBlue, size: 22),
+                        color: DashboardColors.accent, size: 22),
                     const SizedBox(width: 10),
                     Text(
                       _showAddForm ? 'Quick Add Supplier' : 'Select Supplier',
@@ -206,10 +200,10 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                     if (!_showAddForm)
                       TextButton.icon(
                         icon: const Icon(Icons.add_rounded,
-                            color: DashboardColors.neonGreen, size: 18),
+                            color: DashboardColors.positive, size: 18),
                         label: const Text('New Supplier',
                             style: TextStyle(
-                                color: DashboardColors.neonGreen,
+                                color: DashboardColors.positive,
                                 fontWeight: FontWeight.w600)),
                         onPressed: () => setState(() => _showAddForm = true),
                       )
@@ -225,7 +219,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
 
               const Divider(
                   height: 1,
-                  color: DashboardColors.glassBorder,
+                  color: DashboardColors.border,
                   indent: 16,
                   endIndent: 16),
               const SizedBox(height: 8),
@@ -255,18 +249,18 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
               hintStyle: const TextStyle(
                   color: DashboardColors.textMuted, fontSize: 13),
               prefixIcon: const Icon(Icons.search_rounded,
-                  color: DashboardColors.neonBlue, size: 18),
+                  color: DashboardColors.accent, size: 18),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 borderSide:
-                    const BorderSide(color: DashboardColors.glassBorder),
+                    const BorderSide(color: DashboardColors.border),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 borderSide:
-                    const BorderSide(color: DashboardColors.glassBorder),
+                    const BorderSide(color: DashboardColors.border),
               ),
             ),
             onChanged: _filter,
@@ -298,7 +292,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: _filtered.length,
                   separatorBuilder: (_, __) => const Divider(
-                      height: 1, color: DashboardColors.glassBorder),
+                      height: 1, color: DashboardColors.border),
                   itemBuilder: (ctx, i) {
                     final v = _filtered[i];
                     final balance = (v['balance'] as num?)?.toDouble() ?? 0.0;
@@ -309,8 +303,8 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          gradient: DashboardColors.activePillGradient,
-                          borderRadius: BorderRadius.circular(10),
+                          color: DashboardColors.primaryBlue,
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: Center(
                           child: Text(
@@ -319,7 +313,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                                 : 'S',
                             style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 17),
                           ),
                         ),
@@ -340,7 +334,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                           if ((v['gst'] ?? '').toString().isNotEmpty)
                             Text('GSTIN: ${v['gst']}',
                                 style: const TextStyle(
-                                    color: DashboardColors.neonBlue,
+                                    color: DashboardColors.accent,
                                     fontSize: 11)),
                         ],
                       ),
@@ -351,7 +345,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                               decoration: BoxDecoration(
                                 color: DashboardColors.alertOrange
                                     .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 'Due: ₹${NumberFormat('#,##0', 'en_IN').format(balance)}',
@@ -396,7 +390,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                 padding: const EdgeInsets.only(left: 4),
                 child: Text('State Code: $_stateCode',
                     style: const TextStyle(
-                        color: DashboardColors.neonBlue, fontSize: 12)),
+                        color: DashboardColors.accent, fontSize: 12)),
               ),
             ),
           ],
@@ -408,11 +402,11 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: DashboardColors.neonGreen,
+                backgroundColor: DashboardColors.positive,
                 foregroundColor: Colors.black,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
               ),
               icon: _isSaving
                   ? const SizedBox(
@@ -457,21 +451,21 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
         hintText: hint,
         hintStyle:
             const TextStyle(color: DashboardColors.textDarkMuted, fontSize: 12),
-        prefixIcon: Icon(icon, color: DashboardColors.neonBlue, size: 18),
+        prefixIcon: Icon(icon, color: DashboardColors.accent, size: 18),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: DashboardColors.glassBorder),
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: DashboardColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: DashboardColors.glassBorder),
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: DashboardColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           borderSide:
-              const BorderSide(color: DashboardColors.neonBlue, width: 1.5),
+              const BorderSide(color: DashboardColors.accent, width: 1.5),
         ),
       ),
     );

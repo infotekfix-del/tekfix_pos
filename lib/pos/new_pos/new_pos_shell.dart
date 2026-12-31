@@ -226,7 +226,7 @@ class _NewPosShellState extends State<_NewPosShell> {
     h.setState(f);
   }
 
-  // ------------------------------------------------------------- search
+  // search
   void _onSearchChanged(String v) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
@@ -332,7 +332,7 @@ class _NewPosShellState extends State<_NewPosShell> {
     return KeyEventResult.ignored;
   }
 
-  // ----------------------------------------------------------- checkout
+  // checkout
   /// Validate the payment, fill the existing Cash / UPI-Card amounts, then
   /// save through the existing _checkout (once). On any failure the bill
   /// stays on screen and nothing is cleared.
@@ -432,7 +432,7 @@ class _NewPosShellState extends State<_NewPosShell> {
     }
   }
 
-  // ------------------------------------------------------------- layout
+  // layout
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
@@ -687,7 +687,7 @@ class _NewPosShellState extends State<_NewPosShell> {
     );
   }
 
-  // -------------------------------------------------- left / main area
+  // left / main area
   Widget _mainArea(BuildContext context, {bool phone = false}) {
     final results = _results();
     return Padding(
@@ -807,7 +807,7 @@ class _NewPosShellState extends State<_NewPosShell> {
     );
   }
 
-  // ------------------------------------------------------- right panel
+  // right panel
   /// The bill: scrolling top (date, customer, lines, discount) and a fixed
   /// bottom (totals, payment, Complete) that never scrolls away.
   /// The bill, grouped: header (count, hold, clear) / customer / items /
@@ -834,7 +834,7 @@ class _NewPosShellState extends State<_NewPosShell> {
             child: PosBiText('Current bill', 'ബിൽ',
                 style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: PosTokens.text)),
           ),
           if (hasItems)
@@ -843,11 +843,11 @@ class _NewPosShellState extends State<_NewPosShell> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                   color: PosTokens.primarySoft,
-                  borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(4)),
               child: Text('${h._qtyCount} items',
                   style: const TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: PosTokens.primaryDark)),
             ),
           if (hasItems)
@@ -967,7 +967,7 @@ class _NewPosShellState extends State<_NewPosShell> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                   fontSize: 12.5,
-                  fontWeight: today ? FontWeight.w500 : FontWeight.w800,
+                  fontWeight: today ? FontWeight.w500 : FontWeight.w700,
                   color: today ? PosTokens.muted : PosTokens.warning)),
         ),
         IconButton(
@@ -987,7 +987,7 @@ class _NewPosShellState extends State<_NewPosShell> {
     );
   }
 
-  // ------------------------------------------------------------- phone
+  // phone
   Widget _phoneCartBar(BuildContext context) {
     return SafeArea(
       child: Container(

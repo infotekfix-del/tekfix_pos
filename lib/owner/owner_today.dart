@@ -1,8 +1,6 @@
-// ============================================================================
 // TEKFIX ERP - OWNER PHONE: TODAY'S FIGURES
 // Same rules as the PC dashboard (returned bills skipped, returned amount
 // taken off, business day = saleDate, else createdAt, in local time).
-// ============================================================================
 
 double _d(dynamic v) =>
     v is num ? v.toDouble() : (double.tryParse('${v ?? ''}') ?? 0.0);

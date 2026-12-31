@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -347,9 +348,9 @@ class AppUpdateService {
           const SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: Colors.greenAccent),
+                Icon(Icons.check_circle_rounded, color: const Color(0xFF7CC893)),
                 SizedBox(width: 10),
-                Text('ആപ്പ് ഏറ്റവും പുതിയ പതിപ്പിലാണ് (App is up to date)'),
+                Text('ആപ്പ് ഏറ്റവും പുതിയ പതിപ്പിലാണ്'),
               ],
             ),
             duration: Duration(seconds: 3),
@@ -412,11 +413,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final apkUrl = widget.updateInfo.apkUrl.trim();
     if (apkUrl.isEmpty) {
       setState(() => _errorMessage =
-          'APK URL ലഭ്യമല്ല (APK URL is missing in update config).');
+          'APK URL ലഭ്യമല്ല.');
       return;
     }
 
-    // Check platform
     if (!kIsWeb && !Platform.isAndroid) {
       // For Windows or desktop, launch browser directly to download
       await _downloadViaBrowser();
@@ -426,7 +426,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     // Only the official release location may be installed (defence in depth).
     if (!AppUpdateInfo.isTrustedUpdateUrl(apkUrl)) {
       setState(() => _errorMessage =
-          'വിശ്വസനീയമല്ലാത്ത ഡൗൺലോഡ് ലിങ്ക് (Untrusted download link blocked)');
+          'വിശ്വസനീയമല്ലാത്ത ഡൗൺലോഡ് ലിങ്ക്');
       return;
     }
 
@@ -444,7 +444,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     setState(() {
       _isDownloading = true;
       _errorMessage = null;
-      _statusText = 'ഡൗൺലോഡ് ആരംഭിക്കുന്നു (Starting download)...';
+      _statusText = 'ഡൗൺലോഡ് ആരംഭിക്കുന്നു...';
     });
     try {
       final r = await _updates.invokeMapMethod<String, dynamic>('startApkDownload', {
@@ -487,7 +487,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           _isDownloading = true;
           _progress = p;
           _statusText = status == 'paused'
-              ? 'നെറ്റ്‌വർക്കിനായി കാത്തിരിക്കുന്നു, തനിയെ തുടരും (Waiting for network)... $p%'
+              ? 'നെറ്റ്‌വർക്കിനായി കാത്തിരിക്കുന്നു, തനിയെ തുടരും... $p%'
               : 'ഡൗൺലോഡ് ചെയ്യുന്നു: $p%. സ്ക്രീൻ ഓഫ് ആക്കിയാലും ആപ്പ് അടച്ചാലും തുടരും.\n(Downloading in background; you can lock the phone)';
         });
     }
@@ -528,8 +528,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('ഡൗൺലോഡ് ലിങ്ക് ലഭ്യമല്ല (Download URL is missing)'),
-            backgroundColor: Colors.red,
+            content: Text('ഡൗൺലോഡ് ലിങ്ക് ലഭ്യമല്ല'),
+            backgroundColor: const Color(0xFFD9534F),
           ),
         );
       }
@@ -540,8 +540,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('വിശ്വസനീയമല്ലാത്ത ഡൗൺലോഡ് ലിങ്ക് (Untrusted download link blocked)'),
-            backgroundColor: Colors.red,
+            content: Text('വിശ്വസനീയമല്ലാത്ത ഡൗൺലോഡ് ലിങ്ക്'),
+            backgroundColor: const Color(0xFFD9534F),
           ),
         );
       }
@@ -566,7 +566,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('ബ്രൗസർ തുറക്കാൻ സാധിച്ചില്ല. URL:\n$rawUrl'),
-              backgroundColor: Colors.red.shade700,
+              backgroundColor: const Color(0xFFD9534F),
               duration: const Duration(seconds: 8),
             ),
           );
@@ -578,7 +578,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('ബ്രൗസർ തുറക്കാൻ സാധിച്ചില്ല: $e\nURL: $rawUrl'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: const Color(0xFFD9534F),
             duration: const Duration(seconds: 8),
           ),
         );
@@ -597,32 +597,31 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     return PopScope(
       canPop: canDismiss && !_isDownloading,
       child: Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         elevation: 12,
         child: Container(
           width: 440,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(4),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header Icon and Badge
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2563EB).withAlpha(30),
+                      color: const Color(0xFF2B62C4).withAlpha(30),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.system_update_rounded,
-                      color: Color(0xFF2563EB),
+                      color: TekColors.primaryLight,
                       size: 32,
                     ),
                   ),
@@ -636,7 +635,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           runSpacing: 4,
                           children: [
                             const Text(
-                              'ആപ്പ് അപ്ഡേറ്റ് (App Update)',
+                              'ആപ്പ് അപ്ഡേറ്റ്',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -648,15 +647,15 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: Colors.red.withAlpha(30),
-                                  borderRadius: BorderRadius.circular(6),
+                                  color: const Color(0xFFEE8078).withAlpha(30),
+                                  borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                      color: Colors.red.withAlpha(100)),
+                                      color: const Color(0xFFEE8078).withAlpha(100)),
                                 ),
                                 child: const Text(
                                   'MANDATORY',
                                   style: TextStyle(
-                                    color: Colors.red,
+                                    color: const Color(0xFFEE8078),
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -667,7 +666,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'v${widget.currentVersion} ➔ v${widget.updateInfo.latestVersion}',
+                          'v${widget.currentVersion} → v${widget.updateInfo.latestVersion}',
                           style: TextStyle(
                             fontSize: 13,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -687,13 +686,11 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               ),
               const SizedBox(height: 18),
 
-              // Status / Instruction Text
               Text(
                 _statusText,
                 style: const TextStyle(fontSize: 13.5, height: 1.4),
               ),
 
-              // Release Notes Box
               if (widget.updateInfo.releaseNotes.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Container(
@@ -702,7 +699,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   decoration: BoxDecoration(
                     color:
                         theme.colorScheme.surfaceContainerHighest.withAlpha(60),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: theme.colorScheme.outlineVariant.withAlpha(80),
                     ),
@@ -733,20 +730,19 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ],
 
-              // Error Message
               if (_errorMessage != null) ...[
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.red.shade200),
+                    color: const Color(0xFF3A2524),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: const Color(0xFF6B3B38)),
                   ),
                   child: Text(
                     _errorMessage!,
                     style: TextStyle(
-                      color: Colors.red.shade900,
+                      color: const Color(0xFFEE8078),
                       fontSize: 12,
                       height: 1.3,
                     ),
@@ -754,17 +750,16 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ],
 
-              // Download Progress Bar
               if (_isDownloading) ...[
                 const SizedBox(height: 18),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: _progress > 0 ? _progress / 100 : null,
                     minHeight: 8,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+                        const AlwaysStoppedAnimation<Color>(Color(0xFF2B62C4)),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -775,7 +770,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2563EB),
+                      color: TekColors.primaryLight,
                     ),
                   ),
                 ),
@@ -783,7 +778,6 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
 
               const SizedBox(height: 22),
 
-              // Action Buttons
               Wrap(
                 alignment: WrapAlignment.end,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -796,8 +790,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       onPressed: _downloadViaBrowser,
                       icon: const Icon(Icons.open_in_browser_rounded, size: 16),
                       label: Text(isDesktop
-                          ? 'ഡൗൺലോഡ് (Download Windows ZIP)'
-                          : 'ബ്രൗസർ വഴി (Browser)'),
+                          ? 'ഡൗൺലോഡ്'
+                          : 'ബ്രൗസർ വഴി'),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 11),
@@ -809,19 +803,18 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   if (canDismiss) ...[
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('പിന്നീട് (Later)'),
+                      child: const Text('പിന്നീട്'),
                     ),
                   ],
 
-                  // Primary Update / Retry Button
                   FilledButton.icon(
                     onPressed: _isDownloading ? null : _startUpdate,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
+                      backgroundColor: const Color(0xFF2B62C4),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 12),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                     icon: _isDownloading
@@ -841,10 +834,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           ),
                     label: Text(
                       _errorMessage != null
-                          ? 'വീണ്ടും ശ്രമിക്കുക (Retry)'
+                          ? 'വീണ്ടും ശ്രമിക്കുക'
                           : (_isDownloading
                               ? 'ഡൗൺലോഡ് ചെയ്യുന്നു...'
-                              : 'ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക (Update Now)'),
+                              : 'ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

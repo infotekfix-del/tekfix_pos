@@ -127,7 +127,7 @@ void main() {
                 of: find.byType(AlertDialog), matching: find.byType(TextField))
             .first,
         'iPhone 13 Back Glass');
-    await t.tap(find.text('ചേർക്കുക (Add to Order)'));
+    await t.tap(find.text('ചേർക്കുക'));
     await t.pumpAndSettle();
 
     await t.pump(const Duration(seconds: 5)); // let the "added" toast go

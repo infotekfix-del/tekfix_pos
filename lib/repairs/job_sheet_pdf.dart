@@ -105,7 +105,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
     if (_s(job['power']).isNotEmpty) 'Power: ${_s(job['power'])}',
   ].join('   ·   ');
 
-  // ---- building blocks
+  // building blocks
   pw.Widget panel(String title, List<List<String>> rows) {
     final shown = rows.where((r) => r[1].isNotEmpty).toList();
     return pw.Container(
@@ -264,7 +264,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
     if (warrantyDays > 0) amount('SERVICE WARRANTY', '$warrantyDays days'),
   ];
 
-  // ---- tear-off claim slip (customer keeps this part)
+  // tear-off claim slip (customer keeps this part)
   final cutLine = pw.Padding(
       padding: const pw.EdgeInsets.symmetric(horizontal: 20),
       child: pw.Row(children: [
@@ -475,7 +475,6 @@ Future<Uint8List> buildJobSheetPdf(Map job,
               child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                   children: [
-                    // ---- shop
                     pw.Row(
                         crossAxisAlignment: pw.CrossAxisAlignment.center,
                         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -506,7 +505,6 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                               ]),
                         ]),
                     pw.SizedBox(height: 5),
-                    // ---- title
                     pw.Container(
                       padding: const pw.EdgeInsets.only(bottom: 8),
                       decoration: const pw.BoxDecoration(
@@ -547,7 +545,6 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                           ]),
                     ),
                     pw.SizedBox(height: 10),
-                    // ---- customer | device
                     pw.Row(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
@@ -626,7 +623,7 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                             ),
                           ),
                         ]),
-                    // ---- photos (only those taken)
+                    // photos (only those taken)
                     if (shots.isNotEmpty) ...[
                       pw.SizedBox(height: 5),
                       // Photos take whatever height is left, so the page
@@ -674,7 +671,6 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                           ]),
                     ),
                     pw.SizedBox(height: 5),
-                    // ---- terms
                     pw.Container(
                       padding: const pw.EdgeInsets.fromLTRB(9, 7, 9, 4),
                       decoration: pw.BoxDecoration(
@@ -698,7 +694,6 @@ Future<Uint8List> buildJobSheetPdf(Map job,
                           ]),
                     ),
                     if (shots.isEmpty) pw.Spacer() else pw.SizedBox(height: 8),
-                    // ---- signatures
                     pw.Text(
                         'I confirm the details above are correct and authorise the repair.',
                         style: t(7.8, color: _muted)),

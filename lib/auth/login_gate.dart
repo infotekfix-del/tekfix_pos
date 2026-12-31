@@ -135,24 +135,22 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _go() async {
     final shopId = _shop.text.trim().toLowerCase();
     if (shopId.isEmpty) {
-      setState(() => _err = 'Shop ID നൽകുക (Please enter Shop ID)');
+      setState(() => _err = 'Shop ID നൽകുക');
       return;
     }
 
     if (_mode == 1) {
       if (DefaultFirebaseOptions.isUatMode) {
         setState(() => _err =
-            'സ്റ്റാഫ് പോർട്ടൽ സ്റ്റേജിംഗ് UAT മോഡിൽ ലഭ്യമല്ല. ദയവായി ഷോപ്പ് ഉടമയായി പ്രവേശിക്കുക.\n(Staff Portal is disabled in Staging UAT. Please use Owner Sign In.)');
+            'സ്റ്റാഫ് പോർട്ടൽ സ്റ്റേജിംഗ് UAT മോഡിൽ ലഭ്യമല്ല. ദയവായി ഷോപ്പ് ഉടമയായി പ്രവേശിക്കുക.\n(Staff Portal is disabled in Staging UAT. Use Owner Sign In.)');
         return;
       }
-      // -----------------------------------------------------------------------
       // STAFF LOGIN FLOW: Firebase Auth + Trusted Firestore RBAC
-      // -----------------------------------------------------------------------
       final email = _email.text.trim().toLowerCase();
       final pass = _pass.text;
       if (email.isEmpty || pass.isEmpty) {
         setState(() => _err =
-            'ഇമെയിലും പാസ്‌വേഡും നൽകുക (Please enter staff email and password)');
+            'ഇമെയിലും പാസ്‌വേഡും നൽകുക');
         return;
       }
 
@@ -163,7 +161,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
       UserCredential? cred;
       try {
-        // 1. Authenticate credentials against existing Firebase Authentication
         cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
           email: email,
           password: pass,
@@ -201,13 +198,12 @@ class _LoginScreenState extends State<LoginScreen> {
           }
 
           final userData = userDoc.data() ?? {};
-          // Verify trusted role field
           if (userData['role'] != 'staff') {
             await FirebaseAuth.instance.signOut();
             setState(() {
               _busy = false;
               _err =
-                  'ഈ അക്കൗണ്ടിന് സ്റ്റാഫ് അനുമതിയില്ല (Not authorized as staff role)';
+                  'ഈ അക്കൗണ്ടിന് സ്റ്റാഫ് അനുമതിയില്ല';
             });
             return;
           }
@@ -237,7 +233,6 @@ class _LoginScreenState extends State<LoginScreen> {
           // Compute salted SHA-256 password hash for offline verification
           final pwdHash = _hashStaffPassword(pass, email);
 
-          // Cache verified hash & email in Db.staff
           dynamic matchedStaffKey;
           Map<String, dynamic>? staffRecord;
           for (final k in Db.staff.keys) {
@@ -352,7 +347,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (enteredHash != expectedHash) {
         setState(() {
           _busy = false;
-          _err = 'പാസ്‌വേഡ് തെറ്റാണ് (Invalid password)';
+          _err = 'പാസ്‌വേഡ് തെറ്റാണ്';
         });
         return;
       }
@@ -369,12 +364,10 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // -------------------------------------------------------------------------
     // OWNER LOGIN FLOW
-    // -------------------------------------------------------------------------
     if (_email.text.trim().isEmpty || _pass.text.isEmpty) {
       setState(
-          () => _err = 'എല്ലാ വിവരങ്ങളും നൽകുക (Please fill in all fields)');
+          () => _err = 'എല്ലാ വിവരങ്ങളും നൽകുക');
       return;
     }
     setState(() {
@@ -401,11 +394,11 @@ class _LoginScreenState extends State<LoginScreen> {
       case 'user-not-found':
         return 'ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്, അല്ലെങ്കിൽ ഉടമസ്ഥൻ രജിസ്റ്റർ ചെയ്തിട്ടില്ല.\n(Invalid email/password, or account not yet registered by Owner)';
       case 'network-request-failed':
-        return 'ഇന്റർനെറ്റ് കണക്ഷൻ ലഭ്യമല്ല (No internet connection)';
+        return 'ഇന്റർനെറ്റ് കണക്ഷൻ ലഭ്യമല്ല';
       case 'email-already-in-use':
-        return 'ഈ ഇമെയിൽ ഇതിനകം ഉപയോഗത്തിലാണ് (Email already in use)';
+        return 'ഈ ഇമെയിൽ ഇതിനകം ഉപയോഗത്തിലാണ്';
       case 'weak-password':
-        return 'പാസ്‌വേഡിൽ കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം (Password must be at least 6 characters)';
+        return 'പാസ്‌വേഡിൽ കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം';
       default:
         return e.message ?? e.code;
     }
@@ -415,46 +408,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: TekColors.bgMain,
-      body: Stack(
-        children: [
-          // Background ambient gradient glow
-          Positioned(
-            top: -100,
-            left: MediaQuery.of(context).size.width / 2 - 200,
-            child: Container(
-              width: 400,
-              height: 400,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    TekColors.primary.withValues(alpha: 0.18),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -80,
-            right: -80,
-            child: Container(
-              width: 320,
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    TekColors.secondary.withValues(alpha: 0.12),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Main Login Content
-          SafeArea(
+      body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -465,44 +419,32 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Brand Header & Avatar
                       Image.asset('assets/app_icon.png', width: 76, height: 76),
                       const SizedBox(height: 16),
                       Text(
                         'TEKFIX ERP',
                         style: TekTypography.titleLarge.copyWith(
                           fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.0,
+                          fontWeight: FontWeight.w700,
                           color: TekColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       const Text(
-                        'Tekfix Digital • Irumbuzhi, Kerala',
+                        'Tekfix Digital, Irumbuzhi',
                         style: TextStyle(
-                          color: TekColors.electricCyan,
+                          color: TekColors.primaryLight,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '"Smarter Business. Greater Growth."',
-                        style: TextStyle(
-                          color: TekColors.textSecondary,
-                          fontSize: 12.5,
-                          fontStyle: FontStyle.italic,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         _mode == 1
-                            ? 'ജീവനക്കാരുടെ പോർട്ടൽ • Staff Portal'
+                            ? 'സ്റ്റാഫ് ലോഗിൻ'
                             : (_create
-                                ? 'ഷോപ്പ് ഉടമ രജിസ്ട്രേഷൻ • Owner Setup'
-                                : 'ഷോപ്പ് ഉടമ ലോഗിൻ • Owner Sign-in'),
+                                ? 'പുതിയ കട രജിസ്റ്റർ ചെയ്യുക'
+                                : 'ഉടമയുടെ ലോഗിൻ'),
                         textAlign: TextAlign.center,
                         style: TekTypography.bodySecondary.copyWith(
                           color: TekColors.textSecondary,
@@ -516,7 +458,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           color: TekColors.bgSecondary,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(4),
                           border:
                               Border.all(color: TekColors.border, width: 1.2),
                         ),
@@ -543,20 +485,17 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Card Form Container
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
                           color: TekColors.bgCard,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(4),
                           border:
                               Border.all(color: TekColors.border, width: 1.2),
-                          boxShadow: TekColors.cardShadow,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Shop ID Input
                             _buildInputLabel(
                               'Shop ID',
                               'ഷോപ്പ് കോഡ്',
@@ -608,7 +547,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               const SizedBox(height: 16),
                             ],
 
-                            // Email Address Input
                             _buildInputLabel(
                               _mode == 1 ? 'Staff Email' : 'Owner Email',
                               _mode == 1 ? 'അംഗീകൃത ഇമെയിൽ' : 'ഇമെയിൽ വിലാസം',
@@ -636,7 +574,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 16),
 
-                            // Password Input
                             _buildInputLabel(
                               'Password',
                               'പാസ്‌വേഡ്',
@@ -672,25 +609,24 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
 
-                            // Staging UAT helper & password reset button
                             if (_mode == 0 && DefaultFirebaseOptions.isUatMode) ...[
                               const SizedBox(height: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: TekColors.electricCyan.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: TekColors.electricCyan.withValues(alpha: 0.3)),
+                                  color: TekColors.primaryLight.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: TekColors.primaryLight.withValues(alpha: 0.3)),
                                 ),
                                 child: const Row(
                                   children: [
-                                    Icon(Icons.info_outline, size: 14, color: TekColors.electricCyan),
+                                    Icon(Icons.info_outline, size: 14, color: TekColors.primaryLight),
                                     SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
                                         'Staging UAT: Default Password is Staging@TekFix2026',
                                         style: TextStyle(
-                                          color: TekColors.electricCyan,
+                                          color: TekColors.primaryLight,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -706,7 +642,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onPressed: _showStagingPasswordResetDialog,
                                   icon: const Icon(Icons.lock_reset_rounded, size: 16, color: TekColors.secondary),
                                   label: const Text(
-                                    'പാസ്‌വേഡ് മാറ്റുക (Reset Staging Password)',
+                                    'പാസ്‌വേഡ് മാറ്റുക',
                                     style: TextStyle(
                                       color: TekColors.secondary,
                                       fontSize: 11.5,
@@ -718,7 +654,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
 
-                            // Error Message Banner
                             if (_err != null) ...[
                               const SizedBox(height: 16),
                               Container(
@@ -732,7 +667,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         TekColors.error.withValues(alpha: 0.5),
                                     width: 1.2,
                                   ),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -747,7 +682,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       child: Text(
                                         _err!,
                                         style: const TextStyle(
-                                          color: Color(0xFFFECDD3),
+                                          color: Color(0xFFE6E6E8),
                                           fontSize: 12.5,
                                           height: 1.35,
                                           fontWeight: FontWeight.w500,
@@ -763,19 +698,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 22),
 
-                            // Submit Action Button
                             GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: _busy ? null : _go,
                               child: Container(
                                 height: 50,
                                 decoration: BoxDecoration(
-                                  gradient:
-                                      _busy ? null : TekColors.primaryGradient,
-                                  color: _busy ? TekColors.primaryDark : null,
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow:
-                                      _busy ? null : TekColors.primaryGlow,
+                                  color: _busy
+                                      ? TekColors.primaryDark
+                                      : TekColors.primary,
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Center(
                                   child: _busy
@@ -794,17 +726,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                             Flexible(
                                               child: Text(
                                                 _mode == 1
-                                                    ? 'പ്രവേശിക്കുക (Staff Login)'
+                                                    ? 'പ്രവേശിക്കുക'
                                                     : (_create
-                                                        ? 'ഷോപ്പ് രജിസ്റ്റർ ചെയ്യുക (Create)'
-                                                        : 'പ്രവേശിക്കുക (Sign In)'),
+                                                        ? 'ഷോപ്പ് രജിസ്റ്റർ ചെയ്യുക'
+                                                        : 'പ്രവേശിക്കുക'),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 14.5,
                                                   fontWeight: FontWeight.bold,
-                                                  letterSpacing: 0.3,
                                                   fontFamilyFallback:
                                                       TekTypography
                                                           .malayalamFallback,
@@ -849,51 +780,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 20),
-
-                      // Security & Role Reassurance Badge
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.shield_outlined,
-                            size: 14,
-                            color: TekColors.textMuted,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              _mode == 1
-                                  ? 'Role-Based Authorization • Offline-Ready'
-                                  : 'Shop Owner Administrative Access',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: TekColors.textMuted,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'TEKFIX DIGITAL v1.0.2',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: TekColors.textMuted.withValues(alpha: 0.7),
-                          letterSpacing: 0.8,
-                        ),
-                      ),
                     ],
                   ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 
@@ -918,10 +810,8 @@ class _LoginScreenState extends State<LoginScreen> {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          gradient: isSelected ? TekColors.primaryGradient : null,
-          color: isSelected ? null : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isSelected ? TekColors.primaryGlow : null,
+          color: isSelected ? TekColors.primary : null,
+          borderRadius: BorderRadius.circular(4),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -991,7 +881,7 @@ class _LoginScreenState extends State<LoginScreen> {
           return AlertDialog(
             backgroundColor: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border, width: 1.2),
             ),
             title: Row(
@@ -1000,10 +890,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: TekColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: const Icon(Icons.lock_reset_rounded,
-                      color: TekColors.primary),
+                      color: TekColors.primaryLight),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -1024,7 +914,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'താങ്കളുടെ സ്റ്റേജിംഗ് മാസ്റ്റർ റിക്കവറി പിൻ (Default: 9999) നൽകി പുതിയ പാസ്‌വേഡ് സെറ്റ് ചെയ്യുക.\n(Enter staging master PIN and set a new password.)',
+                    'താങ്കളുടെ സ്റ്റേജിംഗ് മാസ്റ്റർ റിക്കവറി പിൻ നൽകി പുതിയ പാസ്‌വേഡ് സെറ്റ് ചെയ്യുക.\n(Enter staging master PIN and set a new password.)',
                     style: TextStyle(
                       color: TekColors.textSecondary,
                       fontSize: 12.5,
@@ -1080,14 +970,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           horizontal: 10, vertical: 8),
                       decoration: BoxDecoration(
                         color: TekColors.error.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                             color: TekColors.error.withValues(alpha: 0.5)),
                       ),
                       child: Text(
                         dialogErr!,
                         style: const TextStyle(
-                          color: Color(0xFFFECDD3),
+                          color: Color(0xFFE6E6E8),
                           fontSize: 12,
                           fontFamilyFallback: TekTypography.malayalamFallback,
                         ),
@@ -1100,7 +990,7 @@ class _LoginScreenState extends State<LoginScreen> {
             actions: [
               TextButton(
                 onPressed: dialogBusy ? null : () => Navigator.of(ctx).pop(),
-                child: const Text('റദ്ദാക്കുക (Cancel)',
+                child: const Text('റദ്ദാക്കുക',
                     style: TextStyle(
                       color: TekColors.textMuted,
                       fontFamilyFallback: TekTypography.malayalamFallback,
@@ -1115,12 +1005,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         final p2 = confirmCtrl.text;
                         if (pin.isEmpty || p1.isEmpty) {
                           setDialogState(() => dialogErr =
-                              'എല്ലാ വിവരങ്ങളും നൽകുക (Please fill in all fields)');
+                              'എല്ലാ വിവരങ്ങളും നൽകുക');
                           return;
                         }
                         if (p1 != p2) {
                           setDialogState(() => dialogErr =
-                              'പാസ്‌വേഡുകൾ പൊരുത്തപ്പെടുന്നില്ല (Passwords do not match)');
+                              'പാസ്‌വേഡുകൾ പൊരുത്തപ്പെടുന്നില്ല');
                           return;
                         }
                         setDialogState(() {
@@ -1151,13 +1041,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  'പാസ്‌വേഡ് വിജയകരമായി മാറ്റി! (Password reset successfully!)',
+                                  'പാസ്‌വേഡ് മാറ്റി',
                                   style: TextStyle(
                                     fontFamilyFallback:
                                         TekTypography.malayalamFallback,
                                   ),
                                 ),
-                                backgroundColor: TekColors.success,
+                                backgroundColor: TekColors.successFill,
                               ),
                             );
                           }
@@ -1173,7 +1063,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             strokeWidth: 2, color: Colors.white),
                       )
                     : const Text(
-                        'റീസെറ്റ് ചെയ്യുക (Reset)',
+                        'റീസെറ്റ് ചെയ്യുക',
                         style: TextStyle(
                           fontFamilyFallback: TekTypography.malayalamFallback,
                         ),

@@ -1,4 +1,4 @@
-// Phase 5: segments, message templates, WhatsApp sending (wa.me now, Cloud
+// Segments, message templates, WhatsApp sending (wa.me now, Cloud
 // API later), message log, campaign queue/report and automations.
 //
 // Pure Dart (hive + uuid): unit-testable. Only customers with
@@ -38,7 +38,7 @@ Map<String, dynamic> _m(dynamic v) => v is Map
 
 DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-// =========================================================== segments
+// segments
 class SegmentFilter {
   final int? noPurchaseDays; // no purchase in the last N days
   final int? minSpentPaise; // total spent above X
@@ -163,7 +163,7 @@ List<CrmCustomer> evaluateSegment(
   return out;
 }
 
-// ========================================================== templates
+// templates
 /// Added to every promotional message so customers can always opt out.
 const String kOptOutLine =
     'ഇനി മെസ്സേജുകൾ വേണ്ടെങ്കിൽ STOP എന്ന് മറുപടി അയക്കുക. (Reply STOP to stop messages)';
@@ -209,63 +209,63 @@ const kDefaultTemplates = <MsgTemplate>[
     body: 'നമസ്കാരം {name}, {shopName}-ൽ പുതിയ ഓഫർ: {offer}. '
         'ഇന്ന് തന്നെ വരൂ!\n\nHi {name}, new offer at {shopName}: {offer}.',
   ),
-  // --- TEKFIX Digital offer templates (2026-11-20). {offer} is typed per
+  // TEKFIX Digital offer templates (2026-11-20). {offer} is typed per
   // campaign in the Segment tab; {name} is each customer's name.
   MsgTemplate(
     id: 'tpl_tekfix_porting',
     name: 'Porting offer (പോർട്ടിംഗ് ഓഫർ)',
-    body: '📢 Special Porting Offer 🔥\n\n'
+    body: 'പോർട്ടിംഗ് ഓഫർ\n\n'
         'നമസ്കാരം {name},\n'
-        '📱 നിങ്ങളുടെ നിലവിലുള്ള മൊബൈൽ നമ്പർ മാറ്റാതെ തന്നെ പോർട്ട് ചെയ്യൂ!\n\n'
-        '🎁 {offer}\n\n'
-        '✅ നമ്പർ അതേപടി\n'
-        '✅ എളുപ്പത്തിലുള്ള പോർട്ടിംഗ്\n'
-        '✅ മികച്ച നെറ്റ്‌വർക്ക് അനുഭവം\n\n'
-        '💥 ഇത്തരത്തിലുള്ള കിടിലൻ ഓഫറുകളും മൊബൈൽ അപ്‌ഡേറ്റുകളും ആദ്യം അറിയാൻ ഞങ്ങളുടെ WhatsApp ഗ്രൂപ്പിൽ ഇപ്പോൾ തന്നെ ജോയിൻ ചെയ്യൂ.\n'
-        '👉 https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
-        '📍 TEKFIX Digital, Irumbuzhi\n'
-        '📞 7034093101',
+        'നിങ്ങളുടെ നിലവിലുള്ള മൊബൈൽ നമ്പർ മാറ്റാതെ തന്നെ പോർട്ട് ചെയ്യൂ!\n\n'
+        '{offer}\n\n'
+        '- നമ്പർ അതേപടി\n'
+        '- എളുപ്പത്തിലുള്ള പോർട്ടിംഗ്\n'
+        '- മികച്ച നെറ്റ്‌വർക്ക് അനുഭവം\n\n'
+        'ഇത്തരം ഓഫറുകളും മൊബൈൽ അപ്‌ഡേറ്റുകളും ആദ്യം അറിയാൻ ഞങ്ങളുടെ WhatsApp ഗ്രൂപ്പിൽ ഇപ്പോൾ തന്നെ ജോയിൻ ചെയ്യൂ.\n'
+        'https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
+        'TEKFIX Digital, Irumbuzhi\n'
+        '7034093101',
   ),
   MsgTemplate(
     id: 'tpl_tekfix_special_day',
     name: 'Special day offer (ഇന്നത്തെ സ്പെഷ്യൽ ഓഫർ)',
-    body: '🎉 ഇന്നത്തെ സ്പെഷ്യൽ ഓഫർ 🎉\n\n'
+    body: 'ഇന്നത്തെ സ്പെഷ്യൽ ഓഫർ\n\n'
         'നമസ്കാരം {name},\n'
         'TEKFIX Digital-ൽ ഇന്ന് മാത്രം:\n\n'
-        '🔥 {offer}\n\n'
-        '⏰ ഓഫർ ഇന്ന് മാത്രം / സ്റ്റോക്ക് തീരുന്നതുവരെ.\n'
-        '🛍️ ഇന്ന് തന്നെ കടയിൽ വരൂ!\n\n'
-        '👉 കൂടുതൽ ഓഫറുകൾക്ക് ഞങ്ങളുടെ WhatsApp ഗ്രൂപ്പ്: https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
-        '📍 TEKFIX Digital, Irumbuzhi\n'
-        '📞 7034093101',
+        '{offer}\n\n'
+        'ഓഫർ ഇന്ന് മാത്രം / സ്റ്റോക്ക് തീരുന്നതുവരെ.\n'
+        'ഇന്ന് തന്നെ കടയിൽ വരൂ!\n\n'
+        'കൂടുതൽ ഓഫറുകൾക്ക് ഞങ്ങളുടെ WhatsApp ഗ്രൂപ്പ്: https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
+        'TEKFIX Digital, Irumbuzhi\n'
+        '7034093101',
   ),
   MsgTemplate(
     id: 'tpl_tekfix_new_launch',
     name: 'New product launch (പുതിയ പ്രോഡക്റ്റ്)',
-    body: '🚀 പുതിയ പ്രോഡക്റ്റ് എത്തി! 🚀\n\n'
+    body: 'പുതിയ പ്രോഡക്റ്റ് എത്തി!\n\n'
         'നമസ്കാരം {name},\n'
         'TEKFIX Digital-ൽ ഇപ്പോൾ ലഭ്യമാണ്:\n\n'
-        '✨ {offer}\n\n'
-        '✅ ഒറിജിനൽ പ്രോഡക്റ്റ്, വാറന്റിയോടെ\n'
-        '✅ മികച്ച വില\n'
-        '✅ കടയിൽ വന്ന് നേരിട്ട് കാണാം\n\n'
-        '📲 വിലയും സ്റ്റോക്കും അറിയാൻ ഈ മെസ്സേജിന് മറുപടി അയക്കുക.\n\n'
-        '👉 WhatsApp ഗ്രൂപ്പ്: https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
-        '📍 TEKFIX Digital, Irumbuzhi\n'
-        '📞 7034093101',
+        '{offer}\n\n'
+        '- ഒറിജിനൽ പ്രോഡക്റ്റ്, വാറന്റിയോടെ\n'
+        '- മികച്ച വില\n'
+        '- കടയിൽ വന്ന് നേരിട്ട് കാണാം\n\n'
+        'വിലയും സ്റ്റോക്കും അറിയാൻ ഈ മെസ്സേജിന് മറുപടി അയക്കുക.\n\n'
+        'WhatsApp ഗ്രൂപ്പ്: https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
+        'TEKFIX Digital, Irumbuzhi\n'
+        '7034093101',
   ),
   MsgTemplate(
     id: 'tpl_tekfix_festival',
     name: 'Festival / season offer (ഉത്സവ ഓഫർ)',
-    body: '🎊 ഉത്സവകാല ഓഫർ 🎊\n\n'
+    body: 'ഉത്സവകാല ഓഫർ\n\n'
         'നമസ്കാരം {name},\n'
         'ഈ ഉത്സവകാലത്ത് TEKFIX Digital-ൽ പ്രത്യേക ഓഫറുകൾ:\n\n'
-        '🎁 {offer}\n\n'
-        '📱 മൊബൈൽ • ആക്സസറീസ് • റീചാർജ് • സർവീസ്\n'
-        '⏰ പരിമിത കാലത്തേക്ക് മാത്രം!\n\n'
-        '👉 WhatsApp ഗ്രൂപ്പ്: https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
-        '📍 TEKFIX Digital, Irumbuzhi\n'
-        '📞 7034093101',
+        '{offer}\n\n'
+        'മൊബൈൽ, ആക്സസറീസ്, റീചാർജ്, സർവീസ്\n'
+        'പരിമിത കാലത്തേക്ക് മാത്രം!\n\n'
+        'WhatsApp ഗ്രൂപ്പ്: https://chat.whatsapp.com/I7sRCtHYu4d2kIqIc4z5Zv\n\n'
+        'TEKFIX Digital, Irumbuzhi\n'
+        '7034093101',
   ),
   MsgTemplate(
     id: 'tpl_default_missyou',
@@ -278,7 +278,7 @@ const kDefaultTemplates = <MsgTemplate>[
     id: 'tpl_default_birthday',
     name: 'Birthday wish (ജന്മദിനാശംസ)',
     kind: 'birthday',
-    body: 'ജന്മദിനാശംസകൾ {name}! 🎂 {shopName} കുടുംബത്തിന്റെ ആശംസകൾ. {offer}\n\n'
+    body: 'ജന്മദിനാശംസകൾ {name}! {shopName} കുടുംബത്തിന്റെ ആശംസകൾ. {offer}\n\n'
         'Happy birthday {name}! Best wishes from {shopName}.',
   ),
   MsgTemplate(
@@ -318,7 +318,7 @@ String renderTemplate(
   return s;
 }
 
-// ============================================================ senders
+// senders
 class SendResult {
   final bool ok;
   final String status; // sent | opened | failed
@@ -384,7 +384,7 @@ class CloudApiSender implements WhatsAppSender {
       const SendResult(false, 'failed', 'Cloud API sender not configured yet');
 }
 
-// ========================================================== automations
+// automations
 class AutomationSettings {
   final bool birthday;
   final bool missYou;
@@ -469,7 +469,7 @@ class CampaignReport {
       this.purchasedWithin7Days, this.revenuePaise);
 }
 
-// ============================================================ service
+// service
 class CrmMessaging {
   CrmMessaging({
     required this.crm,
@@ -511,7 +511,7 @@ class CrmMessaging {
     }
   }
 
-  // ------------------------------------------------------------ templates
+  // templates
   List<MsgTemplate> allTemplates() {
     final out = [
       for (final v in templates.values)
@@ -555,7 +555,7 @@ class CrmMessaging {
     }
   }
 
-  // ------------------------------------------------------------- settings
+  // settings
   AutomationSettings get automation =>
       AutomationSettings.fromMap(_m(settings.get('crm_automation')));
   Future<void> setAutomation(AutomationSettings a) =>
@@ -572,7 +572,7 @@ class CrmMessaging {
         'dailyCap': dailyCap,
       });
 
-  // ------------------------------------------------------------------ log
+  // log
   Iterable<Map<String, dynamic>> get _logs =>
       log.values.whereType<Map>().map(_m);
 
@@ -634,7 +634,7 @@ class CrmMessaging {
             '${l['dedupeKey']}'
       };
 
-  // ------------------------------------------------------------ campaigns
+  // campaigns
   String lastItemOf(CrmCustomer c) {
     for (final e in crm.salesOf(c.id, limit: 5)) {
       if (isSaleReturnedMap(e.value)) continue;
@@ -746,7 +746,7 @@ class CrmMessaging {
     return CampaignReport(targeted, sent, skipped, bought, revenue);
   }
 
-  // ---------------------------------------------------------- automations
+  // automations
   /// Messages due today for every automation that is switched ON.
   /// Dedupe keys make each one go out at most once:
   ///   birthday|<cid>|<year>, missyou|<cid>|<lastPurchaseDay>,

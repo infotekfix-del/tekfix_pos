@@ -75,7 +75,7 @@ class AttendanceService {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception(
-          'ഫോണിലെ ലൊക്കേഷൻ (GPS) ഓഫ് ആണ്. ദയവായി ഓൺ ചെയ്യുക (GPS is turned off).');
+          'ഫോണിലെ ലൊക്കേഷൻ (GPS) ഓഫ് ആണ്. ദയവായി ഓൺ ചെയ്യുക.');
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
@@ -83,7 +83,7 @@ class AttendanceService {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         throw Exception(
-            'ലൊക്കേഷൻ അനുമതി നൽകിയിട്ടില്ല (Location permission is required for attendance).');
+            'ലൊക്കേഷൻ അനുമതി നൽകിയിട്ടില്ല.');
       }
     }
 
@@ -101,7 +101,7 @@ class AttendanceService {
 
     if (pos.isMocked) {
       throw Exception(
-          'വ്യാജ ലൊക്കേഷൻ (Fake GPS) അനുവദനീയമല്ല. ദയവായി യഥാർത്ഥ ലൊക്കേഷൻ ഉപയോഗിക്കുക.');
+          'വ്യാജ ലൊക്കേഷൻ അനുവദനീയമല്ല. ദയവായി യഥാർത്ഥ ലൊക്കേഷൻ ഉപയോഗിക്കുക.');
     }
 
     if (pos.accuracy > 100.0) {
@@ -238,13 +238,12 @@ class AttendanceService {
         existing.checkIn != null &&
         existing.checkOut != null) {
       throw Exception(
-          'ഇന്നത്തെ ഡ്യൂട്ടി ഇതിനകം അവസാനിപ്പിച്ചിട്ടുണ്ട് (Already checked out for today).');
+          'ഇന്നത്തെ ഡ്യൂട്ടി ഇതിനകം അവസാനിപ്പിച്ചിട്ടുണ്ട്.');
     }
 
-    // Explicit duplicate check-in prevention
     if (existing != null && existing.checkIn != null && isCheckOut == false) {
       throw Exception(
-          'ഇന്നത്തെ ചെക്ക്-ഇൻ ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട് (Duplicate check-in blocked).');
+          'ഇന്നത്തെ ചെക്ക്-ഇൻ ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
     }
 
     final loc = await captureAndValidateLocation();
@@ -284,12 +283,10 @@ class AttendanceService {
         await _cacheLocalAttendance(effectiveStaffId, newRecord);
         return (isCheckIn: true, record: newRecord);
       } else {
-        // Check-out calculation
         final inTime = existing.checkIn ?? now;
         final workedHours = now.difference(inTime).inMinutes / 60.0;
         final stage = calculateDutyStage(workedHours, shiftConfig);
 
-        // Shift sales and Cash register
         final salesSummary = computeShiftSalesSummary(staffId, inTime);
         final expectedCash = (salesSummary['cash'] as num?)?.toDouble() ?? 0.0;
         final closingCash = closingCashInDrawer ?? expectedCash;
@@ -581,7 +578,6 @@ class AttendanceService {
       'updatedAt': FieldValue.serverTimestamp(),
     }));
 
-    // Write audit log
     await _logAudit(
       shopId: shopId,
       ownerUid: ownerUid,
@@ -604,7 +600,7 @@ class AttendanceService {
   }) async {
     if (reason.trim().isEmpty) {
       throw Exception(
-          'മാറ്റം വരുത്താനുള്ള കാരണം നൽകുക (Reason is required for adjustment).');
+          'മാറ്റം വരുത്താനുള്ള കാരണം നൽകുക.');
     }
     if (shopId.isEmpty || DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) return;
 
@@ -670,7 +666,7 @@ class AttendanceService {
   }) async {
     if (reason.trim().isEmpty) {
       throw Exception(
-          'നിരസിക്കാനുള്ള കാരണം നൽകുക (Reason is required for rejection).');
+          'നിരസിക്കാനുള്ള കാരണം നൽകുക.');
     }
     if (shopId.isEmpty || DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) return;
 

@@ -1,4 +1,3 @@
-// =============================================================================
 // TEKFIX ERP — Vendor bill parser
 //
 // Turns the positioned lines of a vendor's GST bill into structured data:
@@ -16,7 +15,6 @@
 //     add up, a search over the row's numbers finds the combination that does.
 //  4. Bill level: decides whether rates include GST, fills missing GST % from
 //     the CGST/SGST/IGST totals, and compares with the printed grand total.
-// =============================================================================
 
 import 'bill_text_layout.dart';
 
@@ -168,9 +166,7 @@ class VendorBillParser {
     return bill;
   }
 
-  // ===========================================================================
   // Numbers & money
-  // ===========================================================================
 
   /// Parses "1,23,456.50", "₹ 500", "Rs.99.9", "(-)0.40" → paise.
   static int? parsePaise(String raw) {
@@ -222,9 +218,7 @@ class VendorBillParser {
     return neg ? -v : v;
   }
 
-  // ===========================================================================
   // Header fields
-  // ===========================================================================
 
   static final _gstinRe =
       RegExp(r'\b(\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z])\b');
@@ -510,9 +504,7 @@ class VendorBillParser {
       .replaceAll(RegExp(r'[,:;]+$'), '')
       .trim();
 
-  // ===========================================================================
   // Item table
-  // ===========================================================================
 
   static const _roleWords = <String, List<String>>{
     'sl': ['sl', 'sl.', 'slno', 'sno', 's.no', 's.no.', 'sr', 'sr.', 'srno', '#', 'no.', 'no', 'si'],
@@ -1068,7 +1060,6 @@ class VendorBillParser {
     final words = [...line.words];
     if (words.isEmpty) return null;
 
-    // ---- tokenise ----
     final toks = <_Tok>[];
     final serials = <String>[];
     for (var i = 0; i < words.length; i++) {
@@ -1146,11 +1137,9 @@ class VendorBillParser {
         toks.where((t) => t.kind == _K.text).map((t) => t.raw).join(' ');
     if (RegExp(r'[A-Za-z]').allMatches(letters).length < 2) return null;
 
-    // ---- column-based reading ----
     _RowGuess? colGuess;
     if (cols != null) colGuess = _readByColumns(toks, cols);
 
-    // ---- arithmetic search ----
     final heur = _readByArithmetic(toks, colGuess?.hsnTok);
 
     _RowGuess? pick;
@@ -1415,7 +1404,6 @@ class VendorBillParser {
       if (kGstSlabsBp.contains(p.value) && p.value > 0) {
         gstBp = gstBp < 0 ? p.value : gstBp + p.value;
       } else if (const [150, 250, 600, 900, 1400].contains(p.value)) {
-        // CGST + SGST halves
         gstBp = gstBp < 0 ? p.value : gstBp + p.value;
       } else {
         discPct ??= p.value;
@@ -1549,9 +1537,7 @@ class VendorBillParser {
     return g;
   }
 
-  // ===========================================================================
   // Totals
-  // ===========================================================================
 
   void _extractTotals(List<LayoutLine> lines, int from, ExtractedBill bill) {
     int? grand;
@@ -1646,9 +1632,7 @@ class VendorBillParser {
     bill.grandTotalPaise = grand;
   }
 
-  // ===========================================================================
   // Bill-level reconciliation
-  // ===========================================================================
 
   void _finalise(ExtractedBill bill) {
     if (bill.lines.isEmpty) {
@@ -1730,7 +1714,6 @@ class VendorBillParser {
       }
     }
 
-    // 5. Compare with printed total.
     final diff = bill.totalDifferencePaise;
     if (diff != null && diff.abs() > tol) {
       // A positive leftover is often freight / packing charged on the bill.

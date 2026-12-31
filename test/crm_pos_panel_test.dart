@@ -73,7 +73,7 @@ void main() {
     expect(ctrl.found, isNull);
     expect(ctrl.isNewCustomer, isTrue);
     expect(name.text, isEmpty); // auto-filled name cleared
-    expect(find.textContaining('New customer name'), findsOneWidget);
+    expect(find.textContaining('പുതിയ കസ്റ്റമർ പേര്'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pump(const Duration(milliseconds: 300));

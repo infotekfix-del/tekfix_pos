@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -150,15 +151,15 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                  color: const Color(0xFFD9A03C).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.lock_outline_rounded,
-                    size: 48, color: Color(0xFFF59E0B)),
+                    size: 48, color: Color(0xFFD9A03C)),
               ),
               const SizedBox(height: 16),
               const Text(
-                'ഉടമയ്ക്ക് മാത്രമുള്ള വിവരങ്ങൾ (Owner Only Area)',
+                'ഉടമയ്ക്ക് മാത്രമുള്ള വിവരങ്ങൾ',
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -179,29 +180,22 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
       backgroundColor: TekColors.mainBg,
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFF59E0B)))
+              child: CircularProgressIndicator(color: Color(0xFFD9A03C)))
           : RefreshIndicator(
               onRefresh: _loadData,
-              color: const Color(0xFFF59E0B),
+              color: const Color(0xFFD9A03C),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Header Bar
                     _buildHeaderBar(),
                     const SizedBox(height: 18),
-
-                    // 5 Top Metric Summary Cards
                     _buildMetricsGrid(),
                     const SizedBox(height: 20),
-
-                    // Filters Row
                     _buildFilterControls(),
                     const SizedBox(height: 16),
-
-                    // Calendar / Date-wise List
                     _buildRecordsList(),
                   ],
                 ),
@@ -242,7 +236,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: TekColors.border),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               ),
@@ -255,10 +249,10 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
             const SizedBox(width: 10),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF59E0B),
+                backgroundColor: const Color(0xFFD9A03C),
                 foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -287,142 +281,30 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
         childAspectRatio: isWide ? 1.45 : 1.35,
         children: [
           // Card A: Rent Quota (daily rate × days)
-          _metricCard(
-            title: _dateFilterMode == 'THIS_MONTH'
-                ? "Monthly Rent Quota"
-                : "Period Rent Quota",
-            subtitle: "₹${_periodQuota.toStringAsFixed(0)}",
-            badgeText: "₹${(_settings?.dailyRentAmount ?? 500).toStringAsFixed(0)}/day",
-            badgeColor: const Color(0xFF8B5CF6),
-            icon: Icons.calendar_month_rounded,
-            color: const Color(0xFF8B5CF6),
-          ),
+          TekStatBox(
+              _dateFilterMode == 'THIS_MONTH'
+                  ? "Monthly Rent Quota"
+                  : "Period Rent Quota",
+              "₹${_periodQuota.toStringAsFixed(0)}",
+              note:
+                  "₹${(_settings?.dailyRentAmount ?? 500).toStringAsFixed(0)}/day"),
           // Card B: Total Rent Paid So Far
-          _metricCard(
-            title: "Rent Paid So Far",
-            subtitle: "₹${_periodPaid.toStringAsFixed(0)}",
-            badgeText: "$_periodPaidDays Days",
-            badgeColor: const Color(0xFF10B981),
-            icon: Icons.account_balance_wallet_rounded,
-            color: const Color(0xFF10B981),
-          ),
-          // Card C: Remaining Rent Balance
-          _metricCard(
-            title: "Remaining Balance",
-            subtitle: "₹${_periodRemaining.toStringAsFixed(0)}",
-            badgeText: _periodRemaining > 0 ? "Pending" : "Cleared",
-            badgeColor: _periodRemaining > 0
-                ? const Color(0xFFF59E0B)
-                : const Color(0xFF10B981),
-            icon: Icons.hourglass_bottom_rounded,
-            color: _periodRemaining > 0
-                ? const Color(0xFFF59E0B)
-                : const Color(0xFF10B981),
-          ),
-          // Card D: Today's Rent Status
-          _metricCard(
-            title: "Today's Rent",
-            subtitle: _metrics.todayStatus == 'PAID'
-                ? "Paid (₹${_metrics.todayPaid.toStringAsFixed(0)})"
-                : "Expected: ₹${_metrics.todayExpected.toStringAsFixed(0)}",
-            badgeText: _metrics.todayStatus,
-            badgeColor: _metrics.todayStatus == 'PAID'
-                ? const Color(0xFF10B981)
-                : const Color(0xFFF59E0B),
-            icon: Icons.today_rounded,
-            color: const Color(0xFFF59E0B),
-          ),
-          // Card E: Unpaid Days
-          _metricCard(
-            title: "Unpaid Days",
-            subtitle: "$_periodUnpaidDays Days",
-            badgeText: _periodUnpaidDays > 0 ? "Pending" : "Clear",
-            badgeColor: _periodUnpaidDays > 0
-                ? TekColors.error
-                : const Color(0xFF10B981),
-            icon: Icons.pending_actions_rounded,
-            color: _periodUnpaidDays > 0
-                ? TekColors.error
-                : const Color(0xFF10B981),
-          ),
+          TekStatBox("Rent Paid So Far", "₹${_periodPaid.toStringAsFixed(0)}",
+              note: "$_periodPaidDays Days"),
+          TekStatBox(
+              "Remaining Balance", "₹${_periodRemaining.toStringAsFixed(0)}",
+              note: _periodRemaining > 0 ? "Pending" : "Cleared"),
+          TekStatBox(
+              "Today's Rent",
+              _metrics.todayStatus == 'PAID'
+                  ? "Paid (₹${_metrics.todayPaid.toStringAsFixed(0)})"
+                  : "Expected: ₹${_metrics.todayExpected.toStringAsFixed(0)}",
+              note: _metrics.todayStatus),
+          TekStatBox("Unpaid Days", "$_periodUnpaidDays Days",
+              note: _periodUnpaidDays > 0 ? "Pending" : "Clear"),
         ],
       );
     });
-  }
-
-  Widget _metricCard({
-    required String title,
-    required String subtitle,
-    required String badgeText,
-    required Color badgeColor,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: TekColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: color, size: 16),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  badgeText,
-                  style: TextStyle(
-                      color: badgeColor,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                    color: TekColors.textSecondary,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                    color: TekColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _buildFilterControls() {
@@ -430,7 +312,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border),
       ),
       child: Wrap(
@@ -439,14 +321,13 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         alignment: WrapAlignment.spaceBetween,
         children: [
-          // Date Mode Chips
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               ChoiceChip(
                 label: const Text('This Month'),
                 selected: _dateFilterMode == 'THIS_MONTH',
-                selectedColor: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.25),
                 onSelected: (_) {
                   setState(() => _dateFilterMode = 'THIS_MONTH');
                   _loadData();
@@ -456,7 +337,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               ChoiceChip(
                 label: const Text('Previous Month'),
                 selected: _dateFilterMode == 'PREV_MONTH',
-                selectedColor: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.25),
                 onSelected: (_) {
                   setState(() => _dateFilterMode = 'PREV_MONTH');
                   _loadData();
@@ -466,7 +347,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               ChoiceChip(
                 label: const Text('Custom Range'),
                 selected: _dateFilterMode == 'CUSTOM',
-                selectedColor: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.25),
                 onSelected: (_) async {
                   final picked = await showDateRangePicker(
                     context: context,
@@ -485,8 +366,6 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               ),
             ],
           ),
-
-          // Status & Mode Dropdowns
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -573,8 +452,8 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
         Color badgeFg;
         String badgeText;
         if (r.isPaid) {
-          badgeBg = const Color(0xFF10B981).withValues(alpha: 0.15);
-          badgeFg = const Color(0xFF10B981);
+          badgeBg = const Color(0xFF3E9B5F).withValues(alpha: 0.15);
+          badgeFg = const Color(0xFF3E9B5F);
           badgeText = 'PAID (നൽകി)';
         } else if (r.status == 'VOIDED') {
           badgeBg = TekColors.error.withValues(alpha: 0.15);
@@ -585,8 +464,8 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
           badgeFg = TekColors.textMuted;
           badgeText = 'NOT SCHEDULED';
         } else {
-          badgeBg = const Color(0xFFEF4444).withValues(alpha: 0.15);
-          badgeFg = const Color(0xFFEF4444);
+          badgeBg = const Color(0xFFD9534F).withValues(alpha: 0.15);
+          badgeFg = const Color(0xFFD9534F);
           badgeText = 'UNPAID / PENDING (ബാക്കി)';
         }
 
@@ -594,11 +473,11 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
         Color borderColor;
         Color cardBg;
         if (isToday) {
-          borderColor = const Color(0xFFF59E0B).withValues(alpha: 0.8);
+          borderColor = const Color(0xFFD9A03C).withValues(alpha: 0.8);
           cardBg = TekColors.bgCard;
         } else if (isUnpaid) {
-          borderColor = const Color(0xFFEF4444).withValues(alpha: 0.45);
-          cardBg = const Color(0xFFEF4444).withValues(alpha: 0.04);
+          borderColor = const Color(0xFFD9534F).withValues(alpha: 0.45);
+          cardBg = const Color(0xFFD9534F).withValues(alpha: 0.04);
         } else {
           borderColor = TekColors.border;
           cardBg = TekColors.bgCard;
@@ -608,7 +487,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
               color: borderColor,
               width: (isToday || isUnpaid) ? 1.5 : 1,
@@ -616,13 +495,12 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
           ),
           child: Row(
             children: [
-              // Calendar date icon badge
               Container(
                 width: 48,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: TekColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: TekColors.border),
                 ),
                 child: Column(
@@ -644,10 +522,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                   ],
                 ),
               ),
-
               const SizedBox(width: 14),
-
-              // Date & description info
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,7 +546,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF59E0B),
+                              color: const Color(0xFFD9A03C),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: const Text('TODAY',
@@ -695,11 +570,13 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                       style: const TextStyle(
                           color: TekColors.textSecondary, fontSize: 12),
                     ),
-                    if (r.paymentReference.isNotEmpty || r.notes.isNotEmpty) ...[
+                    if (r.paymentReference.isNotEmpty ||
+                        r.notes.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         [
-                          if (r.paymentReference.isNotEmpty) 'Ref: ${r.paymentReference}',
+                          if (r.paymentReference.isNotEmpty)
+                            'Ref: ${r.paymentReference}',
                           if (r.notes.isNotEmpty) 'Note: ${r.notes}',
                         ].join(' • '),
                         maxLines: 1,
@@ -711,8 +588,6 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                   ],
                 ),
               ),
-
-              // Amount & Badge
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -724,9 +599,9 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: r.isPaid
-                          ? const Color(0xFF10B981)
+                          ? const Color(0xFF3E9B5F)
                           : (r.status == 'PENDING'
-                              ? const Color(0xFFEF4444)
+                              ? const Color(0xFFD9534F)
                               : TekColors.textMuted),
                     ),
                   ),
@@ -736,7 +611,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: badgeBg,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       badgeText,
@@ -748,10 +623,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                   ),
                 ],
               ),
-
               const SizedBox(width: 12),
-
-              // Action button
               if (r.isPaid)
                 IconButton(
                   tooltip: 'View Payment Details / Reversal',
@@ -762,13 +634,13 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               else if (r.status == 'PENDING')
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF59E0B),
+                    backgroundColor: const Color(0xFFD9A03C),
                     foregroundColor: Colors.black,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     minimumSize: Size.zero,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(4)),
                   ),
                   onPressed: () => _openPaymentDialog(r.date),
                   icon: const Icon(Icons.payment_rounded, size: 14),

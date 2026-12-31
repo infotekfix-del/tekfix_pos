@@ -151,7 +151,6 @@ class GitHubReleaseInfo {
 
   /// Locates the primary Windows Inno Setup installer or release ZIP asset.
   GitHubReleaseAsset? get windowsInstallerAsset {
-    // 1. Prefer Inno Setup .exe installer
     for (final a in assets) {
       if (a.isWindowsInstaller && a.name.toLowerCase().endsWith('.exe')) {
         return a;

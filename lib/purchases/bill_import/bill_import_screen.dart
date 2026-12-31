@@ -1,4 +1,3 @@
-// =============================================================================
 // TEKFIX ERP — Import vendor bill (PDF / photo) → review → purchase entry
 //
 // Step 1  Pick the vendor's PDF (or a photo on Windows).
@@ -6,7 +5,6 @@
 //         stock item, suggested, or NEW (one tap to register it, pre-filled).
 // Step 3  Continue to the normal Purchase Entry screen, which saves through the
 //         same path as a manual bill (stock, vendor ledger, payments).
-// =============================================================================
 
 import 'dart:convert';
 import 'dart:io';
@@ -249,9 +247,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
   // Step 1: pick & read
-  // ---------------------------------------------------------------------------
 
   Future<void> _pick() async {
     final exts = ['pdf'];
@@ -342,9 +338,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // Vendor actions
-  // ---------------------------------------------------------------------------
 
   Future<void> _chooseVendor() async {
     final r = await SupplierSearchSheet.show(context);
@@ -360,7 +354,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         title: const Text('Add vendor (വെണ്ടർ ചേർക്കുക)',
             style: TextStyle(color: Colors.white)),
         content: SizedBox(
@@ -421,9 +415,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Line actions
-  // ---------------------------------------------------------------------------
 
   /// A handset (needs IMEI) — not an accessory that mentions a phone model.
   static bool _looksLikePhone(String s) =>
@@ -482,7 +474,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     final picked = await showModalBottomSheet<CatalogItem>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0B1030),
+      backgroundColor: const Color(0xFF1E2022),
       builder: (_) => _ItemPickerSheet(
         matcher: _matcher!,
         initialQuery: l.name.text,
@@ -496,9 +488,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     });
   }
 
-  // ---------------------------------------------------------------------------
   // Step 3: continue
-  // ---------------------------------------------------------------------------
 
   Future<void> _continue() async {
     final active = _lines;
@@ -621,7 +611,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         title: Text(title, style: const TextStyle(color: Colors.white)),
         content: Text(body,
             style: const TextStyle(color: DashboardColors.textMuted)),
@@ -635,16 +625,14 @@ class _BillImportScreenState extends State<BillImportScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // UI
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF070B24),
+      backgroundColor: const Color(0xFF1A1B1D),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B1030),
+        backgroundColor: const Color(0xFF1E2022),
         foregroundColor: Colors.white,
         title: const Text('Import Vendor Bill (വെണ്ടർ ബിൽ ഇംപോർട്ട്)',
             overflow: TextOverflow.ellipsis,
@@ -686,7 +674,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.picture_as_pdf_rounded,
-                size: 72, color: DashboardColors.neonBlue),
+                size: 72, color: DashboardColors.accent),
             const SizedBox(height: 14),
             const Text(
               'Upload the vendor\'s bill and the items will be filled in for '
@@ -706,7 +694,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
             const SizedBox(height: 22),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: DashboardColors.neonGreen,
+                backgroundColor: DashboardColors.positive,
                 foregroundColor: Colors.black,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
@@ -717,7 +705,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                 win
                     ? 'Choose PDF / Photo (PDF / ഫോട്ടോ തിരഞ്ഞെടുക്കുക)'
                     : 'Choose PDF (PDF തിരഞ്ഞെടുക്കുക)',
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
             if (_error != null) ...[
@@ -736,8 +724,8 @@ class _BillImportScreenState extends State<BillImportScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF0E1440),
-          borderRadius: BorderRadius.circular(14),
+          color: const Color(0xFF282A2D),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: Colors.white12),
         ),
         child: child,
@@ -764,12 +752,12 @@ class _BillImportScreenState extends State<BillImportScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Icon(Icons.warning_amber_rounded,
-                              size: 16, color: DashboardColors.neonOrange),
+                              size: 16, color: DashboardColors.caution),
                           const SizedBox(width: 6),
                           Expanded(
                               child: Text(w,
                                   style: const TextStyle(
-                                      color: DashboardColors.neonOrange,
+                                      color: DashboardColors.caution,
                                       fontSize: 12.5))),
                         ]),
                   ),
@@ -786,10 +774,10 @@ class _BillImportScreenState extends State<BillImportScreen> {
               Text('Items (ഐറ്റങ്ങൾ): ${_lines.length}',
                   style: const TextStyle(
                       color: Colors.white, fontWeight: FontWeight.w700)),
-              _chip('$linked linked (ലിങ്ക്)', DashboardColors.neonGreen),
+              _chip('$linked linked (ലിങ്ക്)', DashboardColors.positive),
               if (suggested > 0)
                 _chip('$suggested check (പരിശോധിക്കുക)',
-                    DashboardColors.neonOrange),
+                    DashboardColors.caution),
               if (fresh > 0)
                 _chip('$fresh new (പുതിയത്)', DashboardColors.alertRed),
               if (fresh > 1)
@@ -859,7 +847,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: c.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: c.withValues(alpha: 0.6)),
         ),
         child: Text(t,
@@ -876,7 +864,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.store_rounded, color: DashboardColors.neonBlue),
+            const Icon(Icons.store_rounded, color: DashboardColors.accent),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -902,9 +890,9 @@ class _BillImportScreenState extends State<BillImportScreen> {
                   const SizedBox(height: 4),
                   _vendor != null
                       ? _chip('Existing vendor (നിലവിലുള്ള വെണ്ടർ)',
-                          DashboardColors.neonGreen)
+                          DashboardColors.positive)
                       : _chip('New vendor (പുതിയ വെണ്ടർ)',
-                          DashboardColors.neonOrange),
+                          DashboardColors.caution),
                 ],
               ),
             ),
@@ -970,14 +958,14 @@ class _BillImportScreenState extends State<BillImportScreen> {
     Color status;
     Widget statusRow;
     if (l.linked != null) {
-      status = DashboardColors.neonGreen;
+      status = DashboardColors.positive;
       statusRow = Row(children: [
-        const Icon(Icons.link_rounded, size: 16, color: DashboardColors.neonGreen),
+        const Icon(Icons.link_rounded, size: 16, color: DashboardColors.positive),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             'Linked (ലിങ്ക്): ${l.linked!.name}',
-            style: const TextStyle(color: DashboardColors.neonGreen, fontSize: 12.5),
+            style: const TextStyle(color: DashboardColors.positive, fontSize: 12.5),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -986,16 +974,16 @@ class _BillImportScreenState extends State<BillImportScreen> {
             child: const Text('Change (മാറ്റുക)')),
       ]);
     } else if (l.suggestionPending && l.match.best != null) {
-      status = DashboardColors.neonOrange;
+      status = DashboardColors.caution;
       statusRow = Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 6,
         children: [
           const Icon(Icons.help_outline_rounded,
-              size: 16, color: DashboardColors.neonOrange),
+              size: 16, color: DashboardColors.caution),
           Text('Is it (ഇതാണോ): ${l.match.best!.item.name}?',
               style: const TextStyle(
-                  color: DashboardColors.neonOrange, fontSize: 12.5)),
+                  color: DashboardColors.caution, fontSize: 12.5)),
           TextButton(
             onPressed: () => setState(() {
               l.linked = l.match.best!.item;
@@ -1020,7 +1008,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
           _chip('NEW (പുതിയത്)', DashboardColors.alertRed),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: DashboardColors.neonGreen,
+              backgroundColor: DashboardColors.positive,
               foregroundColor: Colors.black,
               visualDensity: VisualDensity.compact,
             ),
@@ -1039,8 +1027,8 @@ class _BillImportScreenState extends State<BillImportScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1440),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF282A2D),
+        borderRadius: BorderRadius.circular(4),
         border: Border(left: BorderSide(color: status, width: 4)),
       ),
       child: Column(
@@ -1094,7 +1082,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
                   'Check qty/rate — the bill amount did not match. '
                   '(എണ്ണം/വില പരിശോധിക്കുക)',
                   style: TextStyle(
-                      color: DashboardColors.neonOrange, fontSize: 12)),
+                      color: DashboardColors.caution, fontSize: 12)),
             ),
           if (l.serials.isNotEmpty)
             Padding(
@@ -1174,15 +1162,15 @@ class _BillImportScreenState extends State<BillImportScreen> {
         if (diff != null)
           row(
             ok
-                ? 'Matches the bill ✓ (ബില്ലുമായി ഒത്തുപോകുന്നു)'
+                ? 'Matches the bill (ബില്ലുമായി ഒത്തുപോകുന്നു)'
                 : 'Difference (വ്യത്യാസം)',
             ok ? '' : _money.format(diff / 100),
-            c: ok ? DashboardColors.neonGreen : DashboardColors.alertRed,
+            c: ok ? DashboardColors.positive : DashboardColors.alertRed,
           ),
         if (bill.ratesIncludedGst)
           row('Bill rates included GST — converted to rates before GST. '
               '(GST ഉൾപ്പെടെയുള്ള വില മാറ്റി)', '',
-              c: DashboardColors.neonBlue),
+              c: DashboardColors.accent),
       ]),
     );
   }
@@ -1191,7 +1179,7 @@ class _BillImportScreenState extends State<BillImportScreen> {
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        color: const Color(0xFF0B1030),
+        color: const Color(0xFF1E2022),
         child: Row(children: [
           const Expanded(
             child: Text(
@@ -1205,14 +1193,14 @@ class _BillImportScreenState extends State<BillImportScreen> {
           const SizedBox(width: 8),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: DashboardColors.neonGreen,
+              backgroundColor: DashboardColors.positive,
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             ),
             onPressed: _lines.isEmpty ? null : _continue,
             icon: const Icon(Icons.arrow_forward_rounded),
             label: const Text('Continue (തുടരുക)',
-                style: TextStyle(fontWeight: FontWeight.w800)),
+                style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ]),
       ),

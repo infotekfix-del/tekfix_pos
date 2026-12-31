@@ -99,7 +99,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                 ),
                 const Divider(),
                 ListTile(
-                  title: const Text('ആദ്യ ഫോളോ-അപ്പ് (Follow-up #1)'),
+                  title: const Text('ആദ്യ ഫോളോ-അപ്പ്'),
                   subtitle: Text('വാങ്ങി $f1Days ദിവസത്തിന് ശേഷം'),
                   trailing: DropdownButton<int>(
                     value: f1Days,
@@ -111,7 +111,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                   ),
                 ),
                 ListTile(
-                  title: const Text('രണ്ടാം ഫോളോ-അപ്പ് (Follow-up #2)'),
+                  title: const Text('രണ്ടാം ഫോളോ-അപ്പ്'),
                   subtitle: Text(
                       '$f2Days-ാം ദിവസം അല്ലെങ്കിൽ വാറണ്ടി തീരുന്നതിന് 3 ദിവസം മുൻപ്'),
                   trailing: DropdownButton<int>(
@@ -124,7 +124,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text('സന്ദേശം #1 രൂപം (Follow-Up #1 Template)',
+                const Text('സന്ദേശം #1 രൂപം',
                     style:
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 6),
@@ -135,7 +135,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                       const InputDecoration(border: OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
-                const Text('സന്ദേശം #2 രൂപം (Follow-Up #2 Template)',
+                const Text('സന്ദേശം #2 രൂപം',
                     style:
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 6),
@@ -158,13 +158,13 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                       labelText: 'Google Review Link (URL)',
                       hintText: 'https://g.page/r/XXXX/review',
                       helperText:
-                          'WhatsApp ബില്ലിലും ഈ ലിങ്ക് ഉപയോഗിക്കും (Also used in WhatsApp invoices)',
+                          'WhatsApp ബില്ലിലും ഈ ലിങ്ക് ഉപയോഗിക്കും',
                       border: OutlineInputBorder(),
                     ),
                   ),
                 const SizedBox(height: 12),
                 Card(
-                  color: Colors.teal.shade50,
+                  color: const Color(0xFF25364F),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
@@ -292,9 +292,9 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
-                    backgroundColor: Colors.teal.shade50,
+                    backgroundColor: const Color(0xFF25364F),
                     child:
-                        const Icon(Icons.verified_outlined, color: Colors.teal),
+                        const Icon(Icons.verified_outlined, color: const Color(0xFF8DB4F0)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -314,13 +314,13 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                         Text(
                           'വാങ്ങിയത്: ${fu['saleDate']} • വാറണ്ടി: ${fu['warranty']}',
                           style: const TextStyle(
-                              fontSize: 11.5, color: Colors.blueGrey),
+                              fontSize: 11.5, color: const Color(0xFF92969C)),
                         ),
                         if (fu['warrantyEnd'] != 'N/A')
                           Text('വാറണ്ടി തീരുന്നത്: ${fu['warrantyEnd']}',
                               style: const TextStyle(
                                   fontSize: 11,
-                                  color: Colors.teal,
+                                  color: const Color(0xFF8DB4F0),
                                   fontWeight: FontWeight.bold)),
                       ],
                     ),
@@ -339,8 +339,8 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                       style: TextStyle(
                           fontSize: 10,
                           color: fu['fu1Sent']
-                              ? Colors.green
-                              : (is1Due ? Colors.red : Colors.blueGrey)),
+                              ? const Color(0xFF7CC893)
+                              : (is1Due ? const Color(0xFFEE8078) : const Color(0xFF92969C))),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -354,8 +354,8 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                         style: TextStyle(
                             fontSize: 10,
                             color: fu['fu2Sent']
-                                ? Colors.green
-                                : (is2Due ? Colors.red : Colors.blueGrey)),
+                                ? const Color(0xFF7CC893)
+                                : (is2Due ? const Color(0xFFEE8078) : const Color(0xFF92969C))),
                       ),
                     ),
                 ],
@@ -388,7 +388,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                         await ReminderService.instance.skipFollowUp(fu);
                         if (mounted) setState(() {});
                         if (mounted)
-                          toast(context, 'സ്കിപ്പ് ചെയ്തു (Skipped)');
+                          toast(context, 'സ്കിപ്പ് ചെയ്തു');
                       },
                       child:
                           const Text('Skip', style: TextStyle(fontSize: 11.5)),

@@ -1,119 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// ============================================================================
-/// TEKFIX DIGITAL - DESIGN SYSTEM TOKENS
-/// Strict brand color specifications, gradients, typography, and theme definitions
-/// Mobile-First, Responsive Premium Dark UI with Malayalam & English support.
-/// ============================================================================
-
+/// Colours for the main app. The dashboard and billing screens have their own
+/// token files with the same values.
 class TekColors {
   TekColors._();
 
-  // Core Surfaces (Enterprise SaaS Palette)
-  static const Color mainBg = Color(0xFF0B0F17); // Main Background (#0B0F17) — neutral slate
-  static const Color sidebarBg =
-      Color(0xFF0E131D); // Sidebar Background (#0E131D)
-  static const Color cardBg = Color(0xFF121826); // Card Background (#121826)
-  static const Color elevatedSurface =
-      Color(0xFF171E2E); // Elevated Surface (#171E2E)
+  static const Color mainBg = Color(0xFF141516);
+  static const Color sidebarBg = Color(0xFF1A1B1D);
+  static const Color cardBg = Color(0xFF1E2022);
+  static const Color elevatedSurface = Color(0xFF282A2D);
 
-  // Backward compatibility surface aliases
   static const Color bgMain = mainBg;
   static const Color bgSecondary = sidebarBg;
   static const Color bgCard = cardBg;
   static const Color bgCardHover = elevatedSurface;
 
-  // Accents & Brand Primaries
-  static const Color primaryBlue = Color(0xFF4F46E5); // Primary Indigo (#4F46E5) — the single brand accent
-  static const Color electricCyan =
-      Color(0xFF818CF8); // Accent tint for text/icons on dark (#818CF8)
-  static const Color premiumPurple =
-      Color(0xFFA5B4FC); // Soft indigo (#A5B4FC)
-  static const Color primary = primaryBlue; // Alias: Primary Blue
-  static const Color primaryLight = Color(0xFF818CF8); // Lighter Indigo Accent
-  static const Color primaryDark = Color(0xFF4338CA); // Deeper Indigo
-  static const Color secondary = premiumPurple; // Alias: Premium Purple
-  static const Color secondarySoft = Color(0xFFC7D2FE); // Soft Indigo Tint
+  static const Color primary = Color(0xFF2B62C4);
+  static const Color primaryBlue = primary;
+  static const Color primaryDark = Color(0xFF214C99);
+  static const Color primaryLight = Color(0xFF8DB4F0); // accent text on dark
+  // Fills dark enough for white text.
+  static const Color successFill = Color(0xFF2F7D4A);
+  static const Color errorFill = Color(0xFFC2423E);
+  static const Color warningFill = Color(0xFF8F6212);
+  static const Color primarySoft = Color(0xFF25364F); // selected background
+  static const Color secondary = primaryLight;
+  static const Color secondarySoft = Color(0xFFC9DBF7);
 
-  // Status & Feedback Badges
-  static const Color success = Color(0xFF34D399); // Success Green (#34D399)
-  static const Color warning = Color(0xFFFBBF24); // Warning Amber (#FBBF24)
-  static const Color error = Color(0xFFF87171); // Error Red (#F87171)
-  static const Color info = Color(0xFF60A5FA); // Info Blue
+  static const Color success = Color(0xFF7CC893);
+  static const Color warning = Color(0xFFE5BC62);
+  static const Color error = Color(0xFFEE8078);
+  static const Color info = primaryLight;
 
-  // Typography & Borders
-  static const Color textPrimary = Color(0xFFE5E7EB); // Primary Text (#E5E7EB)
-  static const Color textSecondary =
-      Color(0xFF9CA3AF); // Secondary Text (#9CA3AF)
-  static const Color textMuted = Color(0xFF7C8594); // Muted Text (≥4.5:1 on cards)
-  static const Color border = Color(0xFF1F2937); // Border (#1F2937)
-  static const Color borderSubtle = Color(0xFF182131); // Subtle Divider Border
-
-  // Gradients
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primaryBlue, Color(0xFF6366F1)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  static const LinearGradient cyanBlueGradient = LinearGradient(
-    colors: [Color(0xFF6366F1), primaryBlue],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  static const LinearGradient accentGradient = LinearGradient(
-    colors: [Color(0xFF6366F1), primaryBlue],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  static const LinearGradient heroGradient = LinearGradient(
-    colors: [Color(0xFF121826), Color(0xFF121826)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  static const LinearGradient cardGradient = LinearGradient(
-    colors: [Color(0xFF121826), Color(0xFF121826)],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
-
-  static const LinearGradient glowGradient = LinearGradient(
-    colors: [Color(0x1A4F46E5), Colors.transparent],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
-
-  // Shadows
-  static List<BoxShadow> get cardShadow => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.18),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
-
-  static List<BoxShadow> get primaryGlow => [
-        BoxShadow(
-          color: primaryBlue.withValues(alpha: 0.18),
-          blurRadius: 10,
-          offset: const Offset(0, 2),
-        ),
-      ];
-
-  static List<BoxShadow> get floatingNavShadow => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.35),
-          blurRadius: 20,
-          offset: const Offset(0, 8),
-        ),
-      ];
+  static const Color textPrimary = Color(0xFFECECEA);
+  static const Color textSecondary = Color(0xFFB0B3B8);
+  static const Color textMuted = Color(0xFF92969C); // 4.5:1 on elevatedSurface
+  static const Color border = Color(0xFF34373B);
+  static const Color borderSubtle = Color(0xFF2A2C2F);
 }
 
-/// Typography tokens supporting English and Malayalam (Noto Sans Malayalam fallback)
 class TekTypography {
   TekTypography._();
 
@@ -165,12 +91,10 @@ class TekTypography {
         color: Colors.white,
         fontSize: 11,
         fontWeight: FontWeight.bold,
-        letterSpacing: 0.3,
         fontFamilyFallback: malayalamFallback,
       );
 
-  /// Dedicated high-legibility Malayalam font with explicit line-height (1.35-1.4)
-  /// preventing vowel sign and chandrakala clipping across mobile screens.
+  /// The line height keeps vowel signs and the chandrakala from being clipped.
   static TextStyle malayalam({
     double fontSize = 12,
     FontWeight fontWeight = FontWeight.normal,
@@ -188,14 +112,11 @@ class TekTypography {
   }
 }
 
-/// Global Theme provider for TekFix Digital
-///
-/// v2 (Nov 2026): neutral slate surfaces, one indigo accent, Inter for Latin
-/// text with Noto Sans Malayalam fallback, flat 12px-radius components.
+/// Dark theme for the whole app.
 class TekTheme {
   TekTheme._();
 
-  static const double radius = 12;
+  static const double radius = 6;
 
   static TextTheme _textTheme(TextTheme base) {
     return GoogleFonts.interTextTheme(base)
@@ -210,10 +131,10 @@ class TekTheme {
     final colorScheme = const ColorScheme.dark().copyWith(
       primary: TekColors.primary,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFF262A5C),
-      onPrimaryContainer: const Color(0xFFE0E7FF),
+      primaryContainer: TekColors.primarySoft,
+      onPrimaryContainer: TekColors.secondarySoft,
       secondary: TekColors.primaryLight,
-      onSecondary: const Color(0xFF0B0F17),
+      onSecondary: TekColors.mainBg,
       tertiary: TekColors.success,
       surface: TekColors.bgCard,
       onSurface: TekColors.textPrimary,
@@ -222,11 +143,11 @@ class TekTheme {
       surfaceContainerLow: TekColors.bgSecondary,
       surfaceContainer: TekColors.bgCard,
       surfaceContainerHigh: TekColors.elevatedSurface,
-      surfaceContainerHighest: const Color(0xFF1C2436),
+      surfaceContainerHighest: TekColors.elevatedSurface,
       outline: TekColors.border,
       outlineVariant: TekColors.borderSubtle,
       error: TekColors.error,
-      onError: const Color(0xFF0B0F17),
+      onError: TekColors.mainBg,
     );
 
     final shape = RoundedRectangleBorder(
@@ -234,7 +155,7 @@ class TekTheme {
     );
 
     final inputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(4),
       borderSide: const BorderSide(color: TekColors.border, width: 1),
     );
 
@@ -251,7 +172,7 @@ class TekTheme {
       canvasColor: TekColors.bgMain,
       cardColor: TekColors.bgCard,
       dividerColor: TekColors.border,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: InkRipple.splashFactory,
       visualDensity: VisualDensity.standard,
       dividerTheme: const DividerThemeData(
         color: TekColors.border,
@@ -296,15 +217,15 @@ class TekTheme {
           borderSide: const BorderSide(color: TekColors.borderSubtle),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: TekColors.primaryLight, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: TekColors.error, width: 1.2),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: TekColors.error, width: 1.6),
         ),
         hintStyle: const TextStyle(
@@ -328,7 +249,7 @@ class TekTheme {
           disabledForegroundColor: TekColors.textMuted,
           elevation: 0,
           minimumSize: const Size(64, 44),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w600,
@@ -342,7 +263,7 @@ class TekTheme {
           backgroundColor: TekColors.primary,
           foregroundColor: Colors.white,
           minimumSize: const Size(64, 44),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w600,
@@ -356,14 +277,14 @@ class TekTheme {
           foregroundColor: TekColors.textPrimary,
           side: const BorderSide(color: TekColors.border, width: 1),
           minimumSize: const Size(64, 44),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: TekColors.primaryLight,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
@@ -375,12 +296,12 @@ class TekTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: TekColors.primary,
         foregroundColor: Colors.white,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: TekColors.bgSecondary,
-        selectedColor: const Color(0xFF262A5C),
+        selectedColor: TekColors.primarySoft,
         side: const BorderSide(color: TekColors.border),
         labelStyle: const TextStyle(
           color: TekColors.textPrimary,
@@ -388,15 +309,15 @@ class TekTheme {
           fontWeight: FontWeight.w500,
           fontFamilyFallback: TekTypography.malayalamFallback,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: TekColors.bgCard,
         surfaceTintColor: Colors.transparent,
-        elevation: 8,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(6),
           side: const BorderSide(color: TekColors.border),
         ),
       ),
@@ -405,14 +326,14 @@ class TekTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: TekColors.elevatedSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
       ),
@@ -422,7 +343,7 @@ class TekTheme {
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
           ),
@@ -431,7 +352,7 @@ class TekTheme {
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: TekColors.elevatedSurface,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: TekColors.border),
         ),
         textStyle: const TextStyle(
@@ -454,7 +375,7 @@ class TekTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: TekColors.bgSecondary,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: const Color(0xFF262A5C),
+        indicatorColor: TekColors.primarySoft,
         height: 66,
         labelTextStyle: const WidgetStatePropertyAll(
           TextStyle(
@@ -493,7 +414,7 @@ class TekTheme {
         thumbColor: WidgetStatePropertyAll(
           TekColors.textMuted.withValues(alpha: 0.45),
         ),
-        radius: const Radius.circular(8),
+        radius: const Radius.circular(4),
         thickness: const WidgetStatePropertyAll(6),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -504,7 +425,7 @@ class TekTheme {
         ),
         actionTextColor: TekColors.primaryLight,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         behavior: SnackBarBehavior.floating,

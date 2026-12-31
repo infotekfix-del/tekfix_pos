@@ -278,7 +278,7 @@ void main() {
     await t.tap(complete, warnIfMissed: false); // a fast second tap
     for (var i = 0;
         i < 6 &&
-            find.textContaining('ബില്ലിംഗ് പൂർത്തിയായി!').evaluate().isEmpty;
+            find.textContaining('ബില്ലിംഗ് പൂർത്തിയായി').evaluate().isEmpty;
         i++) {
       await posSettleIO(t);
     }

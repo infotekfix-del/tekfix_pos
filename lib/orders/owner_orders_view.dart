@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../auth/auth_controller.dart';
@@ -148,7 +149,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('റദ്ദാക്കുക (Cancel)'),
+              child: const Text('റദ്ദാക്കുക'),
             ),
             FilledButton(
               onPressed: () async {
@@ -166,7 +167,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   toast(ctx, 'WhatsApp കോൺഫിഗറേഷൻ സേവ് ചെയ്തു');
                 }
               },
-              child: const Text('സേവ് ചെയ്യുക (Save)'),
+              child: const Text('സേവ് ചെയ്യുക'),
             ),
           ],
         ),
@@ -185,7 +186,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.receipt_long_rounded, color: kPrimary),
+            const Icon(Icons.receipt_long_rounded, color: TekColors.primaryLight),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -203,12 +204,12 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Info Header Card
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(10),
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Column(
                     children: [
@@ -220,7 +221,10 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                   const TextStyle(fontWeight: FontWeight.bold)),
                           Text('${order.createdDate} ${order.createdTime}',
                               style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -245,7 +249,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                 ),
                 const SizedBox(height: 14),
                 const Text(
-                  'ഉൽപ്പന്നങ്ങൾ (Products List):',
+                  'ഉൽപ്പന്നങ്ങൾ:',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 6),
@@ -254,8 +258,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,7 +268,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                         CircleAvatar(
                           radius: 14,
                           backgroundColor: p.isCustom
-                              ? Colors.orange.shade100
+                              ? const Color(0xFF352C1A)
                               : kPrimary.withValues(alpha: 0.1),
                           child: Icon(
                             p.isCustom
@@ -271,7 +276,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                 : Icons.inventory_2_outlined,
                             size: 16,
                             color:
-                                p.isCustom ? Colors.orange.shade800 : kPrimary,
+                                p.isCustom ? const Color(0xFFE5BC62) : TekColors.primaryLight,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -292,7 +297,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                   ].join(' | '),
                                   style: TextStyle(
                                       fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant),
                                 ),
                               if (p.remarks.isNotEmpty)
                                 Text(
@@ -316,7 +323,10 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                 if (order.hasCustomer) ...[
                   const SizedBox(height: 12),
                   Text(
-                      'Customer: ${[order.customerName, order.customerPhone].where((e) => e.isNotEmpty).join(' • ')}',
+                      'Customer: ${[
+                        order.customerName,
+                        order.customerPhone
+                      ].where((e) => e.isNotEmpty).join(' • ')}',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 13)),
                 ],
@@ -329,16 +339,15 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.amber.shade200),
+                      color: const Color(0xFF352C1A),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: const Color(0xFF66522A)),
                     ),
                     child: Text(order.generalRemarks,
                         style: const TextStyle(fontSize: 12.5)),
                   ),
                 ],
                 const SizedBox(height: 14),
-                // Formatted WhatsApp Preview Box
                 const Text(
                   'WhatsApp Message Preview:',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -348,7 +357,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade900,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     OrderService.instance.formatWhatsAppMessage(order),
@@ -375,7 +384,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF25D366),
+              backgroundColor: const Color(0xFF128C7E),
               foregroundColor: Colors.white,
             ),
             icon: const Icon(Icons.send_rounded, size: 16),
@@ -390,7 +399,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('ക്ലോസ് (Close)'),
+            child: const Text('ക്ലോസ്'),
           ),
         ],
       ),
@@ -409,7 +418,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             Text(
-              'Real-Time Unified Cloud Orders & WhatsApp Integration',
+              'Orders from staff phones',
               style: TextStyle(fontSize: 11.5, color: Colors.white70),
             ),
           ],
@@ -437,11 +446,11 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.error_outline_rounded,
-                        color: Colors.red, size: 48),
+                        color: const Color(0xFFEE8078), size: 48),
                     const SizedBox(height: 12),
                     Text('ഓർഡറുകൾ ലോഡ് ചെയ്യുന്നതിൽ പിശക്: ${snapshot.error}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.red)),
+                        style: const TextStyle(color: const Color(0xFFEE8078))),
                   ],
                 ),
               ),
@@ -450,7 +459,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
 
           final allOrders = snapshot.data ?? [];
 
-          // Compute KPI Counts
           final totalOrdersCount = allOrders.length;
           final pendingCount = allOrders
               .where((o) =>
@@ -496,7 +504,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
 
           return Column(
             children: [
-              // KPI Stat Cards Row
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
                 child: LayoutBuilder(
@@ -506,46 +513,28 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        _buildKpiCard('Total Orders', '$totalOrdersCount',
-                            Icons.shopping_bag_rounded, kPrimary, isWide),
-                        _buildKpiCard(
-                            'Pending Action',
-                            '$pendingCount',
-                            Icons.pending_actions_rounded,
-                            Colors.orange.shade800,
-                            isWide),
-                        _buildKpiCard(
-                            'In Processing',
-                            '$confirmedCount',
-                            Icons.published_with_changes_rounded,
-                            Colors.purple.shade700,
-                            isWide),
-                        _buildKpiCard(
-                            'Completed',
-                            '$completedCount',
-                            Icons.check_circle_rounded,
-                            Colors.teal.shade700,
-                            isWide),
-                        _buildKpiCard(
-                            'Total Units',
-                            '$totalUnitsCount',
-                            Icons.inventory_2_rounded,
-                            Colors.blueGrey.shade800,
-                            isWide),
+                        TekStatBox('Total Orders', '$totalOrdersCount',
+                            width: isWide ? 175 : 150),
+                        TekStatBox('Pending Action', '$pendingCount',
+                            width: isWide ? 175 : 150),
+                        TekStatBox('In Processing', '$confirmedCount',
+                            width: isWide ? 175 : 150),
+                        TekStatBox('Completed', '$completedCount',
+                            width: isWide ? 175 : 150),
+                        TekStatBox('Total Units', '$totalUnitsCount',
+                            width: isWide ? 175 : 150),
                       ],
                     );
                   },
                 ),
               ),
-
-              // Filter & Search Controls Bar
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 child: Card(
                   elevation: 0.5,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -554,7 +543,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                       runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        // Search Box
                         SizedBox(
                           width: 240,
                           child: TextField(
@@ -579,12 +567,10 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                               contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 8),
                               border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8)),
+                                  borderRadius: BorderRadius.circular(4)),
                             ),
                           ),
                         ),
-
-                        // Status Filter Dropdown
                         DropdownButton<String>(
                           value: _selectedStatusFilter,
                           underline: const SizedBox.shrink(),
@@ -610,8 +596,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                               setState(() => _selectedStatusFilter = v);
                           },
                         ),
-
-                        // Staff Filter Dropdown
                         DropdownButton<String>(
                           value: _selectedStaffFilter,
                           underline: const SizedBox.shrink(),
@@ -628,8 +612,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                               setState(() => _selectedStaffFilter = v);
                           },
                         ),
-
-                        // Export CSV Button
                         OutlinedButton.icon(
                           icon: const Icon(Icons.file_download_outlined,
                               size: 18),
@@ -653,8 +635,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   ),
                 ),
               ),
-
-              // Orders List
               Expanded(
                 child: filtered.isEmpty
                     ? Center(
@@ -685,23 +665,13 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                           return Container(
                             decoration: BoxDecoration(
                               color: TekColors.cardBg,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                 color: isPending
                                     ? TekColors.warning.withValues(alpha: 0.45)
                                     : TekColors.border,
                                 width: isPending ? 1.4 : 1.0,
                               ),
-                              boxShadow: isPending
-                                  ? [
-                                      BoxShadow(
-                                        color: TekColors.warning
-                                            .withValues(alpha: 0.08),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ]
-                                  : TekColors.cardShadow,
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(14),
@@ -737,7 +707,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                                   '• Staff: ${o.staffName}',
                                                   style: TextStyle(
                                                     fontSize: 12.5,
-                                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
                                                     fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
@@ -748,13 +720,14 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                               '${o.createdDate} at ${o.createdTime} • ${o.totalTypes} Types (${o.totalQuantity} Pcs)',
                                               style: TextStyle(
                                                 fontSize: 12,
-                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                      // Status Picker Dropdown
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 2),
@@ -762,7 +735,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                           color: o.status.color
                                               .withValues(alpha: 0.1),
                                           borderRadius:
-                                              BorderRadius.circular(8),
+                                              BorderRadius.circular(4),
                                           border: Border.all(
                                               color: o.status.color
                                                   .withValues(alpha: 0.3)),
@@ -798,7 +771,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                     ],
                                   ),
                                   const Divider(height: 16),
-                                  // Products summary snippet
                                   Wrap(
                                     spacing: 6,
                                     runSpacing: 4,
@@ -807,7 +779,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                         materialTapTargetSize:
                                             MaterialTapTargetSize.shrinkWrap,
                                         visualDensity: VisualDensity.compact,
-                                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .surfaceContainerHighest,
                                         label: Text(
                                           '${p.name} (${p.quantity} ${p.unit})',
                                           style: const TextStyle(fontSize: 11),
@@ -829,7 +803,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                               style: const TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.bold,
-                                                  color: kPrimary),
+                                                  color: TekColors.primaryLight),
                                             ),
                                           ),
                                       ]),
@@ -837,11 +811,16 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                   if (o.hasCustomer) ...[
                                     const SizedBox(height: 6),
                                     Text(
-                                      'Customer: ${[o.customerName, o.customerPhone].where((e) => e.isNotEmpty).join(' • ')}',
+                                      'Customer: ${[
+                                        o.customerName,
+                                        o.customerPhone
+                                      ].where((e) => e.isNotEmpty).join(' • ')}',
                                       style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant),
                                     ),
                                   ],
                                   if (o.generalRemarks.isNotEmpty) ...[
@@ -851,7 +830,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                       style: TextStyle(
                                           fontSize: 11.5,
                                           fontStyle: FontStyle.italic,
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant),
                                     ),
                                   ],
                                   const SizedBox(height: 8),
@@ -894,63 +875,6 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
             ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildKpiCard(
-      String title, String value, IconData icon, Color color, bool isWide) {
-    return Container(
-      width: isWide ? 175 : 150,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: TekColors.cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: color,
-                  ),
-                ),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: TekColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

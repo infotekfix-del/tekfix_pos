@@ -182,7 +182,6 @@ class ExpenseCleanupService {
           // 1. Export to backup collection
           batch.set(backupCol.doc(docId), data);
 
-          // 2. Delete duplicate from expenses
           batch.delete(expensesCol.doc(docId));
 
           // 3. Remove orphaned ledger debit if present
@@ -201,7 +200,6 @@ class ExpenseCleanupService {
         if (raw is Map && raw['isVoided'] != true) {
           final amt = (raw['amount'] as num?)?.toDouble() ?? 0.0;
           final mode = (raw['paymentMode'] ?? raw['mode'] ?? 'CASH').toString();
-          // Restore money locally
           await Db.moveMoney(
             ExpensePaymentMode.toLedgerMode(mode),
             amt,
@@ -264,4 +262,3 @@ class ExpenseCleanupService {
     }
   }
 }
-

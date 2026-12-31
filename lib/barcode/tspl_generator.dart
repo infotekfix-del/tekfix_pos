@@ -25,7 +25,6 @@ class TsplGenerator {
 
     for (final item in items) {
       if (item.quantity <= 0) continue;
-      // Generate each individual label with PRINT 1,1
       for (int i = 0; i < item.quantity; i++) {
         buffer.write(generateSingleLabel(
           item: item,
@@ -143,7 +142,6 @@ class TsplGenerator {
       }
     }
 
-    // 7. END OF LABEL: PRINT 1,1
     buffer.writeln('PRINT 1,1');
     buffer.writeln();
 

@@ -128,10 +128,10 @@ class AuthController extends ChangeNotifier {
     final allowedPin = Db.setting('staging_recovery_pin', '9999');
     // Only the configured PIN; no fixed master PIN once one is set.
     if (cleanPin != allowedPin) {
-      return 'റിക്കവറി പിൻ തെറ്റാണ് (Invalid recovery PIN)';
+      return 'റിക്കവറി പിൻ തെറ്റാണ്';
     }
     if (newPassword.trim().length < 6) {
-      return 'പാസ്‌വേഡിൽ കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം (Password must be at least 6 characters)';
+      return 'പാസ്‌വേഡിൽ കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം';
     }
     final newHash = hashStagingPassword(newPassword.trim());
     await Db.settings.put('staging_owner_password_hash', newHash);
@@ -239,7 +239,7 @@ class AuthController extends ChangeNotifier {
         // Owner device only: delete job photos older than 3 months.
         if (isOwner) unawaited(purgeOldJobPhotos().catchError((_) => 0));
       } else if (d != null) {
-        error = 'ഈ അക്കൗണ്ട് ഡിസേബിൾ ചെയ്തിരിക്കുന്നു (Account disabled)';
+        error = 'ഈ അക്കൗണ്ട് ഡിസേബിൾ ചെയ്തിരിക്കുന്നു';
         await signOut();
       } else {
         // Offline with no cached profile: keep last known role, sync later.
@@ -268,7 +268,7 @@ class AuthController extends ChangeNotifier {
           return 'Staging mode only supports shop: ${StagingIdentityService.defaultShopId}';
         }
         if (!verifyStagingPassword(password)) {
-          return 'ഇമെയിൽ / പാസ്‌വേഡ് തെറ്റാണ് (Wrong email or password)';
+          return 'ഇമെയിൽ / പാസ്‌വേഡ് തെറ്റാണ്';
         }
         _stagingSignedIn = true;
         _role = Role.owner;
@@ -304,14 +304,14 @@ class AuthController extends ChangeNotifier {
   Future<String> _wrongShop() async {
     final sid = _shopId;
     await signOut();
-    return 'Shop ID "$sid" ൽ ഈ account ഇല്ല. ശരിയായ Shop ID നൽകുക (Wrong Shop ID)';
+    return 'Shop ID "$sid" ൽ ഈ account ഇല്ല. ശരിയായ Shop ID നൽകുക';
   }
 
   /// First-time setup: creates the shop and its owner account.
   Future<String?> createShopOwner(
       String shopId, String name, String email, String password) async {
     if (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty) {
-      return 'ഷോപ്പ് ഉടമ രജിസ്ട്രേഷൻ സ്റ്റേജിംഗ് UAT മോഡിൽ ലഭ്യമല്ല. ദയവായി shop_staging_001 ഉപയോഗിക്കുക. (Shop creation disabled in Staging UAT. Please sign in with shop_staging_001.)';
+      return 'ഷോപ്പ് ഉടമ രജിസ്ട്രേഷൻ സ്റ്റേജിംഗ് UAT മോഡിൽ ലഭ്യമല്ല. ദയവായി shop_staging_001 ഉപയോഗിക്കുക.';
     }
     final sid = shopId.trim().toLowerCase();
     final previousShop = Db.setting('shop_id');
@@ -364,7 +364,7 @@ class AuthController extends ChangeNotifier {
           isSecondAccount: isSecondAccount,
           previousShopId: previousShop,
         ));
-        return 'ഈ Shop ID ഇതിനകം ഉപയോഗത്തിലാണ് (Shop ID already taken)';
+        return 'ഈ Shop ID ഇതിനകം ഉപയോഗത്തിലാണ്';
       }
 
       // Immediately dispatch success alert so it never gets blocked
@@ -522,13 +522,13 @@ class AuthController extends ChangeNotifier {
       case 'invalid-credential':
       case 'wrong-password':
       case 'user-not-found':
-        return 'ഇമെയിൽ / പാസ്‌വേഡ് തെറ്റാണ് (Wrong email or password)';
+        return 'ഇമെയിൽ / പാസ്‌വേഡ് തെറ്റാണ്';
       case 'network-request-failed':
-        return 'ഇന്റർനെറ്റ് ഇല്ല (No internet)';
+        return 'ഇന്റർനെറ്റ് ഇല്ല';
       case 'email-already-in-use':
-        return 'ഇമെയിൽ ഇതിനകം ഉണ്ട് (Email already in use)';
+        return 'ഇമെയിൽ ഇതിനകം ഉണ്ട്';
       case 'weak-password':
-        return 'പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരം (Min 6 characters)';
+        return 'പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരം';
       default:
         return e.message ?? e.code;
     }

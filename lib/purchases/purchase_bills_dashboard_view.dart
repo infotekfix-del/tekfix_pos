@@ -1,3 +1,5 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
@@ -82,9 +84,7 @@ class _PurchaseBillsDashboardViewState
     });
   }
 
-  // ---------------------------------------------------------------------------
   // Advance Payment Modal
-  // ---------------------------------------------------------------------------
 
   void _showRecordAdvancePaymentDialog({dynamic preselectedVendorKey}) {
     final vendors = PurchaseBillService.instance.getVendors();
@@ -109,15 +109,15 @@ class _PurchaseBillsDashboardViewState
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFF101846),
+            backgroundColor: const Color(0xFF282A2D),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: DashboardColors.glassBorderHover),
+              borderRadius: BorderRadius.circular(4),
+              side: const BorderSide(color: DashboardColors.borderHover),
             ),
             title: Row(
               children: [
                 const Icon(Icons.outbox_rounded,
-                    color: DashboardColors.neonGreen),
+                    color: DashboardColors.positive),
                 const SizedBox(width: 10),
                 Text('Record Advance Payment to Vendor',
                     style: DashboardTypography.poppins(
@@ -132,20 +132,20 @@ class _PurchaseBillsDashboardViewState
                   children: [
                     DropdownButtonFormField<dynamic>(
                       value: selVendorKey,
-                      dropdownColor: const Color(0xFF101846),
+                      dropdownColor: const Color(0xFF282A2D),
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Select Vendor *',
                         labelStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.business_rounded,
-                            color: DashboardColors.neonBlue),
+                            color: DashboardColors.accent),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                              color: DashboardColors.glassBorder),
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide:
+                              const BorderSide(color: DashboardColors.border),
                         ),
                       ),
                       items: vendors.map((v) {
@@ -175,33 +175,33 @@ class _PurchaseBillsDashboardViewState
                         labelStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.currency_rupee_rounded,
-                            color: DashboardColors.neonGreen),
+                            color: DashboardColors.positive),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                              color: DashboardColors.glassBorder),
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide:
+                              const BorderSide(color: DashboardColors.border),
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: payMethod,
-                      dropdownColor: const Color(0xFF101846),
+                      dropdownColor: const Color(0xFF282A2D),
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Payment Method',
                         labelStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.payment_rounded,
-                            color: DashboardColors.neonBlue),
+                            color: DashboardColors.accent),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                              color: DashboardColors.glassBorder),
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide:
+                              const BorderSide(color: DashboardColors.border),
                         ),
                       ),
                       items: [
@@ -228,13 +228,13 @@ class _PurchaseBillsDashboardViewState
                         labelStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.tag_rounded,
-                            color: DashboardColors.neonBlue),
+                            color: DashboardColors.accent),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                              color: DashboardColors.glassBorder),
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide:
+                              const BorderSide(color: DashboardColors.border),
                         ),
                       ),
                     ),
@@ -248,13 +248,13 @@ class _PurchaseBillsDashboardViewState
                         labelStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.notes_rounded,
-                            color: DashboardColors.neonBlue),
+                            color: DashboardColors.accent),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                              color: DashboardColors.glassBorder),
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide:
+                              const BorderSide(color: DashboardColors.border),
                         ),
                       ),
                     ),
@@ -270,18 +270,18 @@ class _PurchaseBillsDashboardViewState
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen,
+                  backgroundColor: TekColors.successFill,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () async {
                   if (selVendorKey == null) {
-                    TekFeedback.error('Please select a vendor');
+                    TekFeedback.error('Select a vendor');
                     return;
                   }
                   final amt = double.tryParse(amountCtrl.text) ?? 0.0;
                   if (amt <= 0) {
-                    TekFeedback.error('Please enter a valid amount');
+                    TekFeedback.error('Enter a valid amount');
                     return;
                   }
 
@@ -323,15 +323,15 @@ class _PurchaseBillsDashboardViewState
     Widget tab(int i, String label, IconData icon) {
       final sel = _mainTab == i;
       return InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         onTap: () => setState(() => _mainTab = i),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: sel ? DashboardColors.primaryBlue : DashboardColors.surface,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
-                color: sel ? DashboardColors.neonBlue : DashboardColors.border),
+                color: sel ? DashboardColors.accent : DashboardColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon,
@@ -348,21 +348,18 @@ class _PurchaseBillsDashboardViewState
     }
 
     return Wrap(spacing: 8, runSpacing: 8, children: [
-      tab(0, 'പർച്ചേസ് ബില്ലുകൾ (Bills)', Icons.receipt_long_rounded),
-      tab(1, 'സപ്ലയർ പേയ്മെന്റ് (Supplier Payments)',
-          Icons.payments_rounded),
+      tab(0, 'പർച്ചേസ് ബില്ലുകൾ', Icons.receipt_long_rounded),
+      tab(1, 'സപ്ലയർ പേയ്മെന്റ്', Icons.payments_rounded),
     ]);
   }
 
-  // ---------------------------------------------------------------------------
   // Build Main Dashboard
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     if (!Hive.isBoxOpen(boxPurchaseBills)) {
       return const Center(
-        child: CircularProgressIndicator(color: DashboardColors.neonBlue),
+        child: CircularProgressIndicator(color: DashboardColors.accent),
       );
     }
 
@@ -373,7 +370,7 @@ class _PurchaseBillsDashboardViewState
       builder: (context, Box box, _) {
         if (_mainTab == 1) {
           return Container(
-            color: DashboardColors.bgDarkNavyStart,
+            color: DashboardColors.bg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -402,8 +399,8 @@ class _PurchaseBillsDashboardViewState
               startDate: _selectedDateRange?.start,
               endDate: _selectedDateRange?.end,
             )
-            .where((b) =>
-                _statusFilter == BillPaymentStatus.voided || !b.isVoided)
+            .where(
+                (b) => _statusFilter == BillPaymentStatus.voided || !b.isVoided)
             .toList();
 
         final totalPages = (filteredBills.length / _pageSize).ceil();
@@ -415,23 +412,20 @@ class _PurchaseBillsDashboardViewState
             : <PurchaseBill>[];
 
         return Container(
-          color: DashboardColors.bgDarkNavyStart,
+          color: DashboardColors.bg,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. TOP HEADER & ACTION BUTTONS
                 _buildHeader(context),
                 const SizedBox(height: 14),
                 _buildMainTabs(),
                 const SizedBox(height: 16),
 
-                // 2. 9 KPI SUMMARY METRIC CARDS
                 _buildSummaryCards(metrics),
                 const SizedBox(height: 24),
 
-                // 3. FILTER BAR
                 _buildFilterBar(vendors),
                 const SizedBox(height: 16),
 
@@ -460,9 +454,7 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  // ---------------------------------------------------------------------------
   // 1. Header
-  // ---------------------------------------------------------------------------
 
   Widget _buildHeader(BuildContext context) {
     final titleWidget = Row(
@@ -471,8 +463,8 @@ class _PurchaseBillsDashboardViewState
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            gradient: DashboardColors.activePillGradient,
-            borderRadius: BorderRadius.circular(12),
+            color: DashboardColors.primaryBlue,
+            borderRadius: BorderRadius.circular(4),
           ),
           child: const Icon(Icons.receipt_long_rounded,
               color: Colors.white, size: 24),
@@ -486,8 +478,7 @@ class _PurchaseBillsDashboardViewState
                 'Purchase Bills & Vendor Payments',
                 style: DashboardTypography.poppins(
                   fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -508,30 +499,28 @@ class _PurchaseBillsDashboardViewState
       runSpacing: 10,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        // Advance Payment Button
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: DashboardColors.neonGreen,
-            side: const BorderSide(color: DashboardColors.neonGreen),
+            foregroundColor: DashboardColors.positive,
+            side: const BorderSide(color: DashboardColors.positive),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           icon: const Icon(Icons.payments_rounded, size: 18),
-          label: const Text('സപ്ലയർക്ക് പണം കൊടുക്കുക (Pay Supplier)',
+          label: const Text('സപ്ലയർക്ക് പണം കൊടുക്കുക',
               style: TextStyle(fontWeight: FontWeight.w600)),
           onPressed: () => setState(() => _mainTab = 1),
         ),
         const SizedBox(width: 12),
 
-        // Vendor Ledgers Button
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: DashboardColors.neonPurple,
-            side: const BorderSide(color: DashboardColors.neonPurple),
+            foregroundColor: DashboardColors.accentSoft,
+            side: const BorderSide(color: DashboardColors.accentSoft),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           icon: const Icon(Icons.menu_book_rounded, size: 18),
           label: const Text('Vendor Ledgers',
@@ -549,11 +538,11 @@ class _PurchaseBillsDashboardViewState
         if (ManualPurchaseDraftService.instance.hasDraft()) ...[
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: DashboardColors.neonOrange,
-              side: const BorderSide(color: DashboardColors.neonOrange),
+              foregroundColor: DashboardColors.caution,
+              side: const BorderSide(color: DashboardColors.caution),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             icon: const Icon(Icons.restore_rounded, size: 18),
             label: const Text('Resume Draft',
@@ -572,11 +561,11 @@ class _PurchaseBillsDashboardViewState
         // Choice A: [ Upload / Capture Bill ]
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: DashboardColors.neonBlue,
-            side: const BorderSide(color: DashboardColors.neonBlue, width: 1.5),
+            foregroundColor: DashboardColors.accent,
+            side: const BorderSide(color: DashboardColors.accent, width: 1.5),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           icon: const Icon(Icons.document_scanner_rounded, size: 18),
           label: Text(
@@ -584,7 +573,7 @@ class _PurchaseBillsDashboardViewState
             style: DashboardTypography.poppins(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: DashboardColors.neonBlue,
+              color: DashboardColors.accent,
             ),
           ),
           onPressed: () {
@@ -598,25 +587,22 @@ class _PurchaseBillsDashboardViewState
         ),
         const SizedBox(width: 12),
 
-        // Choice B: [ Manual Purchase Entry ]
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: DashboardColors.neonGreen,
-            foregroundColor: Colors.black,
+            backgroundColor: DashboardColors.primaryBlue,
+            foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            elevation: 4,
-            shadowColor: DashboardColors.neonGreen.withValues(alpha: 0.4),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           icon: const Icon(Icons.edit_note_rounded,
-              color: Colors.black, size: 20),
+              color: Colors.white, size: 20),
           label: Text(
             'Manual Purchase Entry',
             style: DashboardTypography.poppins(
               fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-              color: Colors.black,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
             ),
           ),
           onPressed: () {
@@ -662,9 +648,7 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  // ---------------------------------------------------------------------------
   // 2. Summary Metric Cards (9 Cards)
-  // ---------------------------------------------------------------------------
 
   Widget _buildSummaryCards(Map<String, dynamic> m) {
     return LayoutBuilder(
@@ -676,130 +660,85 @@ class _PurchaseBillsDashboardViewState
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildMetricCard(
-                title: 'Total Bills',
-                value: '${m['totalBills'] ?? 0}',
-                subtitle: 'All saved bills',
-                icon: Icons.receipt_rounded,
-                color: DashboardColors.neonBlue,
-                width: safeWidth,
-                isSelected: _statusFilter == 'All',
-                onTap: () => setState(() {
-                  _statusFilter = 'All';
-                  _currentPage = 0;
-                }),
-              ),
+              TekStatBox('Total Bills', '${m['totalBills'] ?? 0}',
+                  note: 'All saved bills',
+                  width: safeWidth,
+                  onTap: () => setState(() {
+                        _statusFilter = 'All';
+                        _currentPage = 0;
+                      }),
+                  selected: _statusFilter == 'All'),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Total Value',
-                value:
-                    '₹${(m['totalPurchaseValue'] ?? 0.0).toStringAsFixed(0)}',
-                subtitle: 'Gross purchases',
-                icon: Icons.currency_rupee_rounded,
-                color: DashboardColors.neonGreen,
-                width: safeWidth,
-              ),
+              TekStatBox('Total Value',
+                  '₹${(m['totalPurchaseValue'] ?? 0.0).toStringAsFixed(0)}',
+                  note: 'Gross purchases', width: safeWidth),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Total Paid',
-                value: '₹${(m['totalPaid'] ?? 0.0).toStringAsFixed(0)}',
-                subtitle: 'Disbursed to vendors',
-                icon: Icons.payments_rounded,
-                color: DashboardColors.neonGreen,
-                width: safeWidth,
-              ),
+              TekStatBox('Total Paid',
+                  '₹${(m['totalPaid'] ?? 0.0).toStringAsFixed(0)}',
+                  note: 'Disbursed to vendors', width: safeWidth),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Outstanding Payables',
-                value: '₹${(m['totalOutstanding'] ?? 0.0).toStringAsFixed(0)}',
-                subtitle: 'Debt due to suppliers',
-                icon: Icons.pending_actions_rounded,
-                color: DashboardColors.alertOrange,
-                width: safeWidth,
-              ),
+              TekStatBox('Outstanding Payables',
+                  '₹${(m['totalOutstanding'] ?? 0.0).toStringAsFixed(0)}',
+                  note: 'Debt due to suppliers', width: safeWidth),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Fully Paid',
-                value: '${m['fullyPaidBills'] ?? 0}',
-                subtitle: 'Tap to filter',
-                icon: Icons.check_circle_rounded,
-                color: DashboardColors.neonGreen,
-                width: safeWidth,
-                isSelected: _statusFilter == BillPaymentStatus.paid,
-                onTap: () => setState(() {
-                  _statusFilter = _statusFilter == BillPaymentStatus.paid
-                      ? 'All'
-                      : BillPaymentStatus.paid;
-                  _currentPage = 0;
-                }),
-              ),
+              TekStatBox('Fully Paid', '${m['fullyPaidBills'] ?? 0}',
+                  note: 'Tap to filter',
+                  width: safeWidth,
+                  onTap: () => setState(() {
+                        _statusFilter = _statusFilter == BillPaymentStatus.paid
+                            ? 'All'
+                            : BillPaymentStatus.paid;
+                        _currentPage = 0;
+                      }),
+                  selected: _statusFilter == BillPaymentStatus.paid),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Partially Paid',
-                value: '${m['partiallyPaidBills'] ?? 0}',
-                subtitle: 'Tap to filter',
-                icon: Icons.timelapse_rounded,
-                color: DashboardColors.neonBlue,
-                width: safeWidth,
-                isSelected: _statusFilter == BillPaymentStatus.partiallyPaid,
-                onTap: () => setState(() {
-                  _statusFilter =
-                      _statusFilter == BillPaymentStatus.partiallyPaid
-                          ? 'All'
-                          : BillPaymentStatus.partiallyPaid;
-                  _currentPage = 0;
-                }),
-              ),
+              TekStatBox('Partially Paid', '${m['partiallyPaidBills'] ?? 0}',
+                  note: 'Tap to filter',
+                  width: safeWidth,
+                  onTap: () => setState(() {
+                        _statusFilter =
+                            _statusFilter == BillPaymentStatus.partiallyPaid
+                                ? 'All'
+                                : BillPaymentStatus.partiallyPaid;
+                        _currentPage = 0;
+                      }),
+                  selected: _statusFilter == BillPaymentStatus.partiallyPaid),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Unpaid Bills',
-                value: '${m['unpaidBills'] ?? 0}',
-                subtitle: 'Tap to filter unpaid',
-                icon: Icons.hourglass_top_rounded,
-                color: DashboardColors.alertOrange,
-                width: safeWidth,
-                isSelected: _statusFilter == BillPaymentStatus.unpaid,
-                onTap: () => setState(() {
-                  _statusFilter = _statusFilter == BillPaymentStatus.unpaid
-                      ? 'All'
-                      : BillPaymentStatus.unpaid;
-                  _currentPage = 0;
-                }),
-              ),
+              TekStatBox('Unpaid Bills', '${m['unpaidBills'] ?? 0}',
+                  note: 'Tap to filter unpaid',
+                  width: safeWidth,
+                  onTap: () => setState(() {
+                        _statusFilter =
+                            _statusFilter == BillPaymentStatus.unpaid
+                                ? 'All'
+                                : BillPaymentStatus.unpaid;
+                        _currentPage = 0;
+                      }),
+                  selected: _statusFilter == BillPaymentStatus.unpaid),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'Uploaded Today',
-                value: '${m['billsUploadedToday'] ?? 0}',
-                subtitle: 'New entries today',
-                icon: Icons.today_rounded,
-                color: DashboardColors.neonPurple,
-                width: safeWidth,
-                isSelected: _dateRangePreset == 'Today',
-                onTap: () => setState(() {
-                  _dateRangePreset =
-                      _dateRangePreset == 'Today' ? 'All Time' : 'Today';
-                  _applyDatePreset(_dateRangePreset);
-                  _currentPage = 0;
-                }),
-              ),
+              TekStatBox('Uploaded Today', '${m['billsUploadedToday'] ?? 0}',
+                  note: 'New entries today',
+                  width: safeWidth,
+                  onTap: () => setState(() {
+                        _dateRangePreset =
+                            _dateRangePreset == 'Today' ? 'All Time' : 'Today';
+                        _applyDatePreset(_dateRangePreset);
+                        _currentPage = 0;
+                      }),
+                  selected: _dateRangePreset == 'Today'),
               const SizedBox(width: 12),
-              _buildMetricCard(
-                title: 'This Month',
-                value:
-                    '₹${(m['purchasesThisMonth'] ?? 0.0).toStringAsFixed(0)}',
-                subtitle: 'Current month total',
-                icon: Icons.calendar_month_rounded,
-                color: DashboardColors.neonPink,
-                width: safeWidth,
-                isSelected: _dateRangePreset == 'This Month',
-                onTap: () => setState(() {
-                  _dateRangePreset = _dateRangePreset == 'This Month'
-                      ? 'All Time'
-                      : 'This Month';
-                  _applyDatePreset(_dateRangePreset);
-                  _currentPage = 0;
-                }),
-              ),
+              TekStatBox('This Month',
+                  '₹${(m['purchasesThisMonth'] ?? 0.0).toStringAsFixed(0)}',
+                  note: 'Current month total',
+                  width: safeWidth,
+                  onTap: () => setState(() {
+                        _dateRangePreset = _dateRangePreset == 'This Month'
+                            ? 'All Time'
+                            : 'This Month';
+                        _applyDatePreset(_dateRangePreset);
+                        _currentPage = 0;
+                      }),
+                  selected: _dateRangePreset == 'This Month'),
             ],
           ),
         );
@@ -807,89 +746,18 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  Widget _buildMetricCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required double width,
-    VoidCallback? onTap,
-    bool isSelected = false,
-  }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? color : color.withValues(alpha: 0.25),
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: DashboardColors.textMuted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600)),
-                ),
-                const SizedBox(width: 4),
-                Icon(icon, color: color, size: 16),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: DashboardTypography.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                  color: DashboardColors.textDarkMuted, fontSize: 10),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
   // 3. Filter Bar
-  // ---------------------------------------------------------------------------
 
   Widget _buildFilterBar(List<Map<String, dynamic>> vendors) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Row(
         children: [
-          // Search box
           Expanded(
             flex: 3,
             child: TextField(
@@ -901,7 +769,7 @@ class _PurchaseBillsDashboardViewState
                 hintStyle: const TextStyle(
                     color: DashboardColors.textMuted, fontSize: 13),
                 prefixIcon: const Icon(Icons.search_rounded,
-                    color: DashboardColors.neonBlue, size: 18),
+                    color: DashboardColors.accent, size: 18),
                 suffixIcon: _searchCtrl.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear_rounded,
@@ -916,7 +784,7 @@ class _PurchaseBillsDashboardViewState
                 fillColor: Colors.white.withValues(alpha: 0.04),
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -924,14 +792,12 @@ class _PurchaseBillsDashboardViewState
             ),
           ),
           const SizedBox(width: 12),
-
-          // Vendor Filter Dropdown
           Expanded(
             flex: 2,
             child: DropdownButtonFormField<dynamic>(
               isExpanded: true,
               value: _selectedVendorKey,
-              dropdownColor: const Color(0xFF101846),
+              dropdownColor: const Color(0xFF282A2D),
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
                 contentPadding:
@@ -939,7 +805,7 @@ class _PurchaseBillsDashboardViewState
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.04),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -965,11 +831,9 @@ class _PurchaseBillsDashboardViewState
             ),
           ),
           const SizedBox(width: 12),
-
-          // Status Filter
           DropdownButton<String>(
             value: _statusFilter,
-            dropdownColor: const Color(0xFF101846),
+            dropdownColor: const Color(0xFF282A2D),
             style: const TextStyle(color: Colors.white, fontSize: 13),
             underline: const SizedBox(),
             items: [
@@ -996,11 +860,9 @@ class _PurchaseBillsDashboardViewState
             },
           ),
           const SizedBox(width: 12),
-
-          // Date Presets
           DropdownButton<String>(
             value: _dateRangePreset,
-            dropdownColor: const Color(0xFF101846),
+            dropdownColor: const Color(0xFF282A2D),
             style: const TextStyle(color: Colors.white, fontSize: 13),
             underline: const SizedBox(),
             items: ['All Time', 'Today', 'This Week', 'This Month', 'Custom']
@@ -1027,11 +889,9 @@ class _PurchaseBillsDashboardViewState
             },
           ),
           const SizedBox(width: 12),
-
-          // Reset button
           IconButton(
             icon: const Icon(Icons.refresh_rounded,
-                color: DashboardColors.neonBlue, size: 20),
+                color: DashboardColors.accent, size: 20),
             tooltip: 'Reset Filters',
             onPressed: _clearFilters,
           ),
@@ -1040,9 +900,7 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  // ---------------------------------------------------------------------------
   // 3B. Vendor Profile & Drill-down Card (Vyapar-like tracking)
-  // ---------------------------------------------------------------------------
 
   Widget _buildVendorProfileCard(
       List<Map<String, dynamic>> vendors, List<PurchaseBill> filteredBills) {
@@ -1071,17 +929,10 @@ class _PurchaseBillsDashboardViewState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF101846),
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFF282A2D),
+        borderRadius: BorderRadius.circular(4),
         border:
-            Border.all(color: DashboardColors.neonBlue.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+            Border.all(color: DashboardColors.accent.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1094,8 +945,8 @@ class _PurchaseBillsDashboardViewState
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  gradient: DashboardColors.activePillGradient,
-                  borderRadius: BorderRadius.circular(12),
+                  color: DashboardColors.primaryBlue,
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Center(
                   child: Text(
@@ -1103,7 +954,7 @@ class _PurchaseBillsDashboardViewState
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -1131,17 +982,17 @@ class _PurchaseBillsDashboardViewState
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: DashboardColors.neonBlue
-                                .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
+                            color:
+                                DashboardColors.accent.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: DashboardColors.neonBlue
+                                color: DashboardColors.accent
                                     .withValues(alpha: 0.3)),
                           ),
                           child: const Text(
                             'SUPPLIER',
                             style: TextStyle(
-                              color: DashboardColors.neonBlue,
+                              color: DashboardColors.accent,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1172,11 +1023,11 @@ class _PurchaseBillsDashboardViewState
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Icons.badge_rounded,
-                                  size: 13, color: DashboardColors.neonBlue),
+                                  size: 13, color: DashboardColors.accent),
                               const SizedBox(width: 4),
                               Text('GSTIN: $vendorGst',
                                   style: const TextStyle(
-                                      color: DashboardColors.neonBlue,
+                                      color: DashboardColors.accent,
                                       fontSize: 12)),
                             ],
                           ),
@@ -1205,17 +1056,16 @@ class _PurchaseBillsDashboardViewState
                 runSpacing: 8,
                 alignment: WrapAlignment.end,
                 children: [
-                  // Full Ledger button
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          DashboardColors.neonPurple.withValues(alpha: 0.15),
-                      foregroundColor: DashboardColors.neonPurple,
-                      side: const BorderSide(color: DashboardColors.neonPurple),
+                          DashboardColors.accentSoft.withValues(alpha: 0.15),
+                      foregroundColor: DashboardColors.accentSoft,
+                      side: const BorderSide(color: DashboardColors.accentSoft),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     icon: const Icon(Icons.menu_book_rounded, size: 16),
                     label: const Text('View Full Ledger',
@@ -1233,20 +1083,19 @@ class _PurchaseBillsDashboardViewState
                       );
                     },
                   ),
-                  // Record payment button
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          DashboardColors.neonGreen.withValues(alpha: 0.15),
-                      foregroundColor: DashboardColors.neonGreen,
-                      side: const BorderSide(color: DashboardColors.neonGreen),
+                          DashboardColors.positive.withValues(alpha: 0.15),
+                      foregroundColor: DashboardColors.positive,
+                      side: const BorderSide(color: DashboardColors.positive),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     icon: const Icon(Icons.payment_rounded, size: 16),
-                    label: const Text('പണം കൊടുക്കുക (Pay)',
+                    label: const Text('പണം കൊടുക്കുക',
                         style: TextStyle(
                             fontWeight: FontWeight.w600, fontSize: 12)),
                     onPressed: () => setState(() => _mainTab = 1),
@@ -1255,13 +1104,13 @@ class _PurchaseBillsDashboardViewState
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
-                          DashboardColors.neonBlue.withValues(alpha: 0.15),
-                      foregroundColor: DashboardColors.neonBlue,
-                      side: const BorderSide(color: DashboardColors.neonBlue),
+                          DashboardColors.accent.withValues(alpha: 0.15),
+                      foregroundColor: DashboardColors.accent,
+                      side: const BorderSide(color: DashboardColors.accent),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     icon:
                         const Icon(Icons.add_circle_outline_rounded, size: 16),
@@ -1280,7 +1129,6 @@ class _PurchaseBillsDashboardViewState
                       );
                     },
                   ),
-                  // Close filter
                   IconButton(
                     icon: const Icon(Icons.close_rounded,
                         color: DashboardColors.textMuted, size: 18),
@@ -1298,41 +1146,38 @@ class _PurchaseBillsDashboardViewState
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: DashboardColors.glassBorderHover, height: 1),
+          const Divider(color: DashboardColors.borderHover, height: 1),
           const SizedBox(height: 14),
 
-          // Row 2: Vendor KPI chips
           Wrap(
             spacing: 12,
             runSpacing: 10,
             children: [
               _buildVendorKpiPill('Total Bills', '$billsCount',
-                  Icons.receipt_rounded, DashboardColors.neonBlue),
+                  Icons.receipt_rounded, DashboardColors.accent),
               _buildVendorKpiPill(
                   'Purchases',
                   '₹${NumberFormat('#,##0.00').format(totalPurchases)}',
                   Icons.shopping_bag_rounded,
-                  DashboardColors.neonGreen),
+                  DashboardColors.positive),
               _buildVendorKpiPill(
-                  'ആകെ കൊടുത്തത് (Total Paid)',
+                  'ആകെ കൊടുത്തത്',
                   '₹${NumberFormat('#,##0.00').format(totalPaid)}',
                   Icons.check_circle_outline_rounded,
-                  DashboardColors.neonGreen),
+                  DashboardColors.positive),
               if (totalReturns > 0)
                 _buildVendorKpiPill(
-                    'റിട്ടേൺ (Returns)',
+                    'റിട്ടേൺ',
                     '₹${NumberFormat('#,##0.00').format(totalReturns)}',
                     Icons.undo_rounded,
-                    DashboardColors.neonPurple),
+                    DashboardColors.accentSoft),
               _buildVendorKpiPill(
-                balance < 0
-                    ? 'അഡ്വാൻസ് ഉണ്ട് (Advance with vendor)'
-                    : 'ഇനി കൊടുക്കാനുള്ളത് (Balance Due)',
+                balance < 0 ? 'അഡ്വാൻസ് ഉണ്ട്' : 'ഇനി കൊടുക്കാനുള്ളത്',
                 '₹${NumberFormat('#,##0.00').format(balance.abs())}',
                 Icons.pending_actions_rounded,
                 balance > 0
                     ? DashboardColors.alertOrange
-                    : DashboardColors.neonGreen,
+                    : DashboardColors.positive,
               ),
             ],
           ),
@@ -1366,7 +1211,7 @@ class _PurchaseBillsDashboardViewState
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(
@@ -1399,17 +1244,17 @@ class _PurchaseBillsDashboardViewState
     final isSel = _vendorSubTab == index;
     return InkWell(
       onTap: () => setState(() => _vendorSubTab = index),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isSel
-              ? DashboardColors.neonBlue.withValues(alpha: 0.2)
+              ? DashboardColors.accent.withValues(alpha: 0.2)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: isSel
-                ? DashboardColors.neonBlue
+                ? DashboardColors.accent
                 : Colors.white.withValues(alpha: 0.1),
           ),
         ),
@@ -1418,9 +1263,8 @@ class _PurchaseBillsDashboardViewState
           children: [
             Icon(icon,
                 size: 15,
-                color: isSel
-                    ? DashboardColors.neonBlue
-                    : DashboardColors.textMuted),
+                color:
+                    isSel ? DashboardColors.accent : DashboardColors.textMuted),
             const SizedBox(width: 6),
             Text(
               title,
@@ -1445,7 +1289,7 @@ class _PurchaseBillsDashboardViewState
         padding: const EdgeInsets.symmetric(vertical: 40),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.02),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: const Color(0x1AFFFFFF)),
         ),
         child: Center(
@@ -1460,10 +1304,10 @@ class _PurchaseBillsDashboardViewState
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: DashboardColors.neonGreen,
-                  side: const BorderSide(color: DashboardColors.neonGreen),
+                  foregroundColor: DashboardColors.positive,
+                  side: const BorderSide(color: DashboardColors.positive),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 16),
                 label: const Text('Record Payment Now'),
@@ -1479,7 +1323,7 @@ class _PurchaseBillsDashboardViewState
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Column(
@@ -1503,12 +1347,12 @@ class _PurchaseBillsDashboardViewState
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: DashboardColors.neonGreen,
-                    foregroundColor: Colors.black,
+                    backgroundColor: DashboardColors.primaryBlue,
+                    foregroundColor: Colors.white,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(4)),
                   ),
                   icon: const Icon(Icons.add_rounded,
                       size: 16, color: Colors.black),
@@ -1586,7 +1430,7 @@ class _PurchaseBillsDashboardViewState
                     DataCell(Text(PurchaseBillService.paymentKind(p),
                         style: TextStyle(
                             color: p.isReturn
-                                ? DashboardColors.neonPurple
+                                ? DashboardColors.accentSoft
                                 : Colors.white70,
                             fontSize: 12))),
                     DataCell(Text(
@@ -1594,7 +1438,7 @@ class _PurchaseBillsDashboardViewState
                             ? p.transactionReference
                             : p.paymentId,
                         style: const TextStyle(
-                            color: DashboardColors.neonBlue,
+                            color: DashboardColors.accent,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600))),
                     DataCell(Text(p.billNumber.isNotEmpty ? p.billNumber : '—',
@@ -1605,7 +1449,7 @@ class _PurchaseBillsDashboardViewState
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(p.paymentMethod,
                           style: const TextStyle(
@@ -1615,8 +1459,8 @@ class _PurchaseBillsDashboardViewState
                         '₹${NumberFormat('#,##0.00').format(p.amount)}',
                         style: TextStyle(
                             color: p.isReturn
-                                ? DashboardColors.neonPurple
-                                : DashboardColors.neonGreen,
+                                ? DashboardColors.accentSoft
+                                : DashboardColors.positive,
                             fontSize: 13,
                             fontWeight: FontWeight.w700))),
                     DataCell(Text(p.notes ?? '—',
@@ -1637,9 +1481,7 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  // ---------------------------------------------------------------------------
   // 4. Bills Table
-  // ---------------------------------------------------------------------------
 
   Widget _buildBillsTable(List<PurchaseBill> bills, int totalCount) {
     if (bills.isEmpty) {
@@ -1647,7 +1489,7 @@ class _PurchaseBillsDashboardViewState
         padding: const EdgeInsets.symmetric(vertical: 60),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.02),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: const Color(0x1AFFFFFF)),
         ),
         child: Center(
@@ -1672,10 +1514,10 @@ class _PurchaseBillsDashboardViewState
                 children: [
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: DashboardColors.neonBlue,
-                      side: const BorderSide(color: DashboardColors.neonBlue),
+                      foregroundColor: DashboardColors.accent,
+                      side: const BorderSide(color: DashboardColors.accent),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                     ),
@@ -1694,10 +1536,10 @@ class _PurchaseBillsDashboardViewState
                   const SizedBox(width: 14),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: DashboardColors.neonGreen,
-                      foregroundColor: Colors.black,
+                      backgroundColor: DashboardColors.primaryBlue,
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 12),
                     ),
@@ -1729,11 +1571,11 @@ class _PurchaseBillsDashboardViewState
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
@@ -1765,7 +1607,7 @@ class _PurchaseBillsDashboardViewState
               DataColumn(
                   label: Text('Paid',
                       style: TextStyle(
-                          color: DashboardColors.neonGreen,
+                          color: DashboardColors.positive,
                           fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Balance Due',
@@ -1823,7 +1665,7 @@ class _PurchaseBillsDashboardViewState
                           Text(
                             b.billNumber,
                             style: const TextStyle(
-                              color: DashboardColors.neonBlue,
+                              color: DashboardColors.accent,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1867,7 +1709,7 @@ class _PurchaseBillsDashboardViewState
                   DataCell(
                     Text('₹${b.paidAmount.toStringAsFixed(2)}',
                         style: const TextStyle(
-                            color: DashboardColors.neonGreen,
+                            color: DashboardColors.positive,
                             fontWeight: FontWeight.bold)),
                   ),
                   DataCell(
@@ -1875,7 +1717,7 @@ class _PurchaseBillsDashboardViewState
                         style: TextStyle(
                           color: b.balanceDue > 0
                               ? DashboardColors.alertOrange
-                              : DashboardColors.neonGreen,
+                              : DashboardColors.positive,
                           fontWeight: FontWeight.bold,
                         )),
                   ),
@@ -1893,8 +1735,8 @@ class _PurchaseBillsDashboardViewState
                                 : Icons.image_rounded,
                             size: 18,
                             color: b.attachment!.isPdf
-                                ? Colors.redAccent
-                                : DashboardColors.neonBlue,
+                                ? const Color(0xFFEE8078)
+                                : DashboardColors.accent,
                           )
                         : const Text('-',
                             style: TextStyle(color: DashboardColors.textMuted)),
@@ -1902,10 +1744,9 @@ class _PurchaseBillsDashboardViewState
                   DataCell(
                     Row(
                       children: [
-                        // Edit Bill Button
                         IconButton(
                           icon: const Icon(Icons.edit_note_rounded,
-                              color: DashboardColors.neonOrange, size: 20),
+                              color: DashboardColors.caution, size: 20),
                           tooltip: 'Edit Bill',
                           onPressed: () async {
                             await Navigator.push(
@@ -1919,10 +1760,9 @@ class _PurchaseBillsDashboardViewState
                           },
                         ),
 
-                        // View Details Button
                         IconButton(
                           icon: const Icon(Icons.visibility_rounded,
-                              color: DashboardColors.neonBlue, size: 18),
+                              color: DashboardColors.accent, size: 18),
                           tooltip: 'View Details',
                           onPressed: () {
                             Navigator.push(
@@ -1937,10 +1777,9 @@ class _PurchaseBillsDashboardViewState
                           },
                         ),
 
-                        // View Ledger
                         IconButton(
                           icon: const Icon(Icons.menu_book_rounded,
-                              color: DashboardColors.neonPurple, size: 18),
+                              color: DashboardColors.accentSoft, size: 18),
                           tooltip: 'View Vendor Ledger',
                           onPressed: () {
                             Navigator.push(
@@ -1960,7 +1799,7 @@ class _PurchaseBillsDashboardViewState
                             key: ValueKey('bill-delete-${b.billNumber}'),
                             icon: const Icon(Icons.delete_outline_rounded,
                                 color: DashboardColors.alertRed, size: 19),
-                            tooltip: 'ബിൽ ഡിലീറ്റ് ചെയ്യുക (Delete bill)',
+                            tooltip: 'ബിൽ ഡിലീറ്റ് ചെയ്യുക',
                             onPressed: () => _deleteBill(b),
                           ),
                       ],
@@ -1983,7 +1822,7 @@ class _PurchaseBillsDashboardViewState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0C1236),
+        backgroundColor: const Color(0xFF1E2022),
         title: const Text('ബിൽ ഡിലീറ്റ് ചെയ്യണോ?',
             style: TextStyle(color: Colors.white)),
         content: SizedBox(
@@ -2023,8 +1862,8 @@ class _PurchaseBillsDashboardViewState
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('വേണ്ട',
-                  style: TextStyle(color: Colors.white70))),
+              child:
+                  const Text('വേണ്ട', style: TextStyle(color: Colors.white70))),
           FilledButton(
             key: const ValueKey('bill-delete-confirm'),
             style: FilledButton.styleFrom(
@@ -2062,7 +1901,7 @@ class _PurchaseBillsDashboardViewState
       itemBuilder: (context, index) {
         final b = bills[index];
         return InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           onTap: () {
             Navigator.push(
               context,
@@ -2078,7 +1917,7 @@ class _PurchaseBillsDashboardViewState
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: const Color(0x1AFFFFFF)),
             ),
             child: Column(
@@ -2092,7 +1931,7 @@ class _PurchaseBillsDashboardViewState
                         Text(
                           b.billNumber,
                           style: const TextStyle(
-                            color: DashboardColors.neonBlue,
+                            color: DashboardColors.accent,
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -2165,7 +2004,7 @@ class _PurchaseBillsDashboardViewState
                                 fontSize: 11)),
                         Text('₹${b.paidAmount.toStringAsFixed(2)}',
                             style: const TextStyle(
-                                color: DashboardColors.neonGreen,
+                                color: DashboardColors.positive,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14)),
                       ],
@@ -2182,7 +2021,7 @@ class _PurchaseBillsDashboardViewState
                           style: TextStyle(
                             color: b.balanceDue > 0
                                 ? DashboardColors.alertOrange
-                                : DashboardColors.neonGreen,
+                                : DashboardColors.positive,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -2197,14 +2036,13 @@ class _PurchaseBillsDashboardViewState
                   children: [
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: DashboardColors.neonOrange,
-                        side:
-                            const BorderSide(color: DashboardColors.neonOrange),
+                        foregroundColor: DashboardColors.caution,
+                        side: const BorderSide(color: DashboardColors.caution),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         minimumSize: const Size(0, 30),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       icon: const Icon(Icons.edit_note_rounded, size: 16),
                       label: const Text('Edit',
@@ -2224,13 +2062,13 @@ class _PurchaseBillsDashboardViewState
                     const SizedBox(width: 8),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: DashboardColors.neonBlue,
-                        side: const BorderSide(color: DashboardColors.neonBlue),
+                        foregroundColor: DashboardColors.accent,
+                        side: const BorderSide(color: DashboardColors.accent),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         minimumSize: const Size(0, 30),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       icon: const Icon(Icons.visibility_rounded, size: 16),
                       label: const Text('Details',
@@ -2254,7 +2092,7 @@ class _PurchaseBillsDashboardViewState
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.delete_outline_rounded,
                             color: DashboardColors.alertRed, size: 20),
-                        tooltip: 'ബിൽ ഡിലീറ്റ് ചെയ്യുക (Delete bill)',
+                        tooltip: 'ബിൽ ഡിലീറ്റ് ചെയ്യുക',
                         onPressed: () => _deleteBill(b),
                       ),
                   ],
@@ -2267,9 +2105,7 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  // ---------------------------------------------------------------------------
   // 5. Pagination
-  // ---------------------------------------------------------------------------
 
   Widget _buildPagination(int totalPages) {
     return Row(
@@ -2296,9 +2132,7 @@ class _PurchaseBillsDashboardViewState
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Helper Widgets
-  // ---------------------------------------------------------------------------
 
   Widget _buildStatusBadge(String status) {
     Color bg;
@@ -2306,17 +2140,17 @@ class _PurchaseBillsDashboardViewState
     Color text;
 
     if (BillPaymentStatus.isPaid(status)) {
-      bg = DashboardColors.neonGreen.withValues(alpha: 0.15);
-      border = DashboardColors.neonGreen;
-      text = DashboardColors.neonGreen;
+      bg = DashboardColors.positive.withValues(alpha: 0.15);
+      border = DashboardColors.positive;
+      text = DashboardColors.positive;
     } else if (BillPaymentStatus.isPartial(status)) {
-      bg = DashboardColors.neonBlue.withValues(alpha: 0.15);
-      border = DashboardColors.neonBlue;
-      text = DashboardColors.neonBlue;
+      bg = DashboardColors.accent.withValues(alpha: 0.15);
+      border = DashboardColors.accent;
+      text = DashboardColors.accent;
     } else if (BillPaymentStatus.isDraft(status)) {
-      bg = DashboardColors.neonOrange.withValues(alpha: 0.15);
-      border = DashboardColors.neonOrange;
-      text = DashboardColors.neonOrange;
+      bg = DashboardColors.caution.withValues(alpha: 0.15);
+      border = DashboardColors.caution;
+      text = DashboardColors.caution;
     } else {
       bg = DashboardColors.alertOrange.withValues(alpha: 0.15);
       border = DashboardColors.alertOrange;
@@ -2327,7 +2161,7 @@ class _PurchaseBillsDashboardViewState
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: border),
       ),
       child: Text(
@@ -2341,7 +2175,7 @@ class _PurchaseBillsDashboardViewState
   Widget _buildSourceChip(String source) {
     final isManual = source == EntrySource.manual;
     final color =
-        isManual ? DashboardColors.neonGreen : DashboardColors.neonPurple;
+        isManual ? DashboardColors.positive : DashboardColors.accentSoft;
     final label = isManual ? 'Manual' : 'Auto';
     final icon =
         isManual ? Icons.edit_note_rounded : Icons.document_scanner_rounded;

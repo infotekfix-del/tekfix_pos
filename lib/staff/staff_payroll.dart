@@ -1,6 +1,4 @@
-// ============================================================================
 // TEKFIX ERP - STAFF PAYROLL (pure rules, no I/O)
-// ============================================================================
 //
 // Staff record (Hive box tek_staff) fields used here:
 //   attendance  : { 'yyyy-MM-dd': 'Present' | 'Half Day' | 'Hours' | 'Absent' }
@@ -16,7 +14,6 @@
 //   net(month) = carriedIn + earned + adjustments - paid
 // net > 0  : salary still to pay (ബാക്കി)
 // net < 0  : advance already given (അഡ്വാൻസ്), recovered next month.
-// ============================================================================
 
 import '../attendance/attendance_models.dart';
 import 'salary_calculator.dart';
@@ -283,14 +280,14 @@ String? validateStaffForm({
   required double? dailyRate,
   required Iterable<Map<String, dynamic>> otherStaff,
 }) {
-  if (name.trim().isEmpty) return 'പേര് നൽകുക (Enter name)';
+  if (name.trim().isEmpty) return 'പേര് നൽകുക';
   final digits = phone.replaceAll(RegExp(r'\D'), '');
   if (digits.length < 10) return 'ശരിയായ 10 അക്ക ഫോൺ നമ്പർ നൽകുക';
   if (!RegExp(r'^\d{4}$').hasMatch(pin.trim())) {
-    return '4 അക്ക ലോഗിൻ PIN നൽകുക (Enter 4-digit PIN)';
+    return '4 അക്ക ലോഗിൻ PIN നൽകുക';
   }
   if (dailyRate == null || dailyRate <= 0) {
-    return 'പ്രതിദിന വേതനം നൽകുക (Enter daily rate)';
+    return 'പ്രതിദിന വേതനം നൽകുക';
   }
   for (final o in otherStaff) {
     if ('${o['pin'] ?? ''}' == pin.trim()) {
@@ -304,7 +301,7 @@ String? validateStaffForm({
   return null;
 }
 
-// ------------------------------------------------------------ month report
+// month report
 class SalaryReportRow {
   final dynamic staffKey;
   final String name;
@@ -328,8 +325,8 @@ String salaryReportText(List<SalaryReportRow> rows, String month,
   String r(double v) => '₹${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2)}';
   var earned = 0.0, paid = 0.0, toPay = 0.0, advance = 0.0;
   final b = StringBuffer()
-    ..writeln('🧾 $shopName – Staff Salary Report')
-    ..writeln('📅 Month: $month')
+    ..writeln('$shopName, staff salary')
+    ..writeln('Month: $month')
     ..writeln('');
   for (final x in rows) {
     final p = x.p;
@@ -341,7 +338,7 @@ String salaryReportText(List<SalaryReportRow> rows, String month,
       advance += -p.net;
     }
     b
-      ..writeln('👤 ${x.name}')
+      ..writeln('${x.name}')
       ..writeln('   ദിവസം ${p.daysWorked} (ഹാജർ ${p.present}, പകുതി ${p.halfDays}'
           '${p.hourDays > 0 ? ', ${hoursLabel(p.hours)}' : ''}, ലീവ് ${p.absent})')
       ..writeln('   നേടിയത് ${r(p.earned)}'
@@ -462,18 +459,18 @@ String salarySlipText(Map<String, dynamic> staff, PayrollMonth p,
     {String shopName = 'TEKFIX Digital'}) {
   String r(double v) => '₹${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2)}';
   final b = StringBuffer()
-    ..writeln('🧾 $shopName – Salary Slip')
-    ..writeln('👤 ${staff['name']}${'${staff['role'] ?? ''}'.isEmpty ? '' : ' (${staff['role']})'}')
-    ..writeln('📅 Month: ${p.month}')
+    ..writeln('$shopName, salary slip')
+    ..writeln('${staff['name']}${'${staff['role'] ?? ''}'.isEmpty ? '' : ' (${staff['role']})'}')
+    ..writeln('Month: ${p.month}')
     ..writeln('')
-    ..writeln('ഹാജർ (Present): ${p.present}  •  Half day: ${p.halfDays}  •  ലീവ്: ${p.absent}');
+    ..writeln('ഹാജർ: ${p.present}  •  Half day: ${p.halfDays}  •  ലീവ്: ${p.absent}');
   if (p.hourDays > 0) {
     b.writeln('മണിക്കൂർ ജോലി: ${p.hourDays} ദിവസം, ആകെ ${hoursLabel(p.hours)} × ${r(_r2(p.hourlyRate))}');
   }
   b
     ..writeln('ജോലി ചെയ്ത ദിവസം: ${p.daysWorked}')
     ..writeln('പ്രതിദിന വേതനം: ${r(p.dailyRate)}')
-    ..writeln('നേടിയത് (Earned): ${r(p.earned)}');
+    ..writeln('നേടിയത്: ${r(p.earned)}');
   if (p.adjustments != 0) {
     b.writeln('${p.adjustments > 0 ? 'ബോണസ്' : 'കുറവ്'} (Adjustment): ${r(p.adjustments)}');
   }
@@ -483,12 +480,12 @@ String salarySlipText(Map<String, dynamic> staff, PayrollMonth p,
         : 'കഴിഞ്ഞ മാസത്തെ അഡ്വാൻസ്: -${r(-p.carriedIn)}');
   }
   b
-    ..writeln('നൽകിയത് (Paid): ${r(p.paid)}'
+    ..writeln('നൽകിയത്: ${r(p.paid)}'
         '${p.paidDaily > 0 ? '  (ദിവസക്കൂലി ${r(p.paidDaily)})' : ''}')
     ..writeln('')
     ..writeln(p.net >= 0
-        ? '✅ ഇനി നൽകാനുള്ളത്: ${r(p.net)}'
-        : '⚠️ അഡ്വാൻസ് (അടുത്ത മാസം കുറയ്ക്കും): ${r(-p.net)}');
+        ? 'ഇനി നൽകാനുള്ളത്: ${r(p.net)}'
+        : 'അഡ്വാൻസ് (അടുത്ത മാസം കുറയ്ക്കും): ${r(-p.net)}');
   return b.toString().trim();
 }
 
@@ -538,7 +535,7 @@ dynamic findStaffKey(Map<dynamic, Map<String, dynamic>> staffByKey,
   return null;
 }
 
-// ------------------------------------------------------------------ missing
+// missing
 class MissingAttendance {
   final dynamic staffKey;
   final String staffName;

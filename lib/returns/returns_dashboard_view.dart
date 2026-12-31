@@ -1,3 +1,5 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -87,14 +89,11 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
 
         return Container(
           decoration: const BoxDecoration(
-            gradient: DashboardColors.backgroundGradient,
+            color: DashboardColors.bg,
           ),
           child: Column(
             children: [
-              // Top Header Bar
               _buildHeaderBar(isOwner, thresholdDays),
-
-              // Scrollable Dashboard Body
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
@@ -106,7 +105,6 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
 
                       const SizedBox(height: 20),
 
-                      // Search & Filter Toolbar
                       _buildSearchAndFilterToolbar(vendorsSet.toList()),
 
                       const SizedBox(height: 16),
@@ -121,7 +119,6 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                         const SizedBox(height: 14),
                       ],
 
-                      // Returns Table / List View
                       _buildReturnsTable(returns, thresholdDays),
                     ],
                   ),
@@ -134,15 +131,13 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // HEADER BAR
-  // ---------------------------------------------------------------------------
 
   Widget _buildHeaderBar(bool isOwner, int thresholdDays) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
       decoration: const BoxDecoration(
-        color: Color(0xFF0C1236),
+        color: Color(0xFF1E2022),
         border: Border(bottom: BorderSide(color: Color(0x14FFFFFF))),
       ),
       child: Row(
@@ -150,8 +145,8 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              gradient: DashboardColors.activePillGradient,
-              borderRadius: BorderRadius.circular(12),
+              color: DashboardColors.primaryBlue,
+              borderRadius: BorderRadius.circular(4),
             ),
             child: const Icon(Icons.assignment_return_rounded,
                 color: Colors.white, size: 22),
@@ -162,7 +157,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Customer Return, Warranty & Vendor Tracking',
+                  'Customer returns',
                   style: DashboardTypography.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -170,7 +165,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   ),
                 ),
                 Text(
-                  'End-to-end lifecycle tracking: Customer return ➔ Warranty check ➔ Vendor handover ➔ Repair/Replacement ➔ Customer delivery',
+                  'Returned items, from the customer to the vendor and back',
                   style: DashboardTypography.inter(
                     fontSize: 12,
                     color: DashboardColors.textMuted,
@@ -182,10 +177,10 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
           if (isOwner) ...[
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: DashboardColors.neonOrange,
-                side: const BorderSide(color: DashboardColors.neonOrange),
+                foregroundColor: DashboardColors.caution,
+                side: const BorderSide(color: DashboardColors.caution),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               ),
@@ -203,7 +198,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             style: FilledButton.styleFrom(
               backgroundColor: DashboardColors.primaryBlue,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
               elevation: 4,
             ),
@@ -228,72 +223,18 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // 10 KPI DASHBOARD CARDS (REQUIREMENT 13)
-  // ---------------------------------------------------------------------------
-
   Widget _buildKpiCardsGrid(Map<String, int> metrics) {
-    final kpis = [
-      (
-        'Total Customer Returns',
-        metrics['Total Customer Returns'] ?? 0,
-        Icons.assignment_return_rounded,
-        DashboardColors.neonBlue
-      ),
-      (
-        'Pending Inspection',
-        metrics['Pending Inspection'] ?? 0,
-        Icons.search_rounded,
-        DashboardColors.neonOrange
-      ),
-      (
-        'Handed Over to Vendors',
-        metrics['Handed Over to Vendors'] ?? 0,
-        Icons.local_shipping_rounded,
-        const Color(0xFF38BDF8)
-      ),
-      (
-        'Awaiting Vendor Confirmation',
-        metrics['Awaiting Vendor Confirmation'] ?? 0,
-        Icons.pending_actions_rounded,
-        const Color(0xFF06B6D4)
-      ),
-      (
-        'Under Repair at Vendor',
-        metrics['Under Repair at Vendor'] ?? 0,
-        Icons.build_circle_rounded,
-        const Color(0xFFEAB308)
-      ),
-      (
-        'Replacement Awaited',
-        metrics['Replacement Awaited'] ?? 0,
-        Icons.published_with_changes_rounded,
-        DashboardColors.neonPurple
-      ),
-      (
-        'Vendor Follow-up Required',
-        metrics['Vendor Follow-up Required'] ?? 0,
-        Icons.warning_amber_rounded,
-        DashboardColors.neonPink
-      ),
-      (
-        'Received from Vendor',
-        metrics['Received from Vendor'] ?? 0,
-        Icons.store_rounded,
-        const Color(0xFF14B8A6)
-      ),
-      (
-        'Ready for Customer',
-        metrics['Ready for Customer'] ?? 0,
-        Icons.task_alt_rounded,
-        DashboardColors.neonGreen
-      ),
-      (
-        'Completed Returns',
-        metrics['Completed Returns'] ?? 0,
-        Icons.check_circle_rounded,
-        const Color(0xFF22C55E)
-      ),
+    const titles = [
+      'Total Customer Returns',
+      'Pending Inspection',
+      'Handed Over to Vendors',
+      'Awaiting Vendor Confirmation',
+      'Under Repair at Vendor',
+      'Replacement Awaited',
+      'Vendor Follow-up Required',
+      'Received from Vendor',
+      'Ready for Customer',
+      'Completed Returns',
     ];
 
     return LayoutBuilder(
@@ -307,93 +248,22 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: count,
-            mainAxisExtent: 104,
+            mainAxisExtent: 84,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
           ),
-          itemCount: kpis.length,
+          itemCount: titles.length,
           itemBuilder: (context, idx) {
-            final (title, value, icon, color) = kpis[idx];
+            final title = titles[idx];
             final isSelected = _selectedCardFilter == title;
 
-            return InkWell(
-              onTap: () {
-                setState(() {
-                  _selectedCardFilter = isSelected ? null : title;
-                });
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: DashboardColors.glassCard(
-                  radius: 16,
-                  borderColor: isSelected ? color : null,
-                  borderWidth: isSelected ? 2 : 1,
-                  glow: isSelected ||
-                      (title == 'Vendor Follow-up Required' && value > 0),
-                  glowColor: color,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: DashboardTypography.inter(
-                              fontSize: 11,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? color
-                                  : DashboardColors.textLight,
-                            ),
-                          ),
-                        ),
-                        Icon(icon, color: color, size: 18),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Text(
-                          '$value',
-                          style: DashboardTypography.poppins(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                        if (isSelected) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'Filtered',
-                              style: DashboardTypography.inter(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  color: color),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+            return TekStatBox(
+              title,
+              '${metrics[title] ?? 0}',
+              selected: isSelected,
+              onTap: () => setState(() {
+                _selectedCardFilter = isSelected ? null : title;
+              }),
             );
           },
         );
@@ -401,26 +271,23 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // SEARCH & FILTER TOOLBAR (REQUIREMENT 15)
-  // ---------------------------------------------------------------------------
 
   Widget _buildSearchAndFilterToolbar(List<String> vendors) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: DashboardColors.glassCard(radius: 16),
+      decoration: DashboardColors.panel(),
       child: Column(
         children: [
           Row(
             children: [
-              // Multi-field search
               Expanded(
                 flex: 4,
                 child: Container(
                   height: 44,
                   decoration: BoxDecoration(
                     color: const Color(0x26000000),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: TextField(
@@ -433,7 +300,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       hintStyle: DashboardTypography.inter(
                           color: DashboardColors.textMuted, fontSize: 12),
                       prefixIcon: const Icon(Icons.search_rounded,
-                          color: DashboardColors.neonBlue, size: 18),
+                          color: DashboardColors.accent, size: 18),
                       suffixIcon: _searchCtrl.text.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear_rounded,
@@ -452,10 +319,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   ),
                 ),
               ),
-
               const SizedBox(width: 12),
-
-              // Vendor Dropdown
               Expanded(
                 flex: 2,
                 child: _buildFilterDropdown(
@@ -465,10 +329,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       setState(() => _selectedVendor = val ?? 'All Vendors'),
                 ),
               ),
-
               const SizedBox(width: 12),
-
-              // Return Status Dropdown
               Expanded(
                 flex: 2,
                 child: _buildFilterDropdown(
@@ -478,10 +339,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       () => _selectedReturnStatus = val ?? 'All Statuses'),
                 ),
               ),
-
               const SizedBox(width: 12),
-
-              // Vendor Status Dropdown
               Expanded(
                 flex: 2,
                 child: _buildFilterDropdown(
@@ -491,22 +349,19 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       _selectedVendorStatus = val ?? 'All Vendor Statuses'),
                 ),
               ),
-
               const SizedBox(width: 12),
-
-              // Date Range Filter Button
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _startDate != null
-                      ? DashboardColors.neonBlue
+                      ? DashboardColors.accent
                       : DashboardColors.textLight,
                   side: BorderSide(
                     color: _startDate != null
-                        ? DashboardColors.neonBlue
+                        ? DashboardColors.accent
                         : const Color(0x33FFFFFF),
                   ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
@@ -536,13 +391,13 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: const Color(0x26000000),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0x33FFFFFF)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           isExpanded: true,
-          dropdownColor: const Color(0xFF1E293B),
+          dropdownColor: const Color(0xFF282A2D),
           value: items.contains(value) ? value : items.first,
           items: items.map((i) {
             return DropdownMenuItem(
@@ -575,7 +430,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
           colorScheme: const ColorScheme.dark(
             primary: DashboardColors.primaryBlue,
             onPrimary: Colors.white,
-            surface: Color(0xFF0F172A),
+            surface: Color(0xFF1E2022),
             onSurface: Colors.white,
           ),
         ),
@@ -626,7 +481,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
           onPressed: _resetFilters,
           child: Text('Reset Filters',
               style: DashboardTypography.inter(
-                  fontSize: 12, color: DashboardColors.neonPink)),
+                  fontSize: 12, color: DashboardColors.negative)),
         ),
       ],
     );
@@ -638,7 +493,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: DashboardColors.primaryBlue.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
             color: DashboardColors.primaryBlue.withValues(alpha: 0.5)),
       ),
@@ -659,16 +514,14 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // RETURNS TABLE & ROWS
-  // ---------------------------------------------------------------------------
 
   Widget _buildReturnsTable(List<CustomerReturn> returns, int thresholdDays) {
     if (returns.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(48),
-        decoration: DashboardColors.glassCard(),
+        decoration: DashboardColors.panel(),
         child: Column(
           children: [
             const Icon(Icons.inbox_rounded,
@@ -683,7 +536,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             ),
             const SizedBox(height: 6),
             Text(
-              'No customer returns match the current search filters or database is empty.',
+              'No returns match this search.',
               style: DashboardTypography.inter(
                   fontSize: 13, color: DashboardColors.textMuted),
             ),
@@ -693,9 +546,9 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
     }
 
     return Container(
-      decoration: DashboardColors.glassCard(radius: 16),
+      decoration: DashboardColors.panel(),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
@@ -703,7 +556,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             columnSpacing: 22,
             headingRowHeight: 48,
             dataRowMaxHeight: 64,
-            headingRowColor: WidgetStateProperty.all(const Color(0xFF0C1236)),
+            headingRowColor: WidgetStateProperty.all(const Color(0xFF1E2022)),
             columns: [
               DataColumn(label: Text('RETURN ID', style: _tableHeaderStyle)),
               DataColumn(label: Text('CUSTOMER', style: _tableHeaderStyle)),
@@ -729,19 +582,18 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
               return DataRow(
                 color: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.hovered)) {
-                    return const Color(0x2B273A6E);
+                    return const Color(0x2B2B62C4);
                   }
                   return const Color(0x0AFFFFFF);
                 }),
                 cells: [
-                  // Return ID
                   DataCell(
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        gradient: DashboardColors.activePillGradient,
-                        borderRadius: BorderRadius.circular(6),
+                        color: DashboardColors.primaryBlue,
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         r.returnId,
@@ -752,8 +604,6 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       ),
                     ),
                   ),
-
-                  // Customer
                   DataCell(
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,8 +621,6 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       ],
                     ),
                   ),
-
-                  // Product
                   DataCell(
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -788,12 +636,10 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                         Text(
                             'IMEI: ${r.serialNumber?.isNotEmpty == true ? r.serialNumber : "N/A"}',
                             style: DashboardTypography.inter(
-                                fontSize: 11, color: DashboardColors.neonBlue)),
+                                fontSize: 11, color: DashboardColors.accent)),
                       ],
                     ),
                   ),
-
-                  // Invoice / Date
                   DataCell(
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -809,23 +655,15 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       ],
                     ),
                   ),
-
-                  // Return Status
                   DataCell(
                     _buildTableBadge(r.customerReturnStatus, retColor),
                   ),
-
-                  // Warranty Status
                   DataCell(
                     _buildTableBadge(r.customerWarrantyStatus, warColor),
                   ),
-
-                  // Vendor Status
                   DataCell(
                     _buildTableBadge(r.vendorStatus, venColor),
                   ),
-
-                  // Days Pending
                   DataCell(
                     r.isPendingWithVendor
                         ? Container(
@@ -833,13 +671,13 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                                 horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: isOverdue
-                                  ? DashboardColors.neonPink
+                                  ? DashboardColors.negative
                                       .withValues(alpha: 0.2)
                                   : const Color(0x1AFFFFFF),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                 color: isOverdue
-                                    ? DashboardColors.neonPink
+                                    ? DashboardColors.negative
                                     : const Color(0x33FFFFFF),
                               ),
                             ),
@@ -849,7 +687,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                                 if (isOverdue) ...[
                                   const Icon(Icons.warning_amber_rounded,
                                       size: 12,
-                                      color: DashboardColors.neonPink),
+                                      color: DashboardColors.negative),
                                   const SizedBox(width: 4),
                                 ],
                                 Text(
@@ -858,7 +696,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                     color: isOverdue
-                                        ? DashboardColors.neonPink
+                                        ? DashboardColors.negative
                                         : Colors.white70,
                                   ),
                                 ),
@@ -869,14 +707,12 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                             style: DashboardTypography.inter(
                                 color: DashboardColors.textMuted)),
                   ),
-
-                  // Action
                   DataCell(
                     FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: DashboardColors.primaryBlue,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                            borderRadius: BorderRadius.circular(4)),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 8),
                       ),
@@ -908,7 +744,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
@@ -928,12 +764,9 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
         fontSize: 11.5,
         fontWeight: FontWeight.w700,
         color: DashboardColors.textLight,
-        letterSpacing: 0.5,
       );
 
-  // ---------------------------------------------------------------------------
   // OWNER FOLLOW-UP SETTINGS MODAL (REQUIREMENT 8 & 14)
-  // ---------------------------------------------------------------------------
 
   void _showFollowupSettingsDialog(int currentDays) {
     final daysCtrl = TextEditingController(text: '$currentDays');
@@ -943,13 +776,12 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: const Color(0xFF1E2022),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.settings_suggest_rounded,
-                  color: DashboardColors.neonOrange),
+                  color: DashboardColors.caution),
               const SizedBox(width: 10),
               Text(
                 'Vendor Follow-up Alert Settings',
@@ -990,7 +822,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   suffixText: 'Days',
                   suffixStyle: const TextStyle(color: Colors.white70),
                 ),
@@ -1005,14 +837,13 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonOrange),
+                  backgroundColor: TekColors.warningFill),
               onPressed: saving
                   ? null
                   : () async {
                       final val = int.tryParse(daysCtrl.text.trim());
                       if (val == null || val <= 0) {
-                        toast(context,
-                            'Please enter a valid number of days (e.g. 7)',
+                        toast(context, 'Enter a valid number of days (e.g. 7)',
                             error: true);
                         return;
                       }

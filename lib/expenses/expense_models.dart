@@ -42,7 +42,7 @@ class ExpenseCategory {
       case dailyRent:
         return 'കട വാടക';
       case ownerSalary:
-        return 'ഉടമയുടെ ശമ്പളം (Owner Salary)';
+        return 'ഉടമയുടെ ശമ്പളം';
       case miscellaneousOther:
       default:
         return 'മറ്റ് ചിലവുകൾ';

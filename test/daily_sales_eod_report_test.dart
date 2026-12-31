@@ -314,8 +314,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Daily Sales Ledger & Orders'), findsOneWidget);
-      expect(find.text('ഇന്ന് (Today)'), findsOneWidget);
-      expect(find.text('ഇന്നലെ (Yesterday)'), findsOneWidget);
+      expect(find.text('ഇന്ന്'), findsOneWidget);
+      expect(find.text('ഇന്നലെ'), findsOneWidget);
       expect(find.textContaining('EOD'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
     });

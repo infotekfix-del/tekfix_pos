@@ -144,7 +144,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
 
   void _addToCart(PosItem item) {
     if (item.isOutOfStock) {
-      toast(context, 'സ്റ്റോക്കില്ല (Out of stock)', error: true);
+      toast(context, 'സ്റ്റോക്കില്ല', error: true);
       return;
     }
     final existingIdx = _cart.indexWhere((c) => c.item.id == item.id);
@@ -188,7 +188,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
       context,
       it,
       banner: after > before
-          ? 'ബില്ലിൽ ചേർത്തു ✓  (ഇപ്പോൾ $after എണ്ണം)'
+          ? 'ബില്ലിൽ ചേർത്തു  (ഇപ്പോൾ $after എണ്ണം)'
           : null,
       actionLabel: 'അടുത്തത് സ്കാൻ ചെയ്യുക',
       actionIcon: Icons.qr_code_scanner_rounded,
@@ -223,7 +223,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
           builder: (ctx, setD) => AlertDialog(
             backgroundColor: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             title: Text(
@@ -251,7 +251,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                       color: TekColors.textPrimary,
                       fontWeight: FontWeight.bold),
                   decoration: InputDecoration(
-                    labelText: 'പുതിയ യൂണിറ്റ് വില (Unit Price)',
+                    labelText: 'പുതിയ യൂണിറ്റ് വില',
                     labelStyle: const TextStyle(color: TekColors.textSecondary),
                     prefixText: '₹ ',
                     prefixStyle: const TextStyle(
@@ -275,7 +275,6 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   final newPrice =
                       double.tryParse(priceCtrl.text) ?? cartItem.unitPrice;
                   if (newPrice < cartItem.item.minPrice) {
-                    // Below Floor Price!
                     setD(() => err = TekStrings.errPriceBelowFloor.replaceAll(
                         '{min}', cartItem.item.minPrice.toStringAsFixed(0)));
 
@@ -322,7 +321,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
           builder: (ctx, setD) => AlertDialog(
             backgroundColor: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             icon: const Icon(Icons.lock_person_rounded,
@@ -336,7 +335,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${item.name}\nMRP: ₹${item.sellingPrice.toStringAsFixed(0)} ➔ ₹${requestedPrice.toStringAsFixed(0)} (Floor: ₹${item.minPrice.toStringAsFixed(0)})',
+                  '${item.name}\nMRP: ₹${item.sellingPrice.toStringAsFixed(0)} → ₹${requestedPrice.toStringAsFixed(0)} (Floor: ₹${item.minPrice.toStringAsFixed(0)})',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontWeight: FontWeight.bold,
@@ -374,7 +373,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, null),
-                child: const Text('വേണ്ട (Cancel)',
+                child: const Text('വേണ്ട',
                     style: TextStyle(color: TekColors.textSecondary)),
               ),
               FilledButton(
@@ -397,7 +396,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     if (ctx.mounted) Navigator.pop(ctx, res.approvalId);
                   }
                 },
-                child: const Text('അംഗീകരിക്കുക (Approve)'),
+                child: const Text('അംഗീകരിക്കുക'),
               ),
             ],
           ),
@@ -445,7 +444,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
             ),
             decoration: const BoxDecoration(
               color: TekColors.bgCard,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
               border:
                   Border(top: BorderSide(color: TekColors.border, width: 1.5)),
             ),
@@ -470,7 +469,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'ചെക്ക്ഔട്ട് (Checkout & Billing)',
+                        'ചെക്ക്ഔട്ട്',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
@@ -490,12 +489,11 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   ),
                   const Divider(height: 24, color: TekColors.border),
 
-                  // Cart Item Summary Review
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: TekColors.bgSecondary,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: TekColors.border),
                     ),
                     child: Column(
@@ -587,7 +585,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                                         icon: const Icon(
                                             Icons.add_circle_outline_rounded,
                                             size: 18,
-                                            color: TekColors.primary),
+                                            color: TekColors.primaryLight),
                                         visualDensity: VisualDensity.compact,
                                         onPressed: () {
                                           _updateCartQty(c, c.qty + 1);
@@ -658,14 +656,12 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Customer details (Optional) — CRM phone lookup
                   PosCustomerPanel(
                     controller: _crmCtrl,
                     onFullHistory: (c) => openCustomerHistory(context, c.id),
                   ),
                   const SizedBox(height: 16),
 
-                  // Payment mode selector
                   const Text(
                     TekStrings.paymentMode,
                     style: TextStyle(
@@ -702,7 +698,6 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Mode details
                   if (paymentMode == 'Cash') ...[
                     Row(
                       children: [
@@ -731,7 +726,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: TekColors.success.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color:
                                       TekColors.success.withValues(alpha: 0.4)),
@@ -765,7 +760,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: TekColors.bgSecondary,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: TekColors.border),
                       ),
                       child: Column(
@@ -782,7 +777,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                             child: QrImageView(
                               data: upiUri,
@@ -806,7 +801,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: TekColors.error.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                             color: TekColors.error.withValues(alpha: 0.35)),
                       ),
@@ -1018,7 +1013,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                                     backgroundColor: TekColors.bgCard,
                                     shape: RoundedRectangleBorder(
                                         borderRadius:
-                                            BorderRadius.circular(18)),
+                                            BorderRadius.circular(4)),
                                     icon: const Icon(
                                         Icons.error_outline_rounded,
                                         color: TekColors.error,
@@ -1048,12 +1043,10 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     child: Container(
                       height: 52,
                       decoration: BoxDecoration(
-                        gradient: _submitting
-                            ? const LinearGradient(
-                                colors: [Colors.grey, Colors.black45])
-                            : TekColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: TekColors.primaryGlow,
+                        color: _submitting
+                            ? Colors.grey
+                            : TekColors.primary,
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Center(
                         child: _submitting
@@ -1092,7 +1085,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         icon: const Icon(Icons.check_circle_rounded,
@@ -1119,7 +1112,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                 style: const TextStyle(color: TekColors.textSecondary)),
             const SizedBox(height: 12),
             const Text(
-              'വിൽപ്പന വിജയകരമായി രേഖപ്പെടുത്തി (Transaction atomic & synced with cash register).',
+              'വിൽപ്പന രേഖപ്പെടുത്തി.',
               style: TextStyle(fontSize: 12, color: TekColors.textMuted),
             ),
           ],
@@ -1127,7 +1120,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
         actions: [
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF22C55E)),
+              side: const BorderSide(color: Color(0xFF3E9B5F)),
             ),
             // Text + invoice PDF (asks for the number if the bill has none).
             onPressed: () => sendInvoiceWhatsApp(ctx, {
@@ -1143,9 +1136,9 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
               'createdAt': invoice.createdAt,
             }),
             icon: const Icon(Icons.chat_rounded,
-                color: Color(0xFF22C55E), size: 18),
+                color: Color(0xFF3E9B5F), size: 18),
             label: const Text(TekStrings.btnShareWhatsApp,
-                style: TextStyle(color: Color(0xFF22C55E))),
+                style: TextStyle(color: Color(0xFF3E9B5F))),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: TekColors.primary),
@@ -1219,7 +1212,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: TekColors.warning.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                       color: TekColors.warning.withValues(alpha: 0.4)),
                 ),
@@ -1251,9 +1244,8 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 24, vertical: 14),
                     decoration: BoxDecoration(
-                      gradient: TekColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: TekColors.primaryGlow,
+                      color: TekColors.primary,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1305,11 +1297,11 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F766E),
+                  backgroundColor: const Color(0xFF2F7D4B),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () {
                   DailySalesLedgerView.showEodClosingModal(
@@ -1455,14 +1447,14 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: TekColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                       color: TekColors.primary.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.build_circle_rounded,
-                        color: TekColors.primary, size: 22),
+                        color: TekColors.primaryLight, size: 22),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -1486,7 +1478,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     IconButton(
                       tooltip: 'Checkout',
                       icon: const Icon(Icons.shopping_cart_checkout_rounded,
-                          color: TekColors.primary),
+                          color: TekColors.primaryLight),
                       onPressed: _openCheckoutSheet,
                     ),
                   ],
@@ -1494,7 +1486,6 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
               ),
             ],
 
-            // Search Bar
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: TextField(
@@ -1528,23 +1519,21 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(color: TekColors.border)),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(color: TekColors.border)),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide: const BorderSide(
                           color: TekColors.primary, width: 1.5)),
                 ),
               ),
             ),
 
-            // Real-Time Paper Stock Indicator & Threshold Alert
             _buildPaperStockIndicator(),
 
-            // Category Filter Chips
             SizedBox(
               height: 40,
               child: ListView.separated(
@@ -1567,7 +1556,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     selectedColor: TekColors.primary,
                     backgroundColor: TekColors.bgSecondary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                       side: BorderSide(
                           color: isSel ? TekColors.primary : TekColors.border),
                     ),
@@ -1584,12 +1573,11 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
 
             const SizedBox(height: 8),
 
-            // Catalog Grid
             Expanded(
               child: filtered.isEmpty
                   ? const Center(
                       child: Text(
-                        'ഉൽപ്പന്നങ്ങൾ ലഭ്യമല്ല (No items found).',
+                        'ഉൽപ്പന്നങ്ങൾ ലഭ്യമല്ല.',
                         style: TextStyle(color: TekColors.textSecondary),
                       ),
                     )
@@ -1611,7 +1599,6 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     ),
             ),
 
-            // Floating Cart Summary Bar
             if (_cart.isNotEmpty) _buildBottomCartBar(),
           ],
         );
@@ -1661,7 +1648,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
                 color: borderColor, width: (isLow || isOut) ? 1.5 : 1),
           ),
@@ -1683,10 +1670,10 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                   children: [
                     Text(
                       isOut
-                          ? '🚨 Out of Paper (0 Sheets remaining)'
+                          ? 'Out of paper'
                           : (isLow
-                              ? '⚠️ Low Paper Alert: Only $stock Sheets remaining (~${(stock / factor).toStringAsFixed(1)} Bundle)!'
-                              : '📄 A4 Paper: $stockStr remaining'),
+                              ? 'Paper low: $stock sheets left (~${(stock / factor).toStringAsFixed(1)} bundle)'
+                              : 'A4 Paper: $stockStr remaining'),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
@@ -1697,7 +1684,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     const SizedBox(height: 2),
                     Text(
                       isOut
-                          ? 'Please purchase / refill A4 paper bundles before billing printing.'
+                          ? 'Refill A4 paper before printing bills.'
                           : (isLow
                               ? 'Paper stock fell below threshold (< $minStock sheets / ~0.4 bundle). Refill soon.'
                               : 'Dynamic Unit Cost: ₹${paperCost.toStringAsFixed(3)}/sheet • Auto-deducts on POS billing'),
@@ -1717,7 +1704,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                       const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                   decoration: BoxDecoration(
                     color: TekColors.success.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: const Text(
                     'Optimal',
@@ -1774,7 +1761,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
     String stockText = isPhotostat ? '1 Sheet/copy' : '${it.stock} In Stock';
     if (isPaperOut || it.isOutOfStock) {
       stockColor = TekColors.error;
-      stockText = isPaperOut ? 'No Paper!' : TekStrings.outOfStock;
+      stockText = isPaperOut ? 'No paper' : TekStrings.outOfStock;
     } else if (it.isLowStock && !isPhotostat) {
       stockColor = TekColors.warning;
       stockText = 'Only ${it.stock} Left';
@@ -1786,18 +1773,17 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
     return Container(
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
             color: cartQty > 0 ? TekColors.primary : TekColors.border),
-        boxShadow: TekColors.cardShadow,
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         onTap: (it.isOutOfStock || isPaperOut)
             ? () {
                 if (isPaperOut) {
                   toast(context,
-                      'A4 പേപ്പർ തീർന്നു (Out of paper). സ്റ്റോക്ക് റീഫിൽ ചെയ്യുക.',
+                      'A4 പേപ്പർ തീർന്നു. സ്റ്റോക്ക് റീഫിൽ ചെയ്യുക.',
                       error: true);
                 }
               }
@@ -1816,7 +1802,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: stockColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                             color: stockColor.withValues(alpha: 0.4)),
                       ),
@@ -1891,7 +1877,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: TekColors.primary,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         'x$cartQty',
@@ -1915,7 +1901,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                         size: 16,
                         color: (it.isOutOfStock || isPaperOut)
                             ? TekColors.textMuted
-                            : TekColors.primary,
+                            : TekColors.primaryLight,
                       ),
                     ),
                 ],
@@ -1933,7 +1919,6 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
       decoration: BoxDecoration(
         color: TekColors.bgSecondary,
         border: const Border(top: BorderSide(color: TekColors.border)),
-        boxShadow: TekColors.cardShadow,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1960,7 +1945,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: TekColors.primary,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             ),
             icon: const Icon(Icons.shopping_cart_checkout_rounded, size: 18),

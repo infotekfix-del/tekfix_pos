@@ -55,7 +55,7 @@ class _PosPaymentBox extends StatelessWidget {
           const Expanded(
             child: Text('GRAND TOTAL (ആകെ)',
                 style: TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: PosTokens.text,
                     fontSize: 14)),
           ),
@@ -86,8 +86,7 @@ class _PosPaymentBox extends StatelessWidget {
           height: 56,
           decoration: BoxDecoration(
             borderRadius: PosTokens.br,
-            gradient: empty ? null : PosTokens.gradient,
-            boxShadow: empty ? null : PosTokens.glow,
+            color: empty ? null : PosTokens.primary,
           ),
           child: FilledButton.icon(
             style: empty
@@ -112,7 +111,7 @@ class _PosPaymentBox extends StatelessWidget {
                   mlColor: empty ? PosTokens.subtle : Colors.white70,
                   style: TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: empty ? PosTokens.subtle : Colors.white)),
             ),
           ),
@@ -263,12 +262,12 @@ class _PosPaymentBox extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Text(k,
-                style: TextStyle(fontWeight: FontWeight.w800, color: c)),
+                style: TextStyle(fontWeight: FontWeight.w700, color: c)),
           ),
           Text(v,
               style: TextStyle(
                   fontSize: 20,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: c,
                   fontFeatures: PosTokens.tabular)),
         ]),
@@ -363,7 +362,7 @@ class _PayModeButton extends StatelessWidget {
                     child: Text(en,
                         style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: fg)),
                   ),
                 ),
@@ -478,13 +477,13 @@ Future<void> _posShowBillDone(
       child: AlertDialog(
         icon: const Icon(Icons.check_circle_rounded,
             color: PosTokens.success, size: 52),
-        title: const Text('Bill saved (ബില്ലിംഗ് പൂർത്തിയായി!)'),
+        title: const Text('Bill saved (ബില്ലിംഗ് പൂർത്തിയായി)'),
         content: SizedBox(
           width: 340,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('Invoice (ഇൻവോയ്സ്): ${bill['invoice']}',
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800, color: PosTokens.text)),
+                    fontWeight: FontWeight.w700, color: PosTokens.text)),
             const SizedBox(height: 6),
             Text(rs(_d(bill['total'])), style: PosTokens.grandTotal),
             const SizedBox(height: 6),
@@ -506,7 +505,7 @@ Future<void> _posShowBillDone(
                 child: Text('Give change (ബാക്കി കൊടുക്കുക): ${rs(change)}',
                     style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: PosTokens.warning,
                         fontFeatures: PosTokens.tabular)),
               ),

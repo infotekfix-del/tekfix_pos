@@ -67,7 +67,7 @@ class CustomerMigration {
     final plan = CrmMigrationPlan();
     final parties = crm.parties, sales = crm.sales;
 
-    // ---- 1. customer parties: uuid + normalised phone + CRM defaults
+    // 1. customer parties: uuid + normalised phone + CRM defaults
     final phoneToUid = <String, String>{};
     final phoneCreated = <String, String>{};
     for (final k in parties.keys.toList()) {
@@ -114,7 +114,6 @@ class CustomerMigration {
       await crm.rebuildIndexes();
     }
 
-    // ---- 2. sales -> customers
     final customerIds = {
       for (final v in parties.values)
         if (v is Map && isCustomerParty(v) && v['_id'] != null) '${v['_id']}'
@@ -166,7 +165,6 @@ class CustomerMigration {
     plan.customersToCreate = newPhones.length;
     if (!apply) return plan;
 
-    // ---- 3. create missing customers
     for (final e in newPhones.entries) {
       if (crm.lookupByPhone(e.key) != null) continue; // re-run safety
       final uid = _uuid.v4();
@@ -192,7 +190,6 @@ class CustomerMigration {
     await crm.idle;
     await crm.rebuildIndexes();
 
-    // ---- 4. stamp customerId on linked sales
     for (final k in toLink) {
       final raw = sales.get(k);
       if (raw is! Map) continue;

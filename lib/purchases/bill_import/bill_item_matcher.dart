@@ -1,4 +1,3 @@
-// =============================================================================
 // TEKFIX ERP — Fuzzy matching of vendor bill lines to stock items
 //
 // Vendors write item names their own way ("SAM GAL A15 4/128 BLK" vs our
@@ -9,7 +8,6 @@
 //
 // Once the owner confirms a match, the bill's wording is remembered as an
 // alias so the same vendor wording matches instantly next time.
-// =============================================================================
 
 import 'dart:math' as math;
 
@@ -155,7 +153,6 @@ class BillItemMatcher {
     final norm = normalize(description);
     if (norm.isEmpty) return const MatchResult(MatchLevel.none, []);
 
-    // 1. Learned alias
     final aliasKey = aliases[norm];
     if (aliasKey != null) {
       for (final p in _prepared) {
@@ -235,8 +232,6 @@ class BillItemMatcher {
     }
     return MatchResult(level, top);
   }
-
-  // ---------------------------------------------------------------------------
 
   static const Map<String, String> _synonyms = {
     'blk': 'black', 'bk': 'black', 'blck': 'black', 'wht': 'white',

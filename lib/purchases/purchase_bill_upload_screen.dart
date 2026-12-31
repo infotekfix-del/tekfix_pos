@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -132,9 +133,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
   // Calculations & GST Validation (Intra-State CGST/SGST vs Inter-State IGST)
-  // ---------------------------------------------------------------------------
 
   bool _isInterStateGst = false;
   bool _applyRoundOff = true;
@@ -196,9 +195,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     return BillPaymentStatus.unpaid;
   }
 
-  // ---------------------------------------------------------------------------
-  // File Picker & Automatic Invoice Parsing (Section 1 -> Section 3 & 4)
-  // ---------------------------------------------------------------------------
+  // File Picker & Automatic Invoice Parsing > Section 3 & 4)
 
   Future<void> _pickFile() async {
     try {
@@ -319,7 +316,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               }
             }
 
-            // Auto-populate Section 4 items with Smart Product Matching (3-State Engine: Green/Amber/Red)
+            // Auto-populate items with Smart Product Matching (3-State Engine: Green/Amber/Red)
             if (parsed.hasItems) {
               final newItems = <PurchaseBillItem>[];
               for (final pItem in parsed.items) {
@@ -410,13 +407,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 _items.clear();
                 _items.addAll(newItems);
                 _extractionStatusBanner =
-                    'Parsed ${parsed.itemCount} items from uploaded invoice (${parsed.parsingMethod}). Please review and confirm.';
+                    'Parsed ${parsed.itemCount} items from uploaded invoice (${parsed.parsingMethod}). Review and confirm.';
                 _showExtractionBanner = true;
                 _flowState = PurchaseBillFlowState.reviewRequired;
               });
 
               TekFeedback.success(
-                  'Extracted ${parsed.itemCount} items from invoice!');
+                  'Extracted ${parsed.itemCount} items from invoice');
             } else {
               setState(() {
                 _extractionStatusBanner =
@@ -458,9 +455,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     TekFeedback.toast('Attachment removed');
   }
 
-  // ---------------------------------------------------------------------------
   // Vendor Duplicate Invoice Check
-  // ---------------------------------------------------------------------------
 
   void _onInvoiceOrVendorChanged() {
     _detectGstType();
@@ -478,9 +473,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // Add Vendor Inline Modal
-  // ---------------------------------------------------------------------------
 
   void _showAddVendorDialog() {
     final nameCtrl = TextEditingController();
@@ -493,15 +486,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: DashboardColors.glassBorderHover),
+          borderRadius: BorderRadius.circular(4),
+          side: const BorderSide(color: DashboardColors.borderHover),
         ),
         title: Row(
           children: [
             const Icon(Icons.person_add_rounded,
-                color: DashboardColors.neonBlue),
+                color: DashboardColors.accent),
             const SizedBox(width: 10),
             Text('Add New Vendor',
                 style: DashboardTypography.poppins(
@@ -568,7 +561,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.primaryBlue,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             onPressed: () async {
               if (vFormKey.currentState?.validate() != true) return;
@@ -591,7 +584,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 });
                 _onInvoiceOrVendorChanged();
                 TekFeedback.success(
-                    'Vendor "${created['name']}" added and selected!');
+                    'Vendor "${created['name']}" added and selected');
               } catch (e) {
                 TekFeedback.error('$e');
               }
@@ -605,9 +598,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Add Existing Item Modal
-  // ---------------------------------------------------------------------------
 
   void _showAddExistingItemDialog() {
     final searchCtrl = TextEditingController();
@@ -645,15 +636,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             }).toList();
 
             return AlertDialog(
-              backgroundColor: const Color(0xFF101846),
+              backgroundColor: const Color(0xFF282A2D),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-                side: const BorderSide(color: DashboardColors.glassBorderHover),
+                borderRadius: BorderRadius.circular(4),
+                side: const BorderSide(color: DashboardColors.borderHover),
               ),
               title: Row(
                 children: [
                   const Icon(Icons.inventory_2_rounded,
-                      color: DashboardColors.neonBlue),
+                      color: DashboardColors.accent),
                   const SizedBox(width: 10),
                   Text('Select Item from Catalog',
                       style: DashboardTypography.poppins(
@@ -673,11 +664,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         hintStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.search_rounded,
-                            color: DashboardColors.neonBlue),
+                            color: DashboardColors.accent),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.06),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           borderSide: BorderSide.none,
                         ),
                       ),
@@ -701,7 +692,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
                                         foregroundColor:
-                                            DashboardColors.neonBlue),
+                                            DashboardColors.accent),
                                     icon: const Icon(Icons.add_rounded),
                                     label: const Text('Create New Product'),
                                     onPressed: () {
@@ -737,7 +728,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                       Text(
                                         '₹${(it['cost'] as double).toStringAsFixed(2)}',
                                         style: const TextStyle(
-                                            color: DashboardColors.neonGreen,
+                                            color: DashboardColors.positive,
                                             fontWeight: FontWeight.bold),
                                       ),
                                       const Text('Cost Rate',
@@ -779,9 +770,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Create New Item Modal
-  // ---------------------------------------------------------------------------
 
   void _showCreateNewItemDialog() {
     final nameCtrl = TextEditingController();
@@ -796,14 +785,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: DashboardColors.glassBorderHover),
+          borderRadius: BorderRadius.circular(4),
+          side: const BorderSide(color: DashboardColors.borderHover),
         ),
         title: Row(
           children: [
-            const Icon(Icons.add_box_rounded, color: DashboardColors.neonBlue),
+            const Icon(Icons.add_box_rounded, color: DashboardColors.accent),
             const SizedBox(width: 10),
             Text('Create New Product',
                 style: DashboardTypography.poppins(
@@ -911,7 +900,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.primaryBlue,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             onPressed: () async {
               if (nFormKey.currentState?.validate() != true) return;
@@ -944,7 +933,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               final itemKey = await Db.items.add(newItem);
               Navigator.pop(ctx);
 
-              TekFeedback.success('Product "$name" added to catalog!');
+              TekFeedback.success('Product "$name" added to catalog');
 
               // Open configure item dialog to set quantity & warranty
               _openConfigureItemDialog(
@@ -966,9 +955,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // SMART PRODUCT MATCHING & INLINE QUICK REGISTER DRAWER (Section 4)
-  // ---------------------------------------------------------------------------
+  // SMART PRODUCT MATCHING & INLINE QUICK REGISTER DRAWER 
 
   void _showInlineProductRegistrationDialog(int itemIndex) {
     if (itemIndex < 0 || itemIndex >= _items.length) return;
@@ -1063,7 +1050,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           return Align(
             alignment: Alignment.centerRight,
             child: Material(
-              color: const Color(0xFF101846),
+              color: const Color(0xFF282A2D),
               elevation: 24,
               borderRadius: BorderRadius.horizontal(
                 left: Radius.circular(screenWidth > 680 ? 20 : 0),
@@ -1074,7 +1061,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: SafeArea(
                   child: Column(
                     children: [
-                      // Drawer Header
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 16),
@@ -1082,7 +1068,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           color: Colors.white.withValues(alpha: 0.03),
                           border: const Border(
                             bottom:
-                                BorderSide(color: DashboardColors.glassBorder),
+                                BorderSide(color: DashboardColors.border),
                           ),
                         ),
                         child: Row(
@@ -1090,12 +1076,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: DashboardColors.neonGreen
+                                color: DashboardColors.positive
                                     .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Icon(Icons.app_registration_rounded,
-                                  color: DashboardColors.neonGreen, size: 22),
+                                  color: DashboardColors.positive, size: 22),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -1151,7 +1137,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         ),
                       ),
 
-                      // Drawer Form Body
                       Expanded(
                         child: Form(
                           key: drawerFormKey,
@@ -1160,7 +1145,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Product Name
                                 _buildDialogTextField(
                                   controller: nameCtrl,
                                   label: 'Product Name *',
@@ -1172,7 +1156,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 ),
                                 const SizedBox(height: 14),
 
-                                // Category, Brand & Model
                                 Row(
                                   children: [
                                     Expanded(
@@ -1217,14 +1200,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 ),
                                 const SizedBox(height: 14),
 
-                                // Pricing & MRP with Live Margin Calculator
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
-                                        color: DashboardColors.glassBorder),
+                                        color: DashboardColors.border),
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -1309,7 +1291,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                             'Gross Margin: ₹${curMargin.toStringAsFixed(2)} (${curMarginPercent.toStringAsFixed(1)}%)',
                                             style: TextStyle(
                                               color: curMargin >= 0
-                                                  ? DashboardColors.neonGreen
+                                                  ? DashboardColors.positive
                                                   : DashboardColors.alertOrange,
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -1334,7 +1316,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 ),
                                 const SizedBox(height: 14),
 
-                                // GST Tax Presets & HSN Code
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -1368,7 +1349,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                 label: Text('${rate.toInt()}%'),
                                                 selected: isSel,
                                                 selectedColor:
-                                                    DashboardColors.neonPurple,
+                                                    DashboardColors.accentSoft,
                                                 backgroundColor: Colors.white
                                                     .withValues(alpha: 0.05),
                                                 labelStyle: TextStyle(
@@ -1427,13 +1408,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                       child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
-                                              DashboardColors.neonBlue,
+                                              DashboardColors.accent,
                                           foregroundColor: Colors.black,
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 14, vertical: 14),
                                           shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(10)),
+                                                  BorderRadius.circular(4)),
                                         ),
                                         icon: const Icon(
                                             Icons.auto_fix_high_rounded,
@@ -1454,18 +1435,17 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 ),
                                 const SizedBox(height: 16),
 
-                                // IMEI / Serial Tracking Container
                                 Container(
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: imeiRequired
-                                        ? DashboardColors.neonBlue
+                                        ? DashboardColors.accent
                                             .withValues(alpha: 0.08)
                                         : Colors.white.withValues(alpha: 0.03),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
                                       color: imeiRequired
-                                          ? DashboardColors.neonBlue
+                                          ? DashboardColors.accent
                                               .withValues(alpha: 0.4)
                                           : const Color(0x1AFFFFFF),
                                     ),
@@ -1479,7 +1459,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                           Icon(
                                             Icons.qr_code_scanner_rounded,
                                             color: imeiRequired
-                                                ? DashboardColors.neonBlue
+                                                ? DashboardColors.accent
                                                 : DashboardColors.textMuted,
                                             size: 20,
                                           ),
@@ -1510,7 +1490,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                           Switch(
                                             value: imeiRequired,
                                             activeColor:
-                                                DashboardColors.neonBlue,
+                                                DashboardColors.accent,
                                             onChanged: (val) {
                                               setDrawerState(
                                                   () => imeiRequired = val);
@@ -1549,7 +1529,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                             8),
                                                     borderSide: const BorderSide(
                                                         color: DashboardColors
-                                                            .glassBorder),
+                                                            .border),
                                                   ),
                                                 ),
                                                 onFieldSubmitted: (val) {
@@ -1577,7 +1557,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                             ElevatedButton.icon(
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor:
-                                                    DashboardColors.neonGreen,
+                                                    DashboardColors.positive,
                                                 foregroundColor: Colors.black,
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -1623,10 +1603,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                             OutlinedButton.icon(
                                               style: OutlinedButton.styleFrom(
                                                 foregroundColor:
-                                                    DashboardColors.neonBlue,
+                                                    DashboardColors.accent,
                                                 side: const BorderSide(
                                                     color: DashboardColors
-                                                        .neonBlue),
+                                                        .accent),
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                         horizontal: 10,
@@ -1649,7 +1629,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                   builder: (bCtx) =>
                                                       AlertDialog(
                                                     backgroundColor:
-                                                        const Color(0xFF101846),
+                                                        const Color(0xFF282A2D),
                                                     title: const Text(
                                                         'Paste Multiple IMEIs',
                                                         style: TextStyle(
@@ -1723,7 +1703,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               style: TextStyle(
                                                 color: enteredImeis.length ==
                                                         qty
-                                                    ? DashboardColors.neonGreen
+                                                    ? DashboardColors.positive
                                                     : DashboardColors
                                                         .alertOrange,
                                                 fontSize: 12,
@@ -1756,7 +1736,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                         fontWeight:
                                                             FontWeight.w600)),
                                                 backgroundColor: DashboardColors
-                                                    .neonBlue
+                                                    .accent
                                                     .withValues(alpha: 0.15),
                                                 deleteIcon: const Icon(
                                                     Icons.close,
@@ -1775,7 +1755,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 ),
                                 const SizedBox(height: 16),
 
-                                // Supplier Warranty Duration Selection
                                 Text('Supplier Warranty Duration',
                                     style: DashboardTypography.poppins(
                                         fontSize: 14,
@@ -1799,7 +1778,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               ? '0 Months (No Warranty)'
                                               : dur),
                                       selected: isSel,
-                                      selectedColor: DashboardColors.neonBlue,
+                                      selectedColor: DashboardColors.accent,
                                       backgroundColor:
                                           Colors.white.withValues(alpha: 0.05),
                                       labelStyle: TextStyle(
@@ -1839,23 +1818,23 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 12, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: DashboardColors.neonGreen
+                                      color: DashboardColors.positive
                                           .withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(4),
                                       border: Border.all(
-                                          color: DashboardColors.neonGreen
+                                          color: DashboardColors.positive
                                               .withValues(alpha: 0.3)),
                                     ),
                                     child: Row(
                                       children: [
                                         const Icon(Icons.verified_rounded,
                                             size: 16,
-                                            color: DashboardColors.neonGreen),
+                                            color: DashboardColors.positive),
                                         const SizedBox(width: 8),
                                         Text(
                                           'Auto Expiry: ${DateFormat("dd MMM yyyy").format(expiry)} (from ${DateFormat("dd-MM-yyyy").format(_purchaseDate)})',
                                           style: const TextStyle(
-                                              color: DashboardColors.neonGreen,
+                                              color: DashboardColors.positive,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600),
                                         ),
@@ -1869,14 +1848,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         ),
                       ),
 
-                      // Drawer Footer Actions
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 14),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.03),
                           border: const Border(
-                            top: BorderSide(color: DashboardColors.glassBorder),
+                            top: BorderSide(color: DashboardColors.border),
                           ),
                         ),
                         child: Row(
@@ -1891,12 +1869,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             const SizedBox(width: 12),
                             ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: DashboardColors.neonGreen,
+                                backgroundColor: DashboardColors.positive,
                                 foregroundColor: Colors.black,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 20, vertical: 12),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10)),
+                                    borderRadius: BorderRadius.circular(4)),
                               ),
                               icon: const Icon(Icons.check_circle_rounded,
                                   size: 18),
@@ -1910,7 +1888,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 if (imeiRequired &&
                                     enteredImeis.length != qty) {
                                   TekFeedback.error(
-                                      'Please enter exactly $qty IMEIs (currently entered ${enteredImeis.length})');
+                                      'Enter exactly $qty IMEIs (currently entered ${enteredImeis.length})');
                                   return;
                                 }
 
@@ -1928,7 +1906,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               c == enteredBarcode) &&
                                           raw['_id'] != item.matchedProductId) {
                                         TekFeedback.error(
-                                            'Barcode/SKU "$enteredBarcode" already belongs to "${raw['name']}". Please generate or use a unique barcode.');
+                                            'Barcode/SKU "$enteredBarcode" already belongs to "${raw['name']}". Generate or use a unique barcode.');
                                         return;
                                       }
                                     }
@@ -1977,7 +1955,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
                                 Navigator.pop(ctx);
                                 TekFeedback.success(
-                                    'Product "${nameCtrl.text}" saved and marked ready!');
+                                    'Product "${nameCtrl.text}" saved and marked ready');
                               },
                             ),
                           ],
@@ -1994,9 +1972,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Product Match Anomaly Resolution Modal (RED STATE)
-  // ---------------------------------------------------------------------------
 
   void _showMatchAnomalyDialog(int itemIndex) {
     if (itemIndex < 0 || itemIndex >= _items.length) return;
@@ -2005,9 +1981,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.alertOrange),
         ),
         title: Row(
@@ -2016,7 +1992,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: DashboardColors.alertOrange.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(Icons.warning_amber_rounded,
                   color: DashboardColors.alertOrange, size: 22),
@@ -2052,14 +2028,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: DashboardColors.alertOrange.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                       color:
                           DashboardColors.alertOrange.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   item.matchNotes ??
-                      'Rate or catalog anomaly detected. Please verify before continuing.',
+                      'Rate or catalog anomaly detected. Verify before continuing.',
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                 ),
               ),
@@ -2075,7 +2051,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.check_circle_outline_rounded,
-                    color: DashboardColors.neonGreen),
+                    color: DashboardColors.positive),
                 title: const Text('Accept & Override Anomaly',
                     style: TextStyle(
                         color: Colors.white,
@@ -2103,7 +2079,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.app_registration_rounded,
-                    color: DashboardColors.neonBlue),
+                    color: DashboardColors.accent),
                 title: const Text('Register as Separate / New Product',
                     style: TextStyle(
                         color: Colors.white,
@@ -2122,7 +2098,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.link_rounded,
-                    color: DashboardColors.neonOrange),
+                    color: DashboardColors.caution),
                 title: const Text('Link to a Different Existing Product',
                     style: TextStyle(
                         color: Colors.white,
@@ -2151,9 +2127,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Serialized Stock, Dual-IMEI & Supplier Warranty Dialog (PHASE 3)
-  // ---------------------------------------------------------------------------
 
   Widget _buildLuhnBadge(String status,
       {String labelPrefix = '', bool compact = false}) {
@@ -2165,9 +2139,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
     switch (status) {
       case 'VALID_IMEI':
-        bg = DashboardColors.neonGreen.withValues(alpha: 0.15);
-        border = DashboardColors.neonGreen.withValues(alpha: 0.4);
-        fg = DashboardColors.neonGreen;
+        bg = DashboardColors.positive.withValues(alpha: 0.15);
+        border = DashboardColors.positive.withValues(alpha: 0.4);
+        fg = DashboardColors.positive;
         text = 'Luhn OK';
         icon = Icons.verified_rounded;
         break;
@@ -2179,9 +2153,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
         icon = Icons.warning_amber_rounded;
         break;
       case 'DEVICE_SERIAL':
-        bg = DashboardColors.neonBlue.withValues(alpha: 0.15);
-        border = DashboardColors.neonBlue.withValues(alpha: 0.4);
-        fg = DashboardColors.neonBlue;
+        bg = DashboardColors.accent.withValues(alpha: 0.15);
+        border = DashboardColors.accent.withValues(alpha: 0.4);
+        fg = DashboardColors.accent;
         text = 'Device Serial';
         icon = Icons.tag_rounded;
         break;
@@ -2225,7 +2199,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     final im2 = imei2Ctrl.text.trim().toUpperCase();
 
     if (im1.isEmpty) {
-      TekFeedback.error('Please enter IMEI 1 / Serial Number');
+      TekFeedback.error('Enter IMEI 1 / Serial Number');
       return;
     }
 
@@ -2236,7 +2210,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
     final newImeis = isDualImei ? [im1, if (im2.isNotEmpty) im2] : [im1];
 
-    // Check duplicate within currently entered units
     for (final u in enteredUnits) {
       final existing = ImeiValidator.extractImeisFromUnit(u);
       for (final n in newImeis) {
@@ -2269,7 +2242,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           .checkDuplicateImeisInStock(newImeis);
       if (inStockDup.isNotEmpty) {
         TekFeedback.error(
-            'Warning: IMEI "${inStockDup.first}" is already IN_STOCK in inventory!');
+            'Warning: IMEI "${inStockDup.first}" is already IN_STOCK in inventory');
         return;
       }
     } catch (_) {}
@@ -2296,10 +2269,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     final res = await showDialog<String>(
       context: context,
       builder: (bCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: DashboardColors.glassBorderHover),
+          borderRadius: BorderRadius.circular(4),
+          side: const BorderSide(color: DashboardColors.borderHover),
         ),
         title: const Text('Bulk Paste IMEIs / Serials',
             style: TextStyle(color: Colors.white)),
@@ -2340,7 +2313,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: DashboardColors.neonGreen,
+              backgroundColor: DashboardColors.positive,
               foregroundColor: Colors.black,
             ),
             onPressed: () => Navigator.pop(bCtx, bulkCtrl.text),
@@ -2418,21 +2391,21 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           final imei2Status = ImeiValidator.categorizeIdentifier(imei2Text);
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF101846),
+            backgroundColor: const Color(0xFF282A2D),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: DashboardColors.glassBorderHover),
+              borderRadius: BorderRadius.circular(4),
+              side: const BorderSide(color: DashboardColors.borderHover),
             ),
             title: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: DashboardColors.neonBlue.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    color: DashboardColors.accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: const Icon(Icons.qr_code_scanner_rounded,
-                      color: DashboardColors.neonBlue, size: 22),
+                      color: DashboardColors.accent, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -2462,13 +2435,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Tracking Mode & Dual-SIM Toggles
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: DashboardColors.glassBorder),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: DashboardColors.border),
                       ),
                       child: Column(
                         children: [
@@ -2479,7 +2451,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 children: [
                                   Icon(Icons.inventory_2_rounded,
                                       size: 18,
-                                      color: DashboardColors.neonBlue),
+                                      color: DashboardColors.accent),
                                   SizedBox(width: 8),
                                   Text(
                                     'Enable Serial / IMEI Tracking',
@@ -2492,7 +2464,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               ),
                               Switch(
                                 value: imeiRequired,
-                                activeColor: DashboardColors.neonBlue,
+                                activeColor: DashboardColors.accent,
                                 onChanged: (val) {
                                   setDialogState(() => imeiRequired = val);
                                 },
@@ -2508,7 +2480,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   children: [
                                     Icon(Icons.sim_card_rounded,
                                         size: 18,
-                                        color: DashboardColors.neonPurple),
+                                        color: DashboardColors.accentSoft),
                                     SizedBox(width: 8),
                                     Text(
                                       'Dual-SIM Device (IMEI 1 & IMEI 2)',
@@ -2520,7 +2492,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 ),
                                 Switch(
                                   value: isDualImei,
-                                  activeColor: DashboardColors.neonPurple,
+                                  activeColor: DashboardColors.accentSoft,
                                   onChanged: (val) {
                                     setDialogState(() => isDualImei = val);
                                   },
@@ -2539,10 +2511,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color:
-                              DashboardColors.neonBlue.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
+                              DashboardColors.accent.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: DashboardColors.neonBlue
+                              color: DashboardColors.accent
                                   .withValues(alpha: 0.3)),
                         ),
                         child: Column(
@@ -2573,9 +2545,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                           const EdgeInsets.symmetric(
                                               horizontal: 12, vertical: 10),
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(4),
                                         borderSide: const BorderSide(
-                                            color: DashboardColors.glassBorder),
+                                            color: DashboardColors.border),
                                       ),
                                     ),
                                     onChanged: (_) => setDialogState(() {}),
@@ -2617,10 +2589,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                 horizontal: 12, vertical: 10),
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                              BorderRadius.circular(8),
+                                              BorderRadius.circular(4),
                                           borderSide: const BorderSide(
                                               color:
-                                                  DashboardColors.glassBorder),
+                                                  DashboardColors.border),
                                         ),
                                       ),
                                       onChanged: (_) => setDialogState(() {}),
@@ -2642,7 +2614,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             ),
                             const SizedBox(height: 8),
 
-                            // Real-time Luhn Checksum Badges
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -2664,14 +2635,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     OutlinedButton.icon(
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor:
-                                            DashboardColors.neonBlue,
+                                            DashboardColors.accent,
                                         side: const BorderSide(
-                                            color: DashboardColors.neonBlue),
+                                            color: DashboardColors.accent),
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 8),
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(8)),
+                                                BorderRadius.circular(4)),
                                       ),
                                       icon: const Icon(Icons.paste_rounded,
                                           size: 14),
@@ -2690,13 +2661,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
-                                            DashboardColors.neonGreen,
+                                            DashboardColors.positive,
                                         foregroundColor: Colors.black,
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 14, vertical: 8),
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(8)),
+                                                BorderRadius.circular(4)),
                                       ),
                                       icon: const Icon(Icons.add_rounded,
                                           size: 16),
@@ -2725,7 +2696,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Entered Units List
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -2733,7 +2703,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             'Entered Units: ${enteredUnits.length} of $qty required',
                             style: TextStyle(
                               color: enteredUnits.length == qty
-                                  ? DashboardColors.neonGreen
+                                  ? DashboardColors.positive
                                   : DashboardColors.alertOrange,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -2756,7 +2726,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.02),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: const Color(0x1AFFFFFF)),
                           ),
                           child: const Center(
@@ -2773,9 +2743,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.03),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(4),
                             border:
-                                Border.all(color: DashboardColors.glassBorder),
+                                Border.all(color: DashboardColors.border),
                           ),
                           child: ListView.separated(
                             shrinkWrap: true,
@@ -2793,13 +2763,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     height: 24,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
-                                      color: DashboardColors.neonBlue
+                                      color: DashboardColors.accent
                                           .withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Text('${uIdx + 1}',
                                         style: const TextStyle(
-                                            color: DashboardColors.neonBlue,
+                                            color: DashboardColors.accent,
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold)),
                                   ),
@@ -2841,7 +2811,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       const SizedBox(height: 16),
                     ],
 
-                    // Supplier Warranty Duration
                     Text('Supplier Warranty Duration',
                         style: DashboardTypography.poppins(
                             fontSize: 14, fontWeight: FontWeight.bold)),
@@ -2863,7 +2832,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               ? '0 Months (No Warranty)'
                               : dur),
                           selected: isSel,
-                          selectedColor: DashboardColors.neonBlue,
+                          selectedColor: DashboardColors.accent,
                           backgroundColor: Colors.white.withValues(alpha: 0.05),
                           labelStyle: TextStyle(
                             color: isSel ? Colors.black : Colors.white,
@@ -2900,21 +2869,21 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color:
-                              DashboardColors.neonGreen.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                              DashboardColors.positive.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: DashboardColors.neonGreen
+                              color: DashboardColors.positive
                                   .withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           children: [
                             const Icon(Icons.verified_rounded,
-                                size: 16, color: DashboardColors.neonGreen),
+                                size: 16, color: DashboardColors.positive),
                             const SizedBox(width: 8),
                             Text(
                               'Auto Expiry: ${DateFormat("dd MMM yyyy").format(expiry)} (from ${DateFormat("dd-MM-yyyy").format(_purchaseDate)})',
                               style: const TextStyle(
-                                  color: DashboardColors.neonGreen,
+                                  color: DashboardColors.positive,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -2934,12 +2903,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen,
+                  backgroundColor: DashboardColors.positive,
                   foregroundColor: Colors.black,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: const Icon(Icons.check_circle_rounded, size: 18),
                 label: const Text('Save & Apply',
@@ -2947,7 +2916,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 onPressed: () {
                   if (imeiRequired && enteredUnits.length != qty) {
                     TekFeedback.error(
-                        'Please enter exactly $qty unique IMEIs for $qty units (currently entered ${enteredUnits.length})');
+                        'Enter exactly $qty unique IMEIs for $qty units (currently entered ${enteredUnits.length})');
                     return;
                   }
 
@@ -2968,7 +2937,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
                   Navigator.pop(ctx);
                   TekFeedback.success(
-                      'Serial/IMEI settings updated for "${item.itemName}"!');
+                      'Serial/IMEI settings updated for "${item.itemName}"');
                 },
               ),
             ],
@@ -2978,9 +2947,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Configure Item Quantity, Rate, Warranty, Serial Dialog
-  // ---------------------------------------------------------------------------
 
   void _openConfigureItemDialog({
     dynamic itemKey,
@@ -3073,15 +3040,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               : baseUnitCtrl.text.trim();
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF101846),
+            backgroundColor: const Color(0xFF282A2D),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: DashboardColors.glassBorderHover),
+              borderRadius: BorderRadius.circular(4),
+              side: const BorderSide(color: DashboardColors.borderHover),
             ),
             title: Row(
               children: [
                 const Icon(Icons.edit_note_rounded,
-                    color: DashboardColors.neonBlue),
+                    color: DashboardColors.accent),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -3100,17 +3067,16 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Item badge
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Row(
                         children: [
                           const Icon(Icons.info_outline_rounded,
-                              size: 18, color: DashboardColors.neonBlue),
+                              size: 18, color: DashboardColors.accent),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -3125,17 +3091,16 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    // SECTION: MULTI-UNIT CONVERSION CONFIGURATION
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: isMultiUnit
-                            ? DashboardColors.neonBlue.withValues(alpha: 0.1)
+                            ? DashboardColors.accent.withValues(alpha: 0.1)
                             : Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: isMultiUnit
-                              ? DashboardColors.neonBlue.withValues(alpha: 0.35)
+                              ? DashboardColors.accent.withValues(alpha: 0.35)
                               : Colors.white.withValues(alpha: 0.1),
                         ),
                       ),
@@ -3150,7 +3115,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     : Icons.layers_outlined,
                                 size: 18,
                                 color: isMultiUnit
-                                    ? DashboardColors.neonBlue
+                                    ? DashboardColors.accent
                                     : DashboardColors.textMuted,
                               ),
                               const SizedBox(width: 8),
@@ -3168,7 +3133,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               ),
                               Switch(
                                 value: isMultiUnit,
-                                activeColor: DashboardColors.neonBlue,
+                                activeColor: DashboardColors.accent,
                                 onChanged: (val) {
                                   setDialogState(() => isMultiUnit = val);
                                 },
@@ -3214,7 +3179,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    // Qty & Rate
                     Row(
                       children: [
                         Expanded(
@@ -3245,16 +3209,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    // REAL-TIME MULTI-UNIT CONVERSION PREVIEW CARD
                     if (isMultiUnit) ...[
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color:
-                              DashboardColors.neonBlue.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                              DashboardColors.accent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: DashboardColors.neonBlue
+                              color: DashboardColors.accent
                                   .withValues(alpha: 0.4)),
                         ),
                         child: Column(
@@ -3263,12 +3226,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             Row(
                               children: [
                                 const Icon(Icons.calculate_rounded,
-                                    size: 16, color: DashboardColors.neonBlue),
+                                    size: 16, color: DashboardColors.accent),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Conversion: 1 $pUnit = $factor ${bUnit}s',
                                   style: const TextStyle(
-                                      color: DashboardColors.neonBlue,
+                                      color: DashboardColors.accent,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 12),
                                 ),
@@ -3295,7 +3258,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       const SizedBox(height: 12),
                     ],
 
-                    // Discount & Tax %
                     Row(
                       children: [
                         Expanded(
@@ -3323,7 +3285,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    // IMEI / Serial Number
                     _buildDialogTextField(
                       controller: serialCtrl,
                       label: 'IMEI / Serial Number (Optional)',
@@ -3332,7 +3293,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // SECTION: ITEM WARRANTY OPTIONS
                     Text('Item Warranty Settings',
                         style: DashboardTypography.inter(
                             fontSize: 14,
@@ -3349,7 +3309,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         ChoiceChip(
                           label: const Text('Yes'),
                           selected: warrantyAvailable,
-                          selectedColor: DashboardColors.neonBlue,
+                          selectedColor: DashboardColors.accent,
                           labelStyle: TextStyle(
                             color:
                                 warrantyAvailable ? Colors.black : Colors.white,
@@ -3404,7 +3364,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           return ChoiceChip(
                             label: Text(dur),
                             selected: isSel,
-                            selectedColor: DashboardColors.neonBlue,
+                            selectedColor: DashboardColors.accent,
                             backgroundColor:
                                 Colors.white.withValues(alpha: 0.05),
                             labelStyle: TextStyle(
@@ -3437,21 +3397,21 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color:
-                              DashboardColors.neonGreen.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
+                              DashboardColors.positive.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: DashboardColors.neonGreen
+                              color: DashboardColors.positive
                                   .withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           children: [
                             const Icon(Icons.verified_rounded,
-                                size: 16, color: DashboardColors.neonGreen),
+                                size: 16, color: DashboardColors.positive),
                             const SizedBox(width: 8),
                             Text(
                               'Warranty Expiry: ${expiry != null ? DateFormat("dd MMM yyyy").format(expiry) : "N/A"}',
                               style: const TextStyle(
-                                  color: DashboardColors.neonGreen,
+                                  color: DashboardColors.positive,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -3464,7 +3424,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Row(
                           children: [
@@ -3486,7 +3446,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     const Divider(color: Color(0x1AFFFFFF)),
                     const SizedBox(height: 8),
 
-                    // Calculated Line Total Display
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -3498,8 +3457,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           '₹${lineTotal.toStringAsFixed(2)}',
                           style: DashboardTypography.poppins(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: DashboardColors.neonGreen),
+                              fontWeight: FontWeight.w700,
+                              color: DashboardColors.positive),
                         ),
                       ],
                     ),
@@ -3515,9 +3474,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DashboardColors.neonBlue,
+                  backgroundColor: TekColors.primary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () {
                   final quantity = int.tryParse(qtyCtrl.text) ?? 1;
@@ -3596,21 +3555,19 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Save or Draft Handler
-  // ---------------------------------------------------------------------------
 
   Future<void> _submitBill({bool isDraft = false}) async {
     if (_isSaving) return; // Prevent double submit / debounced
     if (_formKey.currentState?.validate() != true) return;
 
     if (_selectedVendorKey == null && _selectedVendorName.trim().isEmpty) {
-      TekFeedback.error('Please select or create a vendor');
+      TekFeedback.error('Select or create a vendor');
       return;
     }
 
     if (_items.isEmpty) {
-      TekFeedback.error('Please add at least one item to the purchase bill');
+      TekFeedback.error('Add at least one item to the purchase bill');
       return;
     }
 
@@ -3620,7 +3577,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           (it) => it.matchStatus == ProductMatchStatus.reviewRequired);
       if (reviewAnomaly != -1) {
         TekFeedback.error(
-            'Item "${_items[reviewAnomaly].itemName}" has a review-required anomaly. Please resolve before confirming');
+            'Item "${_items[reviewAnomaly].itemName}" has a review-required anomaly. Resolve before confirming');
         _showMatchAnomalyDialog(reviewAnomaly);
         return;
       }
@@ -3635,7 +3592,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
         return;
       }
 
-      // Validate IMEI/Serial tracking exact counts
       final missingImei = _items.indexWhere(
           (it) => it.imeiRequired && it.serialNumbers.length != it.quantity);
       if (missingImei != -1) {
@@ -3646,21 +3602,20 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       }
     }
 
-    // Confirm dialog
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF101846),
+        backgroundColor: const Color(0xFF282A2D),
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: DashboardColors.glassBorderHover)),
+            borderRadius: BorderRadius.circular(4),
+            side: const BorderSide(color: DashboardColors.borderHover)),
         title: Text(isDraft ? 'Save as Draft?' : 'Confirm Purchase Bill?',
             style: const TextStyle(
                 color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text(
           isDraft
               ? 'Draft bills will be saved without increasing inventory or vendor debt.'
-              : 'Saving this purchase bill will atomically increase inventory stock, register IMEI units in Cloud Firestore, record stock movements, and update vendor balances.\n\nGrand Total: ₹${_grandTotal.toStringAsFixed(2)}\nAmount Paid: ₹${_safePaidAmount.toStringAsFixed(2)}\nBalance Due: ₹${_remainingBalance.toStringAsFixed(2)}',
+              : 'This adds the items to stock and updates the vendor account.\n\nGrand Total: ₹${_grandTotal.toStringAsFixed(2)}\nAmount Paid: ₹${_safePaidAmount.toStringAsFixed(2)}\nBalance Due: ₹${_remainingBalance.toStringAsFixed(2)}',
           style: const TextStyle(color: DashboardColors.textLight),
         ),
         actions: [
@@ -3672,8 +3627,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: isDraft
-                  ? DashboardColors.neonOrange
-                  : DashboardColors.neonGreen,
+                  ? DashboardColors.caution
+                  : DashboardColors.positive,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
@@ -3763,23 +3718,23 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       }
 
       if (mounted) {
-        // Post-save action dialog offering Print Barcode Labels button (Requirement 8)
+        // Post-save action dialog offering Print Barcode Labels button 
         final action = await showDialog<String>(
           context: context,
           barrierDismissible: false,
           builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF0C1236),
+            backgroundColor: const Color(0xFF1E2022),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: DashboardColors.glassBorderHover),
+              borderRadius: BorderRadius.circular(4),
+              side: const BorderSide(color: DashboardColors.borderHover),
             ),
             title: Row(
               children: [
                 const Icon(Icons.check_circle_rounded,
-                    color: DashboardColors.neonGreen, size: 28),
+                    color: DashboardColors.positive, size: 28),
                 const SizedBox(width: 12),
                 Text(
-                  isDraft ? 'Draft Bill Saved!' : 'Purchase Bill Confirmed!',
+                  isDraft ? 'Draft Bill Saved' : 'Purchase Bill Confirmed',
                   style: DashboardTypography.poppins(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -3794,7 +3749,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 Text(
                   isDraft
                       ? 'Purchase bill "${saved.billNumber}" has been saved as draft.'
-                      : 'Purchase bill "${saved.billNumber}" confirmed successfully.\nInventory stock and IMEI units atomically synced to Cloud Firestore for ${saved.items.length} items (${saved.totalQuantity} total qty).',
+                      : 'Purchase bill "${saved.billNumber}" saved. ${saved.items.length} items (${saved.totalQuantity} pcs) added to stock.',
                   style: const TextStyle(
                       color: DashboardColors.textLight, fontSize: 13.5),
                 ),
@@ -3803,19 +3758,19 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x1AFFFFFF)),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.print_rounded,
-                          color: DashboardColors.neonBlue, size: 22),
+                          color: DashboardColors.accent, size: 22),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'TVS LP 46 Lite Barcode Printer:\nPrint ${saved.totalQuantity} stickers (38 mm × 25 mm Code 128)',
                           style: const TextStyle(
-                              color: DashboardColors.neonBlue,
+                              color: DashboardColors.accent,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600),
                         ),
@@ -3833,12 +3788,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen,
+                  backgroundColor: DashboardColors.positive,
                   foregroundColor: Colors.black,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: const Icon(Icons.qr_code_2_rounded,
                     size: 18, color: Colors.black),
@@ -3878,25 +3833,23 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // Build Main Screen Layout
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     if (!_isInitialized) {
       return const Scaffold(
-        backgroundColor: DashboardColors.bgDarkNavyStart,
+        backgroundColor: DashboardColors.bg,
         body: Center(
-          child: CircularProgressIndicator(color: DashboardColors.neonBlue),
+          child: CircularProgressIndicator(color: DashboardColors.accent),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: DashboardColors.bgDarkNavyStart,
+      backgroundColor: DashboardColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0C1236),
+        backgroundColor: const Color(0xFF1E2022),
         elevation: 0,
         title: Text(
           widget.editBill != null
@@ -3908,8 +3861,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
         actions: [
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: DashboardColors.neonOrange,
-              side: const BorderSide(color: DashboardColors.neonOrange),
+              foregroundColor: DashboardColors.caution,
+              side: const BorderSide(color: DashboardColors.caution),
             ),
             icon: const Icon(Icons.drafts_rounded, size: 16),
             label: const Text('Save as Draft'),
@@ -3918,10 +3871,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           const SizedBox(width: 12),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: DashboardColors.neonBlue,
+              backgroundColor: DashboardColors.accent,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             icon: _isSaving
                 ? const SizedBox(
@@ -3944,7 +3897,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       ),
       body: Container(
         decoration: const BoxDecoration(
-          gradient: DashboardColors.backgroundGradient,
+          color: DashboardColors.bg,
         ),
         child: Form(
           key: _formKey,
@@ -3957,27 +3910,21 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 _buildAttachmentSection(),
                 const SizedBox(height: 20),
 
-                // 2. VENDOR SELECTION & DETAILS
                 _buildVendorSection(),
                 const SizedBox(height: 20),
 
-                // 3. BILL NUMBERS, DATES & TIMESTAMPS
                 _buildBillMetaSection(),
                 const SizedBox(height: 20),
 
-                // 4. ITEMS TABLE & ADD BUTTONS
                 _buildItemsSection(),
                 const SizedBox(height: 20),
 
-                // 5. TOTALS & CALCULATIONS
                 _buildTotalsSection(),
                 const SizedBox(height: 20),
 
-                // 6. VENDOR PAYMENT DETAILS & BALANCE
                 _buildVendorPaymentSection(),
                 const SizedBox(height: 30),
 
-                // 7. BOTTOM ACTION BAR
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -3993,9 +3940,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     const SizedBox(width: 14),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: DashboardColors.neonOrange,
+                        foregroundColor: DashboardColors.caution,
                         side:
-                            const BorderSide(color: DashboardColors.neonOrange),
+                            const BorderSide(color: DashboardColors.caution),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 16),
                       ),
@@ -4007,11 +3954,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     const SizedBox(width: 14),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: DashboardColors.neonBlue,
+                        backgroundColor: DashboardColors.accent,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 32, vertical: 16),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       icon: _isSaving
                           ? const SizedBox(
@@ -4045,15 +3992,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Section 1: Attachment
-  // ---------------------------------------------------------------------------
+  // Attachment
 
   Widget _buildAttachmentSection() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.glassBorder,
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4063,11 +4008,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: DashboardColors.neonBlue.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  color: DashboardColors.accent.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.cloud_upload_rounded,
-                    color: DashboardColors.neonBlue, size: 20),
+                    color: DashboardColors.accent, size: 20),
               ),
               const SizedBox(width: 12),
               Column(
@@ -4089,15 +4034,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           if (_attachment == null)
             InkWell(
               onTap: _isUploadingFile ? null : _pickFile,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(4),
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                    color: DashboardColors.neonBlue.withValues(alpha: 0.4),
+                    color: DashboardColors.accent.withValues(alpha: 0.4),
                     style: BorderStyle.solid,
                     width: 1.5,
                   ),
@@ -4107,9 +4052,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     children: [
                       _isUploadingFile
                           ? const CircularProgressIndicator(
-                              color: DashboardColors.neonBlue)
+                              color: DashboardColors.accent)
                           : const Icon(Icons.upload_file_rounded,
-                              size: 44, color: DashboardColors.neonBlue),
+                              size: 44, color: DashboardColors.accent),
                       const SizedBox(height: 12),
                       Text(
                         _isUploadingFile
@@ -4136,9 +4081,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: DashboardColors.neonGreen.withValues(alpha: 0.4)),
+                    color: DashboardColors.positive.withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
@@ -4147,9 +4092,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     height: 52,
                     decoration: BoxDecoration(
                       color: _attachment!.isPdf
-                          ? Colors.red.withValues(alpha: 0.2)
-                          : DashboardColors.neonBlue.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(10),
+                          ? const Color(0xFFEE8078).withValues(alpha: 0.2)
+                          : DashboardColors.accent.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Center(
                       child: Icon(
@@ -4157,8 +4102,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             ? Icons.picture_as_pdf_rounded
                             : Icons.image_rounded,
                         color: _attachment!.isPdf
-                            ? Colors.redAccent
-                            : DashboardColors.neonBlue,
+                            ? const Color(0xFFEE8078)
+                            : DashboardColors.accent,
                         size: 28,
                       ),
                     ),
@@ -4184,8 +4129,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   ),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: DashboardColors.neonBlue,
-                      side: const BorderSide(color: DashboardColors.neonBlue),
+                      foregroundColor: DashboardColors.accent,
+                      side: const BorderSide(color: DashboardColors.accent),
                     ),
                     icon: const Icon(Icons.sync_rounded, size: 16),
                     label: const Text('Replace'),
@@ -4207,10 +4152,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: DashboardColors.neonBlue.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                color: DashboardColors.accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: DashboardColors.neonBlue.withValues(alpha: 0.3)),
+                    color: DashboardColors.accent.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
@@ -4218,7 +4163,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: DashboardColors.neonBlue),
+                        strokeWidth: 2, color: DashboardColors.accent),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -4227,7 +4172,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           ? 'Uploading document to secure storage...'
                           : 'Extracting invoice data, items & auto-matching inventory...',
                       style: const TextStyle(
-                          color: DashboardColors.neonBlue,
+                          color: DashboardColors.accent,
                           fontSize: 13,
                           fontWeight: FontWeight.w600),
                     ),
@@ -4241,15 +4186,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: DashboardColors.neonGreen.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                color: DashboardColors.positive.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: DashboardColors.neonGreen.withValues(alpha: 0.35)),
+                    color: DashboardColors.positive.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.auto_awesome_rounded,
-                      color: DashboardColors.neonGreen, size: 20),
+                      color: DashboardColors.positive, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -4276,17 +4221,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Section 2: Vendor
-  // ---------------------------------------------------------------------------
+  // Vendor
 
   Widget _buildVendorSection() {
     final vendors = PurchaseBillService.instance.getVendors();
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.glassBorder,
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4299,11 +4242,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonPurple.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: DashboardColors.accentSoft.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.storefront_rounded,
-                        color: DashboardColors.neonPurple, size: 20),
+                        color: DashboardColors.accentSoft, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -4323,10 +4266,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DashboardColors.neonPurple,
+                  backgroundColor: TekColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('+ Add New Vendor',
@@ -4337,22 +4280,21 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Searchable Vendor Dropdown
           DropdownButtonFormField<dynamic>(
             value: _selectedVendorKey,
-            dropdownColor: const Color(0xFF101846),
+            dropdownColor: const Color(0xFF282A2D),
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               labelText: 'Select Vendor *',
               labelStyle: const TextStyle(color: DashboardColors.textMuted),
               prefixIcon: const Icon(Icons.business_rounded,
-                  color: DashboardColors.neonBlue),
+                  color: DashboardColors.accent),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 borderSide:
-                    const BorderSide(color: DashboardColors.glassBorder),
+                    const BorderSide(color: DashboardColors.border),
               ),
             ),
             items: vendors.map((v) {
@@ -4382,7 +4324,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               }
             },
             validator: (v) =>
-                v == null ? 'Please select or add a vendor' : null,
+                v == null ? 'Select or add a vendor' : null,
           ),
 
           if (_selectedVendorKey != null) ...[
@@ -4391,7 +4333,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: const Color(0x1AFFFFFF)),
               ),
               child: Row(
@@ -4424,12 +4366,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     decoration: BoxDecoration(
                       color: _vendorPrevBalance > 0
                           ? DashboardColors.alertOrange.withValues(alpha: 0.15)
-                          : DashboardColors.neonGreen.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+                          : DashboardColors.positive.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: _vendorPrevBalance > 0
                             ? DashboardColors.alertOrange
-                            : DashboardColors.neonGreen,
+                            : DashboardColors.positive,
                       ),
                     ),
                     child: Column(
@@ -4444,7 +4386,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           style: TextStyle(
                             color: _vendorPrevBalance > 0
                                 ? DashboardColors.alertOrange
-                                : DashboardColors.neonGreen,
+                                : DashboardColors.positive,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -4461,17 +4403,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Section 3: Bill Meta & Timestamps
-  // ---------------------------------------------------------------------------
+  // Bill Meta & Timestamps
 
   Widget _buildBillMetaSection() {
     final auth = Provider.of<AuthController>(context);
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.glassBorder,
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4481,11 +4421,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: DashboardColors.neonGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  color: DashboardColors.positive.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.receipt_long_rounded,
-                    color: DashboardColors.neonGreen, size: 20),
+                    color: DashboardColors.positive, size: 20),
               ),
               const SizedBox(width: 12),
               Column(
@@ -4505,7 +4445,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Bill Number & Vendor Invoice Number
           Row(
             children: [
               Expanded(
@@ -4517,13 +4456,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     labelStyle:
                         const TextStyle(color: DashboardColors.textMuted),
                     prefixIcon: const Icon(Icons.tag_rounded,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                   validator: (v) => v == null || v.trim().isEmpty
@@ -4541,13 +4480,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     labelStyle:
                         const TextStyle(color: DashboardColors.textMuted),
                     prefixIcon: const Icon(Icons.receipt_rounded,
-                        color: DashboardColors.neonGreen),
+                        color: DashboardColors.positive),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                   onChanged: (_) => _onInvoiceOrVendorChanged(),
@@ -4559,14 +4498,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             ],
           ),
 
-          // Duplicate Invoice Warning Card
           if (_duplicateInvoiceWarning != null) ...[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: DashboardColors.alertOrange.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: DashboardColors.alertOrange),
               ),
               child: Row(
@@ -4576,7 +4514,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Warning: A bill (${_duplicateInvoiceWarning!.billNumber}) already exists for this vendor with invoice "${_vendorInvoiceCtrl.text}". Please verify.',
+                      'Warning: A bill (${_duplicateInvoiceWarning!.billNumber}) already exists for this vendor with invoice "${_vendorInvoiceCtrl.text}". Verify.',
                       style: const TextStyle(
                           color: DashboardColors.alertOrange, fontSize: 13),
                     ),
@@ -4588,10 +4526,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
           const SizedBox(height: 16),
 
-          // Dates & Times
           Row(
             children: [
-              // Purchase Date Picker
               Expanded(
                 child: InkWell(
                   onTap: () async {
@@ -4611,13 +4547,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       labelStyle:
                           const TextStyle(color: DashboardColors.textMuted),
                       prefixIcon: const Icon(Icons.calendar_month_rounded,
-                          color: DashboardColors.neonBlue),
+                          color: DashboardColors.accent),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: DashboardColors.glassBorder),
+                            color: DashboardColors.border),
                       ),
                     ),
                     child: Text(
@@ -4629,7 +4565,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               const SizedBox(width: 16),
 
-              // Purchase Time Picker
               Expanded(
                 child: InkWell(
                   onTap: () async {
@@ -4647,13 +4582,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       labelStyle:
                           const TextStyle(color: DashboardColors.textMuted),
                       prefixIcon: const Icon(Icons.access_time_rounded,
-                          color: DashboardColors.neonBlue),
+                          color: DashboardColors.accent),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: DashboardColors.glassBorder),
+                            color: DashboardColors.border),
                       ),
                     ),
                     child: Text(
@@ -4673,13 +4608,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     labelStyle:
                         const TextStyle(color: DashboardColors.textMuted),
                     prefixIcon: const Icon(Icons.cloud_done_rounded,
-                        color: DashboardColors.neonGreen),
+                        color: DashboardColors.positive),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.02),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                   child: Text(
@@ -4690,7 +4625,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               const SizedBox(width: 16),
 
-              // Staff Name
               Expanded(
                 child: InputDecorator(
                   decoration: InputDecoration(
@@ -4698,13 +4632,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     labelStyle:
                         const TextStyle(color: DashboardColors.textMuted),
                     prefixIcon: const Icon(Icons.person_rounded,
-                        color: DashboardColors.neonPurple),
+                        color: DashboardColors.accentSoft),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.02),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                   child: Text(
@@ -4717,7 +4651,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ),
 
           const SizedBox(height: 16),
-          // Notes
           TextFormField(
             controller: _notesCtrl,
             style: const TextStyle(color: Colors.white),
@@ -4725,13 +4658,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               labelText: 'Purchase Bill Notes (Optional)',
               labelStyle: const TextStyle(color: DashboardColors.textMuted),
               prefixIcon: const Icon(Icons.notes_rounded,
-                  color: DashboardColors.neonBlue),
+                  color: DashboardColors.accent),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 borderSide:
-                    const BorderSide(color: DashboardColors.glassBorder),
+                    const BorderSide(color: DashboardColors.border),
               ),
             ),
           ),
@@ -4740,15 +4673,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Section 4: Items Table
-  // ---------------------------------------------------------------------------
+  // Items Table
 
   Widget _buildItemsSection() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.glassBorder,
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4761,11 +4692,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonBlue.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: DashboardColors.accent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.shopping_cart_rounded,
-                        color: DashboardColors.neonBlue, size: 20),
+                        color: DashboardColors.accent, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -4787,10 +4718,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 children: [
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: DashboardColors.neonBlue,
-                      side: const BorderSide(color: DashboardColors.neonBlue),
+                      foregroundColor: DashboardColors.accent,
+                      side: const BorderSide(color: DashboardColors.accent),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     icon: const Icon(Icons.inventory_2_rounded, size: 16),
                     label: const Text('+ Add Existing Item'),
@@ -4799,10 +4730,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: DashboardColors.neonGreen,
+                      backgroundColor: DashboardColors.positive,
                       foregroundColor: Colors.black,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     icon: const Icon(Icons.add_box_rounded, size: 16),
                     label: const Text('+ Create New Item',
@@ -4819,7 +4750,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               padding: const EdgeInsets.symmetric(vertical: 40),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.02),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: const Color(0x1AFFFFFF)),
               ),
               child: Center(
@@ -4892,7 +4823,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   DataColumn(
                       label: Text('Line Total',
                           style: TextStyle(
-                              color: DashboardColors.neonGreen,
+                              color: DashboardColors.positive,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('IMEI / Serial',
@@ -4977,11 +4908,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: DashboardColors.neonGreen
+                                color: DashboardColors.positive
                                     .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
-                                    color: DashboardColors.neonGreen
+                                    color: DashboardColors.positive
                                         .withValues(alpha: 0.4)),
                               ),
                               child: Row(
@@ -4989,14 +4920,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 children: [
                                   const Icon(Icons.check_circle_rounded,
                                       size: 12,
-                                      color: DashboardColors.neonGreen),
+                                      color: DashboardColors.positive),
                                   const SizedBox(width: 5),
                                   Text(
                                     it.isNewProduct
                                         ? 'Ready to Register (MRP ₹${it.sellingPrice.toStringAsFixed(0)})'
                                         : 'Matched to ${it.matchedProductName ?? it.itemName}',
                                     style: const TextStyle(
-                                        color: DashboardColors.neonGreen,
+                                        color: DashboardColors.positive,
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold),
                                   ),
@@ -5014,7 +4945,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 decoration: BoxDecoration(
                                   color: DashboardColors.alertOrange
                                       .withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
                                       color: DashboardColors.alertOrange),
                                 ),
@@ -5037,7 +4968,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               ),
                             );
                           } else {
-                            // ProductMatchStatus.reviewRequired
                             return InkWell(
                               onTap: () => _showMatchAnomalyDialog(idx),
                               child: Container(
@@ -5046,7 +4976,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 decoration: BoxDecoration(
                                   color: DashboardColors.alertRed
                                       .withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
                                       color: DashboardColors.alertRed),
                                 ),
@@ -5080,16 +5010,16 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             decoration: BoxDecoration(
                               color: it.imeiRequired
                                   ? (it.serialNumbers.length == it.quantity
-                                      ? DashboardColors.neonGreen
+                                      ? DashboardColors.positive
                                           .withValues(alpha: 0.15)
                                       : DashboardColors.alertOrange
                                           .withValues(alpha: 0.2))
                                   : Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color: it.imeiRequired
                                       ? (it.serialNumbers.length == it.quantity
-                                          ? DashboardColors.neonGreen
+                                          ? DashboardColors.positive
                                           : DashboardColors.alertOrange)
                                       : const Color(0x22FFFFFF)),
                             ),
@@ -5105,7 +5035,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   size: 13,
                                   color: it.imeiRequired
                                       ? (it.serialNumbers.length == it.quantity
-                                          ? DashboardColors.neonGreen
+                                          ? DashboardColors.positive
                                           : DashboardColors.alertOrange)
                                       : DashboardColors.textMuted,
                                 ),
@@ -5120,7 +5050,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     color: it.imeiRequired
                                         ? (it.serialNumbers.length ==
                                                 it.quantity
-                                            ? DashboardColors.neonGreen
+                                            ? DashboardColors.positive
                                             : DashboardColors.alertOrange)
                                         : DashboardColors.textLight,
                                     fontSize: 11,
@@ -5152,7 +5082,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               color: DashboardColors.textMuted))),
                       DataCell(Text('₹${it.lineTotal.toStringAsFixed(2)}',
                           style: const TextStyle(
-                              color: DashboardColors.neonGreen,
+                              color: DashboardColors.positive,
                               fontWeight: FontWeight.bold))),
                       DataCell(
                         InkWell(
@@ -5162,13 +5092,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: it.hasWarranty
-                                  ? DashboardColors.neonBlue
+                                  ? DashboardColors.accent
                                       .withValues(alpha: 0.15)
                                   : Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color: it.hasWarranty
-                                      ? DashboardColors.neonBlue
+                                      ? DashboardColors.accent
                                       : const Color(0x22FFFFFF)),
                             ),
                             child: Text(
@@ -5177,7 +5107,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   : 'No Warranty',
                               style: TextStyle(
                                 color: it.hasWarranty
-                                    ? DashboardColors.neonBlue
+                                    ? DashboardColors.accent
                                     : DashboardColors.textMuted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -5212,7 +5142,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     ? DashboardColors.alertRed
                                     : (it.isNewProduct && !it.isStagedReady
                                         ? DashboardColors.alertOrange
-                                        : DashboardColors.neonBlue),
+                                        : DashboardColors.accent),
                                 size: 18,
                               ),
                               tooltip: it.matchStatus ==
@@ -5264,15 +5194,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Section 5: Totals
-  // ---------------------------------------------------------------------------
+  // Totals
 
   Widget _buildTotalsSection() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.glassBorder,
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5285,11 +5213,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonOrange.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: DashboardColors.caution.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.calculate_rounded,
-                        color: DashboardColors.neonOrange, size: 20),
+                        color: DashboardColors.caution, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -5318,8 +5246,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: DashboardColors.glassBorder),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: DashboardColors.border),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -5330,8 +5258,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               : 'Intra-State (CGST+SGST)',
                           style: TextStyle(
                             color: _isInterStateGst
-                                ? DashboardColors.neonPurple
-                                : DashboardColors.neonBlue,
+                                ? DashboardColors.accentSoft
+                                : DashboardColors.accent,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -5339,8 +5267,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         const SizedBox(width: 6),
                         Switch(
                           value: _isInterStateGst,
-                          activeColor: DashboardColors.neonPurple,
-                          inactiveThumbColor: DashboardColors.neonBlue,
+                          activeColor: DashboardColors.accentSoft,
+                          inactiveThumbColor: DashboardColors.accent,
                           materialTapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
                           onChanged: (val) =>
@@ -5354,8 +5282,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: DashboardColors.glassBorder),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: DashboardColors.border),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -5370,7 +5298,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         const SizedBox(width: 4),
                         Checkbox(
                           value: _applyRoundOff,
-                          activeColor: DashboardColors.neonGreen,
+                          activeColor: DashboardColors.positive,
                           checkColor: Colors.black,
                           materialTapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
@@ -5388,7 +5316,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Summary cards
               Expanded(
                 child: Wrap(
                   spacing: 16,
@@ -5403,7 +5330,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         'Total Qty',
                         '$_totalQuantity units',
                         Icons.format_list_numbered_rounded,
-                        DashboardColors.neonBlue),
+                        DashboardColors.accent),
                     _buildCalcCard(
                         'Total Discount',
                         '- ₹${_totalDiscount.toStringAsFixed(2)}',
@@ -5414,25 +5341,25 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           'CGST (50%)',
                           '+ ₹${_cgst.toStringAsFixed(2)}',
                           Icons.receipt_rounded,
-                          DashboardColors.neonBlue),
+                          DashboardColors.accent),
                       _buildCalcCard(
                           'SGST (50%)',
                           '+ ₹${_sgst.toStringAsFixed(2)}',
                           Icons.receipt_long_rounded,
-                          DashboardColors.neonBlue),
+                          DashboardColors.accent),
                     ] else ...[
                       _buildCalcCard(
                           'IGST (100%)',
                           '+ ₹${_igst.toStringAsFixed(2)}',
                           Icons.receipt_rounded,
-                          DashboardColors.neonPurple),
+                          DashboardColors.accentSoft),
                     ],
                     if (_applyRoundOff && _roundOff.abs() > 0.001)
                       _buildCalcCard(
                         'Round Off',
                         '${_roundOff >= 0 ? '+' : '-'} ₹${_roundOff.abs().toStringAsFixed(2)}',
                         Icons.exposure_rounded,
-                        DashboardColors.neonGreen,
+                        DashboardColors.positive,
                       ),
                   ],
                 ),
@@ -5440,16 +5367,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
               const SizedBox(width: 24),
 
-              // Other Charges & Grand Total Box
               SizedBox(
                 width: 320,
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: DashboardColors.neonBlue.withValues(alpha: 0.4)),
+                        color: DashboardColors.accent.withValues(alpha: 0.4)),
                   ),
                   child: Column(
                     children: [
@@ -5463,11 +5389,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           labelStyle:
                               const TextStyle(color: DashboardColors.textMuted),
                           prefixIcon: const Icon(Icons.local_shipping_rounded,
-                              color: DashboardColors.neonOrange),
+                              color: DashboardColors.caution),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.05),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -5485,7 +5411,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             Text(
                               '${_roundOff >= 0 ? '+' : '-'} ₹${_roundOff.abs().toStringAsFixed(2)}',
                               style: const TextStyle(
-                                  color: DashboardColors.neonGreen,
+                                  color: DashboardColors.positive,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -5507,8 +5433,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             '₹${_grandTotal.toStringAsFixed(2)}',
                             style: DashboardTypography.poppins(
                               fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: DashboardColors.neonGreen,
+                              fontWeight: FontWeight.w700,
+                              color: DashboardColors.positive,
                             ),
                           ),
                         ],
@@ -5526,7 +5452,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: DashboardColors.alertOrange.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                     color: DashboardColors.alertOrange.withValues(alpha: 0.5)),
               ),
@@ -5537,7 +5463,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Discrepancy Detected: Calculated Grand Total is ₹${_grandTotal.toStringAsFixed(2)}, but invoice extracted total is ₹${_invoiceExtractedTotal!.toStringAsFixed(2)} (Difference: ₹${(_grandTotal - _invoiceExtractedTotal!).abs().toStringAsFixed(2)}). Please verify item rates, quantities & taxes.',
+                      'Discrepancy Detected: Calculated Grand Total is ₹${_grandTotal.toStringAsFixed(2)}, but invoice extracted total is ₹${_invoiceExtractedTotal!.toStringAsFixed(2)} (Difference: ₹${(_grandTotal - _invoiceExtractedTotal!).abs().toStringAsFixed(2)}). Verify item rates, quantities & taxes.',
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12.5,
@@ -5553,15 +5479,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Section 6: Vendor Payment
-  // ---------------------------------------------------------------------------
+  // Vendor Payment
 
   Widget _buildVendorPaymentSection() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.glassBorder,
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5574,11 +5498,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonGreen.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: DashboardColors.positive.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.account_balance_wallet_rounded,
-                        color: DashboardColors.neonGreen, size: 20),
+                        color: DashboardColors.positive, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -5601,7 +5525,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Overview row
           Row(
             children: [
               Expanded(
@@ -5616,7 +5539,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: _buildSummaryBox(
                   label: 'Previous Vendor Balance',
                   amount: _vendorPrevBalance,
-                  color: DashboardColors.neonOrange,
+                  color: DashboardColors.caution,
                 ),
               ),
               const SizedBox(width: 12),
@@ -5624,7 +5547,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: _buildSummaryBox(
                   label: 'Total Payable to Vendor',
                   amount: _grandTotal + _vendorPrevBalance,
-                  color: DashboardColors.neonBlue,
+                  color: DashboardColors.accent,
                 ),
               ),
               const SizedBox(width: 12),
@@ -5632,7 +5555,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: _buildSummaryBox(
                   label: 'Amount Paid Against Bill',
                   amount: _safePaidAmount,
-                  color: DashboardColors.neonGreen,
+                  color: DashboardColors.positive,
                 ),
               ),
               const SizedBox(width: 12),
@@ -5642,18 +5565,16 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   amount: _remainingBalance,
                   color: _remainingBalance > 0
                       ? DashboardColors.alertOrange
-                      : DashboardColors.neonGreen,
+                      : DashboardColors.positive,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 20),
 
-          // Payment Input Controls
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Paid Amount Field & Quick Buttons
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -5668,13 +5589,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         labelStyle:
                             const TextStyle(color: DashboardColors.textMuted),
                         prefixIcon: const Icon(Icons.currency_rupee_rounded,
-                            color: DashboardColors.neonGreen),
+                            color: DashboardColors.positive),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           borderSide: const BorderSide(
-                              color: DashboardColors.glassBorder),
+                              color: DashboardColors.border),
                         ),
                       ),
                       onChanged: (_) => setState(() {}),
@@ -5687,9 +5608,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           label:
                               Text('Full (₹${_grandTotal.toStringAsFixed(0)})'),
                           backgroundColor:
-                              DashboardColors.neonGreen.withValues(alpha: 0.15),
+                              DashboardColors.positive.withValues(alpha: 0.15),
                           labelStyle: const TextStyle(
-                              color: DashboardColors.neonGreen,
+                              color: DashboardColors.positive,
                               fontSize: 11,
                               fontWeight: FontWeight.bold),
                           onPressed: () {
@@ -5703,9 +5624,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           label: Text(
                               'Half (₹${(_grandTotal / 2).toStringAsFixed(0)})'),
                           backgroundColor:
-                              DashboardColors.neonBlue.withValues(alpha: 0.15),
+                              DashboardColors.accent.withValues(alpha: 0.15),
                           labelStyle: const TextStyle(
-                              color: DashboardColors.neonBlue,
+                              color: DashboardColors.accent,
                               fontSize: 11,
                               fontWeight: FontWeight.bold),
                           onPressed: () {
@@ -5736,24 +5657,23 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               const SizedBox(width: 16),
 
-              // Payment Method
               Expanded(
                 child: DropdownButtonFormField<String>(
                   value: _paymentMethod,
-                  dropdownColor: const Color(0xFF101846),
+                  dropdownColor: const Color(0xFF282A2D),
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Payment Method',
                     labelStyle:
                         const TextStyle(color: DashboardColors.textMuted),
                     prefixIcon: const Icon(Icons.payment_rounded,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                   items: [
@@ -5773,7 +5693,6 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ),
               const SizedBox(width: 16),
 
-              // Transaction Ref
               Expanded(
                 child: TextFormField(
                   controller: _paymentRefCtrl,
@@ -5783,13 +5702,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     labelStyle:
                         const TextStyle(color: DashboardColors.textMuted),
                     prefixIcon: const Icon(Icons.confirmation_number_rounded,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                 ),
@@ -5798,12 +5717,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Updated Vendor Ledger Summary
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: const Color(0x1AFFFFFF)),
             ),
             child: Row(
@@ -5821,7 +5739,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     fontWeight: FontWeight.w700,
                     color: _updatedVendorBalance > 0
                         ? DashboardColors.alertOrange
-                        : DashboardColors.neonGreen,
+                        : DashboardColors.positive,
                   ),
                 ),
               ],
@@ -5832,9 +5750,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Helper Widgets
-  // ---------------------------------------------------------------------------
 
   Widget _buildCalcCard(
       String label, String value, IconData icon, Color color) {
@@ -5843,7 +5759,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Row(
@@ -5875,7 +5791,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Column(
@@ -5902,14 +5818,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
     switch (status) {
       case BillPaymentStatus.paid:
-        bg = DashboardColors.neonGreen.withValues(alpha: 0.15);
-        border = DashboardColors.neonGreen;
-        text = DashboardColors.neonGreen;
+        bg = DashboardColors.positive.withValues(alpha: 0.15);
+        border = DashboardColors.positive;
+        text = DashboardColors.positive;
         break;
       case BillPaymentStatus.partiallyPaid:
-        bg = DashboardColors.neonBlue.withValues(alpha: 0.15);
-        border = DashboardColors.neonBlue;
-        text = DashboardColors.neonBlue;
+        bg = DashboardColors.accent.withValues(alpha: 0.15);
+        border = DashboardColors.accent;
+        text = DashboardColors.accent;
         break;
       default:
         bg = DashboardColors.alertOrange.withValues(alpha: 0.15);
@@ -5922,7 +5838,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: border),
       ),
       child: Text(
@@ -5953,12 +5869,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
         hintText: hintText,
         labelStyle: const TextStyle(color: DashboardColors.textMuted),
         hintStyle: const TextStyle(color: DashboardColors.textMuted),
-        prefixIcon: Icon(icon, color: DashboardColors.neonBlue, size: 20),
+        prefixIcon: Icon(icon, color: DashboardColors.accent, size: 20),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.05),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: DashboardColors.glassBorder),
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: DashboardColors.border),
         ),
       ),
       validator: validator,

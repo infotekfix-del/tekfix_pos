@@ -1,8 +1,6 @@
-// ============================================================================
 // TEKFIX ERP - STAFF DETAIL: month view, attendance calendar, salary /
 // advance payments (with reversal), bonus / deduction, carry-forward balance
 // and salary slip (WhatsApp / copy). Owner screen; local Hive (tek_staff).
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -82,7 +80,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
     if (mounted) toast(context, 'റദ്ദാക്കി');
   }
 
-  // ----------------------------------------------------------- adjustments
+  // adjustments
   Future<void> _adjust(Map<String, dynamic> s, String month) async {
     final amt = TextEditingController();
     final note = TextEditingController();
@@ -104,13 +102,13 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
           ),
           const SizedBox(height: 12),
           tf(amt, 'തുക ₹', number: true),
-          tf(note, 'കാരണം (Reason) *'),
+          tf(note, 'കാരണം *'),
         ],
       ),
       onSave: () async {
         final a = ((double.tryParse(amt.text.trim()) ?? 0) * 100).round() / 100;
         if (a <= 0) return 'ശരിയായ തുക നൽകുക';
-        if (note.text.trim().isEmpty) return 'കാരണം നൽകുക (Reason required)';
+        if (note.text.trim().isEmpty) return 'കാരണം നൽകുക';
         final adjs = [
           for (final e in (s['adjustments'] as List?) ?? const [])
             Map<String, dynamic>.from(e as Map)
@@ -146,7 +144,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
     ];
     final x = adjs[index];
     if (x['reversed'] == true) return;
-    if (!await _confirm('ഇത് റദ്ദാക്കണോ? (Cancel this bonus / deduction?)',
+    if (!await _confirm('ഇത് റദ്ദാക്കണോ?',
         '${rs((x['amount'] as num?) ?? 0)} • ${x['note'] ?? ''}')) {
       return;
     }
@@ -162,7 +160,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
         newValue: {'amount': x['amount'], 'month': x['month']});
   }
 
-  // ------------------------------------------------------------------ slip
+  // slip
   Future<void> _shareSlip(Map<String, dynamic> s, PayrollMonth p) async {
     final text = salarySlipText(s, p);
     final digits = '${s['phone'] ?? ''}'.replaceAll(RegExp(r'\D'), '');
@@ -170,7 +168,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
       await Clipboard.setData(ClipboardData(text: text));
       if (mounted)
         toast(context,
-            'ഫോൺ നമ്പർ ഇല്ല. സ്ലിപ്പ് കോപ്പി ചെയ്തു (No phone: slip copied)');
+            'ഫോൺ നമ്പർ ഇല്ല. സ്ലിപ്പ് കോപ്പി ചെയ്തു');
       return;
     }
     final phone = digits.length == 10 ? '91$digits' : digits;
@@ -188,16 +186,16 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('വേണ്ട (No)')),
+                child: const Text('വേണ്ട')),
             FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('ശരി (Yes)')),
+                child: const Text('ശരി')),
           ],
         ),
       ) ==
       true;
 
-  // ------------------------------------------------------------------ build
+  // build
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
@@ -226,7 +224,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                   await Clipboard.setData(
                       ClipboardData(text: salarySlipText(s, p)));
                   if (context.mounted)
-                    toast(context, 'സ്ലിപ്പ് കോപ്പി ചെയ്തു (Slip copied)');
+                    toast(context, 'സ്ലിപ്പ് കോപ്പി ചെയ്തു');
                 },
               ),
             ],
@@ -249,7 +247,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
                       ),
                       Text(staffMonthText(_month),
                           style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w800)),
+                              fontSize: 17, fontWeight: FontWeight.w700)),
                       IconButton(
                         key: const ValueKey('staff-month-next'),
                         icon: const Icon(Icons.chevron_right_rounded),
@@ -443,7 +441,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
             ? null
             : IconButton(
                 tooltip: 'Cancel',
-                icon: const Icon(Icons.undo_rounded, color: Colors.red),
+                icon: const Icon(Icons.undo_rounded, color: const Color(0xFFEE8078)),
                 onPressed: () => _reverseAdjustment(s, i),
               ),
       ));
