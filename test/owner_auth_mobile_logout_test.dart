@@ -174,7 +174,7 @@ void main() {
       expect(find.byTooltip('Sign Out (ലോഗൗട്ട്)'), findsOneWidget);
 
       // Bottom Red Logout Card verification
-      expect(find.text('ലോഗൗട്ട് ചെയ്യുക (Sign Out)'), findsOneWidget);
+      expect(find.text('ലോഗൗട്ട് ചെയ്യുക'), findsOneWidget);
       expect(find.text('സെഷൻ അവസാനിപ്പിച്ച് ലോഗിൻ സ്‌ക്രീനിലേക്ക് മടങ്ങുക'), findsOneWidget);
     });
 
@@ -202,12 +202,12 @@ void main() {
       await tester.pump();
 
       // Scroll down to find the Account & Session section
-      final accountTile = find.text('അക്കൗണ്ട് & സെഷൻ (Account & Session)');
+      final accountTile = find.text('അക്കൗണ്ട് & സെഷൻ');
       await tester.scrollUntilVisible(accountTile, 200, scrollable: find.byType(Scrollable).first);
       await tester.pump();
 
       expect(accountTile, findsOneWidget);
-      expect(find.text('ലോഗൗട്ട് ചെയ്യുക (Sign Out)'), findsOneWidget);
+      expect(find.text('ലോഗൗട്ട് ചെയ്യുക'), findsOneWidget);
     });
   });
 }

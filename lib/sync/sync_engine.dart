@@ -77,7 +77,7 @@ const _allCols = <_Col>[
   _Col(boxPurchaseBills, 'purchase_bills', ownerOnlyRead: true),
   _Col(boxVendorPayments, 'vendor_payments', ownerOnlyRead: true),
   _Col('tek_vendor_returns', 'vendor_returns', ownerOnlyRead: true),
-  // Customer CRM (Phase 5). Boxes are opened by startCustomerCrm().
+  // Customer CRM . Boxes are opened by startCustomerCrm().
   _Col(kBoxCrmTemplates, 'message_templates', soft: true, ownerOnlyPush: true),
   _Col(kBoxCrmSettings, 'crm_settings', soft: true, ownerOnlyPush: true),
   _Col(kBoxCrmCampaigns, 'campaigns',
@@ -291,7 +291,7 @@ class SyncEngine extends ChangeNotifier {
     }
   }
 
-  // ---------------------------------------------------------------- lifecycle
+  // lifecycle
   Future<void> start(
       {required String shopId,
       required String uid,
@@ -473,7 +473,7 @@ class SyncEngine extends ChangeNotifier {
     return false;
   }
 
-  // ------------------------------------------------------------ local -> outbox
+  // local -> outbox
   Future<void> _buildIndex() async {
     for (final c in _cols) {
       if (!Hive.isBoxOpen(c.box)) continue;
@@ -695,7 +695,7 @@ class SyncEngine extends ChangeNotifier {
     _kick = Timer(const Duration(milliseconds: 700), _flush);
   }
 
-  // ---------------------------------------------------------------- push
+  // push
   Future<void> _flush() async {
     if (!_running ||
         _flushing ||
@@ -1022,7 +1022,7 @@ class SyncEngine extends ChangeNotifier {
 
   double _r(double v) => (v * 100).round() / 100;
 
-  // ---------------------------------------------------------------- pull
+  // pull
   void _listenRemote() {
     for (final c in _cols) {
       if (c.ownerOnlyRead && !_owner) continue;
@@ -1209,7 +1209,7 @@ class SyncEngine extends ChangeNotifier {
     }
   }
 
-  // ---------------------------------------------------------------- status
+  // status
   void _fail(Object e) {
     final s = '$e';
     final transient = s.contains('unavailable') ||

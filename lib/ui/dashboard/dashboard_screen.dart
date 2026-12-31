@@ -63,10 +63,6 @@ import 'recent_activity.dart';
 import 'service_summary.dart';
 import '../stable_stream_builder.dart';
 
-/// Pixel-faithful Home / Dashboard Screen for TekFix ERP.
-/// Responsive desktop 3-area layout (Fixed Sidebar, Top Bar, Scrollable Content)
-/// and phone Drawer layout with 2-column cards.
-/// Live updates from Hive with zero main-thread freezing.
 class TekDashboardScreen extends StatefulWidget {
   final Function(int moduleIndex)? onNavigateModule;
 
@@ -208,7 +204,8 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
         autofocus: true,
         child: StableStreamBuilder<List<AttendanceRecord>>(
           id: auth.shopId,
-          create: () => (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty)
+          create: () => (DefaultFirebaseOptions.isUatMode ||
+                  Firebase.apps.isEmpty)
               ? const Stream.empty()
               : AttendanceService.instance.streamPendingApprovals(auth.shopId),
           builder: (context, attendanceSnap) {
@@ -236,7 +233,6 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
                       }
                     }
 
-                    // Top Bar component
                     final topBar = TekTopBar(
                       showMenuButton: !isDesktop,
                       onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
@@ -257,7 +253,6 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
                       onSignOut: () => auth.signOut(),
                     );
 
-                    // Sidebar component
                     final sidebar = TekSidebar(
                       activeItem: _activeMenu,
                       onItemSelected: (item) {
@@ -273,16 +268,15 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
                       drawer: isDesktop
                           ? null
                           : Drawer(
-                              backgroundColor: const Color(0xFF0E131D),
+                              backgroundColor: const Color(0xFF1A1B1D),
                               child: sidebar),
                       body: Container(
                         decoration: const BoxDecoration(
-                          gradient: DashboardColors.backgroundGradient,
+                          color: DashboardColors.bg,
                         ),
                         child: isDesktop
                             ? Row(
                                 children: [
-                                  // 1. Fixed Left Sidebar
                                   sidebar,
 
                                   // 2. Main Right Area (Top Bar + Scrollable Content)
@@ -333,10 +327,7 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
   }
 }
 
-/// Standalone, reusable Dashboard Content widget.
-/// Renders Hero Banner, Alert Banner, 4 Stat Cards with Sparklines,
-/// Sales Overview Line Chart, Quick Actions 3x2 Grid, Weather Card,
-/// Service Summary, and Recent Activity.
+/// The dashboard body, also shown on its own inside the owner phone app.
 class TekDashboardContent extends StatelessWidget {
   final Function(int moduleIndex)? onNavigateModule;
   final Function(Widget page, [String? label])? onNavigateTo;
@@ -409,7 +400,7 @@ class TekDashboardContent extends StatelessWidget {
           }
         }
 
-        // ---- Real figures for the header + KPI cards ----
+        // Real figures for the header + KPI cards
         final now = DateTime.now();
         final todayKey = DateTime(now.year, now.month, now.day);
         final last7 = <DateTime, double>{
@@ -430,11 +421,6 @@ class TekDashboardContent extends StatelessWidget {
         final todaySales = last7[todayKey] ?? 0;
         final yesterdaySales =
             last7[todayKey.subtract(const Duration(days: 1))] ?? 0;
-        String? salesChange;
-        if (yesterdaySales > 0) {
-          final pct = (todaySales - yesterdaySales) / yesterdaySales * 100;
-          salesChange = '${pct.abs().toStringAsFixed(0)}% vs ഇന്നലെ';
-        }
 
         int activeJobs = 0;
         for (final v in Db.services.values) {
@@ -449,64 +435,47 @@ class TekDashboardContent extends StatelessWidget {
         }
 
         final summaryParts = <String>[
-          'ഇന്ന് ${rs(todaySales)} വിൽപ്പന ($todayBills ബിൽ)',
           if (activeJobs > 0) '$activeJobs റിപ്പയർ നടക്കുന്നു',
           if (dueRemindersCount > 0) '$dueRemindersCount റിമൈൻഡർ',
         ];
 
-        // 4 KPI cards — every number here comes from real records.
-        final statCards = [
-          TekStatCard(
-            title: "Today's Sales",
-            subtitle: todayBills == 1 ? '1 ബിൽ ഇന്ന്' : '$todayBills ബില്ലുകൾ ഇന്ന്',
-            amount: rs(todaySales),
-            icon: Icons.trending_up_rounded,
-            accentColor: DashboardColors.neonBlue,
-            changeText: salesChange,
-            isPositive: todaySales >= yesterdaySales,
-            sparklineData: last7.values.toList(),
+        final stats = [
+          TekStat(
+            'ഇന്നത്തെ വിൽപ്പന',
+            rs(todaySales),
+            [
+              '$todayBills ബിൽ',
+              if (yesterdaySales > 0) 'ഇന്നലെ ${rs(yesterdaySales)}',
+            ].join(', '),
             onTap: () => _nav(
               context,
               DailySalesLedgerView(shopId: auth.shopId),
             ),
           ),
-          TekStatCard(
-            title: 'Cash in Hand',
-            subtitle: 'Bank: ${rs(bankBalance)}',
-            amount: rs(cashInHand),
-            icon: Icons.payments_rounded,
-            accentColor: DashboardColors.neonGreen,
+          TekStat(
+            'കയ്യിലുള്ള പണം',
+            rs(cashInHand),
+            'ബാങ്കിൽ ${rs(bankBalance)}',
             onTap: () => _nav(context, const CashBankView()),
           ),
-          TekStatCard(
-            title: 'Receivable',
-            subtitle: payablesTotal > 0
-                ? 'Payable: ${rs(payablesTotal)}'
-                : 'കിട്ടാനുള്ള തുക',
-            amount: rs(receivablesTotal),
-            icon: Icons.call_received_rounded,
-            accentColor: DashboardColors.neonPurple,
+          TekStat(
+            'കിട്ടാനുള്ളത്',
+            rs(receivablesTotal),
+            payablesTotal > 0 ? 'കൊടുക്കാനുള്ളത് ${rs(payablesTotal)}' : '',
             onTap: () => _nav(
               context,
               const PartiesView(initialType: 'customer', filterDueOnly: true),
             ),
           ),
-          TekStatCard(
-            title: 'Reminders Due',
-            subtitle: dueRemindersCount > 0
-                ? 'ഓർമ്മപ്പെടുത്തേണ്ടവർ'
-                : 'എല്ലാം ക്ലിയർ',
-            amount: dueRemindersCount > 0 ? '$dueRemindersCount' : '0',
-            icon: Icons.notification_important_rounded,
-            accentColor: dueRemindersCount > 0
-                ? DashboardColors.neonPink
-                : DashboardColors.neonGreen,
+          TekStat(
+            'റിമൈൻഡറുകൾ',
+            '$dueRemindersCount',
+            '',
             onTap: () => _nav(context, const RemindersScreen()),
           ),
         ];
 
         Widget quickActions() => TekQuickActionsGrid(
-              onNewSale: () => _nav(context, const SaleView()),
               onAddItem: () => showItemForm(context),
               onAddExpense: () => AddExpenseDialog.show(context),
               onDailyRent: () => DailyRentPaymentDialog.show(context),
@@ -523,31 +492,10 @@ class TekDashboardContent extends StatelessWidget {
               onOpenSettings: () => _nav(context, const SettingsView()),
             );
 
-        Widget kpiGrid() => LayoutBuilder(
-              builder: (context, constraints) {
-                final w = constraints.maxWidth;
-                final count = w >= 900 ? 4 : 2;
-                final gap = w < 380 ? 10.0 : 14.0;
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: statCards.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: count,
-                    crossAxisSpacing: gap,
-                    mainAxisSpacing: gap,
-                    // Fixed height instead of an aspect ratio, so cards never
-                    // clip on narrow phones or stretch on wide monitors.
-                    mainAxisExtent: w < 380 ? 148 : 144,
-                  ),
-                  itemBuilder: (_, i) => statCards[i],
-                );
-              },
-            );
-
         return StableStreamBuilder<List<AttendanceRecord>>(
           id: auth.shopId,
-          create: () => (DefaultFirebaseOptions.isUatMode || Firebase.apps.isEmpty)
+          create: () => (DefaultFirebaseOptions.isUatMode ||
+                  Firebase.apps.isEmpty)
               ? const Stream.empty()
               : AttendanceService.instance.streamPendingApprovals(auth.shopId),
           builder: (context, snap) {
@@ -572,11 +520,8 @@ class TekDashboardContent extends StatelessWidget {
                     if (!kIsWeb && Platform.isWindows)
                       const WindowsUpdateBanner(),
 
-                    // 1. Greeting header + primary action
                     TekHeroBanner(
-                      title: 'TekFix ERP',
-                      userName: auth.name.isNotEmpty ? auth.name : null,
-                      summary: summaryParts.join(' · '),
+                      summary: summaryParts.join(', '),
                       customDateNote: Db.setting('shop_hours', ''),
                       onPrimaryAction: () => _nav(context, const SaleView()),
                     ),
@@ -598,12 +543,10 @@ class TekDashboardContent extends StatelessWidget {
 
                     const SizedBox(height: 20),
 
-                    // 4. KPI cards
-                    kpiGrid(),
+                    TekStatStrip(stats),
 
                     const SizedBox(height: 20),
 
-                    // 5. Chart + service/activity
                     if (isDesktopResolved)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,

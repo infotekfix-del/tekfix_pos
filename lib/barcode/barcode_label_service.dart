@@ -40,9 +40,7 @@ class BarcodeLabelService extends ChangeNotifier {
   bool get isConnected => _status == PrinterConnectionStatus.connected;
   bool get isPrinting => _status == PrinterConnectionStatus.printing;
 
-  // ---------------------------------------------------------------------------
   // 1. SPECIFICATIONS: 38 mm × 25 mm (DEFAULT) & 50 mm × 25 mm PROFILES
-  // ---------------------------------------------------------------------------
   static const double defaultLabelWidthMm = 38.0;
   static const double defaultLabelHeightMm = 25.0;
   static const double defaultLabelGapMm = 3.0;
@@ -199,9 +197,7 @@ class BarcodeLabelService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------------------
   // 2. UNIQUE BARCODE GENERATION & PERMANENT DB STORAGE
-  // ---------------------------------------------------------------------------
 
   /// The code an item scans as: the first non-empty of barcode, code, SKU.
   /// (`barcode ?? code ?? sku` stopped at an empty string and skipped the
@@ -335,9 +331,7 @@ class BarcodeLabelService extends ChangeNotifier {
       ..['code'] = '${raw['code'] ?? ''}'.trim().isEmpty ? barcode.trim() : raw['code']);
   }
 
-  // ---------------------------------------------------------------------------
   // 3. TSPL DIRECT HARDWARE PRINTING ENGINE
-  // ---------------------------------------------------------------------------
 
   /// Prints barcode labels directly using native TSPL commands on Windows,
   /// or falls back to PDF printing on other platforms.
@@ -360,7 +354,7 @@ class BarcodeLabelService extends ChangeNotifier {
     if (targetPrinter.trim().isEmpty) {
       return const PrintJobResult(
         success: false,
-        message: 'Please select a printer before printing.',
+        message: 'Select a printer before printing.',
         error: 'No printer selected',
       );
     }
@@ -414,7 +408,7 @@ class BarcodeLabelService extends ChangeNotifier {
         notifyListeners();
         return PrintJobResult(
           success: true,
-          message: 'Printed $totalCount label(s) successfully.',
+          message: 'Printed $totalCount label(s).',
           labelsPrinted: totalCount,
         );
       }
@@ -539,9 +533,7 @@ class BarcodeLabelService extends ChangeNotifier {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // 4. CODE 128 BARCODE PDF GENERATION (38x25mm & 50x25mm)
-  // ---------------------------------------------------------------------------
 
   /// Generates a PDF document with exact physical label page dimensions.
   Future<Uint8List> generateLabelsPdf({
@@ -603,18 +595,15 @@ class BarcodeLabelService extends ChangeNotifier {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
-          // 1. HEADER: TEKFIX DIGITAL (small, centered)
           pw.Text(
             shopName.toUpperCase(),
             maxLines: 1,
             style: const pw.TextStyle(
               fontSize: 7.0,
               fontWeight: pw.FontWeight.bold,
-              letterSpacing: 0.4,
             ),
           ),
 
-          // 2. PRODUCT NAME (max 2 lines, centered)
           pw.Text(
             item.name.trim(),
             maxLines: 2,
@@ -643,11 +632,9 @@ class BarcodeLabelService extends ChangeNotifier {
             maxLines: 1,
             style: const pw.TextStyle(
               fontSize: 6.0,
-              letterSpacing: 0.8,
             ),
           ),
 
-          // 5. FOOTER: MRP AT THE BOTTOM
           if (hasPrice)
             pw.Text(
               'MRP: Rs.$priceVal',

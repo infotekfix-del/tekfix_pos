@@ -73,7 +73,6 @@ class NotificationService {
         return TekNotification.fromMap(doc.id, data, isRead: isRead);
       }).toList();
 
-      // Sort newest first
       list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return list;
     }).handleError((e) {
@@ -100,7 +99,7 @@ class NotificationService {
         id: 'announcement_phase4',
         shopId: shopId,
         type: NotificationType.announcement,
-        title: 'ഷോപ്പ് ഉടമയുടെ അറിയിപ്പ് (Owner Announcement)',
+        title: 'ഷോപ്പ് ഉടമയുടെ അറിയിപ്പ്',
         message:
             'സ്റ്റാഫ് പോർട്ടൽ v1.0.2 അപ്‌ഡേറ്റ് ചെയ്തു. എല്ലാ സർവീസ് ജോലികളുടെയും സ്റ്റാറ്റസ് യഥാസമയം അപ്ഡേറ്റ് ചെയ്യുക. കസ്റ്റമർക്ക് വാട്സാപ്പ് സന്ദേശങ്ങൾ അയക്കുക.',
         priority: NotificationPriority.urgent,

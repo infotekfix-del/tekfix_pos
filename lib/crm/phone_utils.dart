@@ -32,7 +32,7 @@ String phoneDigits(String? raw) =>
 String? phoneError(String? raw) {
   if (phoneDigits(raw).isEmpty) return null;
   if (normalizePhone(raw) != null) return null;
-  return 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക (Enter a valid 10-digit mobile number)';
+  return 'ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക';
 }
 
 /// Integer paise from a rupee amount stored as num/String (legacy records

@@ -64,14 +64,14 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         icon: Container(
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            gradient: _getTypeGradient(notif.type),
+            color: _typeColor(notif.type),
             shape: BoxShape.circle,
           ),
           child: Icon(_getTypeIcon(notif.type), color: Colors.white, size: 26),
@@ -112,7 +112,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: TekColors.border),
               ),
               child: Text(
@@ -132,7 +132,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: TekColors.error.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                   border:
                       Border.all(color: TekColors.error.withValues(alpha: 0.4)),
                 ),
@@ -170,7 +170,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: TekColors.primary),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('ശരി (Close)'),
+            child: const Text('ശരി'),
           ),
         ],
       ),
@@ -189,7 +189,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
           builder: (ctx, setD) => AlertDialog(
             backgroundColor: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             icon: const Icon(Icons.campaign_rounded,
@@ -290,28 +290,16 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
     }
   }
 
-  LinearGradient _getTypeGradient(NotificationType type) {
+  Color _typeColor(NotificationType type) {
     switch (type) {
       case NotificationType.announcement:
-        return TekColors.primaryGradient;
+        return TekColors.primary;
       case NotificationType.repairUpdate:
-        return const LinearGradient(
-          colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
+        return const Color(0xFF3E9B5F);
       case NotificationType.systemAlert:
-        return const LinearGradient(
-          colors: [TekColors.warning, Color(0xFFF59E0B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
+        return const Color(0xFFA8701C);
       case NotificationType.attendance:
-        return const LinearGradient(
-          colors: [TekColors.success, Color(0xFF16A34A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        );
+        return const Color(0xFF2F7D4B);
     }
   }
 
@@ -330,7 +318,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
               style: TekTypography.titleMedium.copyWith(fontSize: 18),
             ),
             const Text(
-              'അറിയിപ്പുകൾ • Real-time Listener',
+              'അറിയിപ്പുകൾ',
               style: TextStyle(
                 fontSize: 11,
                 color: TekColors.textSecondary,
@@ -386,7 +374,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                         color: unreadNotifs.isNotEmpty
                             ? TekColors.primary.withValues(alpha: 0.18)
                             : TekColors.bgSecondary,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: unreadNotifs.isNotEmpty
                               ? TekColors.primary.withValues(alpha: 0.5)
@@ -406,7 +394,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                           const SizedBox(width: 6),
                           Text(
                             unreadNotifs.isNotEmpty
-                                ? '${unreadNotifs.length} പുതിയ അറിയിപ്പുകൾ (Unread)'
+                                ? '${unreadNotifs.length} പുതിയ അറിയിപ്പുകൾ'
                                 : 'All Caught Up (എല്ലാം കണ്ടു)',
                             style: TextStyle(
                               fontSize: 11.5,
@@ -449,7 +437,6 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                 ),
               ),
 
-              // Category Filter Chips
               SizedBox(
                 height: 40,
                 child: ListView.separated(
@@ -476,7 +463,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                       selectedColor: TekColors.primary,
                       backgroundColor: TekColors.bgSecondary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         side: BorderSide(
                           color:
                               isSelected ? TekColors.primary : TekColors.border,
@@ -495,7 +482,6 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
 
               const SizedBox(height: 10),
 
-              // Notification List
               Expanded(
                 child: snapshot.connectionState == ConnectionState.waiting &&
                         allNotifs.isEmpty
@@ -526,40 +512,37 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
   }
 
   Widget _buildNotificationCard(TekNotification notif) {
-    final gradient = _getTypeGradient(notif.type);
+    final color = _typeColor(notif.type);
     final icon = _getTypeIcon(notif.type);
 
     return InkWell(
       onTap: () => _showNotificationDetails(notif),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: TekColors.bgCard,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: !notif.isRead
                 ? TekColors.primary.withValues(alpha: 0.6)
                 : TekColors.border,
             width: !notif.isRead ? 1.4 : 1.0,
           ),
-          boxShadow: !notif.isRead ? TekColors.cardShadow : null,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Icon Badge
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: gradient,
-                borderRadius: BorderRadius.circular(12),
+                color: color,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Icon(icon, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 12),
 
-            // Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,7 +550,6 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Sender & Priority
                       Row(
                         children: [
                           Text(
@@ -600,7 +582,6 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                         ],
                       ),
 
-                      // Time & Unread dot
                       Row(
                         children: [
                           Text(
@@ -626,7 +607,6 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
 
                   const SizedBox(height: 4),
 
-                  // Title
                   Text(
                     notif.title,
                     maxLines: 1,
@@ -642,7 +622,6 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
 
                   const SizedBox(height: 3),
 
-                  // Message preview
                   Text(
                     notif.message,
                     maxLines: 2,

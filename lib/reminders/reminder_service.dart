@@ -38,7 +38,7 @@ class ReminderService {
 
   final DateFormat _dateFmt = DateFormat('dd MMM yyyy');
 
-  // ---- Settings Helpers ----------------------------------------------------
+  // Settings Helpers
   bool get isAutoRemindersEnabled =>
       Db.setting('reminders_auto_enabled', 'false') == 'true';
 
@@ -68,7 +68,7 @@ class ReminderService {
 
   bool get isDebugMode => Db.setting('reminders_debug_mode', 'false') == 'true';
 
-  // ---- Native SMS Channel Methods ------------------------------------------
+  // Native SMS Channel Methods
   Future<bool> hasSmsPermission() async {
     if (kIsWeb || !Platform.isAndroid) return false;
     try {
@@ -219,7 +219,6 @@ class ReminderService {
     final count = _i(party['reminderCount']) + 1;
     party['lastReminderAt'] = DateTime.now().toIso8601String();
     party['reminderCount'] = count;
-    // Strictly preserve balance!
     await Db.parties.put(partyKey, party);
 
     await logSentMessage(
@@ -231,7 +230,7 @@ class ReminderService {
     );
   }
 
-  // ---- Template Formatting -------------------------------------------------
+  // Template Formatting
   /// Polite, professional due reminder (owner request 2026-12-03).
   static const String defaultReminderTemplate = 'പ്രിയ {customer_name},\n\n'
       '{shop_name}-ൽ നിന്നുള്ള ഒരു സ്നേഹപൂർവ്വമായ ഓർമ്മപ്പെടുത്തൽ.\n\n'
@@ -317,7 +316,7 @@ class ReminderService {
         .replaceAll('{shop_phone}', shopPhone);
   }
 
-  // ---- Logging -------------------------------------------------------------
+  // Logging
   Future<void> logSentMessage({
     required String type, // 'Reminder', 'FollowUp1', 'FollowUp2'
     required String customerName,
@@ -341,7 +340,7 @@ class ReminderService {
     await Db.settings.put('reminders_msg_logs', logs);
   }
 
-  // ---- Due Evaluation & Background Processing ------------------------------
+  // Due Evaluation & Background Processing
   bool isWithinAllowedTimeWindow() {
     if (isDebugMode) return true; // Debug mode bypasses time window
     final now = DateTime.now();
@@ -471,7 +470,6 @@ class ReminderService {
       return;
     }
 
-    // 1. Process Pending Balance Reminders
     if (isAutoRemindersEnabled) {
       for (final entry in entriesOf(Db.parties)) {
         final p = entry.value;
@@ -534,7 +532,6 @@ class ReminderService {
               DateTime(saleDate.year, saleDate.month + 3, saleDate.day);
         }
 
-        // Follow up 1 due: saleDate + followUp1Days
         final fu1Due = saleDate.add(Duration(days: followUp1Days));
         final fu1Sent = item['followUp1SentAt'] != null;
 
@@ -580,7 +577,6 @@ class ReminderService {
       final phone = '${fu['customerPhone']}';
       if (phone.length < 10) continue;
 
-      // Follow-up 1
       if (!fu['fu1Sent'] && now.isAfter(fu['fu1Due'])) {
         try {
           await sendFollowUp1(fu);
@@ -603,7 +599,6 @@ class ReminderService {
     );
     await sendSilentSms(fu['customerPhone'], msg);
 
-    // Update sale item in Hive
     final saleKey = fu['saleKey'];
     final sale = _m(Db.sales.get(saleKey));
     final items = (sale['items'] as List?)?.toList() ?? [];

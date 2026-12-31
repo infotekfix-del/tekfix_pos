@@ -1,14 +1,12 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// ============================================================================
 /// TEKFIX ERP - PHASE 14.7.1: STANDALONE ANDROID HARDWARE SECURITY AUDIT
-/// ============================================================================
 /// 
 /// Independent, local-only Android Keystore verification tool.
 /// ZERO remote database connections, ZERO Firebase calls, ZERO production credentials.
-/// ============================================================================
 
 class HardwareAuditScreen extends StatefulWidget {
   const HardwareAuditScreen({super.key});
@@ -95,9 +93,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
     };
 
     try {
-      // ----------------------------------------------------------------------
       // TEST 1: Device Telemetry & OS Security Patch
-      // ----------------------------------------------------------------------
       final hasStrongBox = _deviceInfo?['hasStrongBoxFeature'] == true;
       final sdkInt = (_deviceInfo?['sdkInt'] as num?)?.toInt() ?? 0;
       final patch = _deviceInfo?['securityPatch'] ?? 'unknown';
@@ -113,9 +109,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'details': _testSteps.last.details,
       });
 
-      // ----------------------------------------------------------------------
       // TEST 2: EC P-256 Key Generation in AndroidKeyStore
-      // ----------------------------------------------------------------------
       final keyResult = await _keystoreChannel.invokeMapMethod<String, dynamic>(
         'generateKey',
         {'alias': testAlias},
@@ -137,9 +131,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'securityLevelReported': reportedLevel,
       });
 
-      // ----------------------------------------------------------------------
-      // TEST 3: Hardware Enclave & KeyInfo Inspection
-      // ----------------------------------------------------------------------
       final extractTest = await _keystoreChannel.invokeMapMethod<String, dynamic>(
         'verifyPrivateKeyNonExtractable',
         {'alias': testAlias},
@@ -167,9 +158,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'keySecurityLevel': keySecurityLevel,
       });
 
-      // ----------------------------------------------------------------------
-      // TEST 4: Private Key Non-Extractability Test
-      // ----------------------------------------------------------------------
       final isNonExtractable = extractTest?['isNonExtractable'] == true;
       final keyFormat = extractTest?['format'] as String? ?? 'NONE';
 
@@ -186,9 +174,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'format': keyFormat,
       });
 
-      // ----------------------------------------------------------------------
       // TEST 5: Native SHA256withECDSA Signing
-      // ----------------------------------------------------------------------
       final challengePayload = 'TEKFIX_AUDIT_CHALLENGE_${DateTime.now().toIso8601String()}';
       final payloadBytes = Uint8List.fromList(utf8.encode(challengePayload));
 
@@ -226,9 +212,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'sigHex': sigHex,
       });
 
-      // ----------------------------------------------------------------------
-      // TEST 6: Asymmetric Signature Verification (Authentic Payload)
-      // ----------------------------------------------------------------------
       bool isSigValid = false;
       if (hasSignature && isValidAsn1) {
         isSigValid = await _keystoreChannel.invokeMethod<bool>(
@@ -253,9 +236,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'passed': isSigValid,
       });
 
-      // ----------------------------------------------------------------------
-      // TEST 7: Tampered Payload Rejection (Data Integrity)
-      // ----------------------------------------------------------------------
       bool tamperedPayloadRejected = false;
       if (isSigValid) {
         final tamperedPayload = Uint8List.fromList(utf8.encode('${challengePayload}_TAMPERED'));
@@ -282,9 +262,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'passed': tamperedPayloadRejected,
       });
 
-      // ----------------------------------------------------------------------
-      // TEST 8: Tampered Signature Rejection (Signature Integrity)
-      // ----------------------------------------------------------------------
       bool tamperedSigRejected = false;
       if (isSigValid && sigBytes.isNotEmpty) {
         final mutatedSigBytes = Uint8List.fromList(sigBytes);
@@ -315,9 +292,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'passed': tamperedSigRejected,
       });
 
-      // ----------------------------------------------------------------------
-      // TEST 9: Persistence Verification in AndroidKeyStore
-      // ----------------------------------------------------------------------
       final hasKey = await _keystoreChannel.invokeMethod<bool>('hasKey', {'alias': testAlias}) ?? false;
       _addStep(
         name: 'Hardware Key Persistence',
@@ -331,9 +305,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'passed': hasKey,
       });
 
-      // ----------------------------------------------------------------------
       // TEST 10: Key Revocation & Deletion Lifecycle
-      // ----------------------------------------------------------------------
       await _keystoreChannel.invokeMethod('deleteKey', {'alias': testAlias});
       final hasKeyAfterDelete = await _keystoreChannel.invokeMethod<bool>('hasKey', {'alias': testAlias}) ?? false;
       final deletePassed = !hasKeyAfterDelete;
@@ -350,9 +322,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         'passed': deletePassed,
       });
 
-      // ----------------------------------------------------------------------
-      // FINAL DECISION DETERMINATION
-      // ----------------------------------------------------------------------
       final allCoreTestsPassed = hasValidPubPem &&
           isNonExtractable &&
           hasSignature &&
@@ -432,13 +401,13 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? const Color(0xFF1E2022) : const Color(0xFFFAFAFC),
       appBar: AppBar(
         title: const Text(
           'TekFix Hardware Security Audit',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
-        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF282A2D) : Colors.white,
         elevation: 1,
         actions: [
           IconButton(
@@ -453,26 +422,23 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Device Info Card
             _buildSectionHeader('DEVICE INFORMATION', Icons.phone_android),
             const SizedBox(height: 8),
             _buildDeviceInfoCard(isDark),
 
             const SizedBox(height: 20),
 
-            // 2. Action & Decision Banner
             _buildDecisionBanner(),
 
             const SizedBox(height: 16),
 
-            // Run Audit Button
             ElevatedButton.icon(
               onPressed: _isRunning ? null : _runHardwareSecurityAudit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
+                backgroundColor: const Color(0xFF2B62C4),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
               ),
               icon: _isRunning
                   ? const SizedBox(
@@ -489,7 +455,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
 
             const SizedBox(height: 24),
 
-            // 3. Test Steps List
             if (_testSteps.isNotEmpty) ...[
               _buildSectionHeader('TEST RESULTS', Icons.fact_check),
               const SizedBox(height: 8),
@@ -497,15 +462,14 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
               const SizedBox(height: 20),
             ],
 
-            // 4. Export & Share Button
             if (_detailedReportJson.isNotEmpty) ...[
               OutlinedButton.icon(
                 onPressed: _shareReport,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF2563EB),
-                  side: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
+                  foregroundColor: const Color(0xFF2B62C4),
+                  side: const BorderSide(color: Color(0xFF2B62C4), width: 1.5),
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: const Icon(Icons.ios_share),
                 label: const Text(
@@ -524,15 +488,14 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
   Widget _buildSectionHeader(String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: const Color(0xFF2563EB)),
+        Icon(icon, size: 20, color: TekColors.primaryLight),
         const SizedBox(width: 8),
         Text(
           title,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 13,
-            letterSpacing: 1.1,
-            color: Color(0xFF64748B),
+            color: Color(0xFF78787A),
           ),
         ),
       ],
@@ -549,10 +512,10 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
 
     return Card(
       elevation: 0,
-      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+      color: isDark ? const Color(0xFF282A2D) : Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(4),
+        side: BorderSide(color: isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -575,7 +538,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+        Text(label, style: const TextStyle(color: Color(0xFF78787A), fontSize: 13)),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
       ],
     );
@@ -589,38 +552,38 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
 
     switch (_finalDecision) {
       case 'STRONGBOX_BACKED':
-        bg = const Color(0xFFECFDF5);
-        fg = const Color(0xFF059669);
+        bg = const Color(0xFFF4F4F6);
+        fg = const Color(0xFF2F7D4B);
         label = 'VERIFIED: STRONGBOX HARDWARE BACKED';
         icon = Icons.verified_user;
         break;
       case 'TEE_BACKED':
-        bg = const Color(0xFFF0FDF4);
-        fg = const Color(0xFF16A34A);
+        bg = const Color(0xFFF6F6F8);
+        fg = const Color(0xFF3E9B5F);
         label = 'VERIFIED: TEE (TRUSTZONE) HARDWARE BACKED';
         icon = Icons.security;
         break;
       case 'SOFTWARE_BACKED':
-        bg = const Color(0xFFFEF3C7);
-        fg = const Color(0xFFD97706);
+        bg = const Color(0xFFE2E2E4);
+        fg = const Color(0xFFD9A03C);
         label = 'CAUTION: SOFTWARE SANDBOXED ONLY';
         icon = Icons.warning_amber;
         break;
       case 'FAILED':
-        bg = const Color(0xFFFEF2F2);
-        fg = const Color(0xFFDC2626);
+        bg = const Color(0xFFF8F8FA);
+        fg = const Color(0xFFD9534F);
         label = 'AUDIT FAILED';
         icon = Icons.error_outline;
         break;
       case 'RUNNING':
-        bg = const Color(0xFFEFF6FF);
-        fg = const Color(0xFF2563EB);
+        bg = const Color(0xFFF7F7F9);
+        fg = const Color(0xFF2B62C4);
         label = 'RUNNING HARDWARE TESTS...';
         icon = Icons.hourglass_top;
         break;
       default:
-        bg = const Color(0xFFF1F5F9);
-        fg = const Color(0xFF475569);
+        bg = const Color(0xFFF5F5F7);
+        fg = const Color(0xFF58585A);
         label = 'STATUS: NOT VERIFIED (TAP RUN AUDIT)';
         icon = Icons.info_outline;
         break;
@@ -630,7 +593,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: fg.withAlpha(77)),
       ),
       child: Row(
@@ -644,7 +607,6 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
                 color: fg,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -659,15 +621,15 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
 
     switch (step.status) {
       case _TestStatus.passed:
-        iconColor = const Color(0xFF16A34A);
+        iconColor = const Color(0xFF3E9B5F);
         iconData = Icons.check_circle;
         break;
       case _TestStatus.warning:
-        iconColor = const Color(0xFFD97706);
+        iconColor = const Color(0xFFD9A03C);
         iconData = Icons.warning;
         break;
       case _TestStatus.failed:
-        iconColor = const Color(0xFFDC2626);
+        iconColor = const Color(0xFFD9534F);
         iconData = Icons.cancel;
         break;
     }
@@ -676,10 +638,10 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        color: isDark ? const Color(0xFF282A2D) : Colors.white,
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          color: isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB),
         ),
       ),
       child: Row(
@@ -700,7 +662,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
                   step.details,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    color: isDark ? const Color(0xFFA6A6A8) : const Color(0xFF78787A),
                   ),
                 ),
               ],

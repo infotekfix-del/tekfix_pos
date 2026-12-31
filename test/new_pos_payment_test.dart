@@ -23,7 +23,7 @@ int _sales() => Hive.box(boxSales).length;
 
 Future<void> _done(WidgetTester t) async {
   for (var i = 0;
-      i < 6 && find.textContaining('ബില്ലിംഗ് പൂർത്തിയായി!').evaluate().isEmpty;
+      i < 6 && find.textContaining('ബില്ലിംഗ് പൂർത്തിയായി').evaluate().isEmpty;
       i++) {
     await posSettleIO(t);
   }

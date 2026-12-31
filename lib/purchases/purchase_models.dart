@@ -47,12 +47,12 @@ class BillPaymentStatus {
       status.trim().toLowerCase() == 'voided';
 
   static Color getColor(String status) {
-    if (isVoided(status)) return const Color(0xFF64748B); // Slate Grey
-    if (isPaid(status)) return const Color(0xFF10B981); // Emerald Green
-    if (isPartial(status)) return const Color(0xFFF59E0B); // Amber / Orange
-    if (isUnpaid(status)) return const Color(0xFFEF4444); // Red
-    if (isDraft(status)) return const Color(0xFFF97316); // Orange
-    return const Color(0xFF94A3B8);
+    if (isVoided(status)) return const Color(0xFF78787A); // Slate Grey
+    if (isPaid(status)) return const Color(0xFF3E9B5F); // Emerald Green
+    if (isPartial(status)) return const Color(0xFFD9A03C); // Amber / Orange
+    if (isUnpaid(status)) return const Color(0xFFD9534F); // Red
+    if (isDraft(status)) return const Color(0xFFD9A03C); // Orange
+    return const Color(0xFFA6A6A8);
   }
 
   static IconData getIcon(String status) {
@@ -102,13 +102,13 @@ class ProductMatchStatus {
   static Color getColor(String status) {
     switch (status) {
       case matched:
-        return const Color(0xFF10B981); // Emerald Green
+        return const Color(0xFF3E9B5F); // Emerald Green
       case quickRegister:
-        return const Color(0xFFF59E0B); // Amber
+        return const Color(0xFFD9A03C); // Amber
       case reviewRequired:
-        return const Color(0xFFEF4444); // Red
+        return const Color(0xFFD9534F); // Red
       default:
-        return const Color(0xFF94A3B8); // Slate
+        return const Color(0xFFA6A6A8); // Slate
     }
   }
 

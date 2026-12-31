@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -93,7 +94,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
       final groups =
           await ExpenseCleanupService.instance.scanDuplicates(shopId: sId);
       if (groups.isEmpty) {
-        if (mounted) toast(context, 'ഇരട്ടി ചെലവുകൾ ഒന്നും കണ്ടെത്തിയില്ല (No duplicates found)');
+        if (mounted) toast(context, 'ഇരട്ടി ചെലവുകൾ ഒന്നും കണ്ടെത്തിയില്ല');
         return;
       }
 
@@ -123,11 +124,12 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel', style: TextStyle(color: TekColors.textSecondary)),
+              child: const Text('Cancel',
+                  style: TextStyle(color: TekColors.textSecondary)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF43F5E)),
+                  backgroundColor: const Color(0xFFD9534F)),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Clean Up Now',
                   style: TextStyle(color: Colors.white)),
@@ -146,7 +148,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
         if (mounted) {
           toast(
             context,
-            'വിജയകരമായി ${res.documentsDeleted} എൻട്രികൾ നീക്കം ചെയ്തു (Cleaned ₹${res.amountCleaned.toStringAsFixed(2)})',
+            '${res.documentsDeleted} എൻട്രികൾ നീക്കം ചെയ്തു (Cleaned ₹${res.amountCleaned.toStringAsFixed(2)})',
           );
         }
       }
@@ -255,26 +257,21 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
   List<ExpenseItem> get _filteredExpenses {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _allExpenses.where((exp) {
-      // Date filter
       if (!_matchesDate(exp.expenseDate)) return false;
 
-      // Category filter
       if (_selectedCategory != 'All' && exp.category != _selectedCategory) {
         return false;
       }
 
-      // Payment Mode filter
       if (_selectedPaymentMode != 'All' &&
           exp.paymentMode != _selectedPaymentMode) {
         return false;
       }
 
-      // Staff filter
       if (_selectedStaff != 'All' && exp.recordedByName != _selectedStaff) {
         return false;
       }
 
-      // Search query
       if (q.isNotEmpty) {
         final title = exp.title.toLowerCase();
         final cat = exp.category.toLowerCase();
@@ -338,7 +335,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
         padding: const EdgeInsets.all(22),
         decoration: const BoxDecoration(
           color: TekColors.bgCard,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
         ),
         child: Column(
@@ -361,7 +358,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                               color: exp.isVoided
                                   ? TekColors.error.withValues(alpha: 0.15)
                                   : TekColors.primary.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                 color: exp.isVoided
                                     ? TekColors.error
@@ -377,7 +374,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                                 fontWeight: FontWeight.bold,
                                 color: exp.isVoided
                                     ? TekColors.error
-                                    : TekColors.primary,
+                                    : TekColors.primaryLight,
                               ),
                             ),
                           ),
@@ -411,10 +408,10 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                   '₹${exp.amount.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: exp.isVoided
                         ? TekColors.textMuted
-                        : const Color(0xFFF43F5E),
+                        : const Color(0xFFD9534F),
                   ),
                 ),
               ],
@@ -450,20 +447,20 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                   }
                 },
                 icon: const Icon(Icons.receipt_rounded,
-                    size: 18, color: TekColors.primary),
+                    size: 18, color: TekColors.primaryLight),
                 label: const Text('View Attached Receipt / Bill',
-                    style: TextStyle(color: TekColors.primary)),
+                    style: TextStyle(color: TekColors.primaryLight)),
               ),
             ],
             const SizedBox(height: 16),
             if (!exp.isVoided) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: TekColors.error,
+                  backgroundColor: TekColors.errorFill,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
@@ -514,7 +511,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         title: const Row(
@@ -550,7 +547,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                 style: TextStyle(color: TekColors.textSecondary)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: TekColors.error),
+            style: FilledButton.styleFrom(backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Confirm Void & Reverse'),
           ),
@@ -574,7 +571,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
         );
 
         if (mounted) {
-          toast(context, 'Expense voided and balance reversed successfully.');
+          toast(context, 'Expense voided and balance reversed.');
           _loadData();
         }
       } catch (e) {
@@ -595,7 +592,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFFF43F5E),
+        backgroundColor: const Color(0xFFD9534F),
         foregroundColor: Colors.white,
         onPressed: () =>
             AddExpenseDialog.show(context, onExpenseSaved: _loadData),
@@ -611,7 +608,6 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // Top App Bar
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -624,10 +620,8 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFF43F5E), Color(0xFFBE123C)],
-                            ),
-                            borderRadius: BorderRadius.circular(14),
+                            color: Color(0xFFD9534F),
+                            borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Icon(Icons.receipt_long_rounded,
                               color: Colors.white, size: 22),
@@ -662,9 +656,9 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       children: [
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFFF59E0B)),
+                            side: const BorderSide(color: Color(0xFFD9A03C)),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(4)),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                           ),
@@ -678,11 +672,11 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                             ).then((_) => _loadData());
                           },
                           icon: const Icon(Icons.store_mall_directory_rounded,
-                              size: 16, color: Color(0xFFF59E0B)),
+                              size: 16, color: Color(0xFFD9A03C)),
                           label: const Text(
                             'Daily Rent (കട വാടക)',
                             style: TextStyle(
-                              color: Color(0xFFF59E0B),
+                              color: Color(0xFFD9A03C),
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -697,9 +691,10 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.cleaning_services_rounded,
-                              color: Color(0xFFF43F5E)),
+                              color: Color(0xFFD9534F)),
                           onPressed: _manualDeduplicationCleanup,
-                          tooltip: 'Clean Duplicate Expenses (ഇരട്ടി ചിലവുകൾ നീക്കം ചെയ്യുക)',
+                          tooltip:
+                              'Clean Duplicate Expenses (ഇരട്ടി ചിലവുകൾ നീക്കം ചെയ്യുക)',
                         ),
                       ],
                     ),
@@ -719,45 +714,31 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       return Row(
                         children: [
                           Expanded(
-                              child: _buildMetricCard(
-                                  "Today's Expenses",
+                              child: TekStatBox("Today's Expenses",
                                   '₹${_metrics.todayTotal.toStringAsFixed(2)}',
-                                  '${_metrics.todayCount} entries today',
-                                  Icons.today_rounded,
-                                  const Color(0xFFF43F5E))),
+                                  note:
+                                      '${_metrics.todayCount} entries today')),
                           const SizedBox(width: 10),
                           Expanded(
-                              child: _buildMetricCard(
-                                  'Cash Expenses Today',
+                              child: TekStatBox('Cash Expenses Today',
                                   '₹${_metrics.todayCashTotal.toStringAsFixed(2)}',
-                                  'Paid from Drawer',
-                                  Icons.payments_rounded,
-                                  Colors.amber)),
+                                  note: 'Paid from Drawer')),
                           const SizedBox(width: 10),
                           Expanded(
-                              child: _buildMetricCard(
-                                  'UPI Expenses Today',
+                              child: TekStatBox('UPI Expenses Today',
                                   '₹${_metrics.todayUpiTotal.toStringAsFixed(2)}',
-                                  'Paid via UPI',
-                                  Icons.qr_code_rounded,
-                                  const Color(0xFF00D4FF))),
+                                  note: 'Paid via UPI')),
                           const SizedBox(width: 10),
                           Expanded(
-                              child: _buildMetricCard(
-                                  'Bank / Card Today',
+                              child: TekStatBox('Bank / Card Today',
                                   '₹${_metrics.todayBankTotal.toStringAsFixed(2)}',
-                                  'Account / POS Card',
-                                  Icons.account_balance_rounded,
-                                  const Color(0xFF38BDF8))),
+                                  note: 'Account / POS Card')),
                           const SizedBox(width: 10),
                           Expanded(
-                              child: _buildMetricCard(
-                                  "This Month's Total",
+                              child: TekStatBox("This Month's Total",
                                   '₹${_metrics.thisMonthTotal.toStringAsFixed(2)}',
-                                  DateFormat('MMMM yyyy')
-                                      .format(DateTime.now()),
-                                  Icons.calendar_month_rounded,
-                                  const Color(0xFF8B5CF6))),
+                                  note: DateFormat('MMMM yyyy')
+                                      .format(DateTime.now()))),
                         ],
                       );
                     } else {
@@ -766,49 +747,35 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                           Row(
                             children: [
                               Expanded(
-                                  child: _buildMetricCard(
-                                      "Today's Expenses",
+                                  child: TekStatBox("Today's Expenses",
                                       '₹${_metrics.todayTotal.toStringAsFixed(2)}',
-                                      '${_metrics.todayCount} entries',
-                                      Icons.today_rounded,
-                                      const Color(0xFFF43F5E))),
+                                      note: '${_metrics.todayCount} entries')),
                               const SizedBox(width: 10),
                               Expanded(
-                                  child: _buildMetricCard(
-                                      'Cash Today',
+                                  child: TekStatBox('Cash Today',
                                       '₹${_metrics.todayCashTotal.toStringAsFixed(2)}',
-                                      'Drawer Cash',
-                                      Icons.payments_rounded,
-                                      Colors.amber)),
+                                      note: 'Drawer Cash')),
                             ],
                           ),
                           const SizedBox(height: 10),
                           Row(
                             children: [
                               Expanded(
-                                  child: _buildMetricCard(
-                                      'UPI Today',
+                                  child: TekStatBox('UPI Today',
                                       '₹${_metrics.todayUpiTotal.toStringAsFixed(2)}',
-                                      'UPI Transfers',
-                                      Icons.qr_code_rounded,
-                                      const Color(0xFF00D4FF))),
+                                      note: 'UPI Transfers')),
                               const SizedBox(width: 10),
                               Expanded(
-                                  child: _buildMetricCard(
-                                      'Bank/Card Today',
+                                  child: TekStatBox('Bank/Card Today',
                                       '₹${_metrics.todayBankTotal.toStringAsFixed(2)}',
-                                      'Bank / Card',
-                                      Icons.account_balance_rounded,
-                                      const Color(0xFF38BDF8))),
+                                      note: 'Bank / Card')),
                             ],
                           ),
                           const SizedBox(height: 10),
-                          _buildMetricCard(
-                              "This Month's Total",
+                          TekStatBox("This Month's Total",
                               '₹${_metrics.thisMonthTotal.toStringAsFixed(2)}',
-                              DateFormat('MMMM yyyy').format(DateTime.now()),
-                              Icons.calendar_month_rounded,
-                              const Color(0xFF8B5CF6)),
+                              note: DateFormat('MMMM yyyy')
+                                  .format(DateTime.now())),
                         ],
                       );
                     }
@@ -819,14 +786,12 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
 
             const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-            // Search Bar & Filter Strip
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Search field
                     TextField(
                       controller: _searchCtrl,
                       onChanged: (_) => setState(() {}),
@@ -850,7 +815,6 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                     ),
                     const SizedBox(height: 10),
 
-                    // Quick Date Chips
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -867,7 +831,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                                     TekColors.primary.withValues(alpha: 0.25),
                                 labelStyle: TextStyle(
                                   color: isSelected
-                                      ? TekColors.primary
+                                      ? TekColors.primaryLight
                                       : TekColors.textSecondary,
                                   fontWeight: isSelected
                                       ? FontWeight.bold
@@ -899,13 +863,12 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          // Category Filter
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 2),
                             decoration: BoxDecoration(
                               color: TekColors.bgSecondary,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(color: TekColors.border),
                             ),
                             child: DropdownButtonHideUnderline(
@@ -929,14 +892,12 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-
-                          // Mode Filter
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 2),
                             decoration: BoxDecoration(
                               color: TekColors.bgSecondary,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(color: TekColors.border),
                             ),
                             child: DropdownButtonHideUnderline(
@@ -954,7 +915,8 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                                   DropdownMenuItem(
                                       value: 'UPI', child: Text('UPI')),
                                   DropdownMenuItem(
-                                      value: 'BANK', child: Text('Bank Transfer')),
+                                      value: 'BANK',
+                                      child: Text('Bank Transfer')),
                                   DropdownMenuItem(
                                       value: 'CARD', child: Text('Card')),
                                 ],
@@ -967,14 +929,12 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-
-                          // Staff Filter
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 2),
                             decoration: BoxDecoration(
                               color: TekColors.bgSecondary,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(color: TekColors.border),
                             ),
                             child: DropdownButtonHideUnderline(
@@ -1007,7 +967,6 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
 
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
-            // Total Filtered Bar
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1016,7 +975,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: TekColors.bgSecondary,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: TekColors.border),
                   ),
                   child: Row(
@@ -1032,7 +991,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFF43F5E),
+                          color: Color(0xFFD9534F),
                         ),
                       ),
                     ],
@@ -1043,7 +1002,6 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
 
             const SliverToBoxAdapter(child: SizedBox(height: 10)),
 
-            // Expenses List
             if (_isLoading)
               const SliverFillRemaining(
                 child: Center(
@@ -1086,7 +1044,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       const SizedBox(height: 16),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFF43F5E)),
+                            backgroundColor: const Color(0xFFD9534F)),
                         onPressed: () => AddExpenseDialog.show(context,
                             onExpenseSaved: _loadData),
                         icon: const Icon(Icons.add_rounded),
@@ -1115,83 +1073,24 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
     );
   }
 
-  Widget _buildMetricCard(
-      String label, String value, String sub, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: TekColors.border),
-        boxShadow: TekColors.cardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: TekColors.textSecondary,
-                      fontWeight: FontWeight.w500),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, size: 16, color: color),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: TekColors.textPrimary),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            sub,
-            style: TextStyle(fontSize: 10.5, color: color),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildExpenseCard(ExpenseItem item) {
     final Color modeColor;
     final IconData modeIcon;
     final String modeLabel;
     if (item.isCash) {
-      modeColor = Colors.amber;
+      modeColor = const Color(0xFFE5BC62);
       modeIcon = Icons.payments_rounded;
       modeLabel = 'CASH';
     } else if (item.isUpi) {
-      modeColor = const Color(0xFF00D4FF);
+      modeColor = const Color(0xFF8DB4F0);
       modeIcon = Icons.qr_code_rounded;
       modeLabel = 'UPI';
     } else if (item.isCard) {
-      modeColor = const Color(0xFFA855F7);
+      modeColor = const Color(0xFF5B8DE0);
       modeIcon = Icons.credit_card_rounded;
       modeLabel = 'CARD';
     } else {
-      modeColor = const Color(0xFF38BDF8);
+      modeColor = const Color(0xFF8DB4F0);
       modeIcon = Icons.account_balance_rounded;
       modeLabel = 'BANK';
     }
@@ -1201,22 +1100,20 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: item.isVoided
               ? TekColors.error.withValues(alpha: 0.4)
               : TekColors.border,
         ),
-        boxShadow: TekColors.cardShadow,
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         onTap: () => _showExpenseDetails(item),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              // Icon Badge
               Container(
                 width: 44,
                 height: 44,
@@ -1224,7 +1121,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                   color: item.isVoided
                       ? TekColors.error.withValues(alpha: 0.15)
                       : modeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Icon(
                   item.isVoided ? Icons.block_rounded : modeIcon,
@@ -1233,8 +1130,6 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                 ),
               ),
               const SizedBox(width: 14),
-
-              // Title, Category & Date
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1295,8 +1190,6 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                   ],
                 ),
               ),
-
-              // Amount & Payment Mode Badge
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -1307,7 +1200,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       fontWeight: FontWeight.bold,
                       color: item.isVoided
                           ? TekColors.textMuted
-                          : const Color(0xFFF43F5E),
+                          : const Color(0xFFD9534F),
                       decoration:
                           item.isVoided ? TextDecoration.lineThrough : null,
                     ),
@@ -1318,7 +1211,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: modeColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(4),
                       border:
                           Border.all(color: modeColor.withValues(alpha: 0.5)),
                     ),

@@ -62,7 +62,7 @@ class CrmCustomer {
     this.tags = const [],
   });
 
-  /// Can receive promotional WhatsApp messages (Phase 5 uses this).
+  /// Can receive promotional WhatsApp messages uses this).
   bool get canMessage => whatsappOptIn && !doNotMessage && phone.isNotEmpty;
 
   factory CrmCustomer.from(dynamic key, Map party, Map? stats) {

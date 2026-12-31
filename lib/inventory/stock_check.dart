@@ -166,7 +166,7 @@ class _StockCheckViewState extends State<StockCheckView> {
   Future<void> _fixInflated() async {
     final rows = _inflated();
     if (rows.isEmpty) {
-      toast(context, 'കൂടുതലായി കാണിക്കുന്ന ഇനങ്ങളില്ല ✓');
+      toast(context, 'കൂടുതലായി കാണിക്കുന്ന ഇനങ്ങളില്ല');
       return;
     }
     if (!await confirm(context,
@@ -197,7 +197,7 @@ class _StockCheckViewState extends State<StockCheckView> {
           autofocus: true,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
-              labelText: 'എണ്ണി നോക്കിയ സ്റ്റോക്ക് (Counted stock)'),
+              labelText: 'എണ്ണി നോക്കിയ സ്റ്റോക്ക്'),
         ),
         actions: [
           TextButton(
@@ -233,7 +233,7 @@ class _StockCheckViewState extends State<StockCheckView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('സ്റ്റോക്ക് പരിശോധന (Stock Check)')),
+      appBar: AppBar(title: const Text('സ്റ്റോക്ക് പരിശോധന')),
       body: ListenableBuilder(
         listenable: Listenable.merge(
             [Db.items.listenable(), Db.stockMoves.listenable()]),
@@ -283,7 +283,7 @@ class _StockCheckViewState extends State<StockCheckView> {
               ),
               Expanded(
                 child: rows.isEmpty
-                    ? const Center(child: Text('പ്രശ്നങ്ങളൊന്നുമില്ല ✓'))
+                    ? const Center(child: Text('പ്രശ്നങ്ങളൊന്നുമില്ല'))
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                         itemCount: rows.length,

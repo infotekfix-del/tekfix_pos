@@ -53,8 +53,7 @@ String _customer(Map job) {
 }
 
 /// WhatsApp message sent when the device is handed over (job created).
-String jobReceivedMessage(Map job, {bool? emoji, DateTime? now}) {
-  final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
+String jobReceivedMessage(Map job, {DateTime? now}) {
   final when = _parseDate(job['createdAt']) ?? now ?? DateTime.now();
   final m = jobMoney(job);
   final serial = _one(job['serial']);
@@ -66,7 +65,7 @@ String jobReceivedMessage(Map job, {bool? emoji, DateTime? now}) {
     ..writeln(kWaRule)
     ..writeln()
     ..writeln('പ്രിയപ്പെട്ട *${_customer(job)}*,')
-    ..writeln('നിങ്ങളുടെ ഉപകരണം സർവീസിനായി ഞങ്ങൾ സ്വീകരിച്ചു ${ic.paid}')
+    ..writeln('നിങ്ങളുടെ ഉപകരണം സർവീസിനായി ഞങ്ങൾ സ്വീകരിച്ചു.')
     ..writeln()
     ..writeln('*Job ID:* `${_one(job['jobId'])}`')
     ..writeln('*തീയതി:* ${_date.format(when)} | ${_time.format(when)}')
@@ -106,27 +105,26 @@ String jobReceivedMessage(Map job, {bool? emoji, DateTime? now}) {
   b
     ..writeln(kWaRule)
     ..writeln()
-    ..writeln('▸ എസ്റ്റിമേറ്റ് പരിശോധനയ്ക്ക് ശേഷം മാറാം; മാറ്റമുണ്ടെങ്കിൽ ഞങ്ങൾ വിളിച്ച് അറിയിക്കും.')
-    ..writeln('▸ ഉപകരണം തിരികെ വാങ്ങുമ്പോൾ കടയിൽ നിന്ന് തന്ന Claim Slip (അല്ലെങ്കിൽ ഈ Job ID) കാണിക്കുക.')
-    ..writeln('▸ ഉപകരണം റെഡി ആയി എന്ന് അറിയിച്ച് 90 ദിവസത്തിനുള്ളിൽ വാങ്ങുക.');
+    ..writeln('- എസ്റ്റിമേറ്റ് പരിശോധനയ്ക്ക് ശേഷം മാറാം; മാറ്റമുണ്ടെങ്കിൽ ഞങ്ങൾ വിളിച്ച് അറിയിക്കും.')
+    ..writeln('- ഉപകരണം തിരികെ വാങ്ങുമ്പോൾ കടയിൽ നിന്ന് തന്ന Claim Slip (അല്ലെങ്കിൽ ഈ Job ID) കാണിക്കുക.')
+    ..writeln('- ഉപകരണം റെഡി ആയി എന്ന് അറിയിച്ച് 90 ദിവസത്തിനുള്ളിൽ വാങ്ങുക.');
   if (job['dataLossConsent'] == true) {
     b.writeln(
-        '▸ റിപ്പയർ സമയത്ത് ഫോണിലെ ഡാറ്റ നഷ്ടപ്പെടാം എന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്; പ്രധാന ഡാറ്റയുടെ ബാക്കപ്പ് സൂക്ഷിക്കുക.');
+        '- റിപ്പയർ സമയത്ത് ഫോണിലെ ഡാറ്റ നഷ്ടപ്പെടാം എന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്; പ്രധാന ഡാറ്റയുടെ ബാക്കപ്പ് സൂക്ഷിക്കുക.');
   }
   if (job['deadRiskConsent'] == true) {
     b.writeln(
-        '▸ സർവീസിനിടെ ഫോൺ പൂർണ്ണമായും ഡെഡ് ആകാൻ സാധ്യതയുണ്ടെന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്.');
+        '- സർവീസിനിടെ ഫോൺ പൂർണ്ണമായും ഡെഡ് ആകാൻ സാധ്യതയുണ്ടെന്ന് നിങ്ങൾ സമ്മതിച്ചിട്ടുണ്ട്.');
   }
   b
     ..writeln()
-    ..writeln('${ic.phone} *കസ്റ്റമർ കെയർ:* $kWaCustomerCare')
+    ..writeln('*കസ്റ്റമർ കെയർ:* $kWaCustomerCare')
     ..write('_നന്ദി!_');
   return b.toString();
 }
 
 /// WhatsApp message sent when the job is marked Ready.
-String jobReadyMessage(Map job, {bool? emoji}) {
-  final ic = (emoji ?? waUseEmoji) ? WaIcons.emoji : WaIcons.plain;
+String jobReadyMessage(Map job) {
   final m = jobMoney(job);
   final b = StringBuffer()
     ..writeln('*$kWaBrandName*')
@@ -134,7 +132,7 @@ String jobReadyMessage(Map job, {bool? emoji}) {
     ..writeln()
     ..writeln('പ്രിയപ്പെട്ട *${_customer(job)}*,')
     ..writeln(
-        'നിങ്ങളുടെ *${jobDeviceName(job)}* റിപ്പയർ പൂർത്തിയായി, വാങ്ങാൻ തയ്യാറാണ് ${ic.paid}')
+        'നിങ്ങളുടെ *${jobDeviceName(job)}* റിപ്പയർ പൂർത്തിയായി, വാങ്ങാൻ തയ്യാറാണ്.')
     ..writeln()
     ..writeln('*Job ID:* `${_one(job['jobId'])}`');
   if (m.balance > 0) {
@@ -143,7 +141,7 @@ String jobReadyMessage(Map job, {bool? emoji}) {
   b
     ..writeln()
     ..writeln('കടയിൽ വരുമ്പോൾ ഈ Job ID കാണിക്കുക.')
-    ..writeln('${ic.phone} *കസ്റ്റമർ കെയർ:* $kWaCustomerCare')
+    ..writeln('*കസ്റ്റമർ കെയർ:* $kWaCustomerCare')
     ..write('_നന്ദി!_');
   return b.toString();
 }
@@ -176,7 +174,7 @@ String jobReadySms(Map job) {
 String _rs(int paise) =>
     paise % 100 == 0 ? '${paise ~/ 100}' : (paise / 100).toStringAsFixed(2);
 
-// ---------------------------------------------------------------- the label
+// the label
 
 /// Printable ASCII only (label printer fonts have no Malayalam) and no `"`
 /// (the TSPL string delimiter).

@@ -2,17 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'supabase_storage_bridge_client.dart';
 
-/// ============================================================================
 /// TEKFIX ERP - PHASE 13.3.0: UNIFIED STORAGE BRIDGE
-/// ============================================================================
 ///
 /// Encapsulates environment routing between:
 /// 1. PRODUCTION (`tekfix-45b38`): Native Firebase Storage SDK (`gs://` & GCS).
 /// 2. STAGING (`tekfix-staging`): Supabase Storage Bridge (`financial-records`).
 ///
 /// Supports dual-scheme resolution so legacy Firebase Storage URLs and new
-/// Supabase paths coexist seamlessly without broken image links or regressions.
-/// ============================================================================
+/// Supabase paths coexist without broken image links or regressions.
 
 enum StorageEnvironment {
   production,
@@ -64,7 +61,6 @@ class StorageBridge {
   }) async {
     final cleanName = originalFileName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
 
-    // 1. STAGING ROUTE -> Supabase Storage Bridge
     if (_environment == StorageEnvironment.staging) {
       if (_supabaseClient == null) {
         throw StateError(
@@ -127,4 +123,3 @@ class StorageBridge {
     return rawUrlOrPath;
   }
 }
-

@@ -1,8 +1,6 @@
-// ============================================================================
 // TEKFIX ERP - "ADD ITEMS TO JOB" SHEET (PC and staff phone)
 // Search stock items or write an outside part, set qty / price, see what the
 // customer will pay, save on the job. Billing later pre-fills these items.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 
@@ -30,7 +28,7 @@ Future<bool> showJobItemsSheet(
     useSafeArea: true,
     backgroundColor: TekColors.bgMain,
     shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
     builder: (_) => ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: _JobItemsSheet(
@@ -242,7 +240,7 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
               style: TextStyle(
                   color: color ?? TekColors.textPrimary,
                   fontSize: big ? 20 : 14,
-                  fontWeight: big ? FontWeight.w800 : FontWeight.w600)),
+                  fontWeight: big ? FontWeight.w700 : FontWeight.w600)),
         ]),
       );
 
@@ -279,7 +277,7 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
                         style: TextStyle(
                             color: TekColors.textPrimary,
                             fontSize: 19,
-                            fontWeight: FontWeight.w800)),
+                            fontWeight: FontWeight.w700)),
                   ),
                   IconButton(
                       onPressed: () => Navigator.pop(context, false),
@@ -338,7 +336,7 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
                       trailing: Text(staffRs(it.sellingPrice),
                           style: const TextStyle(
                               color: TekColors.success,
-                              fontWeight: FontWeight.w800)),
+                              fontWeight: FontWeight.w700)),
                       onTap: () => _addStock(it),
                     ),
                   ListTile(
@@ -429,7 +427,7 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
                         Text('${_items[i].quantity}',
                             style: const TextStyle(
                                 color: TekColors.textPrimary,
-                                fontWeight: FontWeight.w800)),
+                                fontWeight: FontWeight.w700)),
                         IconButton(
                           visualDensity: VisualDensity.compact,
                           onPressed: () =>
@@ -443,7 +441,7 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
                               textAlign: TextAlign.right,
                               style: const TextStyle(
                                   color: TekColors.textPrimary,
-                                  fontWeight: FontWeight.w800)),
+                                  fontWeight: FontWeight.w700)),
                         ),
                         const SizedBox(width: 8),
                       ]),
@@ -452,7 +450,6 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
               ],
             ),
           ),
-          // Summary + save, always visible.
           Container(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             decoration: const BoxDecoration(
@@ -479,7 +476,7 @@ class _JobItemsSheetState extends State<_JobItemsSheet> {
                       backgroundColor: TekColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     onPressed: _saving ? null : _save,
                     icon: const Icon(Icons.save_rounded),

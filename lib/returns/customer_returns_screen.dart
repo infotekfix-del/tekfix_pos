@@ -105,17 +105,17 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: DashboardColors.bgDarkNavyStart,
+      backgroundColor: DashboardColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0C1236),
+        backgroundColor: const Color(0xFF1E2022),
         elevation: 0,
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                gradient: DashboardColors.activePillGradient,
-                borderRadius: BorderRadius.circular(10),
+                color: DashboardColors.primaryBlue,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(Icons.assignment_return_rounded,
                   color: Colors.white, size: 20),
@@ -145,14 +145,13 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
       ),
       body: Container(
         decoration: const BoxDecoration(
-          gradient: DashboardColors.backgroundGradient,
+          color: DashboardColors.bg,
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search Header Card
               _buildSearchCard(),
 
               const SizedBox(height: 20),
@@ -163,13 +162,11 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 const SizedBox(height: 20),
               ],
 
-              // Customer Summary Banner
               if (_selectedCustomer != null) ...[
                 _buildCustomerSummaryBanner(),
                 const SizedBox(height: 24),
               ],
 
-              // Purchased Products Section
               if (_hasSearched) ...[
                 _buildProductsSection(),
               ] else ...[
@@ -182,16 +179,12 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // SEARCH CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildSearchCard() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
-        glow: true,
-        glowColor: DashboardColors.neonBlue,
+      decoration: DashboardColors.panel(
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,15 +192,14 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           Row(
             children: [
               const Icon(Icons.phone_in_talk_rounded,
-                  color: DashboardColors.neonBlue, size: 22),
+                  color: DashboardColors.accent, size: 22),
               const SizedBox(width: 10),
               Text(
                 '1. SEARCH CUSTOMER BY PHONE NUMBER',
                 style: DashboardTypography.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: DashboardColors.neonBlue,
+                  color: DashboardColors.accent,
                 ),
               ),
             ],
@@ -220,8 +212,8 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   height: 50,
                   decoration: BoxDecoration(
                     color: const Color(0x33000000),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: DashboardColors.glassBorderHover),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: DashboardColors.borderHover),
                   ),
                   child: TextField(
                     controller: _phoneCtrl,
@@ -234,7 +226,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       hintStyle: DashboardTypography.inter(
                           color: DashboardColors.textMuted, fontSize: 13.5),
                       prefixIcon: const Icon(Icons.search_rounded,
-                          color: DashboardColors.neonBlue),
+                          color: DashboardColors.accent),
                       suffixIcon: _phoneCtrl.text.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear_rounded,
@@ -263,7 +255,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 style: FilledButton.styleFrom(
                   backgroundColor: DashboardColors.primaryBlue,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
                 ),
@@ -289,15 +281,13 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // MULTIPLE CUSTOMERS SELECTION GRID
-  // ---------------------------------------------------------------------------
 
   Widget _buildCustomerSelectionGrid() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: DashboardColors.glassCard(
-        borderColor: DashboardColors.neonPurple.withValues(alpha: 0.5),
+      decoration: DashboardColors.panel(
+        borderColor: DashboardColors.accentSoft.withValues(alpha: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,14 +295,14 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           Row(
             children: [
               const Icon(Icons.people_alt_rounded,
-                  color: DashboardColors.neonPurple, size: 20),
+                  color: DashboardColors.accentSoft, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Multiple Customer Matches Found - Please Select One',
                 style: DashboardTypography.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: DashboardColors.neonPurple,
+                  color: DashboardColors.accentSoft,
                 ),
               ),
             ],
@@ -326,18 +316,18 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   _selectedCustomer?['name'] == cust['name'];
               return InkWell(
                 onTap: () => _selectCustomer(cust),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? DashboardColors.neonPurple.withValues(alpha: 0.25)
+                        ? DashboardColors.accentSoft.withValues(alpha: 0.25)
                         : const Color(0x1AFFFFFF),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: isSelected
-                          ? DashboardColors.neonPurple
+                          ? DashboardColors.accentSoft
                           : const Color(0x26FFFFFF),
                       width: 1.2,
                     ),
@@ -350,7 +340,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                             ? Icons.check_circle_rounded
                             : Icons.person_rounded,
                         color: isSelected
-                            ? DashboardColors.neonPurple
+                            ? DashboardColors.accentSoft
                             : DashboardColors.textMuted,
                         size: 18,
                       ),
@@ -386,9 +376,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // CUSTOMER SUMMARY BANNER
-  // ---------------------------------------------------------------------------
 
   Widget _buildCustomerSummaryBanner() {
     final cust = _selectedCustomer!;
@@ -396,17 +384,17 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: DashboardColors.glassCard(
-        borderColor: const Color(0x3300D4FF),
-        fillColor: const Color(0x1F00D4FF),
+      decoration: DashboardColors.panel(
+        borderColor: const Color(0x338DB4F0),
+        fillColor: const Color(0x1F8DB4F0),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 26,
-            backgroundColor: DashboardColors.neonBlue.withValues(alpha: 0.2),
+            backgroundColor: DashboardColors.accent.withValues(alpha: 0.2),
             child: const Icon(Icons.person_outline_rounded,
-                color: DashboardColors.neonBlue, size: 28),
+                color: DashboardColors.accent, size: 28),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -428,16 +416,16 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0x3310B981),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0x6610B981)),
+                        color: const Color(0x333E9B5F),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: const Color(0x663E9B5F)),
                       ),
                       child: Text(
                         'ID: ${cust['id'] ?? 'N/A'}',
                         style: DashboardTypography.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: DashboardColors.neonGreen,
+                          color: DashboardColors.positive,
                         ),
                       ),
                     ),
@@ -458,8 +446,8 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: const Color(0x26000000),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: DashboardColors.glassBorder),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: DashboardColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -474,7 +462,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   style: DashboardTypography.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: DashboardColors.neonBlue,
+                    color: DashboardColors.accent,
                   ),
                 ),
               ],
@@ -485,16 +473,14 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // PRODUCTS SECTION
-  // ---------------------------------------------------------------------------
 
   Widget _buildProductsSection() {
     if (_purchasedProducts.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(36),
-        decoration: DashboardColors.glassCard(),
+        decoration: DashboardColors.panel(),
         child: Column(
           children: [
             const Icon(Icons.remove_shopping_cart_rounded,
@@ -510,7 +496,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Please check the mobile number or verify if the invoice was registered under a different phone number.',
+              'Check the mobile number or verify if the invoice was registered under a different phone number.',
               textAlign: TextAlign.center,
               style: DashboardTypography.inter(
                   fontSize: 12.5, color: DashboardColors.textMuted),
@@ -529,15 +515,14 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
             Row(
               children: [
                 const Icon(Icons.devices_other_rounded,
-                    color: DashboardColors.neonGreen, size: 22),
+                    color: DashboardColors.positive, size: 22),
                 const SizedBox(width: 8),
                 Text(
                   '2. PURCHASED PRODUCTS & WARRANTY ELIGIBILITY',
                   style: DashboardTypography.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: DashboardColors.neonGreen,
+                    color: DashboardColors.positive,
                   ),
                 ),
               ],
@@ -574,9 +559,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // PRODUCT CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildProductCard(PurchasedProductItem item) {
     final warrantyColor =
@@ -586,15 +569,12 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: DashboardColors.glassCard(
+      decoration: DashboardColors.panel(
         borderColor: warrantyColor.withValues(alpha: 0.4),
-        glow: item.calculatedWarrantyStatus == CustomerWarrantyStatus.active,
-        glowColor: DashboardColors.neonGreen,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Product name & Warranty badge
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -630,7 +610,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: warrantyColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(4),
                   border:
                       Border.all(color: warrantyColor.withValues(alpha: 0.6)),
                 ),
@@ -657,7 +637,6 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           const Divider(height: 1, thickness: 1, color: Color(0x1AFFFFFF)),
           const SizedBox(height: 12),
 
-          // Details grid
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -694,7 +673,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     'Previous Returns',
                     '${item.previousReturnCount} times',
                     Icons.history_rounded,
-                    valueColor: DashboardColors.neonOrange,
+                    valueColor: DashboardColors.caution,
                   ),
               ],
             ),
@@ -711,7 +690,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     foregroundColor: DashboardColors.textLight,
                     side: const BorderSide(color: Color(0x33FFFFFF)),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(4)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   onPressed: () => _showProductDetailsDialog(item),
@@ -730,7 +709,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     side:
                         BorderSide(color: warrantyColor.withValues(alpha: 0.5)),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(4)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   onPressed: () => _showWarrantyCheckDialog(item),
@@ -747,7 +726,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: DashboardColors.primaryBlue,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(4)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   onPressed: () => _showRegisterReturnDialog(item),
@@ -790,7 +769,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               fontSize: 11.5,
               fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
               color: valueColor ??
-                  (highlight ? DashboardColors.neonBlue : Colors.white),
+                  (highlight ? DashboardColors.accent : Colors.white),
             ),
           ),
         ),
@@ -798,28 +777,26 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // INITIAL GUIDE
-  // ---------------------------------------------------------------------------
 
   Widget _buildSearchGuide() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(40),
-      decoration: DashboardColors.glassCard(),
+      decoration: DashboardColors.panel(),
       child: Column(
         children: [
           Container(
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: DashboardColors.neonBlue.withValues(alpha: 0.1),
+              color: DashboardColors.accent.withValues(alpha: 0.1),
               shape: BoxShape.circle,
               border: Border.all(
-                  color: DashboardColors.neonBlue.withValues(alpha: 0.3)),
+                  color: DashboardColors.accent.withValues(alpha: 0.3)),
             ),
             child: const Icon(Icons.manage_search_rounded,
-                size: 36, color: DashboardColors.neonBlue),
+                size: 36, color: DashboardColors.accent),
           ),
           const SizedBox(height: 18),
           Text(
@@ -834,7 +811,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 550),
             child: Text(
-              'Enter the customer\'s mobile number above to retrieve all previous sales, verify the original invoice and serial numbers, calculate real-time warranty eligibility, and seamlessly identify the original vendor.',
+              'Enter the mobile number to see past bills, warranty and the vendor.',
               textAlign: TextAlign.center,
               style: DashboardTypography.inter(
                 fontSize: 13,
@@ -848,23 +825,21 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // DIALOG 1: VIEW FULL PRODUCT DETAILS
-  // ---------------------------------------------------------------------------
 
   void _showProductDetailsDialog(PurchasedProductItem item) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: Color(0x33FFFFFF)),
         ),
         title: Row(
           children: [
             const Icon(Icons.info_outline_rounded,
-                color: DashboardColors.neonBlue),
+                color: DashboardColors.accent),
             const SizedBox(width: 10),
             Text(
               'Purchased Product Details',
@@ -931,9 +906,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // DIALOG 2: CHECK WARRANTY
-  // ---------------------------------------------------------------------------
 
   void _showWarrantyCheckDialog(PurchasedProductItem item) {
     final status = item.calculatedWarrantyStatus;
@@ -942,9 +915,9 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           side: BorderSide(color: color.withValues(alpha: 0.5)),
         ),
         title: Row(
@@ -971,7 +944,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: color.withValues(alpha: 0.5)),
                 ),
                 child: Row(
@@ -1016,7 +989,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: const Color(0x1AFFFFFF),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   'Note: Customer warranty terms are evaluated strictly from the customer purchase invoice. Vendor claim terms are evaluated separately and will be tracked after vendor handover.',
@@ -1040,9 +1013,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // DIALOG 3: REGISTER RETURN FORM (STAGE 4 & 5)
-  // ---------------------------------------------------------------------------
 
   void _showRegisterReturnDialog(PurchasedProductItem item) {
     final complaintCtrl = TextEditingController();
@@ -1069,18 +1040,18 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: Color(0x3300D4FF)),
+            borderRadius: BorderRadius.circular(4),
+            side: const BorderSide(color: Color(0x338DB4F0)),
           ),
           title: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  gradient: DashboardColors.activePillGradient,
-                  borderRadius: BorderRadius.circular(10),
+                  color: DashboardColors.primaryBlue,
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.assignment_return_rounded,
                     color: Colors.white, size: 20),
@@ -1113,12 +1084,11 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Auto-populated Summary Card
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0x1A1B2A55),
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0x1A34373B),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: const Color(0x24FFFFFF)),
                     ),
                     child: Column(
@@ -1141,7 +1111,6 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
                   const SizedBox(height: 18),
 
-                  // Return Reason Dropdown
                   Text(
                     'Return Reason *',
                     style: DashboardTypography.inter(
@@ -1154,13 +1123,13 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
                       color: const Color(0x26000000),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: const Color(0x33FFFFFF)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: const Color(0xFF282A2D),
                         value: selectedReason,
                         items: ReturnReason.all.map((r) {
                           return DropdownMenuItem(
@@ -1179,7 +1148,6 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Customer Complaint
                   Text(
                     'Customer Complaint *',
                     style: DashboardTypography.inter(
@@ -1199,7 +1167,6 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Product Condition & Accessories
                   Row(
                     children: [
                       Expanded(
@@ -1252,13 +1219,12 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Original Vendor Information
                   Text(
                     'Original Vendor Information',
                     style: DashboardTypography.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -1287,7 +1253,6 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Internal Notes
                   Text(
                     'Internal Notes',
                     style: DashboardTypography.inter(
@@ -1317,7 +1282,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: DashboardColors.primaryBlue,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
@@ -1325,7 +1290,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   ? null
                   : () async {
                       if (complaintCtrl.text.trim().isEmpty) {
-                        toast(context, 'Please enter the customer complaint',
+                        toast(context, 'Enter the customer complaint',
                             error: true);
                         return;
                       }
@@ -1450,16 +1415,16 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(color: Color(0x33FFFFFF)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(color: Color(0x33FFFFFF)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: DashboardColors.neonBlue),
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: DashboardColors.accent),
       ),
     );
   }

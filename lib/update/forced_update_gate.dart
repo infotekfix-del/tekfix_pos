@@ -1,11 +1,9 @@
-// ============================================================================
 // TEKFIX ERP - FORCED UPDATE GATE (staff phones)
 // The staff app opens only on the latest version. On start, when the app
 // comes back to the foreground, and every 30 minutes it checks for a newer
 // release; when one exists, the whole app is replaced by an "update now"
 // page that cannot be closed. If the check cannot run (offline), the app
 // opens so staff can keep working.
-// ============================================================================
 
 import 'dart:async';
 import 'dart:io' show Platform;

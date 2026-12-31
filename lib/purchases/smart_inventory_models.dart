@@ -1,7 +1,5 @@
-// =============================================================================
 // TEKFIX ERP — SMART INVENTORY SEARCH MODELS
 // Version 2.0 Pro: Tokenized Autocomplete, Relevance Scoring & Highlighting
-// =============================================================================
 
 import 'package:flutter/material.dart';
 import 'imei_validator.dart';
@@ -176,7 +174,6 @@ class InventorySearchItem {
     if (normName == normQuery) score += 500;
     if (normName.startsWith(normQuery)) score += 300;
 
-    // Token-level prefix and presence scoring
     for (final token in queryTokens) {
       if (normName.startsWith(token)) {
         score += 80;
@@ -229,7 +226,6 @@ class InventorySearchItem {
           style: baseStyle, maxLines: maxLines, overflow: overflow);
     }
 
-    // Merge overlapping intervals
     matchIntervals.sort((a, b) => a.start.compareTo(b.start));
     final merged = <_Interval>[];
     for (final interval in matchIntervals) {

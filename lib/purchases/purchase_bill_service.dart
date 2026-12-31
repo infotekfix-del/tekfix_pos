@@ -35,9 +35,7 @@ class PurchaseBillService {
   Box get _billsBox => Hive.box(boxPurchaseBills);
   Box get _paymentsBox => Hive.box(boxVendorPayments);
 
-  // ---------------------------------------------------------------------------
   // 1. SEQUENTIAL ID GENERATION
-  // ---------------------------------------------------------------------------
 
   Future<String> generateBillNumber() async {
     final year = DateTime.now().year;
@@ -67,9 +65,7 @@ class PurchaseBillService {
     return 'PR-$year-${next.toString().padLeft(4, '0')}-$micro';
   }
 
-  // ---------------------------------------------------------------------------
   // 2. VENDOR MANAGEMENT & DUPLICATE CHECK
-  // ---------------------------------------------------------------------------
 
   /// Retrieves all vendors/suppliers from Db.parties
   List<Map<String, dynamic>> getVendors() {
@@ -166,7 +162,7 @@ class PurchaseBillService {
     return (getVendorOutstandingBalance(vendorKey) * 100).round();
   }
 
-  /// Normalizes product name for robust case-insensitive, symbol-agnostic matching.
+  /// Normalizes product name for case-insensitive, symbol-agnostic matching.
   static String normalizeProductName(String name) {
     return name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '').trim();
   }
@@ -194,7 +190,6 @@ class PurchaseBillService {
             : Db.setting('shop_id', 'tekfix');
         final fs = FirebaseFirestore.instance;
 
-        // 1. Try Barcode match in products collection
         if (barcode != null && barcode.trim().isNotEmpty) {
           final bSnap = await fs
               .collection('shops')
@@ -227,7 +222,6 @@ class PurchaseBillService {
           }
         }
 
-        // 2. Try SKU match
         if (sku != null && sku.trim().isNotEmpty) {
           final sSnap = await fs
               .collection('shops')
@@ -279,7 +273,7 @@ class PurchaseBillService {
                 'matchType': 'MODEL_COLLISION',
                 'status': ProductMatchStatus.reviewRequired,
                 'notes':
-                    'Multiple products share model "$trimmedModel". Please verify variant.',
+                    'Multiple products share model "$trimmedModel". Verify variant.',
               };
             }
             final d = mSnap.docs.first;
@@ -293,7 +287,6 @@ class PurchaseBillService {
           }
         }
 
-        // 4. Try Normalized Name match
         if (normName.isNotEmpty) {
           final nSnap = await fs
               .collection('shops')
@@ -578,9 +571,7 @@ class PurchaseBillService {
   String _savingKey(String inv, dynamic vendorKey, String vendorName) =>
       '${vendorKey ?? _normName(vendorName)}|${normalizeInvoiceNo(inv)}';
 
-  // ---------------------------------------------------------------------------
   // 3. WARRANTY DURATION CALCULATOR
-  // ---------------------------------------------------------------------------
 
   DateTime? calculateItemWarrantyExpiry(
     DateTime purchaseDate,
@@ -628,9 +619,7 @@ class PurchaseBillService {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // 4. ATOMIC CONFIRMATION & STOCK SYNC (Strict Reads-Before-Writes on Firestore)
-  // ---------------------------------------------------------------------------
 
   Future<PurchaseBill> confirmPurchaseBill({
     required String billNumber,
@@ -718,7 +707,6 @@ class PurchaseBillService {
     String? shopId,
     String entrySource = 'bill_upload',
   }) async {
-    // 1. Pre-validation checks
     if (items.isEmpty) {
       throw Exception('Purchase bill must have at least one item');
     }
@@ -802,11 +790,9 @@ class PurchaseBillService {
       paidAmountPaise: paidAmountPaise,
     );
 
-    // =========================================================================
     // STEP 1: PERSIST LOCALLY FIRST (Offline-First Guarantee)
     // Guarantees data persistence, inventory increment, and ledger updates
     // even without active internet or if Cloud Firestore encounters network delays.
-    // =========================================================================
     final paymentsList = <VendorPaymentRecord>[];
     if (paidAmountPaise > 0) {
       paymentsList.add(VendorPaymentRecord(
@@ -997,10 +983,8 @@ class PurchaseBillService {
       });
     }
 
-    // =========================================================================
     // STEP 2: CLOUD FIRESTORE SYNCHRONIZATION (Non-Blocking / Resilient)
     // Attempts real-time cloud sync, queuing locally if offline or network delays.
-    // =========================================================================
     if (Firebase.apps.isNotEmpty) {
       try {
         final firestore = FirebaseFirestore.instance;
@@ -1048,7 +1032,6 @@ class PurchaseBillService {
             .collection('parties')
             .doc(vDocId);
 
-        // Collect all unique IMEIs across items:
         final allImeis = <String, PurchaseBillItem>{};
         for (final it in items) {
           for (final sn in it.serialNumbers) {
@@ -1092,7 +1075,6 @@ class PurchaseBillService {
                 it: it.matchedProductId!,
           };
 
-          // Stock Units
           for (final entry in allImeis.entries) {
             final imei = entry.key;
             final it = entry.value;
@@ -1118,7 +1100,6 @@ class PurchaseBillService {
             transaction.set(suRef, suData);
           }
 
-          // Bill document
           final billPayload = <String, dynamic>{
             'billId': billId,
             'billNumber': billNumber,
@@ -1174,7 +1155,6 @@ class PurchaseBillService {
             transaction.set(itemDocRef, itemMap);
           }
 
-          // Vendor balance & Ledger
           final int newVendorBalancePaise =
               vendorBalancePaise + balanceDuePaise;
 
@@ -1340,9 +1320,7 @@ class PurchaseBillService {
     return confirmedBill;
   }
 
-  // ---------------------------------------------------------------------------
   // 4B. EDIT & RECONCILE CONFIRMED PURCHASE BILL (Line-Item Diffs & Stock Sync)
-  // ---------------------------------------------------------------------------
 
   Future<PurchaseBill> updateConfirmedPurchaseBill({
     required PurchaseBill originalBill,
@@ -1453,9 +1431,6 @@ class PurchaseBillService {
       paidAmountPaise: paidAmountPaise,
     );
 
-    // -------------------------------------------------------------------------
-    // INVENTORY RECONCILIATION VIA LINE-ITEM DIFFS
-    // -------------------------------------------------------------------------
     if (Db.items.isOpen) {
       // 1. Group previous quantities by item identifier
       final oldQtyMap = <String, int>{};
@@ -1479,7 +1454,6 @@ class PurchaseBillService {
         newItemMap[idKey] = newIt;
       }
 
-      // 3. Compute union of all product identifiers
       final allKeys = {...oldQtyMap.keys, ...newQtyMap.keys};
 
       for (final k in allKeys) {
@@ -1488,7 +1462,6 @@ class PurchaseBillService {
         final diffQty = newQty - oldQty;
         final lineItem = newItemMap[k] ?? oldItemMap[k]!;
 
-        // Locate in Db.items
         dynamic matchedKey = lineItem.itemKey;
         if (matchedKey == null || !Db.items.containsKey(matchedKey)) {
           if (lineItem.matchedProductId != null &&
@@ -1519,7 +1492,6 @@ class PurchaseBillService {
           if (existing is Map) {
             final m = Map<String, dynamic>.from(existing);
             final currentStock = (m['stock'] as num?)?.toInt() ?? 0;
-            // Apply diffQty
             if (diffQty != 0) {
               // Never below zero (units already sold); log the real change.
               final newStock = nonNegativeStock(currentStock, diffQty);
@@ -1546,7 +1518,6 @@ class PurchaseBillService {
             await Db.items.put(matchedKey, m);
           }
         } else if (newQty > 0 && newItemMap.containsKey(k)) {
-          // Brand new item added during bill edit
           final fresh = newItemMap[k]!;
           final newItem = <String, dynamic>{
             ...spareGroupFor(vendorKey),
@@ -1578,9 +1549,6 @@ class PurchaseBillService {
       }
     }
 
-    // -------------------------------------------------------------------------
-    // VENDOR LEDGER RECONCILIATION
-    // -------------------------------------------------------------------------
     final int balanceDiffPaise = newPayablePaise - oldPayablePaise;
     final double balanceDiff = balanceDiffPaise / 100.0;
     final bool vendorChanged = originalBill.vendorKey != vendorKey &&
@@ -1601,9 +1569,6 @@ class PurchaseBillService {
       }
     }
 
-    // -------------------------------------------------------------------------
-    // VENDOR PAYMENT DIFFS & RECORDING
-    // -------------------------------------------------------------------------
     final paymentsList = <VendorPaymentRecord>[
       for (final p in originalBill.payments)
         vendorChanged
@@ -1654,9 +1619,6 @@ class PurchaseBillService {
           'Purchase Bill $billNumber payment', category: 'vendor');
     }
 
-    // -------------------------------------------------------------------------
-    // CONSTRUCT UPDATED BILL & PERSIST
-    // -------------------------------------------------------------------------
     final updatedBill = PurchaseBill(
       key: billId,
       billNumber: billNumber,
@@ -1711,9 +1673,7 @@ class PurchaseBillService {
       });
     }
 
-    // -------------------------------------------------------------------------
     // FIRESTORE SYNC (Non-blocking)
-    // -------------------------------------------------------------------------
     if (Firebase.apps.isNotEmpty) {
       try {
         final firestore = FirebaseFirestore.instance;
@@ -1822,9 +1782,7 @@ class PurchaseBillService {
     return updatedBill;
   }
 
-  // ---------------------------------------------------------------------------
   // 5. SAVE DRAFT PURCHASE BILL
-  // ---------------------------------------------------------------------------
 
   Future<PurchaseBill> savePurchaseBill({
     dynamic key,
@@ -1848,7 +1806,7 @@ class PurchaseBillService {
     bool isDraft = false,
   }) async {
     if (vendorKey == null && vendorName.trim().isEmpty) {
-      throw Exception('Please select or create a vendor');
+      throw Exception('Select or create a vendor');
     }
     if (items.isEmpty) {
       throw Exception('Purchase bill must have at least one item');
@@ -1866,7 +1824,6 @@ class PurchaseBillService {
     final now = DateTime.now();
     final finalBillNum = billNumber ?? await generateBillNumber();
 
-    // 1. Calculate totals accurately
     double subtotal = 0.0;
     int totalQty = 0;
     double totalDiscount = 0.0;
@@ -2125,7 +2082,6 @@ class PurchaseBillService {
         }
       }
 
-      // 2e. Audit log
       if (Db.audit.isOpen) {
         await Db.audit.add({
           'action': 'Purchase Bill Confirmed',
@@ -2148,9 +2104,7 @@ class PurchaseBillService {
     return bill.copyWith(key: savedKey);
   }
 
-  // ---------------------------------------------------------------------------
   // 5. RECORD VENDOR PAYMENT ON A BILL
-  // ---------------------------------------------------------------------------
 
   /// Undoes bill payment [paymentId]: the bill owes the amount again, the
   /// money goes back to cash/bank and the payment record is removed.
@@ -2216,8 +2170,8 @@ class PurchaseBillService {
 
   /// One-time fix (shop PC): on 17 Dec 2026 ₹500 was paid twice on
   /// PB-2026-0026 (G NEXT VENGARA) because the vendor balance did not move
-  /// (text vendor key, fixed in Db.partyKey). Keeps PAY-2026-0067 and moves
-  /// the vendor balance for it; undoes PAY-2026-0068.
+  /// (text vendor key, fixed in Db.partyKey). Keeps 0067 and moves
+  /// The vendor balance for it; undoes 0068.
   /// Runs once sync is live: an edit made before that is undone by the
   /// cloud copy (v1.0.97 put the cash and vendor balance right, but the bill
   /// and the payment record came back from the cloud).
@@ -2446,9 +2400,7 @@ class PurchaseBillService {
     final vDocId = bill.vendorKey?.toString() ??
         'VENDOR_${bill.vendorName.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_')}';
 
-    // -------------------------------------------------------------------------
     // FIRESTORE ATOMIC TRANSACTION (Reads Before Writes)
-    // -------------------------------------------------------------------------
     if (Firebase.apps.isNotEmpty) {
       try {
         final firestore = FirebaseFirestore.instance;
@@ -2469,7 +2421,6 @@ class PurchaseBillService {
             .doc(vDocId);
 
         await runShopTransaction(firestore, (transaction) async {
-          // READ PHASE
           final billSnap = await transaction.get(billRef);
           DocumentSnapshot<Map<String, dynamic>>? partySnap;
           try {
@@ -2525,7 +2476,6 @@ class PurchaseBillService {
           final billPayRef = billRef.collection('payments').doc(payId);
           transaction.set(billPayRef, payment.toMap());
 
-          // 2. Bill document updates
           final billUpdates = <String, dynamic>{
             'paidAmountPaise': finalPaidPaise,
             'paidAmount': finalPaidPaise / 100.0,
@@ -2538,7 +2488,6 @@ class PurchaseBillService {
           };
           transaction.set(billRef, billUpdates, SetOptions(merge: true));
 
-          // 3. Vendor current balance updates
           final vendorUpdates = <String, dynamic>{
             'currentBalancePaise': newVendorBalPaise,
             'balance': newVendorBalPaise / 100.0,
@@ -2547,7 +2496,6 @@ class PurchaseBillService {
           transaction.set(partyRef, vendorUpdates, SetOptions(merge: true));
           transaction.set(vendorRef, vendorUpdates, SetOptions(merge: true));
 
-          // 4. Vendor Ledger entry
           final ledgerPayRef = firestore
               .collection('shops')
               .doc(sId)
@@ -2577,7 +2525,6 @@ class PurchaseBillService {
           };
           transaction.set(ledgerPayRef, ledgerPayData);
 
-          // 5. Accounting Cash/Bank entry
           final cashBankRef = firestore
               .collection('shops')
               .doc(sId)
@@ -2609,9 +2556,7 @@ class PurchaseBillService {
       }
     }
 
-    // -------------------------------------------------------------------------
     // LOCAL STATE & HIVE STORAGE UPDATES
-    // -------------------------------------------------------------------------
     final updatedPayments = List<VendorPaymentRecord>.from(bill.payments)
       ..add(payment);
 
@@ -2637,7 +2582,6 @@ class PurchaseBillService {
     await Db.moveMoney(
         paymentMethod, -(amountPaise / 100.0), 'Vendor Payment ${bill.billNumber}', category: 'vendor');
 
-    // Audit log
     if (Db.audit.isOpen) {
       await Db.audit.add({
         'action': 'Vendor Payment Recorded',
@@ -2758,9 +2702,7 @@ class PurchaseBillService {
     return updatedCount;
   }
 
-  // ---------------------------------------------------------------------------
   // 6. RECORD VENDOR ADVANCE PAYMENT
-  // ---------------------------------------------------------------------------
 
   Future<VendorPaymentRecord> recordAdvancePayment({
     required dynamic vendorKey,
@@ -2777,7 +2719,7 @@ class PurchaseBillService {
       throw Exception('Advance amount must be greater than zero');
     }
     if (vendorKey == null) {
-      throw Exception('Please select a vendor for advance payment');
+      throw Exception('Select a vendor for advance payment');
     }
 
     final effectiveDate = paymentDate ?? DateTime.now();
@@ -3029,7 +2971,6 @@ class PurchaseBillService {
       }
     }
 
-    // 8. Audit log
     if (Db.audit.isOpen) {
       await Db.audit.add({
         'action': 'Purchase Return Recorded',
@@ -3198,7 +3139,6 @@ class PurchaseBillService {
       }
     }
 
-    // 9. Audit log
     if (Db.audit.isOpen) {
       await Db.audit.add({
         'action': 'Purchase Bill Voided',
@@ -3217,9 +3157,7 @@ class PurchaseBillService {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // 7. VENDOR ACCOUNT LEDGER
-  // ---------------------------------------------------------------------------
 
   List<VendorLedgerEntry> getVendorLedger(dynamic vendorKey) {
     if (vendorKey == null) return [];
@@ -3416,12 +3354,12 @@ class PurchaseBillService {
 
   /// What kind of money movement a payment record is, for the payment list.
   static String paymentKind(VendorPaymentRecord p) {
-    if (p.isReturn) return 'റിട്ടേൺ (Return)';
-    if (p.isAdvance) return 'അഡ്വാൻസ് / വേറെ (Advance)';
+    if (p.isReturn) return 'റിട്ടേൺ';
+    if (p.isAdvance) return 'അഡ്വാൻസ് / വേറെ';
     if ((p.notes ?? '').contains('during purchase bill entry')) {
-      return 'ബിൽ ചേർത്തപ്പോൾ (At bill entry)';
+      return 'ബിൽ ചേർത്തപ്പോൾ';
     }
-    return 'ബില്ലിന് പിന്നീട് (Bill payment)';
+    return 'ബില്ലിന് പിന്നീട്';
   }
 
   /// Every payment made to a vendor — paid while entering a purchase bill,
@@ -3615,9 +3553,7 @@ class PurchaseBillService {
     };
   }
 
-  // ---------------------------------------------------------------------------
   // 8. DASHBOARD METRICS & FILTERING
-  // ---------------------------------------------------------------------------
 
   List<PurchaseBill> getAllPurchaseBills() {
     final list = <PurchaseBill>[];

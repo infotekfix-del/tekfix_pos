@@ -76,7 +76,7 @@ void main() {
     await t.pump();
     expect(find.byKey(const ValueKey('forced-update-page')), findsOneWidget);
     expect(find.text('STAFF HOME'), findsNothing);
-    expect(find.text('പിന്നീട് (Later)'), findsNothing); // cannot skip
+    expect(find.text('പിന്നീട്'), findsNothing); // cannot skip
     expect(find.textContaining('v1.0.35'), findsWidgets);
     // Back button does not leave the page.
     final popped = await t.binding.handlePopRoute();

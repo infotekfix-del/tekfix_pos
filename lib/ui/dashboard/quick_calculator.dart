@@ -4,7 +4,11 @@ import 'package:flutter/services.dart';
 /// Evaluates a simple sum like `1200+350*2-10%`. Supports + - × ÷ * /,
 /// brackets, decimals and a trailing % (x% = x/100). Returns null if invalid.
 double? evalCalc(String input) {
-  final s = input.replaceAll(' ', '').replaceAll(',', '').replaceAll('×', '*').replaceAll('÷', '/');
+  final s = input
+      .replaceAll(' ', '')
+      .replaceAll(',', '')
+      .replaceAll('×', '*')
+      .replaceAll('÷', '/');
   if (s.isEmpty) return null;
   var i = 0;
   double? expr() {
@@ -88,8 +92,8 @@ class _QuickCalculatorState extends State<_QuickCalculator> {
     super.dispose();
   }
 
-  void _set(String t) => setState(() => _ctrl.value =
-      TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length)));
+  void _set(String t) => setState(() => _ctrl.value = TextEditingValue(
+      text: t, selection: TextSelection.collapsed(offset: t.length)));
 
   void _key(String k) {
     final t = _ctrl.text;
@@ -134,8 +138,11 @@ class _QuickCalculatorState extends State<_QuickCalculator> {
               textAlign: TextAlign.right,
               style: const TextStyle(fontSize: 22),
               keyboardType: TextInputType.none, // phone: use the keys below
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷%() ]'))],
-              decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '0'),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷%() ]'))
+              ],
+              decoration: const InputDecoration(
+                  border: OutlineInputBorder(), hintText: '0'),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _key('='),
             ),
@@ -154,7 +161,8 @@ class _QuickCalculatorState extends State<_QuickCalculator> {
                     child: Padding(
                       padding: const EdgeInsets.all(3),
                       child: FilledButton.tonal(
-                        style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10)),
+                        style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 10)),
                         onPressed: () => _key(k),
                         child: Text(k, style: const TextStyle(fontSize: 18)),
                       ),
@@ -163,7 +171,9 @@ class _QuickCalculatorState extends State<_QuickCalculator> {
               ]),
             Padding(
               padding: const EdgeInsets.all(3),
-              child: FilledButton(onPressed: () => _key('='), child: const Text('=', style: TextStyle(fontSize: 20))),
+              child: FilledButton(
+                  onPressed: () => _key('='),
+                  child: const Text('=', style: TextStyle(fontSize: 20))),
             ),
           ],
         ),
@@ -174,12 +184,15 @@ class _QuickCalculatorState extends State<_QuickCalculator> {
               ? null
               : () {
                   Clipboard.setData(ClipboardData(text: fmtCalc(result)));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Copied (കോപ്പി ചെയ്തു)'), duration: Duration(seconds: 1)));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Copied (കോപ്പി ചെയ്തു)'),
+                      duration: Duration(seconds: 1)));
                 },
           child: const Text('Copy'),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close')),
       ],
     );
   }

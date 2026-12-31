@@ -20,7 +20,7 @@ class SalaryCalculator {
     final monthly = (staff['monthlySalary'] as num?)?.toDouble();
     if (monthly != null && monthly > 0) {
       final days = getDaysInMonth(date ?? DateTime.now());
-      // PAY-01: Retain full double precision during daily rate division; round only the final calculated salary.
+      // Retain full double precision during daily rate division; round only the final calculated salary.
       return monthly / days;
     }
 

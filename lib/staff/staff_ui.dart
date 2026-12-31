@@ -31,15 +31,15 @@ InputDecoration staffInput(String label,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(color: TekColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(color: TekColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(color: TekColors.primaryLight, width: 1.5),
       ),
     );
@@ -67,7 +67,7 @@ class StaffPageHeader extends StatelessWidget {
                     style: const TextStyle(
                         color: TekColors.textPrimary,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800)),
+                        fontWeight: FontWeight.w700)),
                 if (subtitle != null)
                   Text(subtitle!,
                       maxLines: 1,
@@ -99,7 +99,7 @@ class StaffCard extends StatelessWidget {
   Widget build(BuildContext context) => Material(
         color: color ?? TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         clipBehavior: Clip.antiAlias,

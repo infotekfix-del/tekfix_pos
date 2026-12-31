@@ -107,7 +107,6 @@ class PosKioskWindow {
       SetWindowPos(_hwnd, HWND_NOTOPMOST, 0, 0, 0, 0,
           SWP_NOMOVE | SWP_NOSIZE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
     } catch (_) {
-      // best effort
     } finally {
       final p = _place;
       if (p != null) free(p);

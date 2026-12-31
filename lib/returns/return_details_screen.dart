@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +9,7 @@ import '../ui/dashboard/dashboard_tokens.dart';
 import 'return_models.dart';
 import 'return_service.dart';
 
-/// Comprehensive Return Case Management Screen.
+/// Return Case Management Screen.
 /// Displays real-time status badges, workflow action buttons, chronological timeline,
 /// vendor handover details, status history, and customer delivery confirmation.
 class ReturnDetailsScreen extends StatefulWidget {
@@ -54,8 +55,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
         final ret = _loadReturn();
         if (ret == null) {
           return Scaffold(
-            backgroundColor: DashboardColors.bgDarkNavyStart,
-            appBar: AppBar(backgroundColor: const Color(0xFF0C1236)),
+            backgroundColor: DashboardColors.bg,
+            appBar: AppBar(backgroundColor: const Color(0xFF1E2022)),
             body: const Center(
               child: Text('Return case not found',
                   style: TextStyle(color: Colors.white)),
@@ -69,11 +70,11 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
         final isFollowupOverdue = ret.isFollowUpOverdue(thresholdDays);
 
         return Scaffold(
-          backgroundColor: DashboardColors.bgDarkNavyStart,
+          backgroundColor: DashboardColors.bg,
           appBar: _buildAppBar(ret),
           body: Container(
             decoration: const BoxDecoration(
-              gradient: DashboardColors.backgroundGradient,
+              color: DashboardColors.bg,
             ),
             child: Column(
               children: [
@@ -81,20 +82,18 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 if (isFollowupOverdue)
                   _buildOverdueAlertBanner(ret, thresholdDays),
 
-                // 2. Case Overview Header
                 _buildCaseHeader(ret, isOwner),
 
-                // 3. Quick Action Buttons Bar
                 _buildActionBar(ret, auth),
 
                 // 4. Tab Bar (Overview, Vendor & Handover, Resolution, Chronological Timeline)
                 Container(
-                  color: const Color(0xFF0C1236),
+                  color: const Color(0xFF1E2022),
                   child: TabBar(
                     controller: _tabController,
-                    indicatorColor: DashboardColors.neonBlue,
+                    indicatorColor: DashboardColors.accent,
                     indicatorWeight: 3,
-                    labelColor: DashboardColors.neonBlue,
+                    labelColor: DashboardColors.accent,
                     unselectedLabelColor: DashboardColors.textMuted,
                     labelStyle: DashboardTypography.poppins(
                         fontSize: 13, fontWeight: FontWeight.w600),
@@ -120,7 +119,6 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   ),
                 ),
 
-                // 5. Tab Views
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
@@ -140,29 +138,26 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // APP BAR
-  // ---------------------------------------------------------------------------
 
   PreferredSizeWidget _buildAppBar(CustomerReturn ret) {
     return AppBar(
-      backgroundColor: const Color(0xFF0C1236),
+      backgroundColor: const Color(0xFF1E2022),
       elevation: 0,
       title: Row(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              gradient: DashboardColors.activePillGradient,
-              borderRadius: BorderRadius.circular(8),
+              color: DashboardColors.primaryBlue,
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               ret.returnId,
               style: DashboardTypography.poppins(
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Colors.white,
-                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -183,16 +178,16 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Chip(
-              backgroundColor: const Color(0x3310B981),
-              side: const BorderSide(color: Color(0x6610B981)),
+              backgroundColor: const Color(0x333E9B5F),
+              side: const BorderSide(color: Color(0x663E9B5F)),
               avatar: const Icon(Icons.check_circle_rounded,
-                  color: DashboardColors.neonGreen, size: 16),
+                  color: DashboardColors.positive, size: 16),
               label: Text(
                 'Case Completed',
                 style: DashboardTypography.inter(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: DashboardColors.neonGreen),
+                    color: DashboardColors.positive),
               ),
             ),
           ),
@@ -200,16 +195,14 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // OVERDUE ALERT BANNER
-  // ---------------------------------------------------------------------------
 
   Widget _buildOverdueAlertBanner(CustomerReturn ret, int threshold) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: const BoxDecoration(
-        gradient: DashboardColors.alertGradient,
+        color: DashboardColors.surface,
       ),
       child: Row(
         children: [
@@ -245,9 +238,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // CASE HEADER & STATUS BADGES
-  // ---------------------------------------------------------------------------
 
   Widget _buildCaseHeader(CustomerReturn ret, bool isOwner) {
     final retColor = CustomerReturnStatus.getColor(ret.customerReturnStatus);
@@ -258,7 +249,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: const BoxDecoration(
-        color: Color(0x1A1B2A55),
+        color: Color(0x1A34373B),
         border: Border(bottom: BorderSide(color: Color(0x1FFFFFFF))),
       ),
       child: Column(
@@ -285,7 +276,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         Text(
                           '•  ${ret.customerPhone}',
                           style: DashboardTypography.inter(
-                              fontSize: 14, color: DashboardColors.neonBlue),
+                              fontSize: 14, color: DashboardColors.accent),
                         ),
                       ],
                     ),
@@ -328,14 +319,14 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   label: '${ret.daysPendingWithVendor} Days Pending',
                   icon: Icons.timer_outlined,
                   color: ret.daysPendingWithVendor >= 7
-                      ? DashboardColors.neonPink
-                      : DashboardColors.neonOrange,
+                      ? DashboardColors.negative
+                      : DashboardColors.caution,
                 ),
               if (ret.isReadyForCustomer && !ret.isCompleted)
                 _buildStatusChip(
                   label: 'Ready for Customer Pickup',
                   icon: Icons.storefront_rounded,
-                  color: DashboardColors.neonGreen,
+                  color: DashboardColors.positive,
                 ),
             ],
           ),
@@ -352,12 +343,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: color.withValues(alpha: 0.6)),
         ),
         child: Row(
@@ -383,9 +374,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // QUICK ACTIONS BAR
-  // ---------------------------------------------------------------------------
 
   Widget _buildActionBar(CustomerReturn ret, AuthController auth) {
     final canHandover = ret.vendorStatus == VendorStatus.notHandedOver;
@@ -402,7 +391,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: const BoxDecoration(
-        color: Color(0xFF0C1236),
+        color: Color(0xFF1E2022),
         border: Border(bottom: BorderSide(color: Color(0x14FFFFFF))),
       ),
       child: SingleChildScrollView(
@@ -415,7 +404,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 style: FilledButton.styleFrom(
                   backgroundColor: DashboardColors.primaryBlue,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
@@ -428,13 +417,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               const SizedBox(width: 10),
             ],
 
-            // 2. Vendor Receipt Confirmation
             if (canConfirmReceipt) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF06B6D4),
+                  backgroundColor: const Color(0xFF2B62C4),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
@@ -451,10 +439,10 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             if (canUpdateVendor) ...[
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: DashboardColors.neonBlue,
-                  side: const BorderSide(color: DashboardColors.neonBlue),
+                  foregroundColor: DashboardColors.accent,
+                  side: const BorderSide(color: DashboardColors.accent),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
@@ -467,14 +455,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               const SizedBox(width: 10),
             ],
 
-            // 4. Resolve Vendor Claim
             if (canResolve) ...[
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: DashboardColors.neonPurple,
-                  side: const BorderSide(color: DashboardColors.neonPurple),
+                  foregroundColor: DashboardColors.accentSoft,
+                  side: const BorderSide(color: DashboardColors.accentSoft),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
@@ -487,13 +474,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               const SizedBox(width: 10),
             ],
 
-            // 5. Receive From Vendor at Shop
             if (canReceiveAtShop) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981),
+                  backgroundColor: const Color(0xFF3E9B5F),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
@@ -510,9 +496,9 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             if (canReturnToCustomer) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF22C55E),
+                  backgroundColor: const Color(0xFF3E9B5F),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
@@ -529,7 +515,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             if (auth.isOwner && !ret.isCompleted) ...[
               TextButton.icon(
                 style: TextButton.styleFrom(
-                  foregroundColor: DashboardColors.neonOrange,
+                  foregroundColor: DashboardColors.caution,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
@@ -546,9 +532,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // TAB 1: OVERVIEW TAB
-  // ---------------------------------------------------------------------------
 
   Widget _buildOverviewTab(CustomerReturn ret, bool isOwner) {
     return SingleChildScrollView(
@@ -559,19 +543,18 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Product & Return Complaint Card
               Expanded(
                 flex: 3,
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: DashboardColors.glassCard(),
+                  decoration: DashboardColors.panel(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildSectionHeader(
                           'PRODUCT & COMPLAINT DETAILS',
                           Icons.devices_other_rounded,
-                          DashboardColors.neonBlue),
+                          DashboardColors.accent),
                       const SizedBox(height: 16),
                       _buildDetailRow('Product Name', ret.productName,
                           highlight: true),
@@ -587,7 +570,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                               : 'Not Specified',
                           highlight: true),
                       _buildDetailRow('Return Reason', ret.returnReason,
-                          valueColor: DashboardColors.neonOrange),
+                          valueColor: DashboardColors.caution),
                       _buildDetailRow(
                           'Customer Complaint', ret.customerComplaint),
                       _buildDetailRow(
@@ -606,19 +589,18 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
               const SizedBox(width: 20),
 
-              // Customer & Warranty Card
               Expanded(
                 flex: 2,
                 child: Column(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(20),
-                      decoration: DashboardColors.glassCard(),
+                      decoration: DashboardColors.panel(),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildSectionHeader('CUSTOMER DETAILS',
-                              Icons.person_rounded, DashboardColors.neonPurple),
+                              Icons.person_rounded, DashboardColors.accentSoft),
                           const SizedBox(height: 16),
                           _buildDetailRow('Customer Name', ret.customerName),
                           _buildDetailRow('Customer Phone', ret.customerPhone),
@@ -636,7 +618,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.all(20),
-                      decoration: DashboardColors.glassCard(
+                      decoration: DashboardColors.panel(
                         borderColor: CustomerWarrantyStatus.getColor(
                                 ret.customerWarrantyStatus)
                             .withValues(alpha: 0.5),
@@ -660,7 +642,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                                   child: Text('Edit',
                                       style: DashboardTypography.inter(
                                           fontSize: 12,
-                                          color: DashboardColors.neonBlue)),
+                                          color: DashboardColors.accent)),
                                 ),
                             ],
                           ),
@@ -697,9 +679,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // TAB 2: VENDOR & HANDOVER TAB
-  // ---------------------------------------------------------------------------
 
   Widget _buildVendorHandoverTab(CustomerReturn ret) {
     final handover = ret.handoverRecord;
@@ -712,16 +692,15 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Vendor Information Card
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: DashboardColors.glassCard(),
+                  decoration: DashboardColors.panel(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildSectionHeader('ORIGINAL VENDOR INFORMATION',
-                          Icons.store_rounded, DashboardColors.neonBlue),
+                          Icons.store_rounded, DashboardColors.accent),
                       const SizedBox(height: 16),
                       _buildDetailRow(
                           'Vendor Name',
@@ -756,14 +735,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
               const SizedBox(width: 20),
 
-              // Handover Details Card
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: DashboardColors.glassCard(
+                  decoration: DashboardColors.panel(
                     borderColor: handover != null
-                        ? const Color(0x3338BDF8)
-                        : DashboardColors.glassBorder,
+                        ? const Color(0x338DB4F0)
+                        : DashboardColors.border,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -774,7 +752,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           _buildSectionHeader(
                               'HANDOVER RECORD',
                               Icons.local_shipping_rounded,
-                              const Color(0xFF38BDF8)),
+                              const Color(0xFF8DB4F0)),
                           if (handover == null)
                             FilledButton.icon(
                               style: FilledButton.styleFrom(
@@ -811,8 +789,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                               ? 'Confirmed (${_dateFormat.format(handover.vendorReceivedDate!)})'
                               : 'Pending Vendor Acknowledgment',
                           valueColor: handover.isReceivedByVendor
-                              ? DashboardColors.neonGreen
-                              : DashboardColors.neonOrange,
+                              ? DashboardColors.positive
+                              : DashboardColors.caution,
                         ),
                       ] else ...[
                         Center(
@@ -843,15 +821,14 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
           const SizedBox(height: 24),
 
-          // Vendor Status History Trail
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: DashboardColors.glassCard(),
+            decoration: DashboardColors.panel(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSectionHeader('VENDOR STATUS TRANSITION HISTORY',
-                    Icons.history_edu_rounded, DashboardColors.neonPurple),
+                    Icons.history_edu_rounded, DashboardColors.accentSoft),
                 const SizedBox(height: 16),
                 if (ret.vendorStatusHistory.isEmpty)
                   Padding(
@@ -944,9 +921,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // TAB 3: VENDOR RESOLUTION TAB
-  // ---------------------------------------------------------------------------
 
   Widget _buildResolutionTab(CustomerReturn ret) {
     final res = ret.vendorResolution;
@@ -959,15 +934,14 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Resolution Summary
               Expanded(
                 flex: 3,
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: DashboardColors.glassCard(
+                  decoration: DashboardColors.panel(
                     borderColor: res != null
-                        ? const Color(0x3310B981)
-                        : DashboardColors.glassBorder,
+                        ? const Color(0x333E9B5F)
+                        : DashboardColors.border,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -978,11 +952,11 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           _buildSectionHeader(
                               'VENDOR RESOLUTION OUTCOME',
                               Icons.verified_rounded,
-                              DashboardColors.neonGreen),
+                              DashboardColors.positive),
                           if (res == null && ret.handoverRecord != null)
                             FilledButton.icon(
                               style: FilledButton.styleFrom(
-                                backgroundColor: DashboardColors.neonPurple,
+                                backgroundColor: TekColors.primary,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 14, vertical: 8),
                               ),
@@ -1000,7 +974,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                       if (res != null) ...[
                         _buildDetailRow('Vendor Decision', res.decision,
                             highlight: true,
-                            valueColor: DashboardColors.neonGreen),
+                            valueColor: DashboardColors.positive),
                         _buildDetailRow('Decision Date',
                             _dateFormat.format(res.decisionDate)),
                         if (res.repairDetails != null)
@@ -1010,10 +984,10 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0x1F10B981),
-                              borderRadius: BorderRadius.circular(10),
+                              color: const Color(0x1F3E9B5F),
+                              borderRadius: BorderRadius.circular(4),
                               border:
-                                  Border.all(color: const Color(0x3310B981)),
+                                  Border.all(color: const Color(0x333E9B5F)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1023,7 +997,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                                   style: DashboardTypography.poppins(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
-                                      color: DashboardColors.neonGreen),
+                                      color: DashboardColors.positive),
                                 ),
                                 const SizedBox(height: 6),
                                 _buildDetailRow('Replacement Product',
@@ -1044,7 +1018,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         if (res.claimRejectionReason != null)
                           _buildDetailRow('Claim Rejection Reason',
                               res.claimRejectionReason!,
-                              valueColor: DashboardColors.neonPink),
+                              valueColor: DashboardColors.negative),
                         _buildDetailRow('Vendor Charges',
                             '₹${res.vendorCharges.toStringAsFixed(2)}'),
                         _buildDetailRow('Vendor Credit / Refund',
@@ -1080,17 +1054,16 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
               const SizedBox(width: 20),
 
-              // Shop Receipt & Inspection Card
               Expanded(
                 flex: 2,
                 child: Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: DashboardColors.glassCard(),
+                  decoration: DashboardColors.panel(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildSectionHeader('SHOP RECEIPT & CUSTOMER PICKUP',
-                          Icons.store_rounded, const Color(0xFF06B6D4)),
+                          Icons.store_rounded, const Color(0xFF2B62C4)),
                       const SizedBox(height: 16),
                       if (ret.shopReceiptDate != null) ...[
                         _buildDetailRow('Date Received at Shop',
@@ -1106,8 +1079,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                               ? 'Yes - Quality Check Passed'
                               : 'Pending Final QC',
                           valueColor: ret.isReadyForCustomer
-                              ? DashboardColors.neonGreen
-                              : DashboardColors.neonOrange,
+                              ? DashboardColors.positive
+                              : DashboardColors.caution,
                         ),
                       ] else ...[
                         Text(
@@ -1119,9 +1092,9 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         if (ret.handoverRecord != null)
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF10B981),
+                              backgroundColor: const Color(0xFF3E9B5F),
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10)),
+                                  borderRadius: BorderRadius.circular(4)),
                             ),
                             onPressed: () => _showReceiveAtShopDialog(ret),
                             icon: const Icon(Icons.store_rounded, size: 16),
@@ -1135,11 +1108,10 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                       const Divider(height: 1, color: Color(0x14FFFFFF)),
                       const SizedBox(height: 20),
 
-                      // Final Customer Delivery Confirmation
                       _buildSectionHeader(
                           'CUSTOMER DELIVERY',
                           Icons.assignment_turned_in_rounded,
-                          const Color(0xFF22C55E)),
+                          const Color(0xFF3E9B5F)),
                       const SizedBox(height: 14),
                       if (ret.customerDeliveryRecord != null) ...[
                         _buildDetailRow(
@@ -1173,9 +1145,9 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           const SizedBox(height: 14),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF22C55E),
+                              backgroundColor: const Color(0xFF3E9B5F),
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10)),
+                                  borderRadius: BorderRadius.circular(4)),
                             ),
                             onPressed: () => _showReturnToCustomerDialog(ret),
                             icon: const Icon(Icons.assignment_turned_in_rounded,
@@ -1197,9 +1169,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // TAB 4: CHRONOLOGICAL TIMELINE TAB
-  // ---------------------------------------------------------------------------
 
   Widget _buildTimelineTab(CustomerReturn ret) {
     if (ret.timeline.isEmpty) {
@@ -1217,7 +1187,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           Row(
             children: [
               const Icon(Icons.timeline_rounded,
-                  color: DashboardColors.neonBlue, size: 22),
+                  color: DashboardColors.accent, size: 22),
               const SizedBox(width: 10),
               Text(
                 'Complete Chronological Return & Vendor Timeline',
@@ -1248,7 +1218,6 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Date & Time Column
                     SizedBox(
                       width: 140,
                       child: Column(
@@ -1266,7 +1235,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                             DateFormat('hh:mm a').format(ev.timestamp),
                             style: DashboardTypography.inter(
                               fontSize: 11,
-                              color: DashboardColors.neonBlue,
+                              color: DashboardColors.accent,
                             ),
                           ),
                         ],
@@ -1275,7 +1244,6 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
                     const SizedBox(width: 16),
 
-                    // Dot & Connecting Line
                     Column(
                       children: [
                         Container(
@@ -1283,21 +1251,14 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           height: 14,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: DashboardColors.neonBlue,
-                            boxShadow: [
-                              BoxShadow(
-                                color: DashboardColors.neonBlue
-                                    .withValues(alpha: 0.5),
-                                blurRadius: 8,
-                              ),
-                            ],
+                            color: DashboardColors.accent,
                           ),
                         ),
                         if (!isLast)
                           Expanded(
                             child: Container(
                               width: 2,
-                              color: const Color(0x3300D4FF),
+                              color: const Color(0x338DB4F0),
                             ),
                           ),
                       ],
@@ -1305,15 +1266,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
                     const SizedBox(width: 16),
 
-                    // Event Content Card
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 24),
                         child: Container(
                           padding: const EdgeInsets.all(16),
-                          decoration: DashboardColors.glassCard(
-                            radius: 14,
-                            fillColor: const Color(0x1F1E293B),
+                          decoration: DashboardColors.panel(
+                            fillColor: const Color(0x1F282A2D),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1334,7 +1293,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                                         horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
                                       color: const Color(0x26FFFFFF),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       ev.actorRole,
@@ -1358,7 +1317,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
                                     color: const Color(0x1A000000),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     'Notes: ${ev.notes}',
@@ -1391,11 +1350,9 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION MODALS
-  // ---------------------------------------------------------------------------
 
-  // Handover Dialog (Requirement 6)
+  // Handover Dialog 
   void _showHandoverDialog(CustomerReturn ret) {
     final auth = context.read<AuthController>();
     final vendorNameCtrl =
@@ -1413,15 +1370,15 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0x3338BDF8)),
+            borderRadius: BorderRadius.circular(4),
+            side: const BorderSide(color: Color(0x338DB4F0)),
           ),
           title: Row(
             children: [
               const Icon(Icons.local_shipping_rounded,
-                  color: Color(0xFF38BDF8)),
+                  color: Color(0xFF8DB4F0)),
               const SizedBox(width: 10),
               Text(
                 'Hand Over Product to Vendor',
@@ -1479,7 +1436,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           vendorRefCtrl.text.trim().isEmpty ||
                           serviceCentreCtrl.text.trim().isEmpty) {
                         toast(context,
-                            'Please fill in vendor name, service centre, and reference #',
+                            'Fill in vendor name, service centre, and reference #',
                             error: true);
                         return;
                       }
@@ -1503,7 +1460,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         );
                         if (ctx.mounted) {
                           Navigator.pop(ctx);
-                          toast(context, 'Handover Recorded Successfully');
+                          toast(context, 'Handover saved');
                         }
                       } catch (e) {
                         setD(() => submitting = false);
@@ -1535,8 +1492,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: const Text('Confirm Vendor Receipt',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Column(
@@ -1566,7 +1523,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               child: const Text('Cancel')),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF06B6D4)),
+                backgroundColor: const Color(0xFF2B62C4)),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Confirm Receipt'),
           ),
@@ -1605,12 +1562,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
-              const Icon(Icons.sync_rounded, color: DashboardColors.neonBlue),
+              const Icon(Icons.sync_rounded, color: DashboardColors.accent),
               const SizedBox(width: 10),
               Text(
                 'Update Vendor Status',
@@ -1637,13 +1594,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: const Color(0x26000000),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: selectedStatus,
                       items: VendorStatus.all.map((s) {
                         return DropdownMenuItem(
@@ -1683,7 +1640,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   : () async {
                       if (notesCtrl.text.trim().isEmpty) {
                         toast(context,
-                            'Please enter status notes or follow-up details',
+                            'Enter status notes or follow-up details',
                             error: true);
                         return;
                       }
@@ -1750,13 +1707,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           final isRejected = decision == VendorResolutionType.claimRejected;
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF0F172A),
+            backgroundColor: const Color(0xFF1E2022),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             title: Row(
               children: [
                 const Icon(Icons.task_alt_rounded,
-                    color: DashboardColors.neonPurple),
+                    color: DashboardColors.accentSoft),
                 const SizedBox(width: 10),
                 Text(
                   'Record Vendor Claim Resolution',
@@ -1787,13 +1744,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: const Color(0x26000000),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: const Color(0x33FFFFFF)),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           isExpanded: true,
-                          dropdownColor: const Color(0xFF1E293B),
+                          dropdownColor: const Color(0xFF282A2D),
                           value: decision,
                           items: VendorResolutionType.all.map((d) {
                             return DropdownMenuItem(
@@ -1862,7 +1819,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                    backgroundColor: DashboardColors.neonPurple),
+                    backgroundColor: TekColors.primary),
                 onPressed: submitting
                     ? null
                     : () async {
@@ -1938,12 +1895,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
-              const Icon(Icons.store_rounded, color: Color(0xFF10B981)),
+              const Icon(Icons.store_rounded, color: Color(0xFF3E9B5F)),
               const SizedBox(width: 10),
               Text(
                 'Receive Product at Shop',
@@ -1973,7 +1930,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: isReadyForCustomer,
-                  activeColor: DashboardColors.neonGreen,
+                  activeColor: DashboardColors.positive,
                   title: Text(
                     'Mark as "Ready for Customer Pickup"',
                     style: DashboardTypography.inter(
@@ -2000,7 +1957,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981)),
+                  backgroundColor: const Color(0xFF3E9B5F)),
               onPressed: submitting
                   ? null
                   : () async {
@@ -2040,7 +1997,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // Return Product to Customer (Requirement 11)
+  // Return Product to Customer 
   void _showReturnToCustomerDialog(CustomerReturn ret) {
     final auth = context.read<AuthController>();
     final confirmationCtrl = TextEditingController(
@@ -2053,13 +2010,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.assignment_turned_in_rounded,
-                  color: Color(0xFF22C55E)),
+                  color: Color(0xFF3E9B5F)),
               const SizedBox(width: 10),
               Text(
                 'Return Product to Customer',
@@ -2099,12 +2056,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF22C55E)),
+                  backgroundColor: const Color(0xFF3E9B5F)),
               onPressed: submitting
                   ? null
                   : () async {
                       if (confirmationCtrl.text.trim().isEmpty) {
-                        toast(context, 'Please enter customer confirmation',
+                        toast(context, 'Enter customer confirmation',
                             error: true);
                         return;
                       }
@@ -2124,7 +2081,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         );
                         if (ctx.mounted) {
                           Navigator.pop(ctx);
-                          toast(context, 'Return Case Successfully Completed!');
+                          toast(context, 'Return closed');
                         }
                       } catch (e) {
                         setD(() => submitting = false);
@@ -2148,7 +2105,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // Verify Warranty Modal (Requirement 3 & 14)
+  // Verify Warranty Modal 
   void _showVerifyWarrantyDialog(CustomerReturn ret) {
     final auth = context.read<AuthController>();
     String selectedWarranty = ret.customerWarrantyStatus;
@@ -2159,13 +2116,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.security_rounded,
-                  color: DashboardColors.neonOrange),
+                  color: DashboardColors.caution),
               const SizedBox(width: 10),
               Text(
                 'Warranty Decision & Approval',
@@ -2192,13 +2149,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: const Color(0x26000000),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: selectedWarranty,
                       items: CustomerWarrantyStatus.all.map((w) {
                         return DropdownMenuItem(
@@ -2229,12 +2186,12 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonOrange),
+                  backgroundColor: TekColors.warningFill),
               onPressed: submitting
                   ? null
                   : () async {
                       if (reasonCtrl.text.trim().isEmpty) {
-                        toast(context, 'Please enter a decision reason',
+                        toast(context, 'Enter a decision reason',
                             error: true);
                         return;
                       }
@@ -2275,9 +2232,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     );
   }
 
-  // ---------------------------------------------------------------------------
   // HELPERS
-  // ---------------------------------------------------------------------------
 
   Widget _buildSectionHeader(String title, IconData icon, Color color) {
     return Row(
@@ -2289,7 +2244,6 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           style: DashboardTypography.poppins(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
             color: color,
           ),
         ),
@@ -2323,7 +2277,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 fontSize: 12.5,
                 fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
                 color: valueColor ??
-                    (highlight ? DashboardColors.neonBlue : Colors.white),
+                    (highlight ? DashboardColors.accent : Colors.white),
               ),
             ),
           ),
@@ -2363,14 +2317,14 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 borderSide: const BorderSide(color: Color(0x33FFFFFF))),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 borderSide: const BorderSide(color: Color(0x33FFFFFF))),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: DashboardColors.neonBlue)),
+                borderRadius: BorderRadius.circular(4),
+                borderSide: const BorderSide(color: DashboardColors.accent)),
           ),
         ),
       ],

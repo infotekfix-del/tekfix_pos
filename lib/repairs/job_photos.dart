@@ -199,7 +199,7 @@ class _JobPhotosFieldState extends State<JobPhotosField> {
           InkWell(
             onTap: () => _open(p),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(4),
               child: _JobPhoto(p, size: 72),
             ),
           ),

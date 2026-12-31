@@ -49,7 +49,7 @@ Future<void> saveJobIntakeDefaults(JobNotify n, bool printLabel,
   if (printSheet != null) await Db.settings.put(_kSheetSetting, '$printSheet');
 }
 
-// ------------------------------------------------------------------ label
+// label
 
 /// Prints the device sticker on the barcode label printer. Returns null on
 /// success, otherwise a message for the user.
@@ -116,7 +116,7 @@ Future<String?> printJobLabel(Map job, {int copies = 1}) async {
   }
 }
 
-// --------------------------------------------------------------- messages
+// messages
 
 Future<bool> _whatsApp(String phone, String msg) async {
   try {

@@ -145,7 +145,7 @@ class _ModelFinderScreenState extends State<ModelFinderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('മോഡൽ ഫൈൻഡർ (Glass / Pouch)')),
+      appBar: AppBar(title: const Text('മോഡൽ ഫൈൻഡർ')),
       body: FutureBuilder<CompatData>(
         future: CompatData.load(),
         builder: (context, snap) {
@@ -242,7 +242,7 @@ class _ModelFinderScreenState extends State<ModelFinderScreen> {
             collapsed: true),
       _Section(
           icon: Icons.phone_iphone_rounded,
-          title: 'പൗച്ച് (Back cover) – ഇതേ പൗച്ച് പറ്റുന്നവ',
+          title: 'പൗച്ച് – ഇതേ പൗച്ച് പറ്റുന്നവ',
           found: pouch.isNotEmpty,
           models: CompatData.others(model, pouch)),
     ];

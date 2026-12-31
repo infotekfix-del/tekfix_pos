@@ -250,7 +250,7 @@ CustomerDisplayState posThanksState({
   );
 }
 
-// ------------------------------------------------------------------- view
+// view
 final NumberFormat _money =
     NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
 String _rs(double v) {
@@ -295,8 +295,7 @@ class _Brand extends StatelessWidget {
           Text(state.shopName,
               style: TextStyle(
                   fontSize: 26 * scale,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
                   color: PosTokens.primaryDark)),
           Text(state.tagline,
               style: TextStyle(
@@ -354,7 +353,7 @@ class _Thanks extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     fontSize: 28,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: PosTokens.text)),
             const SizedBox(height: 14),
             Text(_rs(state.total),
@@ -366,7 +365,7 @@ class _Thanks extends StatelessWidget {
               Text('Total due (ആകെ ബാക്കി): ${_rs(state.totalDueAfterBill)}',
                   style: const TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: PosTokens.error)),
             ],
           ]),
@@ -399,7 +398,7 @@ class _StatusPill extends StatelessWidget {
           child: Text(status.label,
               style: TextStyle(
                   fontSize: big ? 18 : 15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: c)),
         ),
       ]),
@@ -430,7 +429,7 @@ class _Bill extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: PosTokens.text)),
               ),
           ]),
@@ -514,7 +513,7 @@ class _Bill extends StatelessWidget {
                         child: Text(_rs(l.lineTotal),
                             textAlign: TextAlign.right,
                             style:
-                                _cell.copyWith(fontWeight: FontWeight.w900))),
+                                _cell.copyWith(fontWeight: FontWeight.w700))),
                   ]),
                 );
               },
@@ -536,7 +535,7 @@ class _Bill extends StatelessWidget {
             Text(v,
                 style: TextStyle(
                     fontSize: big ? 20 : 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: color ?? PosTokens.text,
                     fontFeatures: PosTokens.tabular)),
           ]),
@@ -561,7 +560,7 @@ class _Bill extends StatelessWidget {
           const Text('TOTAL TO PAY (അടയ്ക്കേണ്ട തുക)',
               style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: PosTokens.text)),
           FittedBox(
             alignment: Alignment.centerLeft,
@@ -615,7 +614,7 @@ class _Bill extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: PosTokens.accent)),
             const SizedBox(height: 10),
             Center(
@@ -635,7 +634,7 @@ class _Bill extends StatelessWidget {
 }
 
 const TextStyle _h = TextStyle(
-    fontSize: 14, fontWeight: FontWeight.w800, color: PosTokens.muted);
+    fontSize: 14, fontWeight: FontWeight.w700, color: PosTokens.muted);
 const TextStyle _cell = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w700,

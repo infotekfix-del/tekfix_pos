@@ -73,13 +73,12 @@ class _NotificationDrawerState extends State<NotificationDrawer> {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
       decoration: const BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
         border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Drag handle
           Center(
             child: Container(
               width: 40,
@@ -92,7 +91,6 @@ class _NotificationDrawerState extends State<NotificationDrawer> {
           ),
           const SizedBox(height: 14),
 
-          // Drawer Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -101,8 +99,8 @@ class _NotificationDrawerState extends State<NotificationDrawer> {
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      gradient: TekColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(10),
+                      color: TekColors.primary,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.notifications_active_rounded,
                         color: Colors.white, size: 18),
@@ -139,7 +137,6 @@ class _NotificationDrawerState extends State<NotificationDrawer> {
 
           const Divider(height: 20, color: TekColors.border),
 
-          // Stream Notifications List
           Expanded(
             child: StreamBuilder<List<TekNotification>>(
               stream: _notificationsStream,
@@ -182,12 +179,12 @@ class _NotificationDrawerState extends State<NotificationDrawer> {
                           widget.onNavigateTab!(1);
                         }
                       },
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(4),
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: TekColors.bgSecondary,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                             color: !notif.isRead
                                 ? TekColors.primary.withValues(alpha: 0.5)

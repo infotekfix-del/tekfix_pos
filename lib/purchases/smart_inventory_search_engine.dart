@@ -1,7 +1,5 @@
-// =============================================================================
 // TEKFIX ERP — SMART INVENTORY SEARCH ENGINE
 // Version 2.0 Pro: High-Performance In-Memory Index, Offline-First & Live Sync
-// =============================================================================
 
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -173,7 +171,6 @@ class SmartInventorySearchEngine extends ChangeNotifier {
           _cachedList = _itemsById.values.toList();
 
           if (!isFromCache) {
-            // Fresh server snapshot verified!
             _syncState = InventorySyncState.connected;
             _syncErrorMessage = null;
             notifyListeners();

@@ -34,7 +34,7 @@ Future<void> startCustomerCrm() async {
             oldValue: oldValue,
             newValue: newValue),
   );
-  // Phase 5: templates / campaigns / message log / automation settings
+  // Templates / campaigns / message log / automation settings
   await CrmMessaging.open(CustomerCrm.instance,
       seed: crmCan(CrmAction.editTemplates));
 }
@@ -141,11 +141,11 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
             Expanded(child: Text(k)),
-            Text('$v', style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text('$v', style: const TextStyle(fontWeight: FontWeight.w700)),
           ]),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('കസ്റ്റമർ CRM ടൂളുകൾ (Customer CRM Tools)')),
+      appBar: AppBar(title: const Text('കസ്റ്റമർ CRM ടൂളുകൾ')),
       body: crm == null
           ? const Center(child: Text('CRM not started (CRM ആരംഭിച്ചിട്ടില്ല)'))
           : ListView(
@@ -156,8 +156,8 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('ഇൻഡക്സ് (Indexes)',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const Text('ഇൻഡക്സ്',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
                       row('Phones indexed', crm.phoneIndex.length),
                       row('Customers with bills', crm.salesIndex.length),
@@ -165,7 +165,7 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
                           '${(crm.refs.get('mig:v1') as Map?)?['at'] ?? 'never'}'),
                       if (crm.lastError != null)
                         Text('Last error: ${crm.lastError}',
-                            style: const TextStyle(color: Colors.red)),
+                            style: const TextStyle(color: const Color(0xFFEE8078))),
                     ],
                   ),
                 ),
@@ -175,8 +175,8 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
-                          'പഴയ ബില്ലുകൾ കസ്റ്റമറുമായി ബന്ധിപ്പിക്കുക (Link old bills to customers)',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                          'പഴയ ബില്ലുകൾ കസ്റ്റമറുമായി ബന്ധിപ്പിക്കുക',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       const Text(
                           'ആദ്യം Dry run: ഒന്നും മാറ്റില്ല, എണ്ണം മാത്രം കാണിക്കും. '
@@ -199,7 +199,7 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
                           value: _optIn,
                           onChanged: (v) => setState(() => _optIn = v ?? false),
                           title: const Text(
-                              'നിലവിലെ കസ്റ്റമർമാർക്ക് WhatsApp ഓഫറുകൾ അയക്കാം (Mark existing customers as WhatsApp opt-in)',
+                              'നിലവിലെ കസ്റ്റമർമാർക്ക് WhatsApp ഓഫറുകൾ അയക്കാം',
                               style: TextStyle(fontSize: 13)),
                         ),
                       ],
@@ -224,10 +224,10 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text('റിപ്പയർ (Repair)',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const Text('റിപ്പയർ',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
                       const Text(
-                          'ഫോൺ / ബിൽ ഇൻഡക്സ് വീണ്ടും നിർമ്മിക്കുക. ഡാറ്റ മാറ്റില്ല. (Rebuilds the lookup indexes from bills; changes no data.)',
+                          'ഫോൺ / ബിൽ ഇൻഡക്സ് വീണ്ടും നിർമ്മിക്കുക. ഡാറ്റ മാറ്റില്ല.',
                           style: TextStyle(fontSize: 12)),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(

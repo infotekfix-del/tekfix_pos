@@ -137,7 +137,6 @@ class WindowsRawPrinter {
     final pDataType = 'RAW'.toNativeUtf16();
 
     try {
-      // 1. Open Printer Handle
       final openRes = OpenPrinter(pPrinterName, phPrinter, nullptr);
       if (openRes == 0) {
         final err = GetLastError();
@@ -151,13 +150,11 @@ class WindowsRawPrinter {
 
       final hPrinter = phPrinter.value;
 
-      // 2. Setup DOC_INFO_1 with RAW datatype
       final pDocInfo = calloc<DOC_INFO_1>();
       pDocInfo.ref.pDocName = pDocName;
       pDocInfo.ref.pOutputFile = nullptr;
       pDocInfo.ref.pDatatype = pDataType;
 
-      // 3. Start Document
       final docJobId = StartDocPrinter(hPrinter, 1, pDocInfo);
       if (docJobId == 0) {
         final err = GetLastError();
@@ -171,7 +168,6 @@ class WindowsRawPrinter {
       }
 
       try {
-        // 4. Start Page
         final pageRes = StartPagePrinter(hPrinter);
         if (pageRes == 0) {
           final err = GetLastError();
@@ -186,7 +182,6 @@ class WindowsRawPrinter {
         }
 
         try {
-          // 5. Write RAW TSPL Bytes
           final rawBytes = utf8.encode(tsplCommand);
           final pBytes = calloc<Uint8>(rawBytes.length);
           final bytesList = pBytes.asTypedList(rawBytes.length);
@@ -229,7 +224,7 @@ class WindowsRawPrinter {
 
       return PrintJobResult(
         success: true,
-        message: 'Printed $labelsCount label(s) successfully to $printerName.',
+        message: 'Printed $labelsCount label(s) to $printerName.',
         labelsPrinted: labelsCount,
       );
     } catch (e) {

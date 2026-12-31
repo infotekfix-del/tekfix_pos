@@ -17,19 +17,19 @@ class ActivityType {
   static Color color(String t) {
     switch (t) {
       case createdBill:
-        return const Color(0xFF166534);
+        return const Color(0xFF2F7D4B);
       case editedStock:
-        return const Color(0xFF1D4ED8);
+        return const Color(0xFF2B62C4);
       case deletedEntry:
-        return const Color(0xFFB91C1C);
+        return const Color(0xFFB03A36);
       case voidedBill:
-        return const Color(0xFF9A3412);
+        return const Color(0xFFB03A36);
       case collectedPayment:
-        return const Color(0xFF0F766E);
+        return const Color(0xFF2F7D4B);
       case paidOut:
-        return const Color(0xFF6D28D9);
+        return const Color(0xFF2B62C4);
       default:
-        return const Color(0xFF374151);
+        return const Color(0xFF34373B);
     }
   }
 
@@ -128,7 +128,6 @@ class ActivityLog {
       'oldValue': _clip(oldValue),
       'newValue': _clip(newValue),
       'reason': reason,
-      // --- new audit-trail fields ---
       'staffId': s['staffId'],
       'staffName': who,
       'role': AuthController.instance.roleLabel,

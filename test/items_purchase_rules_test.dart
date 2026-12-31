@@ -167,7 +167,7 @@ void main() {
     await t.enterText(
         find.widgetWithText(TextField, 'ഇനത്തിന്റെ പേര് *'), 'Type-C Cable');
     await t.enterText(
-        find.widgetWithText(TextField, 'എണ്ണം (Stock)'), '3');
+        find.widgetWithText(TextField, 'എണ്ണം'), '3');
     await t.runAsync(() async {
       await t.tap(find.text('സേവ്'));
       await Future.delayed(const Duration(milliseconds: 400));

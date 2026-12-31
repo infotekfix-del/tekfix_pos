@@ -24,37 +24,24 @@ class WindowsUpdateBanner extends StatelessWidget {
           margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: isDark
-                  ? [const Color(0xFF1E3A8A), const Color(0xFF1E293B)]
-                  : [const Color(0xFFDBEAFE), const Color(0xFFEFF6FF)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: BorderRadius.circular(12),
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: const Color(0xFF3B82F6).withAlpha(100),
+              color: const Color(0xFF5B8DE0).withAlpha(100),
               width: 1.2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF3B82F6).withAlpha(30),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withAlpha(40),
+                  color: const Color(0xFF5B8DE0).withAlpha(40),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.rocket_launch_rounded,
-                  color: Color(0xFF3B82F6),
+                  Icons.system_update_alt,
+                  color: Color(0xFF5B8DE0),
                   size: 22,
                 ),
               ),
@@ -67,7 +54,7 @@ class WindowsUpdateBanner extends StatelessWidget {
                     Row(
                       children: [
                         const Text(
-                          'പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്! (New Update Available!)',
+                          'പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -78,15 +65,15 @@ class WindowsUpdateBanner extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withAlpha(40),
+                            color: const Color(0xFF3E9B5F).withAlpha(40),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: const Color(0xFF10B981).withAlpha(120)),
+                                color: const Color(0xFF3E9B5F).withAlpha(120)),
                           ),
                           child: Text(
                             release.tagName,
                             style: const TextStyle(
-                              color: Color(0xFF10B981),
+                              color: Color(0xFF3E9B5F),
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -102,8 +89,8 @@ class WindowsUpdateBanner extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
-                            ? const Color(0xFFCBD5E1)
-                            : const Color(0xFF475569),
+                            ? const Color(0xFFD6D6D8)
+                            : const Color(0xFF58585A),
                       ),
                     ),
                   ],
@@ -116,18 +103,18 @@ class WindowsUpdateBanner extends StatelessWidget {
                   foregroundColor: isDark ? Colors.white70 : Colors.black87,
                 ),
                 onPressed: () => service.postponeUpdate(),
-                child: const Text('പിന്നീട് (Later)'),
+                child: const Text('പിന്നീട്'),
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
+                  backgroundColor: const Color(0xFF5B8DE0),
                   foregroundColor: Colors.white,
                   visualDensity: VisualDensity.compact,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 onPressed: () {
@@ -139,7 +126,7 @@ class WindowsUpdateBanner extends StatelessWidget {
                 },
                 icon: const Icon(Icons.download_rounded, size: 16),
                 label: const Text(
-                  'ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക (Update Now)',
+                  'ഉടൻ അപ്ഡേറ്റ് ചെയ്യുക',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),

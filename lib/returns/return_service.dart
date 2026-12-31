@@ -8,9 +8,7 @@ class ReturnService {
 
   Box get _box => Hive.box(boxReturns);
 
-  // ---------------------------------------------------------------------------
   // ID GENERATION (RET-2026-0001 & VHO-2026-0001)
-  // ---------------------------------------------------------------------------
 
   Future<String> generateReturnId() async {
     final year = DateTime.now().year;
@@ -30,9 +28,7 @@ class ReturnService {
     return 'VHO-$year-${next.toString().padLeft(4, '0')}';
   }
 
-  // ---------------------------------------------------------------------------
   // WARRANTY CALCULATION HELPERS
-  // ---------------------------------------------------------------------------
 
   DateTime? calculateWarrantyExpiry(
       DateTime purchaseDate, String warrantyPeriod) {
@@ -87,9 +83,7 @@ class ReturnService {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // CUSTOMER SEARCH & PRODUCT RETRIEVAL
-  // ---------------------------------------------------------------------------
 
   /// Normalizes phone number by removing country code, dashes, spaces
   String normalizePhone(String raw) {
@@ -110,7 +104,6 @@ class ReturnService {
     final results = <Map<String, dynamic>>[];
     final seenPhones = <String>{};
 
-    // 1. Search in Db.parties (Customers)
     for (final key in Db.parties.keys) {
       final val = Db.parties.get(key);
       if (val is! Map) continue;
@@ -175,7 +168,6 @@ class ReturnService {
 
   /// Finds the original vendor from purchase bills, purchases, or item catalog
   Map<String, dynamic>? findOriginalVendor(dynamic itemKey, String itemName) {
-    // 1. Search in Purchase Bills first
     if (Hive.isBoxOpen(boxPurchaseBills)) {
       final billsBox = Hive.box(boxPurchaseBills);
       final bKeys = billsBox.keys.toList().reversed;
@@ -323,7 +315,6 @@ class ReturnService {
             hasSerial: true,
           );
 
-          // Find original vendor
           final vendorInfo = findOriginalVendor(itemKey, productName);
           final prevReturns = countPreviousReturns(
             invoiceNumber: invoice,
@@ -363,9 +354,7 @@ class ReturnService {
     return list;
   }
 
-  // ---------------------------------------------------------------------------
   // RETURN REGISTRATION & CRUD
-  // ---------------------------------------------------------------------------
 
   /// Registers a new customer return
   Future<CustomerReturn> registerReturn({
@@ -386,7 +375,6 @@ class ReturnService {
     DateTime? customerWarrantyExpiryDate,
     required String customerWarrantyStatus,
     String? warrantyInspectionNotes,
-    // Original Vendor Information
     dynamic originalVendorKey,
     String? originalVendorName,
     String? originalVendorPhone,
@@ -395,7 +383,6 @@ class ReturnService {
     String? originalVendorWarrantyPeriod,
     DateTime? originalVendorWarrantyExpiry,
     String? originalVendorReference,
-    // Return specifics
     required String returnReason,
     required String customerComplaint,
     required String productCondition,
@@ -404,7 +391,6 @@ class ReturnService {
     String? assignedStaffId,
     String? assignedStaffName,
     String? internalNotes,
-    // Current Actor
     required String actorId,
     required String actorName,
     required String actorRole,
@@ -491,7 +477,6 @@ class ReturnService {
     final hiveKey = await _box.add(ret.toMap());
     final saved = ret.copyWith(key: hiveKey);
 
-    // Audit log
     if (Db.audit.isOpen) {
       await Db.audit.add({
         'action': 'Return Registered',
@@ -545,9 +530,7 @@ class ReturnService {
     return list;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 1: VERIFY / OVERRIDE WARRANTY
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> verifyWarranty({
     required dynamic returnKey,
@@ -592,9 +575,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 2: HAND OVER TO VENDOR
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> handoverToVendor({
     required dynamic returnKey,
@@ -672,9 +653,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 3: VENDOR RECEIPT CONFIRMATION
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> confirmVendorReceipt({
     required dynamic returnKey,
@@ -733,9 +712,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 4: UPDATE VENDOR STATUS (14 STATUSES)
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> updateVendorStatus({
     required dynamic returnKey,
@@ -793,9 +770,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 5: VENDOR RESOLUTION (REPAIR / REPLACEMENT / REJECTION)
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> resolveVendorClaim({
     required dynamic returnKey,
@@ -921,9 +896,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 6: RECEIVE PRODUCT AT SHOP ("RECEIVE FROM VENDOR")
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> receiveAtShop({
     required dynamic returnKey,
@@ -989,9 +962,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // WORKFLOW ACTION 7: RETURN PRODUCT TO CUSTOMER
-  // ---------------------------------------------------------------------------
 
   Future<CustomerReturn> returnToCustomer({
     required dynamic returnKey,
@@ -1045,9 +1016,7 @@ class ReturnService {
     return updated;
   }
 
-  // ---------------------------------------------------------------------------
   // VENDOR FOLLOW-UP THRESHOLD & ALERTS
-  // ---------------------------------------------------------------------------
 
   int getFollowupThresholdDays() {
     final val = Db.settings.get('vendor_followup_threshold_days');
@@ -1062,9 +1031,7 @@ class ReturnService {
     await Db.settings.put('vendor_followup_threshold_days', days.toString());
   }
 
-  // ---------------------------------------------------------------------------
   // OWNER DASHBOARD METRICS & FILTERING
-  // ---------------------------------------------------------------------------
 
   Map<String, int> computeDashboardMetrics() {
     final returns = getAllReturns();
@@ -1173,7 +1140,6 @@ class ReturnService {
         if (!matches) return false;
       }
 
-      // 2. Vendor Filter
       if (vendorFilter != null &&
           vendorFilter.isNotEmpty &&
           vendorFilter != 'All Vendors') {
@@ -1183,21 +1149,18 @@ class ReturnService {
         }
       }
 
-      // 3. Return Status Filter
       if (returnStatusFilter != null &&
           returnStatusFilter.isNotEmpty &&
           returnStatusFilter != 'All Statuses') {
         if (r.customerReturnStatus != returnStatusFilter) return false;
       }
 
-      // 4. Vendor Status Filter
       if (vendorStatusFilter != null &&
           vendorStatusFilter.isNotEmpty &&
           vendorStatusFilter != 'All Vendor Statuses') {
         if (r.vendorStatus != vendorStatusFilter) return false;
       }
 
-      // 5. Staff Filter
       if (staffFilter != null &&
           staffFilter.isNotEmpty &&
           staffFilter != 'All Staff') {
@@ -1207,13 +1170,11 @@ class ReturnService {
         }
       }
 
-      // 6. Date Range Filter
       if (startDate != null && r.createdAt.isBefore(startDate)) return false;
       if (endDate != null &&
           r.createdAt.isAfter(endDate.add(const Duration(days: 1))))
         return false;
 
-      // 7. Card KPI Filter
       if (cardFilterCategory != null && cardFilterCategory.isNotEmpty) {
         switch (cardFilterCategory) {
           case 'Pending Inspection':

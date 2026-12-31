@@ -94,7 +94,7 @@ class _PosCartLineState extends State<_PosCartLine> {
     }
   }
 
-  // ------------------------------------------------------- normal items
+  // normal items
   void _less() {
     if (_working || !_alive) return;
     if (_unit) {
@@ -124,7 +124,7 @@ class _PosCartLineState extends State<_PosCartLine> {
         h._cart[widget.index]['qty'] = _i(h._cart[widget.index]['qty']) + 1);
   }
 
-  // --------------------------------------------------------- IMEI items
+  // IMEI items
   List<MapEntry<dynamic, Map>> _candidates() => posImeiCandidates(
       entriesOf(Db.items).map((e) => MapEntry<dynamic, Map>(e.key, e.value)),
       h._cart,
@@ -392,7 +392,7 @@ class _PosImeiPickDialog<T> extends StatelessWidget {
         title: PosBiText(title, titleMl,
             style: const TextStyle(
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: PosTokens.text)),
         contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         content: SizedBox(

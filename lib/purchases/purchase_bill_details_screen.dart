@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -78,8 +79,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
         }
         if (bill == null) {
           return Scaffold(
-            backgroundColor: DashboardColors.bgDarkNavyStart,
-            appBar: AppBar(backgroundColor: const Color(0xFF0C1236)),
+            backgroundColor: DashboardColors.bg,
+            appBar: AppBar(backgroundColor: const Color(0xFF1E2022)),
             body: const Center(
               child: Text('Purchase bill not found',
                   style: TextStyle(color: Colors.white)),
@@ -92,22 +93,20 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
         final statusIcon = BillPaymentStatus.getIcon(bill.paymentStatus);
 
         return Scaffold(
-          backgroundColor: DashboardColors.bgDarkNavyStart,
+          backgroundColor: DashboardColors.bg,
           appBar: _buildAppBar(bill, auth),
           body: Container(
             decoration: const BoxDecoration(
-                gradient: DashboardColors.backgroundGradient),
+                color: DashboardColors.bg),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Bill Overview & Status Header Card
                   _buildHeaderCard(bill, statusColor, statusIcon),
 
                   const SizedBox(height: 20),
 
-                  // 2. Action Buttons Toolbar
                   _buildActionBar(bill, auth),
 
                   const SizedBox(height: 20),
@@ -116,7 +115,6 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Items Table & Financial Breakdown
                       Expanded(
                         flex: 3,
                         child: Column(
@@ -131,7 +129,6 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
                       const SizedBox(width: 20),
 
-                      // Side Cards: Attachment Preview & Financial Summary
                       Expanded(
                         flex: 2,
                         child: Column(
@@ -155,29 +152,26 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // APP BAR
-  // ---------------------------------------------------------------------------
 
   PreferredSizeWidget _buildAppBar(PurchaseBill bill, AuthController auth) {
     return AppBar(
-      backgroundColor: const Color(0xFF0C1236),
+      backgroundColor: const Color(0xFF1E2022),
       elevation: 0,
       title: Row(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              gradient: DashboardColors.activePillGradient,
-              borderRadius: BorderRadius.circular(8),
+              color: DashboardColors.primaryBlue,
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               bill.billNumber,
               style: DashboardTypography.poppins(
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Colors.white,
-                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -195,13 +189,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: bill.entrySource == EntrySource.manual
-                ? DashboardColors.neonGreen.withValues(alpha: 0.15)
-                : DashboardColors.neonPurple.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(6),
+                ? DashboardColors.positive.withValues(alpha: 0.15)
+                : DashboardColors.accentSoft.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
               color: bill.entrySource == EntrySource.manual
-                ? DashboardColors.neonGreen.withValues(alpha: 0.4)
-                : DashboardColors.neonPurple.withValues(alpha: 0.4),
+                ? DashboardColors.positive.withValues(alpha: 0.4)
+                : DashboardColors.accentSoft.withValues(alpha: 0.4),
             ),
           ),
           child: Row(
@@ -213,8 +207,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     : Icons.document_scanner_rounded,
                 size: 13,
                 color: bill.entrySource == EntrySource.manual
-                    ? DashboardColors.neonGreen
-                    : DashboardColors.neonPurple,
+                    ? DashboardColors.positive
+                    : DashboardColors.accentSoft,
               ),
               const SizedBox(width: 4),
               Text(
@@ -225,8 +219,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: bill.entrySource == EntrySource.manual
-                      ? DashboardColors.neonGreen
-                      : DashboardColors.neonPurple,
+                      ? DashboardColors.positive
+                      : DashboardColors.accentSoft,
                 ),
               ),
             ],
@@ -237,16 +231,16 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0x33F59E0B),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0x66F59E0B)),
+              color: const Color(0x33D9A03C),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: const Color(0x66D9A03C)),
             ),
             child: Text(
               'Draft Bill',
               style: DashboardTypography.inter(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: DashboardColors.neonOrange),
+                  color: DashboardColors.caution),
             ),
           ),
         if (bill.isVoided)
@@ -254,9 +248,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0x33EF4444),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0x66EF4444)),
+              color: const Color(0x33D9534F),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: const Color(0x66D9534F)),
             ),
             child: Text(
               'Voided Bill',
@@ -269,7 +263,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
         if (!bill.isVoided)
           IconButton(
             icon: const Icon(Icons.edit_note_rounded,
-                color: DashboardColors.neonOrange),
+                color: DashboardColors.caution),
             tooltip: 'Edit Purchase Bill',
             onPressed: () => _editBill(bill),
           ),
@@ -285,18 +279,14 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // HEADER CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildHeaderCard(
       PurchaseBill bill, Color statusColor, IconData statusIcon) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(
+      decoration: DashboardColors.panel(
         borderColor: statusColor.withValues(alpha: 0.4),
-        glow: bill.balanceDue > 0,
-        glowColor: statusColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,16 +312,16 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0x2600D4FF),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0x4D00D4FF)),
+                            color: const Color(0x268DB4F0),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0x4D8DB4F0)),
                           ),
                           child: Text(
                             'Vendor Inv: ${bill.vendorInvoiceNumber}',
                             style: DashboardTypography.inter(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
-                                color: DashboardColors.neonBlue),
+                                color: DashboardColors.accent),
                           ),
                         ),
                       ],
@@ -353,13 +343,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   ],
                 ),
               ),
-              // Status Badge
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                       color: statusColor.withValues(alpha: 0.6), width: 1.2),
                 ),
@@ -398,9 +387,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // ACTION BAR
-  // ---------------------------------------------------------------------------
 
   Widget _buildActionBar(PurchaseBill bill, AuthController auth) {
     final bool isPaid = bill.balanceDuePaise <= 0 ||
@@ -409,30 +396,29 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: DashboardColors.glassCard(radius: 12),
+      decoration: DashboardColors.panel(),
       child: Row(
         children: [
-          // 1. Add Payment / Paid Status Indicator
           if (isPaid) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0x2610B981),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0x6610B981)),
+                color: const Color(0x263E9B5F),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: const Color(0x663E9B5F)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.check_circle_rounded,
-                      color: DashboardColors.neonGreen, size: 16),
+                      color: DashboardColors.positive, size: 16),
                   const SizedBox(width: 6),
                   Text(
                     'Bill Paid in Full',
                     style: DashboardTypography.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: DashboardColors.neonGreen,
+                      color: DashboardColors.positive,
                     ),
                   ),
                 ],
@@ -444,7 +430,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: DashboardColors.primaryBlue,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               ),
@@ -462,7 +448,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: DashboardColors.primaryBlue,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               ),
@@ -475,13 +461,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             const SizedBox(width: 10),
           ],
 
-          // 2. View Vendor Ledger
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: DashboardColors.neonBlue,
-              side: const BorderSide(color: DashboardColors.neonBlue),
+              foregroundColor: DashboardColors.accent,
+              side: const BorderSide(color: DashboardColors.accent),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
             onPressed: () {
@@ -503,14 +488,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
           const SizedBox(width: 10),
 
-          // 3. View Attachment
           if (bill.attachment != null) ...[
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: DashboardColors.neonPurple,
-                side: const BorderSide(color: DashboardColors.neonPurple),
+                foregroundColor: DashboardColors.accentSoft,
+                side: const BorderSide(color: DashboardColors.accentSoft),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -526,10 +510,10 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           // 4. Print Barcode Labels (TVS LP 46 Lite - 38 x 25 mm)
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: DashboardColors.neonGreen,
+              backgroundColor: DashboardColors.positive,
               foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
             onPressed: () =>
@@ -547,13 +531,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
           const SizedBox(width: 10),
 
-          // 5. Edit Bill
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              foregroundColor: DashboardColors.neonOrange,
-              side: const BorderSide(color: DashboardColors.neonOrange),
+              foregroundColor: DashboardColors.caution,
+              side: const BorderSide(color: DashboardColors.caution),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
             onPressed: () => _editBill(bill),
@@ -569,10 +552,10 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           if (auth.isOwner && !bill.isVoided) ...[
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: DashboardColors.neonOrange,
-                side: const BorderSide(color: DashboardColors.neonOrange),
+                foregroundColor: DashboardColors.caution,
+                side: const BorderSide(color: DashboardColors.caution),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -592,7 +575,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 foregroundColor: DashboardColors.alertRed,
                 side: const BorderSide(color: DashboardColors.alertRed),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(4)),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -608,13 +591,11 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // ITEMS TABLE
-  // ---------------------------------------------------------------------------
 
   Widget _buildItemsTable(PurchaseBill bill) {
     return Container(
-      decoration: DashboardColors.glassCard(radius: 16),
+      decoration: DashboardColors.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -623,7 +604,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             child: Row(
               children: [
                 const Icon(Icons.inventory_2_rounded,
-                    color: DashboardColors.neonBlue, size: 18),
+                    color: DashboardColors.accent, size: 18),
                 const SizedBox(width: 8),
                 Text(
                   'Purchased Items (${bill.items.length})',
@@ -637,7 +618,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           ),
           ClipRRect(
             borderRadius:
-                const BorderRadius.vertical(bottom: Radius.circular(16)),
+                const BorderRadius.vertical(bottom: Radius.circular(4)),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
@@ -646,7 +627,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 headingRowHeight: 44,
                 dataRowMaxHeight: 60,
                 headingRowColor:
-                    WidgetStateProperty.all(const Color(0xFF0C1236)),
+                    WidgetStateProperty.all(const Color(0xFF1E2022)),
                 columns: [
                   DataColumn(label: Text('ITEM NAME', style: _colHeaderStyle)),
                   DataColumn(
@@ -666,7 +647,6 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 rows: bill.items.map((it) {
                   return DataRow(
                     cells: [
-                      // Item Name & Category
                       DataCell(
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -686,7 +666,6 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                         ),
                       ),
 
-                      // Serial / IMEI
                       DataCell(
                         Text(
                           it.imeiOrSerial.isNotEmpty ? it.imeiOrSerial : '—',
@@ -696,23 +675,20 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                             color: it.imeiOrSerial.isNotEmpty
-                                ? DashboardColors.neonBlue
+                                ? DashboardColors.accent
                                 : DashboardColors.textMuted,
                           ),
                         ),
                       ),
 
-                      // Qty
                       DataCell(Text('${it.quantity}',
                           style: DashboardTypography.inter(
                               fontSize: 13, color: Colors.white))),
 
-                      // Rate
                       DataCell(Text('₹${it.purchaseRate.toStringAsFixed(2)}',
                           style: DashboardTypography.inter(
                               fontSize: 12.5, color: Colors.white))),
 
-                      // Discount
                       DataCell(Text(
                           it.discount > 0
                               ? '₹${it.discount.toStringAsFixed(2)}'
@@ -720,7 +696,6 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           style: DashboardTypography.inter(
                               fontSize: 12, color: DashboardColors.textMuted))),
 
-                      // Tax
                       DataCell(Text(
                           it.taxAmount > 0
                               ? '₹${it.taxAmount.toStringAsFixed(2)} (${it.taxPercent}%)'
@@ -728,26 +703,24 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           style: DashboardTypography.inter(
                               fontSize: 12, color: DashboardColors.textMuted))),
 
-                      // Line Total
                       DataCell(Text('₹${it.lineTotal.toStringAsFixed(2)}',
                           style: DashboardTypography.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: Colors.white))),
 
-                      // Warranty Term
                       DataCell(
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: it.warrantyAvailable
-                                ? const Color(0x2610B981)
+                                ? const Color(0x263E9B5F)
                                 : const Color(0x1AFFFFFF),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: it.warrantyAvailable
-                                  ? const Color(0x6610B981)
+                                  ? const Color(0x663E9B5F)
                                   : const Color(0x26FFFFFF),
                             ),
                           ),
@@ -757,14 +730,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                               color: it.warrantyAvailable
-                                  ? DashboardColors.neonGreen
+                                  ? DashboardColors.positive
                                   : DashboardColors.textMuted,
                             ),
                           ),
                         ),
                       ),
 
-                      // Warranty Expiry
                       DataCell(
                         Text(
                           it.warrantyExpiryDate != null
@@ -775,11 +747,10 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                         ),
                       ),
 
-                      // Barcode Sticker Action
                       DataCell(
                         IconButton(
                           icon: const Icon(Icons.qr_code_2_rounded,
-                              color: DashboardColors.neonGreen, size: 20),
+                              color: DashboardColors.positive, size: 20),
                           tooltip:
                               'Print ${it.quantity} Barcode Stickers (38×25mm)',
                           onPressed: () {
@@ -811,14 +782,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // PAYMENT HISTORY TABLE
-  // ---------------------------------------------------------------------------
 
   Widget _buildPaymentHistorySection(PurchaseBill bill) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(radius: 16),
+      decoration: DashboardColors.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -828,7 +797,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               Row(
                 children: [
                   const Icon(Icons.history_edu_rounded,
-                      color: DashboardColors.neonPurple, size: 20),
+                      color: DashboardColors.accentSoft, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     'Bill Payment History (${bill.payments.length})',
@@ -875,11 +844,11 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0x1F10B981),
-                        borderRadius: BorderRadius.circular(8),
+                        color: const Color(0x1F3E9B5F),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Icon(Icons.check_rounded,
-                          color: DashboardColors.neonGreen, size: 16),
+                          color: DashboardColors.positive, size: 16),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -900,7 +869,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                 '•  Ref: ${p.transactionReference}',
                                 style: DashboardTypography.inter(
                                     fontSize: 11.5,
-                                    color: DashboardColors.neonBlue),
+                                    color: DashboardColors.accent),
                               ),
                             ],
                           ),
@@ -921,8 +890,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       '₹${p.amount.toStringAsFixed(2)}',
                       style: DashboardTypography.poppins(
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: DashboardColors.neonGreen,
+                        fontWeight: FontWeight.w700,
+                        color: DashboardColors.positive,
                       ),
                     ),
                   ],
@@ -934,14 +903,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // FINANCIAL SUMMARY CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildFinancialSummaryCard(PurchaseBill bill) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(),
+      decoration: DashboardColors.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -956,7 +923,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           if (bill.totalDiscount > 0)
             _buildSummaryLine(
                 'Total Discount', '-₹${bill.totalDiscount.toStringAsFixed(2)}',
-                color: DashboardColors.neonGreen),
+                color: DashboardColors.positive),
           if (bill.totalTax > 0)
             _buildSummaryLine(
                 'Tax / GST', '+₹${bill.totalTax.toStringAsFixed(2)}'),
@@ -969,13 +936,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               highlight: true, fontSize: 16),
           _buildSummaryLine(
               'Amount Paid', '₹${bill.paidAmount.toStringAsFixed(2)}',
-              color: DashboardColors.neonGreen),
+              color: DashboardColors.positive),
           _buildSummaryLine(
             'Remaining Balance Due',
             '₹${bill.balanceDue.toStringAsFixed(2)}',
             color: bill.balanceDue > 0
                 ? DashboardColors.alertOrange
-                : DashboardColors.neonGreen,
+                : DashboardColors.positive,
             highlight: true,
           ),
         ],
@@ -1007,7 +974,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             value,
             style: DashboardTypography.poppins(
               fontSize: fontSize,
-              fontWeight: highlight ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
               color: color ?? Colors.white,
             ),
           ),
@@ -1016,16 +983,14 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // ATTACHMENT PREVIEW CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildAttachmentPreviewCard(PurchaseBill bill) {
     final att = bill.attachment;
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: DashboardColors.glassCard(),
+      decoration: DashboardColors.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1044,15 +1009,15 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0x3300D4FF),
-                    borderRadius: BorderRadius.circular(6),
+                    color: const Color(0x338DB4F0),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     att.fileType.toUpperCase(),
                     style: DashboardTypography.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: DashboardColors.neonBlue),
+                        color: DashboardColors.accent),
                   ),
                 ),
             ],
@@ -1079,13 +1044,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           else ...[
             InkWell(
               onTap: () => _showAttachmentViewerDialog(bill),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0x1F1E293B),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0x1F282A2D),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: const Color(0x33FFFFFF)),
                 ),
                 child: Row(
@@ -1095,17 +1060,17 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       height: 44,
                       decoration: BoxDecoration(
                         color: att.fileType == 'pdf'
-                            ? const Color(0x33EF4444)
-                            : const Color(0x3338BDF8),
-                        borderRadius: BorderRadius.circular(8),
+                            ? const Color(0x33D9534F)
+                            : const Color(0x338DB4F0),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Icon(
                         att.fileType == 'pdf'
                             ? Icons.picture_as_pdf_rounded
                             : Icons.image_rounded,
                         color: att.fileType == 'pdf'
-                            ? const Color(0xFFEF4444)
-                            : DashboardColors.neonBlue,
+                            ? const Color(0xFFD9534F)
+                            : DashboardColors.accent,
                         size: 24,
                       ),
                     ),
@@ -1132,7 +1097,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       ),
                     ),
                     const Icon(Icons.visibility_rounded,
-                        color: DashboardColors.neonBlue, size: 20),
+                        color: DashboardColors.accent, size: 20),
                   ],
                 ),
               ),
@@ -1143,14 +1108,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // AUDIT METADATA CARD
-  // ---------------------------------------------------------------------------
 
   Widget _buildAuditMetadataCard(PurchaseBill bill) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: DashboardColors.glassCard(),
+      decoration: DashboardColors.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1192,9 +1155,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       fontWeight: FontWeight.bold,
       color: DashboardColors.textLight);
 
-  // ---------------------------------------------------------------------------
   // DIALOGS: ADD PAYMENT & ATTACHMENT VIEWER
-  // ---------------------------------------------------------------------------
 
   void _showAddPaymentDialog(PurchaseBill bill, AuthController auth) {
     final amountCtrl =
@@ -1211,13 +1172,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.payment_rounded,
-                  color: DashboardColors.neonGreen),
+                  color: DashboardColors.positive),
               const SizedBox(width: 10),
               Text(
                 'Record Payment for ${bill.billNumber}',
@@ -1252,7 +1213,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     labelStyle: TextStyle(color: Colors.white70),
                     prefixText: '₹ ',
                     prefixStyle: TextStyle(
-                        color: DashboardColors.neonGreen,
+                        color: DashboardColors.positive,
                         fontWeight: FontWeight.bold),
                     filled: true,
                     fillColor: Color(0x26000000),
@@ -1268,13 +1229,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: const Color(0x26000000),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF1E293B),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: method,
                       items: [
                         'Cash',
@@ -1328,20 +1289,20 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen),
+                  backgroundColor: TekColors.successFill),
               onPressed: submitting
                   ? null
                   : () async {
                       final amt =
                           double.tryParse(amountCtrl.text.trim()) ?? 0.0;
                       if (amt <= 0) {
-                        toast(context, 'Please enter a valid amount',
+                        toast(context, 'Enter a valid amount',
                             error: true);
                         return;
                       }
                       if (refCtrl.text.trim().isEmpty) {
                         toast(
-                            context, 'Please enter transaction reference / UTR',
+                            context, 'Enter transaction reference / UTR',
                             error: true);
                         return;
                       }
@@ -1366,7 +1327,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           Navigator.pop(ctx);
                         }
                         if (mounted) {
-                          toast(context, 'Payment of ₹$amt saved successfully');
+                          toast(context, 'Payment of ₹$amt saved');
                           setState(() {
                             _currentBill = updated;
                           });
@@ -1401,8 +1362,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -1423,7 +1384,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           child: att.bytesBase64 != null
               ? Center(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     child: Image.memory(
                       base64Decode(att.bytesBase64!),
                       fit: BoxFit.contain,
@@ -1439,7 +1400,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                             ? Icons.picture_as_pdf_rounded
                             : Icons.image_rounded,
                         size: 64,
-                        color: DashboardColors.neonBlue,
+                        color: DashboardColors.accent,
                       ),
                       const SizedBox(height: 12),
                       Text(att.fileName,
@@ -1486,8 +1447,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: DashboardColors.alertRed),
@@ -1520,9 +1481,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0x26EF4444),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0x66EF4444)),
+                  color: const Color(0x26D9534F),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: const Color(0x66D9534F)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1550,7 +1511,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       Text(
                         '• Payments of ₹${bill.paidAmount.toStringAsFixed(2)} remain recorded as vendor advance credit',
                         style: DashboardTypography.inter(
-                            fontSize: 11.5, color: DashboardColors.neonGreen),
+                            fontSize: 11.5, color: DashboardColors.positive),
                       ),
                   ],
                 ),
@@ -1560,8 +1521,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x33EF4444),
-                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0x33D9534F),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: DashboardColors.alertRed),
                   ),
                   child: Column(
@@ -1620,7 +1581,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 backgroundColor: DashboardColors.alertRed),
             onPressed: () {
               if (reasonCtrl.text.trim().isEmpty) {
-                toast(context, 'Please enter a reason for voiding this bill',
+                toast(context, 'Enter a reason for voiding this bill',
                     error: true);
                 return;
               }
@@ -1642,7 +1603,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           staffName: auth.name.isNotEmpty ? auth.name : 'Owner',
         );
         if (mounted) {
-          toast(context, 'Purchase bill ${bill.billNumber} voided successfully');
+          toast(context, 'Purchase bill ${bill.billNumber} voided');
           Navigator.pop(context);
         }
       } catch (e) {
@@ -1655,7 +1616,6 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
   Future<void> _showRecordReturnDialog(
       PurchaseBill bill, AuthController auth) async {
-    // 1. Generate unique return ID upfront
     final returnId = await PurchaseBillService.instance.generateReturnId();
 
     // 2. Calculate already returned amount against this bill
@@ -1688,13 +1648,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.assignment_return_rounded,
-                  color: DashboardColors.neonOrange),
+                  color: DashboardColors.caution),
               const SizedBox(width: 10),
               Text(
                 'Record Purchase Return (പർച്ചേസ് റിട്ടേൺ)',
@@ -1716,9 +1676,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0x2600D4FF),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0x4D00D4FF)),
+                      color: const Color(0x268DB4F0),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: const Color(0x4D8DB4F0)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1734,7 +1694,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                         Text(
                           'Return ID: $returnId • Max Return Allowed: ₹${(remainingReturnPaise / 100.0).toStringAsFixed(2)}',
                           style: DashboardTypography.inter(
-                              fontSize: 11, color: DashboardColors.neonBlue),
+                              fontSize: 11, color: DashboardColors.accent),
                         ),
                       ],
                     ),
@@ -1754,7 +1714,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       constraints: const BoxConstraints(maxHeight: 160),
                       decoration: BoxDecoration(
                         color: const Color(0x1AFFFFFF),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: const Color(0x33FFFFFF)),
                       ),
                       child: ListView.separated(
@@ -1774,7 +1734,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                               children: [
                                 Checkbox(
                                   value: isSelected,
-                                  activeColor: DashboardColors.neonOrange,
+                                  activeColor: DashboardColors.caution,
                                   onChanged: (checked) {
                                     setD(() {
                                       if (checked == true) {
@@ -1911,7 +1871,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       labelStyle: TextStyle(color: Colors.white70),
                       prefixText: '₹ ',
                       prefixStyle: TextStyle(
-                          color: DashboardColors.neonOrange,
+                          color: DashboardColors.caution,
                           fontWeight: FontWeight.bold),
                       filled: true,
                       fillColor: Color(0x26000000),
@@ -1927,13 +1887,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
                       color: const Color(0x26000000),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: const Color(0x33FFFFFF)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: const Color(0xFF282A2D),
                         value: returnType,
                         items: const [
                           DropdownMenuItem(
@@ -1976,14 +1936,14 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: DashboardColors.neonOrange),
+                  backgroundColor: TekColors.warningFill),
               onPressed: submitting
                   ? null
                   : () async {
                       final amt =
                           double.tryParse(amountCtrl.text.trim()) ?? 0.0;
                       if (amt <= 0) {
-                        toast(context, 'Please enter a valid return amount',
+                        toast(context, 'Enter a valid return amount',
                             error: true);
                         return;
                       }
@@ -2014,7 +1974,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       }
 
                       if (reasonCtrl.text.trim().isEmpty) {
-                        toast(context, 'Please enter a reason for the return',
+                        toast(context, 'Enter a reason for the return',
                             error: true);
                         return;
                       }
@@ -2061,7 +2021,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                         if (ctx.mounted) Navigator.pop(ctx);
                         if (mounted) {
                           toast(context,
-                              'Purchase return of ₹$amt recorded successfully');
+                              'Purchase return of ₹$amt recorded');
                           setState(() {});
                         }
                       } catch (e) {

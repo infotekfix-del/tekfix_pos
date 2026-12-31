@@ -1,11 +1,9 @@
-// =============================================================================
 // TEKFIX ERP — Vendor bill import: positioned text model
 //
 // Both the PDF text extractor and the OCR engine produce positioned text runs.
 // This file groups those runs into visual lines and "cells" (text separated by
 // a wide horizontal gap, i.e. table columns) so the bill parser can work with
 // the bill's real layout instead of a flat string.
-// =============================================================================
 
 /// A piece of text with its position on the page.
 ///
@@ -100,7 +98,7 @@ class BillTextLayout {
       return a.x0.compareTo(b.x0);
     });
 
-    // --- 1. Cluster words into lines by vertical position ---
+    // 1. Cluster words into lines by vertical position
     final lines = <List<_PosWord>>[];
     var current = <_PosWord>[];
     double lineY = 0;
@@ -130,7 +128,7 @@ class BillTextLayout {
     }
     if (current.isNotEmpty) lines.add(current);
 
-    // --- 2. Inside each line, sort by x and split into cells on wide gaps ---
+    // 2. Inside each line, sort by x and split into cells on wide gaps
     final out = <LayoutLine>[];
     for (final lw in lines) {
       lw.sort((a, b) => a.x0.compareTo(b.x0));

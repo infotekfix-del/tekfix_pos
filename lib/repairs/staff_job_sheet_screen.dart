@@ -1,9 +1,7 @@
-// ============================================================================
 // TEKFIX ERP - NEW SERVICE JOB SHEET (phone)
 // Full-screen job sheet for staff phones. Important fields first, the rest
 // under "കൂടുതൽ വിവരങ്ങൾ". Saves the same record as the PC job card
 // (Db.services -> synced to the shop), then messages the customer.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -341,7 +339,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
         backgroundColor: TekColors.bgMain,
         foregroundColor: TekColors.textPrimary,
         title: const Text('പുതിയ ജോബ് ഷീറ്റ്',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+            style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -362,7 +360,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
                   backgroundColor: TekColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: _saving ? null : _save,
                 icon: _saving
@@ -576,7 +574,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
                   controller: _notes,
                   maxLines: 2,
                   style: staffText,
-                  decoration: staffInput('ഉള്ളിലെ കുറിപ്പ് (Internal notes)'),
+                  decoration: staffInput('ഉള്ളിലെ കുറിപ്പ്'),
                 ),
               ],
             ),

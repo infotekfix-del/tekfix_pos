@@ -6,7 +6,7 @@ import '../../main.dart' show Db, rs;
 import '../../utils/tek_helpers.dart';
 import 'dashboard_tokens.dart';
 
-/// Pixel-faithful Sales Overview Chart for TekFix ERP.
+/// Sales Overview Chart for TekFix ERP.
 /// Uses fl_chart for gradient line chart, glowing points, interactive tooltip
 /// showing the exact amount, Mon-Sun x-axis, and "This Month" dropdown.
 /// Real-time live data from Hive Db.sales.
@@ -70,8 +70,7 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
       final dt = parsed.toLocal();
       final saleDate = DateTime(dt.year, dt.month, dt.day);
       // Partial returns reduce the bill's real value.
-      final total =
-          math.max(0.0, tekD(s['total']) - tekD(s['returnedAmount']));
+      final total = math.max(0.0, tekD(s['total']) - tekD(s['returnedAmount']));
 
       if (dailyTotals.containsKey(saleDate)) {
         dailyTotals[saleDate] = (dailyTotals[saleDate] ?? 0) + total;
@@ -92,13 +91,12 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: BoxDecoration(
         color: DashboardColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: DashboardColors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header Row: Title, Period Total, and Dropdown
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -106,51 +104,13 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: DashboardColors.neonBlue
-                                .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.show_chart_rounded,
-                            color: DashboardColors.neonBlue,
-                            size: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'Sales Overview',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DashboardTypography.poppins(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                'വിൽപ്പന അവലോകനം',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DashboardTypography.malayalam(
-                                  fontSize: 11,
-                                  height: 1.3,
-                                  color: DashboardColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'വിൽപ്പന',
+                      style: DashboardTypography.malayalam(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: DashboardColors.textLight,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     FittedBox(
@@ -159,8 +119,8 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
                       child: Text(
                         rs(periodTotal),
                         style: DashboardTypography.poppins(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
                           color: DashboardColors.textWhite,
                           letterSpacing: -0.5,
                         ),
@@ -170,14 +130,12 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
                 ),
               ),
               const SizedBox(width: 8),
-
-              // "This Month" / Period Selector Dropdown
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: DashboardColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: DashboardColors.border),
                 ),
                 child: DropdownButtonHideUnderline(
@@ -187,7 +145,7 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
                     dropdownColor: DashboardColors.surfaceAlt,
                     icon: const Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: DashboardColors.neonBlue,
+                      color: DashboardColors.accent,
                       size: 18,
                     ),
                     style: DashboardTypography.inter(
@@ -219,171 +177,156 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
               ),
             ],
           ),
-
           const SizedBox(height: 24),
-
-          // fl_chart Gradient Line Chart
           SizedBox(
             height: 220,
             child: Stack(
               children: [
                 Positioned.fill(
                   child: LineChart(
-              LineChartData(
-                minX: 0,
-                maxX: math.max(1, days.length - 1).toDouble(),
-                minY: 0,
-                maxY: adjustedMaxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: adjustedMaxY / 4,
-                  getDrawingHorizontalLine: (value) => const FlLine(
-                    color: DashboardColors.border,
-                    strokeWidth: 1,
-                    dashArray: [4, 4],
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 42,
-                      interval: adjustedMaxY / 4,
-                      getTitlesWidget: (value, meta) {
-                        if (value == 0) return const SizedBox.shrink();
-                        String label = '';
-                        if (value >= 100000) {
-                          label = '₹${(value / 100000).toStringAsFixed(1)}L';
-                        } else if (value >= 1000) {
-                          label = '₹${(value / 1000).toStringAsFixed(0)}k';
-                        } else {
-                          label = '₹${value.toInt()}';
-                        }
-                        return Text(
-                          label,
-                          style: DashboardTypography.inter(
-                            fontSize: 10,
-                            color: DashboardColors.textDarkMuted,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 28,
-                      interval: 1,
-                      getTitlesWidget: (value, meta) {
-                        final idx = value.toInt();
-                        if (idx < 0 || idx >= days.length)
-                          return const SizedBox.shrink();
-                        final d = days[idx];
-                        // Month view: label every 5th day + today only.
-                        final isLast = idx == days.length - 1;
-                        if (isMonth && d.day % 5 != 1 && !isLast) {
-                          return const SizedBox.shrink();
-                        }
-                        final dayName = isMonth
-                            ? '${d.day}'
-                            : DateFormat('E').format(d); // Mon, Tue...
-                        final isToday = d.year == today.year &&
-                            d.month == today.month &&
-                            d.day == today.day;
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            dayName,
-                            style: DashboardTypography.inter(
-                              fontSize: 11,
-                              fontWeight:
-                                  isToday ? FontWeight.w700 : FontWeight.w500,
-                              color: isToday
-                                  ? DashboardColors.neonBlue
-                                  : DashboardColors.textMuted,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (_) => DashboardColors.surfaceAlt,
-                    tooltipBorderRadius: BorderRadius.circular(12),
-                    tooltipBorder: const BorderSide(
-                      color: DashboardColors.border,
-                      width: 1,
-                    ),
-                    getTooltipItems: (touchedSpots) {
-                      return touchedSpots.map((spot) {
-                        final idx = spot.x.toInt();
-                        final dateStr = (idx >= 0 && idx < days.length)
-                            ? DateFormat('EEE, dd MMM').format(days[idx])
-                            : '';
-                        return LineTooltipItem(
-                          '$dateStr\n',
-                          DashboardTypography.inter(
-                            fontSize: 11,
-                            color: DashboardColors.textMuted,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: rs(spot.y),
-                              style: DashboardTypography.poppins(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: DashboardColors.neonBlue,
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList();
-                    },
-                  ),
-                  handleBuiltInTouches: true,
-                ),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    curveSmoothness: 0.35,
-                    barWidth: 2.5,
-                    isStrokeCapRound: true,
-                    color: DashboardColors.neonBlue,
-                    belowBarData: BarAreaData(
-                      show: true,
-                      gradient: LinearGradient(
-                        colors: [
-                          DashboardColors.neonBlue.withValues(alpha: 0.22),
-                          DashboardColors.neonBlue.withValues(alpha: 0.0),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                    LineChartData(
+                      minX: 0,
+                      maxX: math.max(1, days.length - 1).toDouble(),
+                      minY: 0,
+                      maxY: adjustedMaxY,
+                      gridData: FlGridData(
+                        show: true,
+                        drawVerticalLine: false,
+                        horizontalInterval: adjustedMaxY / 4,
+                        getDrawingHorizontalLine: (value) => const FlLine(
+                          color: DashboardColors.border,
+                          strokeWidth: 1,
+                        ),
                       ),
-                    ),
-                    dotData: FlDotData(
-                      show: !isMonth,
-                      getDotPainter: (spot, percent, barData, index) {
-                        return FlDotCirclePainter(
-                          radius: 3.5,
-                          color: DashboardColors.surface,
-                          strokeColor: DashboardColors.neonBlue,
-                          strokeWidth: 2.5,
-                        );
-                      },
+                      titlesData: FlTitlesData(
+                        topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false)),
+                        rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false)),
+                        leftTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 42,
+                            interval: adjustedMaxY / 4,
+                            getTitlesWidget: (value, meta) {
+                              if (value == 0) return const SizedBox.shrink();
+                              String label = '';
+                              if (value >= 100000) {
+                                label =
+                                    '₹${(value / 100000).toStringAsFixed(1)}L';
+                              } else if (value >= 1000) {
+                                label =
+                                    '₹${(value / 1000).toStringAsFixed(0)}k';
+                              } else {
+                                label = '₹${value.toInt()}';
+                              }
+                              return Text(
+                                label,
+                                style: DashboardTypography.inter(
+                                  fontSize: 10,
+                                  color: DashboardColors.textDarkMuted,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 28,
+                            interval: 1,
+                            getTitlesWidget: (value, meta) {
+                              final idx = value.toInt();
+                              if (idx < 0 || idx >= days.length)
+                                return const SizedBox.shrink();
+                              final d = days[idx];
+                              // Month view: label every 5th day + today only.
+                              final isLast = idx == days.length - 1;
+                              if (isMonth && d.day % 5 != 1 && !isLast) {
+                                return const SizedBox.shrink();
+                              }
+                              final dayName = isMonth
+                                  ? '${d.day}'
+                                  : DateFormat('E').format(d); // Mon, Tue...
+                              final isToday = d.year == today.year &&
+                                  d.month == today.month &&
+                                  d.day == today.day;
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  dayName,
+                                  style: DashboardTypography.inter(
+                                    fontSize: 11,
+                                    fontWeight: isToday
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: isToday
+                                        ? DashboardColors.accent
+                                        : DashboardColors.textMuted,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      borderData: FlBorderData(show: false),
+                      lineTouchData: LineTouchData(
+                        touchTooltipData: LineTouchTooltipData(
+                          getTooltipColor: (_) => DashboardColors.surfaceAlt,
+                          tooltipBorderRadius: BorderRadius.circular(4),
+                          tooltipBorder: const BorderSide(
+                            color: DashboardColors.border,
+                            width: 1,
+                          ),
+                          getTooltipItems: (touchedSpots) {
+                            return touchedSpots.map((spot) {
+                              final idx = spot.x.toInt();
+                              final dateStr = (idx >= 0 && idx < days.length)
+                                  ? DateFormat('EEE, dd MMM').format(days[idx])
+                                  : '';
+                              return LineTooltipItem(
+                                '$dateStr\n',
+                                DashboardTypography.inter(
+                                  fontSize: 11,
+                                  color: DashboardColors.textMuted,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: rs(spot.y),
+                                    style: DashboardTypography.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: DashboardColors.accent,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList();
+                          },
+                        ),
+                        handleBuiltInTouches: true,
+                      ),
+                      lineBarsData: [
+                        LineChartBarData(
+                          spots: spots,
+                          barWidth: 2,
+                          color: DashboardColors.accent,
+                          dotData: FlDotData(
+                            show: !isMonth,
+                            getDotPainter: (spot, percent, barData, index) {
+                              return FlDotCirclePainter(
+                                radius: 3.5,
+                                color: DashboardColors.surface,
+                                strokeColor: DashboardColors.accent,
+                                strokeWidth: 2.5,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
                 ),
                 if (periodTotal <= 0)
                   Positioned.fill(
@@ -417,20 +360,6 @@ class _EmptySalesState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: DashboardColors.accentBg,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.show_chart_rounded,
-                color: DashboardColors.neonBlue,
-                size: 22,
-              ),
-            ),
-            const SizedBox(height: 10),
             Text(
               '$label ഇതുവരെ വിൽപ്പനയില്ല',
               textAlign: TextAlign.center,
@@ -438,15 +367,6 @@ class _EmptySalesState extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: DashboardColors.textLight,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'ആദ്യ ബിൽ ചെയ്യുമ്പോൾ ഇവിടെ ഗ്രാഫ് വരും',
-              textAlign: TextAlign.center,
-              style: DashboardTypography.malayalam(
-                fontSize: 12,
-                color: DashboardColors.textMuted,
               ),
             ),
           ],

@@ -1,4 +1,4 @@
-// Pure logic for the customer history screen (Phase 3): filtering by item
+// Pure logic for the customer history screen filtering by item
 // name / date range, grouping by day, payment mode, warranty expiry and the
 // customer's service jobs. No Flutter imports (unit-testable).
 

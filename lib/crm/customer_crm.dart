@@ -5,7 +5,6 @@
 // against a COPY of real shop data.
 //
 // Storage model
-// -------------
 // * Customers ARE parties (box `tek_parties`, type != Supplier). The CRM adds
 //   fields to the party record: `_id` (uuid), `phone` (normalised 10 digits),
 //   `createdAt`, `whatsappOptIn`, `doNotMessage`, `birthday`, `notes`, `tags`.
@@ -106,7 +105,7 @@ class CustomerCrm {
   final CrmAudit? audit;
   static const _uuid = Uuid();
 
-  // ------------------------------------------------------------------ setup
+  // setup
   static CustomerCrm? _instance;
   static CustomerCrm? get maybeInstance => _instance;
   static CustomerCrm get instance {
@@ -255,7 +254,7 @@ class CustomerCrm {
     ];
   }
 
-  // --------------------------------------------------------- party indexing
+  // party indexing
   String _createdOf(String uid) {
     final k = _map(stats.get(uid))['k'];
     final p = k == null ? null : parties.get(k);
@@ -320,7 +319,7 @@ class CustomerCrm {
     }
   }
 
-  // ---------------------------------------------------------- sale indexing
+  // sale indexing
   /// Which customer a sale belongs to: explicit customerId, else a credit
   /// party that is a customer, else the phone index.
   String? customerIdForSale(Map s) {
@@ -414,7 +413,7 @@ class CustomerCrm {
         await _touchCounts();
       });
 
-  // ---------------------------------------------------------------- lookups
+  // lookups
   /// O(1): phone index -> uuid -> party key. Never scans a box.
   CrmCustomer? lookupByPhone(String? raw) {
     final ph = normalizePhone(raw);
@@ -446,7 +445,7 @@ class CustomerCrm {
     return out;
   }
 
-  /// Phase 4 search: name, full phone or partial phone (last 4 digits),
+  /// Search: name, full phone or partial phone (last 4 digits),
   /// case-insensitive, Malayalam-safe. A full valid number is an O(1) index
   /// hit; anything else is one pass over parties (call it debounced).
   /// Ranked by match quality, then most recent purchase.
@@ -491,7 +490,7 @@ class CustomerCrm {
     return c;
   }
 
-  // ----------------------------------------------------------------- writes
+  // writes
   /// Creates a customer party. Throws [DuplicatePhoneException] when the
   /// phone already belongs to a customer, [FormatException] when invalid.
   Future<CrmCustomer> createCustomer({

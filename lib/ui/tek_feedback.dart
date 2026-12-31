@@ -37,7 +37,7 @@ class TekFeedback {
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           side: BorderSide(
               color: TekColors.success.withValues(alpha: 0.5), width: 1.2),
         ),
@@ -110,7 +110,7 @@ class TekFeedback {
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           side: BorderSide(
               color: TekColors.error.withValues(alpha: 0.6), width: 1.2),
         ),
@@ -167,9 +167,9 @@ class TekFeedback {
                   onRetry();
                 },
                 child: const Text(
-                  'വീണ്ടും ശ്രമിക്കുക (Retry)',
+                  'വീണ്ടും ശ്രമിക്കുക',
                   style: TextStyle(
-                    color: TekColors.electricCyan,
+                    color: TekColors.primaryLight,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
@@ -195,7 +195,7 @@ class TekFeedback {
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border, width: 1.2),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -209,7 +209,7 @@ class TekFeedback {
               ),
               child: const Icon(
                 Icons.info_outline_rounded,
-                color: TekColors.electricCyan,
+                color: TekColors.primaryLight,
                 size: 20,
               ),
             ),
@@ -310,13 +310,6 @@ class _TekRedSignalBadgeState extends State<TekRedSignalBadge>
               decoration: BoxDecoration(
                 color: widget.badgeColor,
                 borderRadius: BorderRadius.circular(widget.size / 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.badgeColor.withValues(alpha: 0.6),
-                    blurRadius: 6,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
               child: Center(
                 child: Text(
@@ -357,7 +350,7 @@ class _TekRedSignalBadgeState extends State<TekRedSignalBadge>
   }
 }
 
-/// Enterprise Button with complete interactive lifecycle:
+/// Button with complete interactive lifecycle:
 /// Tap -> Press Animation -> Duplicate Submission Lock -> Progress Spinner -> Result -> Restore.
 class TekButton extends StatefulWidget {
   final String label;
@@ -435,21 +428,18 @@ class _TekButtonState extends State<TekButton> {
         height: widget.height,
         child: Material(
           color: widget.onPressed == null ? bg.withValues(alpha: 0.5) : bg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(4),
             onHighlightChanged: (val) => setState(() => _isPressed = val),
             onTap: widget.onPressed == null || _isLoading ? null : _handlePress,
             child: Container(
               padding: widget.padding,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 border: border,
-                gradient: widget.isPrimary && !widget.isDanger
-                    ? TekColors.primaryGradient
-                    : null,
-                boxShadow: widget.isPrimary && widget.onPressed != null
-                    ? TekColors.primaryGlow
+                color: widget.isPrimary && !widget.isDanger
+                    ? TekColors.primary
                     : null,
               ),
               child: Center(

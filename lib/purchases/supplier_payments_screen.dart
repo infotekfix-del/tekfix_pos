@@ -14,22 +14,20 @@ import 'purchase_bill_service.dart';
 import 'purchase_models.dart';
 import 'vendor_ledger_screen.dart';
 
-// ---------------------------------------------------------------------------
 // Look
-// ---------------------------------------------------------------------------
 
-const _bg = DashboardColors.bgDarkNavyStart;
+const _bg = DashboardColors.bg;
 const _card = DashboardColors.surface;
 const _cardAlt = DashboardColors.surfaceAlt;
 const _line = DashboardColors.border;
 const _text = DashboardColors.textWhite;
 const _muted = DashboardColors.textMuted;
-const _accent = DashboardColors.neonBlue;
+const _accent = DashboardColors.accent;
 const _primary = DashboardColors.primaryBlue;
-const _green = DashboardColors.neonGreen;
-const _amber = DashboardColors.neonOrange;
-const _red = DashboardColors.neonPink;
-const _sky = Color(0xFF38BDF8);
+const _green = DashboardColors.positive;
+const _amber = DashboardColors.caution;
+const _red = DashboardColors.negative;
+const _sky = Color(0xFF8DB4F0);
 
 final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
 String _rs(num v) => _inr.format(v);
@@ -56,7 +54,7 @@ BoxDecoration _panel({Color color = _card, double r = 14}) => BoxDecoration(
 
 /// Short label + colour for a payment record.
 (String, Color) _kind(VendorPaymentRecord p) {
-  if (p.isReturn) return ('Return', DashboardColors.neonPurple);
+  if (p.isReturn) return ('Return', DashboardColors.accentSoft);
   if (p.isAdvance) return ('Advance', _sky);
   if ((p.notes ?? '').contains('during purchase bill entry')) {
     return ('At bill entry', _accent);
@@ -70,9 +68,7 @@ Color _ageColor(int days) => days > 60
         ? _amber
         : _muted;
 
-// ---------------------------------------------------------------------------
 // Data
-// ---------------------------------------------------------------------------
 
 class _Sup {
   final dynamic key;
@@ -148,9 +144,7 @@ class _Data {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Screen
-// ---------------------------------------------------------------------------
 
 class SupplierPaymentsScreen extends StatefulWidget {
   /// Inside the Purchase Bills screen (no app bar of its own).
@@ -317,7 +311,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
                 color: _dueOnly == on ? _cardAlt : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                     color: _dueOnly == on ? _line : Colors.transparent),
               ),
@@ -364,10 +358,10 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
               fillColor: _bg,
               contentPadding: EdgeInsets.zero,
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(4),
                   borderSide: const BorderSide(color: _line)),
               enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(4),
                   borderSide: const BorderSide(color: _line)),
             ),
           ),
@@ -376,7 +370,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
         Container(
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-              color: _bg, borderRadius: BorderRadius.circular(10)),
+              color: _bg, borderRadius: BorderRadius.circular(4)),
           child: Row(children: [
             seg('To pay · $dueCount', true),
             seg('All · ${d.sups.length}', false),
@@ -499,9 +493,7 @@ class _Initials extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
 // KPI tiles
-// ---------------------------------------------------------------------------
 
 class _Kpis extends StatelessWidget {
   final _Data d;
@@ -596,9 +588,7 @@ class _Kpi extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Overview (no supplier picked)
-// ---------------------------------------------------------------------------
 
 class _Overview extends StatelessWidget {
   final _Data d;
@@ -609,7 +599,7 @@ class _Overview extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxAge = d.aging.fold<double>(0, (m, v) => v > m ? v : m);
     const ageLabels = ['0–30 days', '31–60 days', '61–90 days', '90+ days'];
-    const ageColors = [_accent, _amber, Color(0xFFF97316), _red];
+    const ageColors = [_accent, _amber, Color(0xFFD9A03C), _red];
 
     final aging = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,9 +720,7 @@ class _SectionTitle extends StatelessWidget {
       );
 }
 
-// ---------------------------------------------------------------------------
 // One supplier
-// ---------------------------------------------------------------------------
 
 class _Detail extends StatefulWidget {
   final dynamic vendorKey;
@@ -812,7 +800,7 @@ class _DetailState extends State<_Detail> {
           side: const BorderSide(color: _line),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
         onPressed: () => Navigator.push(
           context,
@@ -832,7 +820,7 @@ class _DetailState extends State<_Detail> {
           backgroundColor: _primary,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
         onPressed: () => _pay(),
         icon: const Icon(Icons.add_rounded, size: 19, color: Colors.white),
@@ -885,7 +873,7 @@ class _DetailState extends State<_Detail> {
     final raw = Db.parties.get(widget.vendorKey);
     final on = raw is Map && isSpareVendor(raw);
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(4),
       onTap: () async {
         await setVendorSpare(widget.vendorKey, !on);
         if (mounted) setState(() {});
@@ -894,7 +882,7 @@ class _DetailState extends State<_Detail> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(
           color: on ? _amber.withValues(alpha: 0.12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: on ? _amber : _line),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1081,7 +1069,7 @@ class _DetailState extends State<_Detail> {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
               decoration: BoxDecoration(
                   color: on ? _accent.withValues(alpha: 0.18) : _cardAlt,
-                  borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(4)),
               child: Text('$n',
                   style: _t(11.5,
                       w: FontWeight.w700, c: on ? _accent : _muted, num: true)),
@@ -1127,7 +1115,7 @@ class _DetailState extends State<_Detail> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
             color: _ageColor(days).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(4),
           ),
           child: Text('${days}d',
               style: _t(11.5, w: FontWeight.w600, c: _ageColor(days), num: true)),
@@ -1349,9 +1337,7 @@ class _DetailState extends State<_Detail> {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Pay dialog
-// ---------------------------------------------------------------------------
 
 class _PayDialog extends StatefulWidget {
   final dynamic vendorKey;
@@ -1472,13 +1458,13 @@ class _PayDialogState extends State<_PayDialog> {
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: _line)),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: _line)),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: _accent)),
       );
 
@@ -1497,7 +1483,7 @@ class _PayDialogState extends State<_PayDialog> {
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
         decoration: BoxDecoration(
           color: on ? _accent.withValues(alpha: 0.08) : _bg,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: on ? _accent : _line),
         ),
         child: Row(children: [
@@ -1527,7 +1513,7 @@ class _PayDialogState extends State<_PayDialog> {
       insetPadding: EdgeInsets.symmetric(
           horizontal: narrow ? 10 : 40, vertical: narrow ? 16 : 32),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: _line)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
@@ -1535,7 +1521,6 @@ class _PayDialogState extends State<_PayDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 18, 10, 14),
               child: Row(children: [
@@ -1646,7 +1631,7 @@ class _PayDialogState extends State<_PayDialog> {
                               color: _method == m
                                   ? _accent.withValues(alpha: 0.12)
                                   : _bg,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color: _method == m ? _accent : _line),
                             ),
@@ -1672,7 +1657,7 @@ class _PayDialogState extends State<_PayDialog> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 15),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(4)),
                         ),
                         onPressed: () async {
                           final d = await showDatePicker(
@@ -1759,7 +1744,7 @@ class _PayDialogState extends State<_PayDialog> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 16),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(4)),
                   ),
                   onPressed: _saving ? null : _save,
                   child: _saving

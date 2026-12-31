@@ -29,14 +29,14 @@ void main() {
     final saved = Db.services.values.last as Map;
     expect(jobPhotos(saved), ['https://x/1.jpg']);
     expect(saved['dataLossConsent'], true);
-    expect(jobReceivedMessage(job, emoji: false), contains('ഡാറ്റ നഷ്ടപ്പെടാം'));
-    expect(jobReceivedMessage({...job, 'dataLossConsent': false}, emoji: false),
+    expect(jobReceivedMessage(job), contains('ഡാറ്റ നഷ്ടപ്പെടാം'));
+    expect(jobReceivedMessage({...job, 'dataLossConsent': false}),
         isNot(contains('ഡാറ്റ നഷ്ടപ്പെടാം')));
     final msg = jobReceivedMessage({
       ...job,
       'screenCondition': 'Cracked', 'power': 'ON', 'simCard': 'No',
       'memoryCard': 'Yes', 'deadRiskConsent': true, 'lockCode': '4321',
-    }, emoji: false);
+    });
     expect(msg, contains('Screen Cracked, Power ON'));
     expect(msg, contains('*SIM കാർഡ്:* No'));
     expect(msg, contains('Claim Slip'));

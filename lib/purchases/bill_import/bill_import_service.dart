@@ -1,4 +1,3 @@
-// =============================================================================
 // TEKFIX ERP — Vendor bill import service
 //
 // file bytes → text (PDF text layer, or Windows OCR for photos/scans)
@@ -6,7 +5,6 @@
 //            → each line matched to a stock item (or NEW)
 //
 // Everything runs on the device; nothing is uploaded anywhere.
-// =============================================================================
 
 import 'package:flutter/foundation.dart';
 
@@ -31,9 +29,7 @@ class BillImportService {
 
   static const String aliasSettingKey = 'bill_import_item_aliases_v1';
 
-  // ---------------------------------------------------------------------------
   // Reading the file
-  // ---------------------------------------------------------------------------
 
   Future<ExtractedBill> readBill(Uint8List bytes, String fileName) async {
     final lower = fileName.toLowerCase();
@@ -62,7 +58,7 @@ class BillImportService {
           method: 'OCR (photo)');
     }
     throw const BillImportException(
-        'Unsupported file. Please choose a PDF or a photo (JPG/PNG). '
+        'Unsupported file. Choose a PDF or a photo (JPG/PNG). '
         '(PDF അല്ലെങ്കിൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുക)');
   }
 
@@ -85,9 +81,7 @@ class BillImportService {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // Catalog & matching
-  // ---------------------------------------------------------------------------
 
   List<CatalogItem> loadCatalog() {
     final out = <CatalogItem>[];
@@ -131,9 +125,7 @@ class BillImportService {
   BillItemMatcher buildMatcher() =>
       BillItemMatcher(loadCatalog(), aliases: loadAliases());
 
-  // ---------------------------------------------------------------------------
   // Vendor
-  // ---------------------------------------------------------------------------
 
   /// Finds an existing supplier by GSTIN, phone, or similar name.
   Map<String, dynamic>? matchVendor(ExtractedBill bill) =>

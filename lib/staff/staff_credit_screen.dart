@@ -1,8 +1,6 @@
-// ============================================================================
 // TEKFIX ERP - STAFF CREDIT BOOK SCREEN (കടം)
 // Staff phone tab: who owes the shop and how much, add a credit entry,
 // collect a payment, send a WhatsApp reminder. Rules in staff_credit.dart.
-// ============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -52,7 +50,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
 
   String get _shopName => Db.setting('shop_name', 'TEKFIX DIGITAL');
 
-  // ---------------------------------------------------------------- add
+  // add
   Future<void> _addCredit() async {
     final phone = TextEditingController();
     final name = TextEditingController();
@@ -76,7 +74,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
       useSafeArea: true,
       backgroundColor: TekColors.bgMain,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
       builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
         final amt = double.tryParse(amount.text.trim()) ?? 0;
         final pd = double.tryParse(paid.text.trim()) ?? 0;
@@ -94,7 +92,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                       style: TextStyle(
                           color: TekColors.textPrimary,
                           fontSize: 19,
-                          fontWeight: FontWeight.w800)),
+                          fontWeight: FontWeight.w700)),
                 ),
                 IconButton(
                     onPressed: () => Navigator.pop(ctx),
@@ -199,7 +197,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                         style: const TextStyle(
                             color: TekColors.error,
                             fontSize: 20,
-                            fontWeight: FontWeight.w800)),
+                            fontWeight: FontWeight.w700)),
                   ]),
                 ),
               if (error != null)
@@ -212,10 +210,10 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
               FilledButton.icon(
                 key: const ValueKey('credit-save'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: TekColors.error,
+                  backgroundColor: TekColors.errorFill,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: saving
                     ? null
@@ -267,7 +265,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
     }
   }
 
-  // ------------------------------------------------------------ details
+  // details
   Future<void> _openCustomer(DueCustomer c) async {
     await showModalBottomSheet(
       context: context,
@@ -275,7 +273,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
       useSafeArea: true,
       backgroundColor: TekColors.bgMain,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
       builder: (ctx) => ValueListenableBuilder(
         valueListenable: Db.parties.listenable(keys: [c.key]),
         builder: (ctx, _, __) {
@@ -302,7 +300,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                     style: const TextStyle(
                         color: TekColors.textPrimary,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800)),
+                        fontWeight: FontWeight.w700)),
                 if (cur.phone.isNotEmpty)
                   Text(cur.phone,
                       style: const TextStyle(color: TekColors.textMuted)),
@@ -313,7 +311,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Text(
-                          cur.balance > 0 ? 'തരാനുള്ളത് (Balance)' : 'എല്ലാം തീർത്തു ✓',
+                          cur.balance > 0 ? 'തരാനുള്ളത്' : 'എല്ലാം തീർത്തു',
                           style:
                               const TextStyle(color: TekColors.textSecondary)),
                     ),
@@ -323,7 +321,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                                 ? TekColors.error
                                 : TekColors.success,
                             fontSize: 24,
-                            fontWeight: FontWeight.w800)),
+                            fontWeight: FontWeight.w700)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -420,7 +418,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                         Text(staffRs((b['due'] as num?) ?? 0),
                             style: const TextStyle(
                                 color: TekColors.error,
-                                fontWeight: FontWeight.w800)),
+                                fontWeight: FontWeight.w700)),
                       ]),
                     ),
                   ),
@@ -493,7 +491,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
     if (ok == true && mounted) toast(context, '${c.name}: പണം വാങ്ങി');
   }
 
-  // --------------------------------------------------------------- build
+  // build
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -556,7 +554,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                           style: const TextStyle(
                               color: TekColors.error,
                               fontSize: 24,
-                              fontWeight: FontWeight.w800)),
+                              fontWeight: FontWeight.w700)),
                     ]),
                   ),
                 ),
@@ -578,7 +576,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                   hasScrollBody: false,
                   child: Center(
                     child: Text(
-                        all.isEmpty ? 'ആരും കടം തരാനില്ല 👍' : 'ഒന്നും കണ്ടില്ല',
+                        all.isEmpty ? 'ആരും കടം തരാനില്ല' : 'ഒന്നും കണ്ടില്ല',
                         style:
                             const TextStyle(color: TekColors.textSecondary)),
                   ),
@@ -626,7 +624,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                               style: const TextStyle(
                                   color: TekColors.error,
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w800)),
+                                  fontWeight: FontWeight.w700)),
                         ]),
                       );
                     },

@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/ui/dashboard/stat_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -212,7 +213,8 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
         shopId: widget.shopId,
       );
 
-      final openCash = await DailyRegisterService.instance.getOpeningCashForDate(
+      final openCash =
+          await DailyRegisterService.instance.getOpeningCashForDate(
         _selectedDate,
         shopId: widget.shopId,
       );
@@ -281,7 +283,8 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           _bankRent = bRent;
           _rentPending = rPending;
           _ownerWth = ownerWth;
-          _otherCash = DailyRegisterService.instance.otherCashForDate(_selectedDate);
+          _otherCash =
+              DailyRegisterService.instance.otherCashForDate(_selectedDate);
           _loading = false;
         });
       }
@@ -416,7 +419,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // Top App Bar / Title area
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -437,8 +439,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 ),
               ),
             ),
-
-            // Sales Orders List
             if (_loading)
               const SliverFillRemaining(
                 child: Center(
@@ -524,13 +524,13 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
             if (Navigator.canPop(context)) ...[
               InkWell(
                 onTap: () => Navigator.pop(context),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     color: TekColors.bgSecondary,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: TekColors.border),
                   ),
                   child: const Row(
@@ -557,12 +557,12 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: TekColors.primary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 border:
                     Border.all(color: TekColors.primary.withValues(alpha: 0.3)),
               ),
               child: const Icon(Icons.receipt_long_rounded,
-                  color: TekColors.primary, size: 22),
+                  color: TekColors.primaryLight, size: 22),
             ),
             const SizedBox(width: 12),
             Column(
@@ -595,16 +595,15 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Close Previous Day Action Button
             InkWell(
               onTap: _showPastDaysStatusSheet,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
                   color: TekColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                       color: TekColors.secondary.withValues(alpha: 0.5)),
                 ),
@@ -627,36 +626,34 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 ),
               ),
             ),
-
-            // Shift Sales Date (തീയതി മാറ്റുക)
             InkWell(
               onTap: () => ShiftSalesDateDialog.show(
                 context,
                 initialDate: _selectedDate,
                 onComplete: _loadData,
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFE5BC62).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                      color: Colors.amber.withValues(alpha: 0.5)),
+                      color: const Color(0xFFE5BC62).withValues(alpha: 0.5)),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.edit_calendar_rounded,
-                        size: 16, color: Colors.amber),
+                        size: 16, color: const Color(0xFFE5BC62)),
                     SizedBox(width: 6),
                     Text(
                       'Shift Sales Date (തീയതി മാറ്റുക)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.amber,
+                        color: const Color(0xFFE5BC62),
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
                     ),
@@ -664,20 +661,14 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 ),
               ),
             ),
-
-            // EOD Close / Register Status Button
             GestureDetector(
               onTap: () => _openEodClosingDialog(summary),
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                 decoration: BoxDecoration(
-                  gradient: isClosed
-                      ? const LinearGradient(
-                          colors: [Color(0xFF0F766E), Color(0xFF0D9488)])
-                      : TekColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: isClosed ? null : TekColors.primaryGlow,
+                  color: isClosed ? Color(0xFF2F7D4B) : TekColors.primary,
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -739,7 +730,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
     );
   }
 
-  // EOD Register Status Banner (Requirement 6: Badges & EOD Dashboard Status)
+  // EOD Register Status Banner Badges & EOD Dashboard Status)
   Widget _buildEodStatusBanner(DailyRegisterSummary summary) {
     final status = summary.resolvedClosingStatus;
     Color statusColor;
@@ -749,26 +740,26 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
 
     switch (status) {
       case 'CLOSED':
-        statusColor = const Color(0xFF10B981); // Emerald
+        statusColor = const Color(0xFF3E9B5F); // Emerald
         statusTitle = 'CLOSED & FINALIZED';
         statusMalayalam = 'ക്ലോസിംഗ് പൂർത്തിയായി';
         statusIcon = Icons.check_circle_rounded;
         break;
       case 'BACKDATED':
-        statusColor = const Color(0xFF3B82F6); // Blue
+        statusColor = const Color(0xFF5B8DE0); // Blue
         statusTitle = 'BACKDATED CLOSURE';
         statusMalayalam = 'ബാക്ക്ഡേറ്റഡ് ക്ലോസിംഗ്';
         statusIcon = Icons.history_rounded;
         break;
       case 'DISCREPANCY':
-        statusColor = const Color(0xFFEF4444); // Red
+        statusColor = const Color(0xFFD9534F); // Red
         statusTitle = 'CLOSED WITH DISCREPANCY';
-        statusMalayalam = 'വ്യത്യാസമുണ്ട് (Discrepancy)';
+        statusMalayalam = 'വ്യത്യാസമുണ്ട്';
         statusIcon = Icons.warning_rounded;
         break;
       case 'PENDING':
       default:
-        statusColor = const Color(0xFFF59E0B); // Amber
+        statusColor = const Color(0xFFD9A03C); // Amber
         statusTitle = 'REGISTER OPEN / PENDING';
         statusMalayalam = 'ക്ലോസിംഗ് പെൻഡിങ്';
         statusIcon = Icons.pending_actions_rounded;
@@ -781,7 +772,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: statusColor.withValues(alpha: 0.4)),
       ),
       child: Column(
@@ -795,7 +786,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: statusColor.withValues(alpha: 0.4)),
                 ),
                 child: Row(
@@ -824,20 +815,20 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
               else
                 InkWell(
                   onTap: () => _openEodClosingDialog(summary),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: TekColors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Text(
                       'Close Register (ക്ലോസ് ചെയ്യുക) →',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
-                        color: TekColors.primary,
+                        color: TekColors.primaryLight,
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
                     ),
@@ -846,14 +837,12 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
             ],
           ),
           const SizedBox(height: 12),
-          // 4 Key EOD metrics in a row
           Row(
             children: [
               Expanded(
                 child: _eodMiniStat(
                   label: 'Opening Cash',
                   value: '₹${summary.openingCash.toStringAsFixed(0)}',
-                  color: TekColors.secondary,
                 ),
               ),
               Expanded(
@@ -861,7 +850,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                   label: 'Expected Cash',
                   value:
                       '₹${summary.expectedCashInRegister.toStringAsFixed(0)}',
-                  color: Colors.amber,
                 ),
               ),
               Expanded(
@@ -870,7 +858,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                   value: isClosed
                       ? '₹${summary.physicalCashCount.toStringAsFixed(0)}'
                       : '₹${summary.retainedCashFloat.toStringAsFixed(0)}',
-                  color: isClosed ? TekColors.primary : const Color(0xFF06B6D4),
                 ),
               ),
               Expanded(
@@ -879,7 +866,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                   value: isClosed
                       ? '₹${summary.netCashHandover.toStringAsFixed(0)}'
                       : '₹${summary.nextDayOpeningCash.toStringAsFixed(0)}',
-                  color: TekColors.success,
                 ),
               ),
             ],
@@ -889,8 +875,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
     );
   }
 
-  Widget _eodMiniStat(
-      {required String label, required String value, required Color color}) {
+  Widget _eodMiniStat({required String label, required String value}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -903,8 +888,10 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
         const SizedBox(height: 3),
         Text(
           value,
-          style: TextStyle(
-              fontSize: 14, fontWeight: FontWeight.bold, color: color),
+          style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: TekColors.textPrimary),
         ),
       ],
     );
@@ -945,13 +932,13 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border),
       ),
       child: Row(
         children: [
           _buildDateChip(
-            label: 'ഇന്ന് (Today)',
+            label: 'ഇന്ന്',
             isSelected: _isToday,
             onTap: () {
               setState(() => _selectedDate = DateTime.now());
@@ -960,7 +947,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           ),
           const SizedBox(width: 6),
           _buildDateChip(
-            label: 'ഇന്നലെ (Yesterday)',
+            label: 'ഇന്നലെ',
             isSelected: _isYesterday,
             onTap: () {
               setState(() => _selectedDate =
@@ -971,12 +958,12 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           const Spacer(),
           InkWell(
             onTap: _pickDate,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: TekColors.border),
               ),
               child: Row(
@@ -990,7 +977,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: TekColors.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -1012,14 +998,14 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
               ? TekColors.primary.withValues(alpha: 0.18)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: isSelected ? TekColors.primary : Colors.transparent,
           ),
@@ -1029,7 +1015,8 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? TekColors.primary : TekColors.textSecondary,
+            color:
+                isSelected ? TekColors.primaryLight : TekColors.textSecondary,
             fontFamilyFallback: TekTypography.malayalamFallback,
           ),
         ),
@@ -1041,50 +1028,21 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
   Widget _buildSummaryMetricsGrid(
       DailyRegisterSummary summary, bool isDesktop) {
     final metrics = [
-      _MetricItem(
-        label: 'Net Revenue (തുക)',
-        value: '₹${summary.netRevenue.toStringAsFixed(0)}',
-        sub: 'Gross: ₹${summary.grossSales.toStringAsFixed(0)}',
-        icon: Icons.account_balance_wallet_rounded,
-        color: TekColors.success,
-      ),
-      _MetricItem(
-        label: 'Total Orders',
-        value: '${summary.totalOrdersCount}',
-        sub: 'Discounts: ₹${summary.totalDiscounts.toStringAsFixed(0)}',
-        icon: Icons.receipt_rounded,
-        color: TekColors.primary,
-      ),
-      _MetricItem(
-        label: 'Cash in Register',
-        value: '₹${summary.totalCash.toStringAsFixed(0)}',
-        sub: summary.isClosed
-            ? 'Counted: ₹${summary.physicalCashCount.toStringAsFixed(0)}'
-            : 'System Cash',
-        icon: Icons.payments_rounded,
-        color: Colors.amber,
-      ),
-      _MetricItem(
-        label: 'UPI / Digital',
-        value: '₹${summary.totalUpi.toStringAsFixed(0)}',
-        sub: 'GPay / PhonePe / QR',
-        icon: Icons.qr_code_scanner_rounded,
-        color: TekColors.secondary,
-      ),
-      _MetricItem(
-        label: 'Card / POS',
-        value: '₹${summary.totalCard.toStringAsFixed(0)}',
-        sub: 'Swipe / Tap',
-        icon: Icons.credit_card_rounded,
-        color: TekColors.info,
-      ),
-      _MetricItem(
-        label: 'Customer Dues',
-        value: '₹${summary.totalDue.toStringAsFixed(0)}',
-        sub: 'Credit Sales',
-        icon: Icons.person_off_rounded,
-        color: summary.totalDue > 0 ? TekColors.error : TekColors.textSecondary,
-      ),
+      TekStatBox(
+          'Net Revenue (തുക)', '₹${summary.netRevenue.toStringAsFixed(0)}',
+          note: 'Gross: ₹${summary.grossSales.toStringAsFixed(0)}'),
+      TekStatBox('Total Orders', '${summary.totalOrdersCount}',
+          note: 'Discounts: ₹${summary.totalDiscounts.toStringAsFixed(0)}'),
+      TekStatBox('Cash in Register', '₹${summary.totalCash.toStringAsFixed(0)}',
+          note: summary.isClosed
+              ? 'Counted: ₹${summary.physicalCashCount.toStringAsFixed(0)}'
+              : 'System Cash'),
+      TekStatBox('UPI / Digital', '₹${summary.totalUpi.toStringAsFixed(0)}',
+          note: 'GPay / PhonePe / QR'),
+      TekStatBox('Card / POS', '₹${summary.totalCard.toStringAsFixed(0)}',
+          note: 'Swipe / Tap'),
+      TekStatBox('Customer Dues', '₹${summary.totalDue.toStringAsFixed(0)}',
+          note: 'Credit Sales'),
     ];
 
     if (isDesktop) {
@@ -1093,7 +1051,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
             .map((m) => Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _buildMetricCard(m),
+                    child: m,
                   ),
                 ))
             .toList(),
@@ -1109,63 +1067,11 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
             final w = (constraints.maxWidth - 16) / 2;
             return SizedBox(
               width: w > 160 ? w : constraints.maxWidth,
-              child: _buildMetricCard(m),
+              child: m,
             );
           }).toList(),
         );
       },
-    );
-  }
-
-  Widget _buildMetricCard(_MetricItem item) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: TekColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  item.label,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: TekColors.textSecondary,
-                    fontFamilyFallback: TekTypography.malayalamFallback,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(item.icon, size: 16, color: item.color),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            item.value,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: item.color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            item.sub,
-            style: const TextStyle(fontSize: 10.5, color: TekColors.textMuted),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
     );
   }
 
@@ -1196,15 +1102,15 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
         fillColor: TekColors.bgCard,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: TekColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: TekColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: TekColors.primary, width: 1.5),
         ),
       ),
@@ -1239,27 +1145,19 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: isReturned
               ? TekColors.error.withValues(alpha: 0.4)
               : TekColors.border,
           width: 1.2,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Top Ribbon: Invoice #, Time, Status
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               color: TekColors.bgSecondary,
@@ -1273,14 +1171,14 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: TekColors.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           inv,
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: TekColors.primary,
+                            color: TekColors.primaryLight,
                           ),
                         ),
                       ),
@@ -1299,7 +1197,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                       color: isReturned
                           ? TekColors.error.withValues(alpha: 0.15)
                           : TekColors.success.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: isReturned ? TekColors.error : TekColors.success,
                         width: 0.8,
@@ -1317,8 +1215,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 ],
               ),
             ),
-
-            // Customer Info & Phone
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
               child: Row(
@@ -1358,25 +1254,22 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                   if (custPhone.isNotEmpty) ...[
                     IconButton(
                       icon: const Icon(Icons.phone_outlined,
-                          size: 18, color: TekColors.primary),
+                          size: 18, color: TekColors.primaryLight),
                       tooltip: 'Call Customer',
                       onPressed: () => launchUrl(Uri.parse('tel:$custPhone')),
                     ),
                     IconButton(
                       icon: const Icon(Icons.chat_bubble_outline_rounded,
-                          size: 18, color: Color(0xFF22C55E)),
+                          size: 18, color: Color(0xFF3E9B5F)),
                       tooltip: 'WhatsApp',
-                      onPressed: () =>
-                          launchUrl(Uri.parse('https://wa.me/${waPhoneNumber(custPhone)}')),
+                      onPressed: () => launchUrl(Uri.parse(
+                          'https://wa.me/${waPhoneNumber(custPhone)}')),
                     ),
                   ],
                 ],
               ),
             ),
-
             const Divider(height: 1, color: TekColors.border),
-
-            // Items Breakdown List
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
               child: Column(
@@ -1446,7 +1339,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                                         decoration: BoxDecoration(
                                           color: TekColors.bgSecondary,
                                           borderRadius:
-                                              BorderRadius.circular(6),
+                                              BorderRadius.circular(4),
                                           border: Border.all(
                                               color: TekColors.border),
                                         ),
@@ -1485,21 +1378,18 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 ],
               ),
             ),
-
             const Divider(height: 1, color: TekColors.border),
-
-            // Payment Split Badges & Total
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Payment Badges
                   Wrap(
                     spacing: 6,
                     children: [
                       if (cash > 0)
-                        _buildPaymentBadge('Cash', cash, Colors.amber),
+                        _buildPaymentBadge(
+                            'Cash', cash, const Color(0xFFE5BC62)),
                       if (upi > 0)
                         _buildPaymentBadge('UPI', upi, TekColors.secondary),
                       if (card > 0)
@@ -1511,19 +1401,17 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                             horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
                           color: TekColors.bgSecondary,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: TekColors.border),
                         ),
                         child: Text(
-                          '👤 $staff',
+                          '$staff',
                           style: const TextStyle(
                               fontSize: 10, color: TekColors.textSecondary),
                         ),
                       ),
                     ],
                   ),
-
-                  // Total Bill
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1549,8 +1437,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 ],
               ),
             ),
-
-            // Action Buttons: View Receipt, Print Thermal, Return/Refund
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               color: TekColors.bgSecondary,
@@ -1562,7 +1448,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         side: const BorderSide(color: TekColors.border),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: () => _viewInvoiceReceiptModal(sale),
                       icon: const Icon(Icons.remove_red_eye_outlined,
@@ -1581,15 +1467,15 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         side: const BorderSide(color: TekColors.primary),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: () => printInvoice(context, sale, a4: false),
                       icon: const Icon(Icons.print_outlined,
-                          size: 14, color: TekColors.primary),
+                          size: 14, color: TekColors.primaryLight),
                       label: const Text(
                         'Thermal Bill',
-                        style:
-                            TextStyle(fontSize: 11.5, color: TekColors.primary),
+                        style: TextStyle(
+                            fontSize: 11.5, color: TekColors.primaryLight),
                       ),
                     ),
                   ),
@@ -1602,7 +1488,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                           side: BorderSide(
                               color: TekColors.error.withValues(alpha: 0.6)),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(4)),
                         ),
                         onPressed: () => _handleReturnItem(sale),
                         icon: const Icon(Icons.assignment_return_outlined,
@@ -1629,7 +1515,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withValues(alpha: 0.4), width: 0.8),
       ),
       child: Text(
@@ -1657,7 +1543,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
         padding: const EdgeInsets.all(20),
         decoration: const BoxDecoration(
           color: TekColors.bgCard,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
         ),
         child: SingleChildScrollView(
@@ -1748,7 +1634,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -1764,7 +1650,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -1779,11 +1665,11 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                     IconButton(
                       style: IconButton.styleFrom(
                         backgroundColor:
-                            const Color(0xFF22C55E).withValues(alpha: 0.15),
+                            const Color(0xFF3E9B5F).withValues(alpha: 0.15),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
-                      icon: const Icon(Icons.share, color: Color(0xFF22C55E)),
+                      icon: const Icon(Icons.share, color: Color(0xFF3E9B5F)),
                       onPressed: () {
                         Navigator.pop(ctx);
                         sendInvoiceWhatsApp(context, sale);
@@ -1814,7 +1700,8 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           Text(v,
               style: TextStyle(
                   fontSize: 12.5,
-                  color: isBold ? TekColors.primary : TekColors.textPrimary,
+                  color:
+                      isBold ? TekColors.primaryLight : TekColors.textPrimary,
                   fontWeight: isBold ? FontWeight.bold : FontWeight.w600)),
         ],
       ),
@@ -1844,22 +1731,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
       onClosed: _loadData,
     );
   }
-}
-
-class _MetricItem {
-  final String label;
-  final String value;
-  final String sub;
-  final IconData icon;
-  final Color color;
-
-  const _MetricItem({
-    required this.label,
-    required this.value,
-    required this.sub,
-    required this.icon,
-    required this.color,
-  });
 }
 
 class _EodClosingSheet extends StatefulWidget {
@@ -1895,12 +1766,18 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
       return computeProfitReport(
         start: start,
         end: end,
-        sales: [for (final v in Db.sales.values) if (v is Map) v],
+        sales: [
+          for (final v in Db.sales.values)
+            if (v is Map) v
+        ],
         items: Db.items.isOpen
             ? [
                 for (final k in Db.items.keys)
                   if (Db.items.get(k) is Map)
-                    {...Map<String, dynamic>.from(Db.items.get(k) as Map), 'key': '$k'}
+                    {
+                      ...Map<String, dynamic>.from(Db.items.get(k) as Map),
+                      'key': '$k'
+                    }
               ]
             : const [],
       );
@@ -1916,19 +1793,27 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: TekColors.bgSecondary,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: (total >= 0 ? TekColors.success : TekColors.error).withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+            color: (total >= 0 ? TekColors.success : TekColors.error)
+                .withValues(alpha: 0.5)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text("Today's Profit (ഇന്നത്തെ ലാഭം) — owner only:",
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: TekColors.textPrimary)),
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: TekColors.textPrimary)),
         const SizedBox(height: 10),
         _sheetRow('Sales:', m(r.grossSalesPaise)),
-        _sheetRow('Cost of goods (വാങ്ങിയ വില):', '-${m(r.cogsPaise)}', valueColor: TekColors.error),
-        _sheetRow('Gross Profit (മൊത്ത ലാഭം):', m(r.grossProfitPaise), valueColor: TekColors.success),
+        _sheetRow('Cost of goods (വാങ്ങിയ വില):', '-${m(r.cogsPaise)}',
+            valueColor: TekColors.error),
+        _sheetRow('Gross Profit (മൊത്ത ലാഭം):', m(r.grossProfitPaise),
+            valueColor: TekColors.success),
         const Divider(color: TekColors.border),
         _sheetRow("Today's Profit:", m(total),
-            isBold: true, valueColor: total >= 0 ? TekColors.success : TekColors.error),
+            isBold: true,
+            valueColor: total >= 0 ? TekColors.success : TekColors.error),
         if (r.estimatedLines > 0)
           Text("${r.estimatedLines} lines use today's item cost (estimated)",
               style: const TextStyle(fontSize: 11, color: TekColors.warning)),
@@ -2029,8 +1914,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
       _ownerCash = netHandover;
       _bankDeposit = 0.0;
       _otherHandover = 0.0;
-      _ownerCashCtrl.text =
-          _ownerCash > 0 ? _ownerCash.toStringAsFixed(0) : '';
+      _ownerCashCtrl.text = _ownerCash > 0 ? _ownerCash.toStringAsFixed(0) : '';
       _bankDepositCtrl.clear();
       _otherHandoverCtrl.clear();
     });
@@ -2069,7 +1953,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               fontSize: isBold ? 14 : 12.5,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
               color: valueColor ??
-                  (isBold ? TekColors.primary : TekColors.textPrimary),
+                  (isBold ? TekColors.primaryLight : TekColors.textPrimary),
             ),
           ),
         ],
@@ -2088,7 +1972,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -2143,7 +2027,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
           builder: (ctx) => AlertDialog(
             backgroundColor: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             title: Row(
@@ -2152,10 +2036,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: TekColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: const Icon(Icons.verified_user_rounded,
-                      color: TekColors.primary, size: 20),
+                      color: TekColors.primaryLight, size: 20),
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
@@ -2186,10 +2070,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const SizedBox(height: 12),
                   _sheetRow('Physical Cash Count:',
                       '₹${actualCash.toStringAsFixed(2)}',
-                      isBold: true, valueColor: Colors.amber),
+                      isBold: true, valueColor: const Color(0xFFE5BC62)),
                   _sheetRow('Retained Cash Float:',
                       '₹${retainedFloat.toStringAsFixed(2)}',
-                      valueColor: const Color(0xFF06B6D4)),
+                      valueColor: const Color(0xFF2B62C4)),
                   _sheetRow('Net Cash to Handover:',
                       '₹${netHandover.toStringAsFixed(2)}',
                       isBold: true, valueColor: TekColors.success),
@@ -2223,7 +2107,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: TekColors.bgSecondary,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: TekColors.border),
                     ),
                     child: Text(
@@ -2246,7 +2130,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   backgroundColor: TekColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Confirm & Finalize',
@@ -2265,7 +2149,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.success, width: 1.5),
         ),
         content: Column(
@@ -2286,7 +2170,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Register Closed Successfully!',
+              'Register closed',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -2310,7 +2194,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       side: const BorderSide(color: TekColors.primary),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -2318,10 +2202,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           .printThermalEodSlip(context, finalSummary);
                     },
                     icon: const Icon(Icons.print_rounded,
-                        size: 16, color: TekColors.primary),
+                        size: 16, color: TekColors.primaryLight),
                     label: const Text('Print Slip',
-                        style:
-                            TextStyle(color: TekColors.primary, fontSize: 12)),
+                        style: TextStyle(
+                            color: TekColors.primaryLight, fontSize: 12)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -2329,9 +2213,9 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      side: const BorderSide(color: Color(0xFF22C55E)),
+                      side: const BorderSide(color: Color(0xFF3E9B5F)),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -2339,10 +2223,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           .shareEodWhatsApp(context, finalSummary);
                     },
                     icon: const Icon(Icons.chat_bubble_outline_rounded,
-                        size: 16, color: Color(0xFF22C55E)),
+                        size: 16, color: Color(0xFF3E9B5F)),
                     label: const Text('WhatsApp',
-                        style: TextStyle(
-                            color: Color(0xFF22C55E), fontSize: 12)),
+                        style:
+                            TextStyle(color: Color(0xFF3E9B5F), fontSize: 12)),
                   ),
                 ),
               ],
@@ -2355,7 +2239,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   backgroundColor: TekColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text('Done',
@@ -2395,7 +2279,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
       ),
       decoration: const BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
         border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
       ),
       child: SingleChildScrollView(
@@ -2403,7 +2287,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Handle
             Center(
               child: Container(
                 width: 44,
@@ -2416,7 +2299,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
             ),
             const SizedBox(height: 16),
 
-            // Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -2426,10 +2308,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: TekColors.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Icon(Icons.lock_clock_rounded,
-                          color: TekColors.primary, size: 24),
+                          color: TekColors.primaryLight, size: 24),
                     ),
                     const SizedBox(width: 12),
                     Column(
@@ -2466,20 +2348,20 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF3B82F6)),
+                  color: const Color(0xFF5B8DE0).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: const Color(0xFF5B8DE0)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.history_rounded,
-                        color: Color(0xFF60A5FA), size: 16),
+                        color: Color(0xFF8DB4F0), size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Backdated Closing for ${summary.dateString} (കഴിഞ്ഞ ദിവസത്തെ ക്ലോസിംഗ്). Next business day opening cash will be updated safely.',
                         style: const TextStyle(
-                          color: Color(0xFF93C5FD),
+                          color: Color(0xFF8DB4F0),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           fontFamilyFallback: TekTypography.malayalamFallback,
@@ -2497,20 +2379,20 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F766E).withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF0F766E)),
+                  color: const Color(0xFF2F7D4B).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: const Color(0xFF2F7D4B)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.verified_rounded,
-                        color: Color(0xFF2DD4BF), size: 16),
+                        color: Color(0xFF3E9B5F), size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Already Closed by $closedByDisplay (സൂക്ഷിക്കുക: ഈ തീയതിയിലെ ക്ലോസിംഗ് പൂർത്തിയായതാണ്)',
                         style: const TextStyle(
-                          color: Color(0xFF2DD4BF),
+                          color: Color(0xFF3E9B5F),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           fontFamilyFallback: TekTypography.malayalamFallback,
@@ -2522,15 +2404,14 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               ),
             ],
 
-            // Daily Rent EOD Reminder
             if (summary.rentPendingWarning && !_dismissedRentReminder) ...[
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF59E0B)),
+                  color: const Color(0xFFD9A03C).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: const Color(0xFFD9A03C)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2538,13 +2419,13 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     const Row(
                       children: [
                         Icon(Icons.store_mall_directory_rounded,
-                            color: Color(0xFFF59E0B), size: 18),
+                            color: Color(0xFFD9A03C), size: 18),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Daily rent has not been recorded for today. Did you pay rent today? (ഇന്നത്തെ കട വാടക രേഖപ്പെടുത്തിയിട്ടില്ല)',
                             style: TextStyle(
-                              color: Color(0xFFF59E0B),
+                              color: Color(0xFFD9A03C),
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               fontFamilyFallback:
@@ -2568,12 +2449,12 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                         const SizedBox(width: 8),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF59E0B),
+                            backgroundColor: const Color(0xFFD9A03C),
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
+                                borderRadius: BorderRadius.circular(4)),
                           ),
                           onPressed: () async {
                             final paid = await DailyRentPaymentDialog.show(
@@ -2601,12 +2482,11 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
             const SizedBox(height: 16),
 
-            // 1. Gross Sales & Collections Overview
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: TekColors.border),
               ),
               child: Column(
@@ -2637,12 +2517,11 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               const SizedBox(height: 14),
             ],
 
-            // 2. Payment Method Collections
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: TekColors.border),
               ),
               child: Column(
@@ -2659,7 +2538,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const SizedBox(height: 10),
                   _sheetRow('Cash Collection:',
                       '₹${summary.cashCollection.toStringAsFixed(2)}',
-                      valueColor: Colors.amber),
+                      valueColor: const Color(0xFFE5BC62)),
                   _sheetRow('UPI Collection:',
                       '₹${summary.upiCollection.toStringAsFixed(2)}',
                       valueColor: TekColors.secondary),
@@ -2669,7 +2548,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   if (summary.bankRentPaid > 0)
                     _sheetRow('Daily Rent Paid (Bank/UPI):',
                         '₹${summary.bankRentPaid.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFFF59E0B)),
+                        valueColor: const Color(0xFFD9A03C)),
                   if (summary.totalBankExpenses > 0)
                     _sheetRow('Bank Expenses Paid:',
                         '-₹${summary.totalBankExpenses.toStringAsFixed(2)}',
@@ -2685,12 +2564,11 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
             const SizedBox(height: 14),
 
-            // 3. Cash Drawer Reconciliation & Verification
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: liveDiscrepancy == 0 && _enteredCash > 0
                       ? TekColors.success.withValues(alpha: 0.6)
@@ -2705,7 +2583,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const Row(
                     children: [
                       Icon(Icons.point_of_sale_rounded,
-                          size: 16, color: Colors.amber),
+                          size: 16, color: const Color(0xFFE5BC62)),
                       SizedBox(width: 8),
                       Text(
                         'Cash Drawer Verification (പണപ്പെട്ടി പരിശോധന):',
@@ -2754,50 +2632,50 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const Divider(color: TekColors.border),
                   _sheetRow('Expected Closing Cash:',
                       '₹${expectedClosingCash.toStringAsFixed(2)}',
-                      isBold: true, valueColor: Colors.amber),
+                      isBold: true, valueColor: const Color(0xFFE5BC62)),
                   if (summary.paidFromCashInHand > 0 ||
                       summary.otherCash.manualNet != 0) ...[
                     const SizedBox(height: 8),
                     const Text(
                       'Paid from Cash in Hand, not from the drawer (കൈയിലുള്ള പണത്തിൽ നിന്ന്, ഡ്രോയറിനെ ബാധിക്കില്ല):',
-                      style: TextStyle(fontSize: 11, color: TekColors.textMuted),
+                      style:
+                          TextStyle(fontSize: 11, color: TekColors.textMuted),
                     ),
-                  if (summary.cashRentPaid > 0)
-                    _sheetRow('Daily Rent Paid (കട വാടക):',
-                        '₹${summary.cashRentPaid.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFFF59E0B)),
-                  if (summary.ownerSalaryDrawnToday > 0)
-                    _sheetRow('Owner Salary Drawn (ശമ്പളം):',
-                        '₹${summary.ownerSalaryDrawnToday.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFF8B5CF6)),
-                  if (summary.ownerExcessDrawingsToday > 0)
-                    _sheetRow('Owner Excess Drawings (പിൻവലിക്കൽ):',
-                        '₹${summary.ownerExcessDrawingsToday.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFFA78BFA)),
-                  if (summary.otherCashExpenses > 0)
-                    _sheetRow('Other Cash Expenses:',
-                        '₹${summary.otherCashExpenses.toStringAsFixed(2)}',
-                        valueColor: TekColors.error),
-                  if (summary.otherCash.manualNet != 0)
-                    _sheetRow('Money In / Out (net):',
-                        '${summary.otherCash.manualNet > 0 ? '+' : '-'}₹${summary.otherCash.manualNet.abs().toStringAsFixed(2)}',
-                        valueColor: summary.otherCash.manualNet > 0
-                            ? TekColors.success
-                            : TekColors.error),
+                    if (summary.cashRentPaid > 0)
+                      _sheetRow('Daily Rent Paid (കട വാടക):',
+                          '₹${summary.cashRentPaid.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFFD9A03C)),
+                    if (summary.ownerSalaryDrawnToday > 0)
+                      _sheetRow('Owner Salary Drawn (ശമ്പളം):',
+                          '₹${summary.ownerSalaryDrawnToday.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFF5B8DE0)),
+                    if (summary.ownerExcessDrawingsToday > 0)
+                      _sheetRow('Owner Excess Drawings (പിൻവലിക്കൽ):',
+                          '₹${summary.ownerExcessDrawingsToday.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFF8DB4F0)),
+                    if (summary.otherCashExpenses > 0)
+                      _sheetRow('Other Cash Expenses:',
+                          '₹${summary.otherCashExpenses.toStringAsFixed(2)}',
+                          valueColor: TekColors.error),
+                    if (summary.otherCash.manualNet != 0)
+                      _sheetRow('Money In / Out (net):',
+                          '${summary.otherCash.manualNet > 0 ? '+' : '-'}₹${summary.otherCash.manualNet.abs().toStringAsFixed(2)}',
+                          valueColor: summary.otherCash.manualNet > 0
+                              ? TekColors.success
+                              : TekColors.error),
                   ],
                   const SizedBox(height: 10),
 
-                  // Denomination Calculator Toggle Header
                   InkWell(
-                    onTap: () =>
-                        setState(() => _showDenominations = !_showDenominations),
-                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => setState(
+                        () => _showDenominations = !_showDenominations),
+                    borderRadius: BorderRadius.circular(4),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: TekColors.bgCard,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                             color: _showDenominations
                                 ? TekColors.primary
@@ -2809,7 +2687,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           const Row(
                             children: [
                               Icon(Icons.calculate_rounded,
-                                  size: 16, color: TekColors.primary),
+                                  size: 16, color: TekColors.primaryLight),
                               SizedBox(width: 8),
                               Text(
                                 'Cash Denomination Calculator (നോട്ടുകൾ എണ്ണുക)',
@@ -2832,14 +2710,14 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                                   decoration: BoxDecoration(
                                     color: TekColors.primary
                                         .withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(6),
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     '₹${_denominations.totalCash.toStringAsFixed(0)}',
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: TekColors.primary,
+                                      color: TekColors.primaryLight,
                                     ),
                                   ),
                                 ),
@@ -2858,7 +2736,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     ),
                   ),
 
-                  // Embedded Denomination Calculator
                   if (_showDenominations) ...[
                     const SizedBox(height: 10),
                     CashDenominationCalculator(
@@ -2917,26 +2794,25 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       ),
                       prefixText: '₹ ',
                       prefixStyle: const TextStyle(
-                          color: Colors.amber,
+                          color: const Color(0xFFE5BC62),
                           fontWeight: FontWeight.bold,
                           fontSize: 16),
                       filled: true,
                       fillColor: TekColors.bgCard,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(4)),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide:
-                            const BorderSide(color: Colors.amber, width: 1.5),
+                        borderRadius: BorderRadius.circular(4),
+                        borderSide: const BorderSide(
+                            color: const Color(0xFFE5BC62), width: 1.5),
                       ),
                     ),
                   ),
                   const SizedBox(height: 8),
 
-                  // Cash Over / Short Indicator
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: (liveDiscrepancy == 0
                               ? TekColors.success
@@ -2944,7 +2820,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                                   ? TekColors.primary
                                   : TekColors.error))
                           .withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
                       children: [
@@ -2958,7 +2834,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           color: liveDiscrepancy == 0
                               ? TekColors.success
                               : (liveDiscrepancy > 0
-                                  ? TekColors.primary
+                                  ? TekColors.primaryLight
                                   : TekColors.error),
                         ),
                         const SizedBox(width: 6),
@@ -2975,7 +2851,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                               color: liveDiscrepancy == 0
                                   ? TekColors.success
                                   : (liveDiscrepancy > 0
-                                      ? TekColors.primary
+                                      ? TekColors.primaryLight
                                       : TekColors.error),
                               fontFamilyFallback:
                                   TekTypography.malayalamFallback,
@@ -2991,14 +2867,14 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
             const SizedBox(height: 14),
 
-            // 4. Daily Cash Float & 3-Card Settlement Display (Requirement 1 & 4)
+            // 4. Daily Cash Float & 3-Card Settlement Display
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: const Color(0xFF06B6D4).withValues(alpha: 0.4)),
+                    color: const Color(0xFF2B62C4).withValues(alpha: 0.4)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3006,7 +2882,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const Row(
                     children: [
                       Icon(Icons.savings_rounded,
-                          size: 16, color: Color(0xFF06B6D4)),
+                          size: 16, color: TekColors.primaryLight),
                       SizedBox(width: 8),
                       Text(
                         'Daily Cash Float (അടുത്ത ദിവസത്തേക്ക് മാറ്റിവെക്കുന്ന പണം):',
@@ -3029,11 +2905,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF06B6D4)),
+                        color: TekColors.primaryLight),
                     onChanged: (v) {
                       setState(() {
-                        _retainedFloat =
-                            double.tryParse(v.trim()) ?? 1000.0;
+                        _retainedFloat = double.tryParse(v.trim()) ?? 1000.0;
                         final net = (_enteredCash - _retainedFloat)
                             .clamp(0.0, double.infinity);
                         if (_bankDeposit == 0 && _otherHandover == 0) {
@@ -3051,24 +2926,23 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           color: TekColors.textSecondary, fontSize: 12),
                       prefixText: '₹ ',
                       prefixStyle: const TextStyle(
-                          color: Color(0xFF06B6D4),
+                          color: TekColors.primaryLight,
                           fontWeight: FontWeight.bold,
                           fontSize: 15),
                       filled: true,
                       fillColor: TekColors.bgCard,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: Color(0xFF06B6D4), width: 1.5),
+                            color: Color(0xFF2B62C4), width: 1.5),
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 12),
 
-                  // Prominent 3-Card Display
                   Row(
                     children: [
                       Expanded(
@@ -3076,7 +2950,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           title: 'Actual Count',
                           subtitle: 'Physical Cash',
                           amount: _enteredCash,
-                          color: Colors.amber,
+                          color: const Color(0xFFE5BC62),
                           icon: Icons.payments_rounded,
                         ),
                       ),
@@ -3086,7 +2960,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           title: 'Retained Float',
                           subtitle: 'Next Day Opening',
                           amount: _retainedFloat,
-                          color: const Color(0xFF06B6D4),
+                          color: const Color(0xFF2B62C4),
                           icon: Icons.savings_rounded,
                         ),
                       ),
@@ -3108,19 +2982,19 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF06B6D4).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: const Color(0xFF2B62C4).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
                       children: [
                         const Icon(Icons.info_outline_rounded,
-                            size: 14, color: Color(0xFF06B6D4)),
+                            size: 14, color: TekColors.primaryLight),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Retained float stays in the drawer as Next Day Opening Cash (₹${_retainedFloat.toStringAsFixed(0)}). It is NOT an expense and does not reduce profit.',
                             style: const TextStyle(
-                                fontSize: 11, color: Color(0xFF06B6D4)),
+                                fontSize: 11, color: TekColors.primaryLight),
                           ),
                         ),
                       ],
@@ -3132,12 +3006,11 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
             const SizedBox(height: 14),
 
-            // 5. Handover Destination Recording (Requirement 4)
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: isHandoverBalanced
                       ? TekColors.border
@@ -3153,7 +3026,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       const Row(
                         children: [
                           Icon(Icons.handshake_rounded,
-                              size: 16, color: TekColors.primary),
+                              size: 16, color: TekColors.primaryLight),
                           SizedBox(width: 8),
                           Text(
                             'Handover Destination Recording:',
@@ -3169,37 +3042,38 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                         children: [
                           InkWell(
                             onTap: () => _setAllToOwner(netCashToHandover),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: TekColors.primary.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
+                                color:
+                                    TekColors.primary.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Text('All to Owner',
                                   style: TextStyle(
                                       fontSize: 10.5,
-                                      color: TekColors.primary,
+                                      color: TekColors.primaryLight,
                                       fontWeight: FontWeight.bold)),
                             ),
                           ),
                           const SizedBox(width: 6),
                           InkWell(
                             onTap: () => _setAllToBank(netCashToHandover),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F766E)
+                                color: const Color(0xFF2F7D4B)
                                     .withValues(alpha: 0.25),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Text('All to Bank',
                                   style: TextStyle(
                                       fontSize: 10.5,
-                                      color: Color(0xFF2DD4BF),
+                                      color: Color(0xFF3E9B5F),
                                       fontWeight: FontWeight.bold)),
                             ),
                           ),
@@ -3208,7 +3082,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     ],
                   ),
                   const SizedBox(height: 12),
-
                   Row(
                     children: [
                       Expanded(
@@ -3233,7 +3106,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                             filled: true,
                             fillColor: TekColors.bgCard,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
                       ),
@@ -3260,15 +3133,13 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                             filled: true,
                             fillColor: TekColors.bgCard,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 10),
-
                   Row(
                     children: [
                       Expanded(
@@ -3294,7 +3165,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                             filled: true,
                             fillColor: TekColors.bgCard,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
                       ),
@@ -3315,16 +3186,13 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                             filled: true,
                             fillColor: TekColors.bgCard,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(4)),
                           ),
                         ),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 10),
-
-                  // Handover Match Indicator
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -3333,7 +3201,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                               ? TekColors.success
                               : TekColors.warning)
                           .withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color: isHandoverBalanced
                               ? TekColors.success
@@ -3373,7 +3241,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
             const SizedBox(height: 14),
 
-            // 6. Action Buttons (Print Slip, WhatsApp)
             Row(
               children: [
                 Expanded(
@@ -3382,7 +3249,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       side: const BorderSide(color: TekColors.primary),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     onPressed: () {
                       final s = summary.copyWith(
@@ -3403,10 +3270,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           .printThermalEodSlip(context, s);
                     },
                     icon: const Icon(Icons.print_rounded,
-                        size: 16, color: TekColors.primary),
+                        size: 16, color: TekColors.primaryLight),
                     label: const Text('Print Slip',
                         style: TextStyle(
-                            color: TekColors.primary, fontSize: 12.5)),
+                            color: TekColors.primaryLight, fontSize: 12.5)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -3414,9 +3281,9 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      side: const BorderSide(color: Color(0xFF22C55E)),
+                      side: const BorderSide(color: Color(0xFF3E9B5F)),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(4)),
                     ),
                     onPressed: () {
                       final s = summary.copyWith(
@@ -3437,10 +3304,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           .shareEodWhatsApp(context, s);
                     },
                     icon: const Icon(Icons.chat_bubble_outline_rounded,
-                        size: 16, color: Color(0xFF22C55E)),
+                        size: 16, color: Color(0xFF3E9B5F)),
                     label: const Text('WhatsApp',
                         style: TextStyle(
-                            color: Color(0xFF22C55E), fontSize: 12.5)),
+                            color: Color(0xFF3E9B5F), fontSize: 12.5)),
                   ),
                 ),
               ],
@@ -3448,17 +3315,16 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
             const SizedBox(height: 12),
 
-            // Confirm & Close Button
             SizedBox(
               height: 50,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: summary.isClosed
-                      ? const Color(0xFF0F766E)
+                      ? const Color(0xFF2F7D4B)
                       : TekColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(4)),
                   elevation: 0,
                 ),
                 // A finalised day may only be re-saved by the owner.
@@ -3559,7 +3425,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
   }
 }
 
-// Past Days Register Status Bottom Sheet (Requirement 5 & 6)
+// Past Days Register Status Bottom Sheet
 class _PastDaysStatusSheet extends StatelessWidget {
   final String shopId;
   final String currentStaffId;
@@ -3582,7 +3448,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: const BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
         border: Border(top: BorderSide(color: TekColors.border, width: 1.5)),
       ),
       child: Column(
@@ -3605,7 +3471,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
               const Row(
                 children: [
                   Icon(Icons.history_rounded,
-                      color: TekColors.primary, size: 22),
+                      color: TekColors.primaryLight, size: 22),
                   SizedBox(width: 10),
                   Text(
                     'EOD Register Status & Past Days',
@@ -3632,8 +3498,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
-                    child: CircularProgressIndicator(
-                        color: TekColors.primary),
+                    child: CircularProgressIndicator(color: TekColors.primary),
                   );
                 }
                 final list = snapshot.data ?? [];
@@ -3655,20 +3520,20 @@ class _PastDaysStatusSheet extends StatelessWidget {
 
                     switch (status) {
                       case 'CLOSED':
-                        statusColor = const Color(0xFF10B981);
+                        statusColor = const Color(0xFF3E9B5F);
                         statusIcon = Icons.check_circle_rounded;
                         break;
                       case 'BACKDATED':
-                        statusColor = const Color(0xFF3B82F6);
+                        statusColor = const Color(0xFF5B8DE0);
                         statusIcon = Icons.history_rounded;
                         break;
                       case 'DISCREPANCY':
-                        statusColor = const Color(0xFFEF4444);
+                        statusColor = const Color(0xFFD9534F);
                         statusIcon = Icons.warning_rounded;
                         break;
                       case 'PENDING':
                       default:
-                        statusColor = const Color(0xFFF59E0B);
+                        statusColor = const Color(0xFFD9A03C);
                         statusIcon = Icons.pending_actions_rounded;
                         break;
                     }
@@ -3677,7 +3542,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: TekColors.bgSecondary,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                             color: statusColor.withValues(alpha: 0.3)),
                       ),
@@ -3685,8 +3550,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 DailyRegisterService.toDisplayDate(item.date),
@@ -3701,7 +3565,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                                     horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: statusColor.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
                                       color:
                                           statusColor.withValues(alpha: 0.4)),
@@ -3727,8 +3591,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 'Opening: ₹${item.openingCash.toStringAsFixed(0)} • Sales: ₹${item.grossSales.toStringAsFixed(0)}',
@@ -3742,7 +3605,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                                   style: const TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.amber),
+                                      color: const Color(0xFFE5BC62)),
                                 ),
                             ],
                           ),
@@ -3761,14 +3624,13 @@ class _PastDaysStatusSheet extends StatelessWidget {
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: item.isClosed
-                                      ? const Color(0xFF0F766E)
+                                      ? const Color(0xFF2F7D4B)
                                       : TekColors.primary,
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 6),
                                   shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(8)),
+                                      borderRadius: BorderRadius.circular(4)),
                                 ),
                                 onPressed: () => onCloseDate(item.date),
                                 child: Text(
@@ -3796,7 +3658,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 12),
               side: const BorderSide(color: TekColors.primary),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             onPressed: () async {
               final picked = await showDatePicker(
@@ -3810,9 +3672,10 @@ class _PastDaysStatusSheet extends StatelessWidget {
               }
             },
             icon: const Icon(Icons.date_range_rounded,
-                size: 16, color: TekColors.primary),
+                size: 16, color: TekColors.primaryLight),
             label: const Text('Pick Another Past Date to Close (മറ്റൊരു തീയതി)',
-                style: TextStyle(color: TekColors.primary, fontSize: 12.5)),
+                style:
+                    TextStyle(color: TekColors.primaryLight, fontSize: 12.5)),
           ),
         ],
       ),

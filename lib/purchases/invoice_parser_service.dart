@@ -141,9 +141,7 @@ class InvoiceParserService {
     return _parseStructuredInvoice(rawText, method: method);
   }
 
-  // ---------------------------------------------------------------------------
   // NATIVE PDF TEXT STREAM DECODER (Worker Isolate)
-  // ---------------------------------------------------------------------------
 
   static String _extractTextFromPdfBytes(Uint8List bytes) {
     final sb = StringBuffer();
@@ -159,7 +157,6 @@ class InvoiceParserService {
           bytes[i + 3] == 101 && // e
           bytes[i + 4] == 97 && // a
           bytes[i + 5] == 109) {
-        // m
         int start = i + 6;
         if (start < len && bytes[start] == 13) start++; // \r
         if (start < len && bytes[start] == 10) start++; // \n
@@ -169,7 +166,6 @@ class InvoiceParserService {
         final dictText = String.fromCharCodes(bytes.sublist(dictStart, i));
         final isFlate = dictText.contains('/FlateDecode');
 
-        // Find "endstream"
         int end = start;
         while (end < len - 9) {
           if (bytes[end] == 101 && // e
@@ -181,7 +177,6 @@ class InvoiceParserService {
               bytes[end + 6] == 101 && // e
               bytes[end + 7] == 97 && // a
               bytes[end + 8] == 109) {
-            // m
             break;
           }
           end++;
@@ -278,11 +273,9 @@ class InvoiceParserService {
     int i = 0;
     while (i < len) {
       if (bytes[i] == 40) {
-        // '('
         int j = i + 1;
         final chars = <int>[];
         while (j < len && bytes[j] != 41) {
-          // ')'
           chars.add(bytes[j]);
           j++;
         }
@@ -299,9 +292,7 @@ class InvoiceParserService {
     return sb.toString();
   }
 
-  // ---------------------------------------------------------------------------
   // STRUCTURED FIELD EXTRACTOR & REGEX ENGINE
-  // ---------------------------------------------------------------------------
 
   static ParsedInvoiceData _parseStructuredInvoice(String text,
       {required String method}) {
@@ -322,7 +313,6 @@ class InvoiceParserService {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    // 1. EXTRACT INVOICE NUMBER
     final invNumPatterns = [
       RegExp(
           r'(?:Invoice\s*No\.?|Invoice\s*Number|Inv\s*No\.?|Inv\s*#|Bill\s*No\.?|Bill\s*#|Tax\s*Invoice\s*No\.?|Tax\s*Invoice\s*#)[:\s#]*([A-Za-z0-9\/\-_]{3,30})',
@@ -341,7 +331,6 @@ class InvoiceParserService {
       }
     }
 
-    // 2. EXTRACT PURCHASE / INVOICE DATE
     final datePatterns = [
       RegExp(
           r'(?:Date|Invoice\s*Date|Bill\s*Date|Dated)[:\s]*(\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4})',
@@ -366,7 +355,6 @@ class InvoiceParserService {
       }
     }
 
-    // 3. EXTRACT GSTIN
     final gstPattern =
         RegExp(r'\b(\d{2}[A-Z]{5}\d{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})\b');
     final gstMatch = gstPattern.firstMatch(text);
@@ -374,7 +362,6 @@ class InvoiceParserService {
       vGst = gstMatch.group(1);
     }
 
-    // 3b. EXTRACT VENDOR PHONE
     String? vPhone;
     final phonePatterns = [
       RegExp(
@@ -393,7 +380,6 @@ class InvoiceParserService {
       }
     }
 
-    // 3c. EXTRACT VENDOR ADDRESS
     String? vAddr;
     final addrPatterns = [
       RegExp(r'(?:Address|Addr|Location|Billed\s*From)[:\s]+([^\n\r]+)',
@@ -411,7 +397,6 @@ class InvoiceParserService {
       }
     }
 
-    // 4. EXTRACT VENDOR NAME
     final vendorPatterns = [
       RegExp(
           r'(?:Vendor|Supplier|Seller|M/s\.?|Sold\s*By|From|Party)[:\s]+([^\n\r,]+)',
@@ -449,7 +434,6 @@ class InvoiceParserService {
       }
     }
 
-    // 5. EXTRACT GRAND TOTAL
     final totalPatterns = [
       RegExp(
           r'(?:Grand\s*Total|Total\s*Amount|Net\s*Payable|Invoice\s*Total|Net\s*Amount|Total)[:\s₹Rs.]*([\d,]+(?:\.\d{1,2})?)',
@@ -487,7 +471,6 @@ class InvoiceParserService {
     );
 
     for (final line in lines) {
-      // Skip header and footer lines
       final lLower = line.toLowerCase();
       if (lLower.contains('invoice') &&
           !lLower.contains('qty') &&
@@ -526,7 +509,6 @@ class InvoiceParserService {
         }
       }
 
-      // Try Pattern B (standard)
       final m = lineItemRegex.firstMatch(line);
       if (m != null) {
         final desc = m.group(1)?.trim() ?? '';
@@ -627,7 +609,6 @@ class InvoiceParserService {
 
   static DateTime? _parseDateString(String dateStr) {
     final s = dateStr.trim();
-    // Try DD-MM-YYYY or DD/MM/YYYY
     final dmy =
         RegExp(r'^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$').firstMatch(s);
     if (dmy != null) {
@@ -644,7 +625,6 @@ class InvoiceParserService {
       return DateTime(y, m.clamp(1, 12), d.clamp(1, 31));
     }
 
-    // Try YYYY-MM-DD
     final ymd =
         RegExp(r'^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$').firstMatch(s);
     if (ymd != null) {

@@ -98,7 +98,7 @@ void main() {
       );
       expect(matchedItem.matchStatus, equals(ProductMatchStatus.matched));
       expect(ProductMatchStatus.getColor(matchedItem.matchStatus),
-          equals(const Color(0xFF10B981)));
+          equals(const Color(0xFF3E9B5F)));
 
       // 2. Unregistered new item -> AMBER
       final newItem = PurchaseBillItem(
@@ -110,7 +110,7 @@ void main() {
       );
       expect(newItem.matchStatus, equals(ProductMatchStatus.quickRegister));
       expect(ProductMatchStatus.getColor(newItem.matchStatus),
-          equals(const Color(0xFFF59E0B)));
+          equals(const Color(0xFFD9A03C)));
 
       // 3. Review required -> RED
       final reviewItem = PurchaseBillItem(
@@ -121,7 +121,7 @@ void main() {
       );
       expect(reviewItem.matchStatus, equals(ProductMatchStatus.reviewRequired));
       expect(ProductMatchStatus.getColor(reviewItem.matchStatus),
-          equals(const Color(0xFFEF4444)));
+          equals(const Color(0xFFD9534F)));
     });
 
     // M4: Quick Register keeps all rows and line's qty/price/GST

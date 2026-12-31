@@ -156,7 +156,7 @@ void main() {
     ));
     await t.pump();
     expect(t.takeException(), isNull);
-    expect(find.text('ആരും കടം തരാനില്ല 👍'), findsOneWidget);
+    expect(find.text('ആരും കടം തരാനില്ല'), findsOneWidget);
 
     await t.tap(find.byKey(const ValueKey('credit-add')));
     await t.pumpAndSettle();

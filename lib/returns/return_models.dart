@@ -27,24 +27,24 @@ class CustomerReturnStatus {
   static Color getColor(String status) {
     switch (status) {
       case registered:
-        return const Color(0xFF38BDF8); // Sky blue
+        return const Color(0xFF8DB4F0); // Sky blue
       case underInspection:
-        return const Color(0xFFF59E0B); // Amber
+        return const Color(0xFFD9A03C); // Amber
       case warrantyVerified:
-        return const Color(0xFF8B5CF6); // Purple
+        return const Color(0xFF5B8DE0); // Purple
       case handedOverToVendor:
-        return const Color(0xFFEC4899); // Pink
+        return const Color(0xFFD9534F); // Pink
       case receivedAtShop:
-        return const Color(0xFF06B6D4); // Cyan
+        return const Color(0xFF2B62C4); // Cyan
       case readyForCustomer:
-        return const Color(0xFF10B981); // Emerald
+        return const Color(0xFF3E9B5F); // Emerald
       case returnedToCustomer:
       case completed:
-        return const Color(0xFF22C55E); // Green
+        return const Color(0xFF3E9B5F); // Green
       case claimRejected:
-        return const Color(0xFFEF4444); // Red
+        return const Color(0xFFD9534F); // Red
       default:
-        return const Color(0xFF94A3B8); // Slate
+        return const Color(0xFFA6A6A8); // Slate
     }
   }
 
@@ -94,19 +94,19 @@ class CustomerWarrantyStatus {
   static Color getColor(String status) {
     switch (status) {
       case active:
-        return const Color(0xFF10B981); // Emerald green
+        return const Color(0xFF3E9B5F); // Emerald green
       case expired:
-        return const Color(0xFFEF4444); // Red
+        return const Color(0xFFD9534F); // Red
       case noWarranty:
-        return const Color(0xFF64748B); // Slate
+        return const Color(0xFF78787A); // Slate
       case verificationRequired:
-        return const Color(0xFFF59E0B); // Amber
+        return const Color(0xFFD9A03C); // Amber
       case underWarrantyInspection:
-        return const Color(0xFF8B5CF6); // Purple
+        return const Color(0xFF5B8DE0); // Purple
       case claimRejected:
-        return const Color(0xFFDC2626); // Crimson
+        return const Color(0xFFD9534F); // Crimson
       default:
-        return const Color(0xFF94A3B8);
+        return const Color(0xFFA6A6A8);
     }
   }
 
@@ -169,35 +169,35 @@ class VendorStatus {
   static Color getColor(String status) {
     switch (status) {
       case notHandedOver:
-        return const Color(0xFF64748B); // Slate
+        return const Color(0xFF78787A); // Slate
       case handedOverToVendor:
-        return const Color(0xFF38BDF8); // Sky blue
+        return const Color(0xFF8DB4F0); // Sky blue
       case receivedByVendor:
-        return const Color(0xFF06B6D4); // Cyan
+        return const Color(0xFF2B62C4); // Cyan
       case underInspectionAtVendor:
-        return const Color(0xFF818CF8); // Indigo
+        return const Color(0xFF8DB4F0); // Indigo
       case waitingForVendorApproval:
-        return const Color(0xFFA855F7); // Purple
+        return const Color(0xFF5B8DE0); // Purple
       case waitingForSpareParts:
-        return const Color(0xFFF97316); // Orange
+        return const Color(0xFFD9A03C); // Orange
       case underRepairAtVendor:
-        return const Color(0xFFEAB308); // Yellow
+        return const Color(0xFFD9A03C); // Yellow
       case repairedByVendor:
-        return const Color(0xFF10B981); // Emerald
+        return const Color(0xFF3E9B5F); // Emerald
       case replacementApproved:
-        return const Color(0xFF22C55E); // Green
+        return const Color(0xFF3E9B5F); // Green
       case replacementDispatched:
-        return const Color(0xFF3B82F6); // Blue
+        return const Color(0xFF5B8DE0); // Blue
       case replacementReceivedAtShop:
-        return const Color(0xFF14B8A6); // Teal
+        return const Color(0xFF3E9B5F); // Teal
       case warrantyClaimRejectedByVendor:
-        return const Color(0xFFEF4444); // Red
+        return const Color(0xFFD9534F); // Red
       case returnedUnrepaired:
-        return const Color(0xFFB91C1C); // Dark red
+        return const Color(0xFFB03A36); // Dark red
       case vendorFollowUpRequired:
-        return const Color(0xFFF43F5E); // Rose/Alert
+        return const Color(0xFFD9534F); // Rose/Alert
       default:
-        return const Color(0xFF94A3B8);
+        return const Color(0xFFA6A6A8);
     }
   }
 

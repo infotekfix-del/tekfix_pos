@@ -273,7 +273,6 @@ class DailyRegisterService {
       totalCard += card;
       totalDue += due;
 
-      // Item level categorization
       final items = (s['items'] as List?) ?? [];
       for (final rawItem in items) {
         if (rawItem is! Map) continue;
@@ -287,7 +286,6 @@ class DailyRegisterService {
         final lineTotal =
             (it['lineTotal'] as num?)?.toDouble() ?? (price * qty);
 
-        // Normalize Category
         final rawCat = it['category']?.toString() ?? '';
         final isPhotostat = rawCat.toLowerCase().contains('photostat') ||
             rawCat.toLowerCase().contains('print') ||
@@ -614,7 +612,6 @@ class DailyRegisterService {
           .put('opening_cash_$nextDayStr', summary.retainedCashFloat);
     }
 
-    // 3. Audit Log
     await Db.logAction(
       action:
           isBackdated ? 'Backdated EOD Register Closed' : 'EOD Register Closed',
@@ -650,7 +647,6 @@ class DailyRegisterService {
       if (closed != null) {
         list.add(closed);
       } else {
-        // Fetch day's sales and compute pending summary
         final s = await getSalesForDate(targetDate, shopId: shopId);
         final openCash =
             await getOpeningCashForDate(targetDate, shopId: shopId);
@@ -722,7 +718,6 @@ class DailyRegisterService {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                // Header
                 pw.Center(
                   child: pw.Text(
                     shopName.toUpperCase(),
@@ -771,7 +766,6 @@ class DailyRegisterService {
                 ),
                 pw.SizedBox(height: 6),
 
-                // Timing & Staff Info
                 _pwLine('Date:', toDisplayDate(summary.date)),
                 _pwLine('Hours:',
                     '${summary.openingTime} - ${summary.closingTime}'),
@@ -786,7 +780,6 @@ class DailyRegisterService {
                 pw.Text('--------------------------------',
                     style: const pw.TextStyle(fontSize: 10)),
 
-                // Gross Sales & Net
                 pw.SizedBox(height: 4),
                 pw.Text('REVENUE OVERVIEW',
                     style: const pw.TextStyle(
@@ -802,7 +795,6 @@ class DailyRegisterService {
                     isBold: true),
                 pw.Divider(thickness: 0.8),
 
-                // Payment Mode Reconciliation
                 pw.SizedBox(height: 4),
                 pw.Text('PAYMENT RECONCILIATION',
                     style: const pw.TextStyle(
@@ -879,7 +871,6 @@ class DailyRegisterService {
                 pw.Text('--------------------------------',
                     style: const pw.TextStyle(fontSize: 10)),
 
-                // Denominations Breakdown
                 if (!summary.denominations.isEmpty) ...[
                   pw.SizedBox(height: 4),
                   pw.Text('CASH DENOMINATIONS',
@@ -925,7 +916,6 @@ class DailyRegisterService {
                       style: const pw.TextStyle(fontSize: 10)),
                 ],
 
-                // EOD Final Cash Settlement & Float
                 pw.SizedBox(height: 4),
                 pw.Text('EOD CASH SETTLEMENT',
                     style: const pw.TextStyle(
@@ -957,7 +947,6 @@ class DailyRegisterService {
                 pw.Text('--------------------------------',
                     style: const pw.TextStyle(fontSize: 10)),
 
-                // Category Breakdown
                 if (summary.categoryBreakdown.isNotEmpty) ...[
                   pw.SizedBox(height: 4),
                   pw.Text('CATEGORY BREAKDOWN',
@@ -975,7 +964,6 @@ class DailyRegisterService {
                       style: const pw.TextStyle(fontSize: 10)),
                 ],
 
-                // Top Products
                 if (summary.topSellingProducts.isNotEmpty) ...[
                   pw.SizedBox(height: 4),
                   pw.Text('TOP PRODUCTS SOLD',
@@ -993,7 +981,6 @@ class DailyRegisterService {
                       style: const pw.TextStyle(fontSize: 10)),
                 ],
 
-                // Signatures
                 pw.SizedBox(height: 20),
                 pw.Text('Staff Signature:  ___________________',
                     style: const pw.TextStyle(fontSize: 9)),
@@ -1031,24 +1018,24 @@ class DailyRegisterService {
   }) async {
     final dateDisplay = toDisplayDate(summary.date);
     final discText = summary.cashDiscrepancy == 0
-        ? '✅ Exact Match (₹0)'
+        ? 'Matches'
         : (summary.cashDiscrepancy > 0
-            ? '⚠️ Excess (എക്സസ്): +₹${summary.cashDiscrepancy.toStringAsFixed(2)}'
-            : '🚨 Cash Shortage: -₹${summary.cashDiscrepancy.abs().toStringAsFixed(2)}');
+            ? 'Excess: +₹${summary.cashDiscrepancy.toStringAsFixed(2)}'
+            : 'Short: -₹${summary.cashDiscrepancy.abs().toStringAsFixed(2)}');
 
     final text = '''
-📊 *TEKFIX ERP — END-OF-DAY (EOD) CLOSING REPORT*
-📅 *Date:* $dateDisplay
-⏰ *Store Hours:* ${summary.openingTime} - ${summary.closingTime}
-👤 *Closed By:* ${summary.closedByStaffName.isNotEmpty ? summary.closedByStaffName : 'Staff'}
-🧾 *Total Invoices:* ${summary.totalOrdersCount}
+*TEKFIX day closing*
+*Date:* $dateDisplay
+*Store Hours:* ${summary.openingTime} - ${summary.closingTime}
+*Closed By:* ${summary.closedByStaffName.isNotEmpty ? summary.closedByStaffName : 'Staff'}
+*Total Invoices:* ${summary.totalOrdersCount}
 
-💰 *REVENUE & COLLECTIONS:*
+*Sales*
 • Gross Sales: ₹${summary.grossSales.toStringAsFixed(2)}
 • Total Discounts: ₹${summary.totalDiscounts.toStringAsFixed(2)}
 • *Net Day Revenue:* *₹${summary.netRevenue.toStringAsFixed(2)}*
 
-💵 *PAYMENT DRAWER RECONCILIATION:*
+*Cash drawer*
 • Opening Cash: ₹${summary.openingCash.toStringAsFixed(2)}
 • Cash Collections: ₹${summary.totalCash.toStringAsFixed(2)}
 ${summary.rechargeCashCollection != 0 ? "• Recharge Cash: ₹${summary.rechargeCashCollection.toStringAsFixed(2)}\n" : ""}${summary.distributorCashPaid != 0 ? "• Recharge Agent Paid (Cash): -₹${summary.distributorCashPaid.toStringAsFixed(2)}\n" : ""}${summary.otherCash.customerDuesReceived != 0 ? "• Customer Dues Received: ₹${summary.otherCash.customerDuesReceived.toStringAsFixed(2)}\n" : ""}${summary.otherCash.serviceAdvanceReceived != 0 ? "• Service Advance Received: ₹${summary.otherCash.serviceAdvanceReceived.toStringAsFixed(2)}\n" : ""}${summary.otherCash.commissionCashIn != 0 ? "• Commission Cash Received: ₹${summary.otherCash.commissionCashIn.toStringAsFixed(2)}\n" : ""}${summary.otherCash.manualNet != 0 ? "• Money In / Out (Cash in Hand): ₹${summary.otherCash.manualNet.toStringAsFixed(2)}\n" : ""}${summary.cashRentPaid > 0 ? "• Daily Rent (Cash in Hand): ₹${summary.cashRentPaid.toStringAsFixed(2)}\n" : ""}${summary.ownerSalaryDrawnToday > 0 ? "• Owner Salary (Cash in Hand): ₹${summary.ownerSalaryDrawnToday.toStringAsFixed(2)}\n" : ""}${summary.ownerExcessDrawingsToday > 0 ? "• Owner Drawings (Cash in Hand): ₹${summary.ownerExcessDrawingsToday.toStringAsFixed(2)}\n" : ""}${summary.otherCashExpenses > 0 ? "• Other Expenses (Cash in Hand): ₹${summary.otherCashExpenses.toStringAsFixed(2)}\n" : ""}${summary.refunds > 0 ? "• Refunds/Returns: -₹${summary.refunds.toStringAsFixed(2)}\n" : ""}• Expected Closing Cash: ₹${summary.expectedClosingCash.toStringAsFixed(2)}
@@ -1057,20 +1044,18 @@ ${summary.rechargeCashCollection != 0 ? "• Recharge Cash: ₹${summary.recharg
 • UPI / GPay: ₹${summary.totalUpi.toStringAsFixed(2)}
 • Card Payments: ₹${summary.totalCard.toStringAsFixed(2)}
 ${summary.totalBankExpenses > 0 ? "• Bank Expenses Paid: -₹${summary.totalBankExpenses.toStringAsFixed(2)}\n" : ""}${summary.totalDue > 0 ? "• Customer Credit/Due: ₹${summary.totalDue.toStringAsFixed(2)}\n" : ""}
-🤝 *EOD CASH SETTLEMENT:*
+*Handover*
 • Actual Cash Count: ₹${summary.physicalCashCount.toStringAsFixed(2)}
 • Retained Cash Float: ₹${summary.retainedCashFloat.toStringAsFixed(2)}
 • *NET CASH HANDOVER: ₹${summary.netCashHandover.toStringAsFixed(2)}*
 • Next Day Opening Cash: ₹${summary.nextDayOpeningCash.toStringAsFixed(2)}
 • Register Status: ${summary.resolvedClosingStatus}
 ${summary.handoverSplit.ownerCash > 0 ? "  - Owner Cash: ₹${summary.handoverSplit.ownerCash.toStringAsFixed(2)}\n" : ""}${summary.handoverSplit.bankDeposit > 0 ? "  - Bank Deposit: ₹${summary.handoverSplit.bankDeposit.toStringAsFixed(2)}\n" : ""}${summary.handoverSplit.otherHandover > 0 ? "  - Other (${summary.handoverSplit.otherRecipientName}): ₹${summary.handoverSplit.otherHandover.toStringAsFixed(2)}\n" : ""}
-📦 *CATEGORY BREAKDOWN:*
+*By category*
 ${summary.categoryBreakdown.values.map((c) => "• ${c.category}: ${c.units} units (₹${c.totalAmount.toStringAsFixed(0)})").join("\n")}
 
-🏆 *TOP SELLING PRODUCTS:*
+*Top items*
 ${summary.topSellingProducts.take(5).map((p) => "• ${p.name} (x${p.qty}) - ₹${p.totalAmount.toStringAsFixed(0)}").join("\n")}
-
-_Generated automatically by TekFix POS & Register System_
 ''';
 
     final clean = (targetPhone ?? Db.setting('owner_phone', ''))

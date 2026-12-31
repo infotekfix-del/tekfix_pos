@@ -67,8 +67,8 @@ void main() {
     expect(st['balance'], 750.0);
     expect(st['opening'], 0.0);
     expect(svc.getVendorSummary(v)['totalPaid'], 650.0);
-    expect(PurchaseBillService.paymentKind(list.last), contains('bill entry'));
-    expect(PurchaseBillService.paymentKind(list[1]), contains('Advance'));
+    expect(PurchaseBillService.paymentKind(list.last), 'ബിൽ ചേർത്തപ്പോൾ');
+    expect(PurchaseBillService.paymentKind(list[1]), contains('അഡ്വാൻസ്'));
 
     // Ledger closing balance agrees.
     expect(svc.getVendorLedger(v).first.runningBalance, 750.0);

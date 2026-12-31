@@ -1,7 +1,5 @@
 
-// ---------------------------------------------------------------------------
 // Drawer cash moved outside sales / expenses / recharge (owner rule 2026-11-22)
-// ---------------------------------------------------------------------------
 const String kCashCatVendor = 'vendor';
 const String kCashCatCustomerDue = 'customer_due';
 const String kCashCatServiceAdvance = 'service_advance';

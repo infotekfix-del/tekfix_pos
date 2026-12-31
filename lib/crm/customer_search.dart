@@ -1,4 +1,4 @@
-// Phase 4: party / customer search by name, full phone or partial phone
+// Party / customer search by name, full phone or partial phone
 // (e.g. last 4 digits). Case-insensitive and Malayalam-safe. Pure Dart.
 
 import 'phone_utils.dart';

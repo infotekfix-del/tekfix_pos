@@ -10,7 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'windows_update_models.dart';
 
-/// Production-ready In-App Auto-Update Service for TekFix ERP Windows Desktop.
+/// In-App Auto-Update Service for TekFix ERP Windows Desktop.
 /// Connects to GitHub Releases, downloads installers with background streaming,
 /// verifies SHA-256 checksums, and performs silent installation and auto-restart.
 class WindowsUpdateService extends ChangeNotifier {
@@ -213,7 +213,7 @@ class WindowsUpdateService extends ChangeNotifier {
       } else if (response.statusCode == 403) {
         _lastFetchedRemoteVersion = 'Unknown';
         _errorMessage =
-            'GitHub API rate limit exceeded (HTTP 403). Please check again later.';
+            'GitHub API rate limit exceeded (HTTP 403). Check again later.';
         _checkStatusSummary = 'API Error: HTTP 403 Rate Limited';
         _log('Status: API Error: HTTP 403 (Rate Limited)');
         _status = WindowsUpdateStatus.failed;
@@ -258,7 +258,7 @@ class WindowsUpdateService extends ChangeNotifier {
       return null;
     } on TimeoutException {
       _lastFetchedRemoteVersion = 'Timeout';
-      _errorMessage = 'കണക്ഷൻ സമയം കഴിഞ്ഞു (Request timed out).';
+      _errorMessage = 'കണക്ഷൻ സമയം കഴിഞ്ഞു.';
       _checkStatusSummary = 'Timeout Error: Request timed out';
       _log('Status: Timeout Error');
       _status = WindowsUpdateStatus.failed;
@@ -306,7 +306,7 @@ class WindowsUpdateService extends ChangeNotifier {
     _errorMessage = null;
     _downloadProgress = DownloadProgressInfo(
       totalBytes: installerAsset.sizeBytes,
-      statusText: 'ഡൗൺലോഡ് ആരംഭിക്കുന്നു (Starting download)...',
+      statusText: 'ഡൗൺലോഡ് ആരംഭിക്കുന്നു...',
     );
     notifyListeners();
 
@@ -392,21 +392,18 @@ class WindowsUpdateService extends ChangeNotifier {
       fileSink = null;
       stopwatch.stop();
 
-      // Download complete: validate file
       final downloadedHash = (await sha256.bind(tempFile.openRead()).first)
           .toString()
           .toLowerCase();
       debugPrint(
           'WindowsUpdateService: Downloaded file SHA-256: $downloadedHash');
 
-      // Verify file size
       final actualSize = await tempFile.length();
       if (totalBytes > 0 && actualSize != totalBytes) {
         throw Exception(
             'ഫയൽ സൈസ് പൊരുത്തപ്പെടുന്നില്ല (Size mismatch: expected $totalBytes bytes, got $actualSize bytes)');
       }
 
-      // Checksum validation
       final expectedHash = await _resolveExpectedChecksum(
         release: release,
         installerFileName: fileName,
@@ -421,7 +418,7 @@ class WindowsUpdateService extends ChangeNotifier {
           throw Exception(
               'സുരക്ഷാ പരിശോധന പരാജയപ്പെട്ടു: Checksum verification failed!\nExpected: $expectedHash\nActual: $downloadedHash');
         }
-        debugPrint('WindowsUpdateService: Checksum verification passed!');
+        debugPrint('WindowsUpdateService: Checksum verification passed');
       } else {
         debugPrint(
             'WindowsUpdateService: [SECURITY NOTICE] No remote checksum found. Verified file size and structure.');
@@ -434,7 +431,7 @@ class WindowsUpdateService extends ChangeNotifier {
         progress: 1.0,
         speedBytesPerSec: 0,
         statusText:
-            'ഡൗൺലോഡ് പൂർത്തിയായി! ഇൻസ്റ്റാളേഷൻ തയ്യാർ (Download Complete).',
+            'ഡൗൺലോഡ് പൂർത്തിയായി! ഇൻസ്റ്റാളേഷൻ തയ്യാർ.',
       );
       _status = WindowsUpdateStatus.downloadComplete;
       notifyListeners();
@@ -495,7 +492,6 @@ class WindowsUpdateService extends ChangeNotifier {
     required String installerFileName,
     required http.Client client,
   }) async {
-    // 1. Check release notes body
     final bodyHash = release.extractChecksumFromBody(installerFileName);
     if (bodyHash != null) return bodyHash;
 
@@ -526,7 +522,7 @@ class WindowsUpdateService extends ChangeNotifier {
   Future<bool> restartAndInstall() async {
     final installerPath = _downloadedInstallerPath;
     if (installerPath == null || !await File(installerPath).exists()) {
-      _errorMessage = 'ഇൻസ്റ്റാളർ ഫയൽ കണ്ടെത്തിയില്ല (Installer file missing).';
+      _errorMessage = 'ഇൻസ്റ്റാളർ ഫയൽ കണ്ടെത്തിയില്ല.';
       _status = WindowsUpdateStatus.failed;
       notifyListeners();
       return false;
@@ -560,7 +556,6 @@ class WindowsUpdateService extends ChangeNotifier {
       await batchFile.writeAsString(batchContent, flush: true);
       _log('Created updater batch at: ${batchFile.path}');
 
-      // Spawn detached batch runner
       await Process.start(
         'cmd.exe',
         ['/c', batchFile.path],

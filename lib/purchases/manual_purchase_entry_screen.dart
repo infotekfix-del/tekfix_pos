@@ -1,10 +1,8 @@
-// =============================================================================
 // TEKFIX ERP — MANUAL PURCHASE ENTRY SCREEN
 // Full manual purchase entry: Supplier → Invoice → Items → Charges → Payment
 // Uses PurchaseCalculationEngine (shared with Upload Bill mode).
 // Draft auto-saved locally; resumes after crash/back-press/restart.
 // entrySource = 'manual' written to every saved bill.
-// =============================================================================
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -28,9 +26,7 @@ import 'smart_inventory_search_engine.dart';
 import 'smart_inventory_combobox.dart';
 import 'bill_import/bill_import_screen.dart';
 
-// ---------------------------------------------------------------------------
 // EditablePurchaseItem — mutable wrapper used by the item table
-// ---------------------------------------------------------------------------
 class _EditableItem {
   final String rowId;
   dynamic itemKey;
@@ -129,9 +125,7 @@ class _EditableItem {
   Map<String, dynamic> toMap() => toItem().toMap();
 }
 
-// ---------------------------------------------------------------------------
 // ManualPurchaseEntryScreen
-// ---------------------------------------------------------------------------
 class ManualPurchaseEntryScreen extends StatefulWidget {
   final dynamic initialVendorKey;
   final String? initialVendorName;
@@ -161,7 +155,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   bool get _fromImport => widget.importedBill != null;
   String _entrySource = EntrySource.manual;
   int? _importedPrintedTotalPaise;
-  // ---- Supplier ----
+  // Supplier
   dynamic _vendorKey;
   String _vendorName = '';
   String _vendorPhone = '';
@@ -171,7 +165,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   double _vendorPrevBalance = 0.0;
   bool _loadingBalance = false;
 
-  // ---- Invoice ----
+  // Invoice
   final _invoiceNumCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   DateTime _invoiceDate = DateTime.now();
@@ -179,7 +173,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   PurchaseBill? _duplicateWarning;
   bool _duplicateBlocked = false;
 
-  // ---- Items ----
+  // Items
   final List<_EditableItem> _items = [];
   final _productSearchCtrl = TextEditingController();
   final _productSearchFocus = FocusNode();
@@ -187,38 +181,38 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   Timer? _matchDebounce;
   bool _isGstEnabled = false;
 
-  // ---- Charges & round-off ----
+  // Charges & round-off
   final _chargesCtrl = TextEditingController(text: '0');
   double _chargesGstRate = 0.0;
   bool _applyRoundOff = true;
 
-  // ---- Payment ----
+  // Payment
   final _paidCtrl = TextEditingController(text: '0');
   String _paymentMethod = 'Cash';
   final _paymentRefCtrl = TextEditingController();
   final _printedTotalCtrl = TextEditingController();
 
-  // ---- State ----
+  // State
   bool _isSaving = false;
   bool _saveAttempted = false;
   final List<String> _validationErrors = [];
 
-  // ---- Document Attachment & OCR State ----
+  // Document Attachment & OCR State
   BillAttachment? _attachment;
   Uint8List? _attachmentBytes;
   bool _isParsingBill = false;
   String? _parsedBillBanner;
 
-  // ---- Calculation engine ----
+  // Calculation engine
   PurchaseCalculationEngine _engine =
       const PurchaseCalculationEngine(isInterState: false);
   late BillCalcResult _calc;
 
-  // ---- Draft auto-save ----
+  // Draft auto-save
   Timer? _draftTimer;
   static const _draftDebounce = Duration(seconds: 3);
 
-  // ---- Bill number ----
+  // Bill number
   String _billNumber = '';
 
   @override
@@ -335,11 +329,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B1030),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(children: [
           const Icon(Icons.restore_rounded,
-              color: DashboardColors.neonGreen, size: 22),
+              color: DashboardColors.positive, size: 22),
           const SizedBox(width: 10),
           Text('Resume Draft?',
               style: DashboardTypography.poppins(
@@ -361,7 +355,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: DashboardColors.neonGreen,
+                backgroundColor: DashboardColors.positive,
                 foregroundColor: Colors.black),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Resume',
@@ -509,9 +503,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     super.dispose();
   }
 
-  // -------------------------------------------------------------------------
   // VENDOR SELECTION
-  // -------------------------------------------------------------------------
   Future<void> _applyVendorMap(Map<String, dynamic> result) async {
     setState(() {
       _vendorKey = result['key'];
@@ -526,7 +518,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     _recalcState();
     _scheduleDraftSave();
 
-    // Derive state from GSTIN
     final gstin = _vendorGst.trim().toUpperCase();
     if (gstin.length >= 2) {
       setState(() => _vendorState = gstin.substring(0, 2));
@@ -534,7 +525,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           _placeOfSupply = _vendorState == '32' ? 'Kerala' : _vendorState);
     }
 
-    // Fetch real-time balance
     final balPaise =
         await PurchaseBillService.instance.fetchVendorBalancePaise(_vendorKey);
     if (mounted) {
@@ -551,9 +541,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     await _applyVendorMap(result);
   }
 
-  // -------------------------------------------------------------------------
   // AUTOMATED BILL EXTRACTION (OCR / PDF / IMAGE PARSER)
-  // -------------------------------------------------------------------------
   Future<void> _pickAndAutoParseBill() async {
     // Upload → review (match / add new items) → come back pre-filled.
     final result = await Navigator.of(context).push<ImportedPurchaseBill>(
@@ -643,9 +631,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     _scheduleDraftSave();
   }
 
-  // -------------------------------------------------------------------------
   // DUPLICATE INVOICE CHECK
-  // -------------------------------------------------------------------------
   void _checkDuplicateInvoice() {
     if (_invoiceNumCtrl.text.trim().isEmpty || _vendorKey == null) {
       setState(() {
@@ -662,12 +648,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     });
   }
 
-  // -------------------------------------------------------------------------
-  // -------------------------------------------------------------------------
   // SMART INVENTORY COMBOBOX HANDLERS
-  // -------------------------------------------------------------------------
   void _onProductSelectedFromCombobox(InventorySearchItem item) {
-    // 1. Smart Duplicate Prevention (Requirement 7)
     int existingIndex = -1;
     for (int i = 0; i < _items.length; i++) {
       final it = _items[i];
@@ -770,16 +752,16 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           final isComplete = entered.length == item.quantity;
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF0B1030),
+            backgroundColor: const Color(0xFF1E2022),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(4),
               side: BorderSide(
-                  color: DashboardColors.neonBlue.withValues(alpha: 0.4)),
+                  color: DashboardColors.accent.withValues(alpha: 0.4)),
             ),
             title: Row(
               children: [
                 const Icon(Icons.pin_rounded,
-                    color: DashboardColors.neonBlue, size: 22),
+                    color: DashboardColors.accent, size: 22),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -804,21 +786,21 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: isComplete
-                          ? DashboardColors.neonGreen.withValues(alpha: 0.12)
-                          : DashboardColors.neonOrange.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+                          ? DashboardColors.positive.withValues(alpha: 0.12)
+                          : DashboardColors.caution.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: isComplete
-                            ? DashboardColors.neonGreen.withValues(alpha: 0.3)
-                            : DashboardColors.neonOrange.withValues(alpha: 0.3),
+                            ? DashboardColors.positive.withValues(alpha: 0.3)
+                            : DashboardColors.caution.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Text(
                       'Quantity: ${item.quantity}  |  Entered: ${entered.length} / ${item.quantity}',
                       style: TextStyle(
                         color: isComplete
-                            ? DashboardColors.neonGreen
-                            : DashboardColors.neonOrange,
+                            ? DashboardColors.positive
+                            : DashboardColors.caution,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                       ),
@@ -841,7 +823,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8)),
+                                borderRadius: BorderRadius.circular(4)),
                           ),
                           keyboardType: TextInputType.text,
                           onSubmitted: (val) {
@@ -871,7 +853,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       const SizedBox(width: 8),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: DashboardColors.neonBlue,
+                          backgroundColor: DashboardColors.accent,
                           foregroundColor: Colors.black,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
@@ -910,10 +892,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: Colors.white12),
                       ),
-                      // Measurable inside AlertDialog (see note above).
                       child: SingleChildScrollView(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -985,7 +966,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: DashboardColors.neonGreen,
+                  backgroundColor: DashboardColors.positive,
                   foregroundColor: Colors.black,
                 ),
                 onPressed: () {
@@ -1109,9 +1090,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setLocal) => AlertDialog(
-          backgroundColor: const Color(0xFF0B1030),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               Icon(
@@ -1119,8 +1100,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     ? Icons.edit_note_rounded
                     : Icons.add_shopping_cart_rounded,
                 color: isEditing
-                    ? DashboardColors.neonOrange
-                    : DashboardColors.neonGreen,
+                    ? DashboardColors.caution
+                    : DashboardColors.positive,
                 size: 22,
               ),
               const SizedBox(width: 10),
@@ -1167,21 +1148,21 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     hintStyle:
                         const TextStyle(color: Colors.white30, fontSize: 12),
                     prefixIcon: const Icon(Icons.search_rounded,
-                        color: DashboardColors.neonBlue, size: 18),
+                        color: DashboardColors.accent, size: 18),
                     suffixIcon: isExistingProduct
                         ? const Tooltip(
                             message: 'Linked to existing inventory',
                             child: Icon(Icons.link_rounded,
-                                color: DashboardColors.neonGreen, size: 18),
+                                color: DashboardColors.positive, size: 18),
                           )
                         : null,
                     isDense: true,
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.04),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                       borderSide:
-                          const BorderSide(color: DashboardColors.glassBorder),
+                          const BorderSide(color: DashboardColors.border),
                     ),
                   ),
                 ),
@@ -1190,17 +1171,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   Container(
                     constraints: const BoxConstraints(maxHeight: 180),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F1738),
-                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xFF1E2022),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
-                              DashboardColors.neonBlue.withValues(alpha: 0.5)),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4)),
-                      ],
+                              DashboardColors.accent.withValues(alpha: 0.5)),
                     ),
                     // AlertDialog measures its content's intrinsic size; a
                     // shrinkWrap ListView cannot be measured, which broke this
@@ -1237,14 +1212,14 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                                   ),
                                   trailing: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: DashboardColors.neonBlue,
+                                      backgroundColor: DashboardColors.accent,
                                       foregroundColor: Colors.black,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
                                       minimumSize: const Size(0, 26),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
-                                              BorderRadius.circular(6)),
+                                              BorderRadius.circular(4)),
                                     ),
                                     onPressed: () {
                                       setLocal(() {
@@ -1296,22 +1271,22 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonGreen.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+                      color: DashboardColors.positive.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
-                              DashboardColors.neonGreen.withValues(alpha: 0.3)),
+                              DashboardColors.positive.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       children: [
                         const Icon(Icons.check_circle_rounded,
-                            color: DashboardColors.neonGreen, size: 15),
+                            color: DashboardColors.positive, size: 15),
                         const SizedBox(width: 6),
                         const Expanded(
                           child: Text(
                             'Linked to existing inventory (details auto-populated)',
                             style: TextStyle(
-                                color: DashboardColors.neonGreen,
+                                color: DashboardColors.positive,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600),
                           ),
@@ -1366,7 +1341,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   Expanded(
                     child: DropdownButtonFormField<double>(
                       value: taxPct,
-                      dropdownColor: const Color(0xFF0B1030),
+                      dropdownColor: const Color(0xFF1E2022),
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                       decoration: InputDecoration(
                         labelText: 'GST %',
@@ -1375,9 +1350,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide: const BorderSide(
-                                color: DashboardColors.glassBorder)),
+                                color: DashboardColors.border)),
                         isDense: true,
                       ),
                       items: [0.0, 3.0, 5.0, 12.0, 18.0, 28.0]
@@ -1414,7 +1389,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   value: selectedWarranty,
-                  dropdownColor: const Color(0xFF0B1030),
+                  dropdownColor: const Color(0xFF1E2022),
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     labelText: 'Warranty Term',
@@ -1423,9 +1398,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.04),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: DashboardColors.glassBorder)),
+                            color: DashboardColors.border)),
                     isDense: true,
                   ),
                   items: ItemWarrantyDuration.options
@@ -1452,8 +1427,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   size: 16),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isEditing
-                    ? DashboardColors.neonOrange
-                    : DashboardColors.neonGreen,
+                    ? DashboardColors.caution
+                    : DashboardColors.positive,
                 foregroundColor: Colors.black,
               ),
               onPressed: () {
@@ -1461,7 +1436,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 if (name.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                        content: Text('Please enter a product name.')),
+                        content: Text('Enter a product name.')),
                   );
                   return;
                 }
@@ -1575,9 +1550,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(4),
           side: BorderSide(
               color: DashboardColors.alertRed.withValues(alpha: 0.4)),
         ),
@@ -1587,7 +1562,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: DashboardColors.alertRed.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(Icons.delete_outline_rounded,
                   color: DashboardColors.alertRed, size: 22),
@@ -1617,7 +1592,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: DashboardColors.alertRed,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             icon: const Icon(Icons.delete_outline_rounded, size: 16),
@@ -1650,7 +1625,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         content: Text('Removed "$name" from draft'),
         action: SnackBarAction(
           label: 'UNDO',
-          textColor: DashboardColors.neonGreen,
+          textColor: DashboardColors.positive,
           onPressed: () {
             if (!mounted) return;
             setState(() {
@@ -1663,19 +1638,17 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         ),
         duration: const Duration(seconds: 4),
         persist: false,
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF282A2D),
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  // -------------------------------------------------------------------------
   // VALIDATION
-  // -------------------------------------------------------------------------
   List<String> _validate() {
     final errors = <String>[];
     if (_vendorKey == null || _vendorName.isEmpty) {
-      errors.add('Please select a supplier.');
+      errors.add('Select a supplier.');
     }
     if (_invoiceNumCtrl.text.trim().isEmpty) {
       errors.add('Invoice/Bill number is required.');
@@ -1727,9 +1700,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // -------------------------------------------------------------------------
   // SAVE
-  // -------------------------------------------------------------------------
   Future<void> _save() async {
     setState(() => _saveAttempted = true);
     final errors = _validate();
@@ -1746,7 +1717,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       if (ack != true || !mounted) return;
     }
 
-    // Confirm dialog
     final confirmed = await _showConfirmDialog();
     if (confirmed != true || !mounted) return;
 
@@ -1782,7 +1752,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
 
         if (mounted) {
           TekFeedback.success(
-              'Purchase bill ${updatedBill.billNumber} updated!');
+              'Purchase bill ${updatedBill.billNumber} updated');
           Navigator.of(context).pop(updatedBill);
         }
         return;
@@ -1814,11 +1784,10 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         entrySource: _entrySource,
       );
 
-      // Delete draft on success
       if (!_fromImport) await ManualPurchaseDraftService.instance.delete();
 
       if (mounted) {
-        TekFeedback.success('Purchase bill ${confirmedBill.billNumber} saved!');
+        TekFeedback.success('Purchase bill ${confirmedBill.billNumber} saved');
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (_) => PurchaseBillDetailsScreen(
@@ -1841,8 +1810,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B1030),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: const Text('Reset Form?',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: const Text(
@@ -1895,11 +1864,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B1030),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(children: [
           const Icon(Icons.warning_amber_rounded,
-              color: DashboardColors.neonOrange, size: 22),
+              color: DashboardColors.caution, size: 22),
           const SizedBox(width: 10),
           Text('Total Mismatch',
               style: DashboardTypography.poppins(
@@ -1908,18 +1877,18 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         content: Text(
           'Your computed total (₹${_calc.grandTotal.toStringAsFixed(2)}) differs from '
           'the printed total by ₹${diff.toStringAsFixed(2)}. '
-          'Please review before saving.',
+          'Review before saving.',
           style: const TextStyle(color: DashboardColors.textMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Review',
-                style: TextStyle(color: DashboardColors.neonBlue)),
+                style: TextStyle(color: DashboardColors.accent)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: DashboardColors.neonOrange,
+                backgroundColor: DashboardColors.caution,
                 foregroundColor: Colors.black),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Acknowledge & Save',
@@ -1934,11 +1903,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0B1030),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: const Color(0xFF1E2022),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(children: [
           const Icon(Icons.receipt_long_rounded,
-              color: DashboardColors.neonGreen, size: 22),
+              color: DashboardColors.positive, size: 22),
           const SizedBox(width: 10),
           Text('Confirm Purchase',
               style: DashboardTypography.poppins(
@@ -1964,11 +1933,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: DashboardColors.neonGreen.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
+                color: DashboardColors.positive.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Text(
-                'Stock and vendor ledger will be updated atomically. This cannot be undone.',
+                'Stock and the vendor account will be updated. This cannot be undone.',
                 style:
                     TextStyle(color: DashboardColors.textMuted, fontSize: 12),
               ),
@@ -1983,7 +1952,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-                backgroundColor: DashboardColors.neonGreen,
+                backgroundColor: DashboardColors.positive,
                 foregroundColor: Colors.black),
             icon: const Icon(Icons.check_circle_rounded, size: 18),
             label: const Text('Confirm & Save',
@@ -2012,9 +1981,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         ),
       );
 
-  // =========================================================================
   // BUILD
-  // =========================================================================
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -2027,9 +1994,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         final isVeryNarrow = screenWidth < 500;
 
         return Scaffold(
-          backgroundColor: DashboardColors.bgDarkNavyStart,
+          backgroundColor: DashboardColors.bg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFF0B1030),
+            backgroundColor: const Color(0xFF1E2022),
             foregroundColor: Colors.white,
             elevation: 0,
             title: Column(
@@ -2047,16 +2014,15 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               ],
             ),
             actions: [
-              // Auto-Extract from Bill (OCR) button
               if (_isParsingBill)
                 Container(
                   margin:
                       const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: DashboardColors.neonGreen.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: DashboardColors.neonGreen),
+                    color: DashboardColors.positive.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: DashboardColors.positive),
                   ),
                   child: const Row(
                     children: [
@@ -2065,13 +2031,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         height: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: DashboardColors.neonGreen,
+                          color: DashboardColors.positive,
                         ),
                       ),
                       SizedBox(width: 8),
                       Text('Parsing OCR...',
                           style: TextStyle(
-                              color: DashboardColors.neonGreen,
+                              color: DashboardColors.positive,
                               fontSize: 12,
                               fontWeight: FontWeight.w700)),
                     ],
@@ -2084,15 +2050,15 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: DashboardColors.neonBlue.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    color: DashboardColors.accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: DashboardColors.neonBlue.withValues(alpha: 0.4)),
+                        color: DashboardColors.accent.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.attach_file_rounded,
-                          color: DashboardColors.neonBlue, size: 14),
+                          color: DashboardColors.accent, size: 14),
                       const SizedBox(width: 4),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 80),
@@ -2128,12 +2094,12 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   icon: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonGreen.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: DashboardColors.neonGreen),
+                      color: DashboardColors.positive.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: DashboardColors.positive),
                     ),
                     child: const Icon(Icons.document_scanner_rounded,
-                        size: 18, color: DashboardColors.neonGreen),
+                        size: 18, color: DashboardColors.positive),
                   ),
                   onPressed: _pickAndAutoParseBill,
                 )
@@ -2143,12 +2109,12 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: DashboardColors.neonGreen,
+                      backgroundColor: DashboardColors.positive,
                       foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(4)),
                       elevation: 2,
                     ),
                     icon: const Icon(Icons.document_scanner_rounded,
@@ -2156,13 +2122,12 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     label: const Text('Auto-Extract Bill (OCR)',
                         style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: Colors.black)),
                     onPressed: _pickAndAutoParseBill,
                   ),
                 ),
 
-              // Reset / Discard form button
               IconButton(
                 icon: const Icon(Icons.restart_alt_rounded,
                     size: 20, color: DashboardColors.textMuted),
@@ -2177,19 +2142,19 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: DashboardColors.neonBlue.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
+                    color: DashboardColors.accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: DashboardColors.neonBlue.withValues(alpha: 0.3)),
+                        color: DashboardColors.accent.withValues(alpha: 0.3)),
                   ),
                   child: const Row(
                     children: [
                       Icon(Icons.edit_note_rounded,
-                          color: DashboardColors.neonBlue, size: 14),
+                          color: DashboardColors.accent, size: 14),
                       SizedBox(width: 5),
                       Text('Manual Entry',
                           style: TextStyle(
-                              color: DashboardColors.neonBlue,
+                              color: DashboardColors.accent,
                               fontSize: 11,
                               fontWeight: FontWeight.w700)),
                     ],
@@ -2204,12 +2169,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // ---- Wide (tablet/desktop) layout: two-pane ----
+  // Wide (tablet/desktop) layout: two-pane
   Widget _buildWideLayout() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Left pane: entry form
         Expanded(
           flex: 7,
           child: SingleChildScrollView(
@@ -2229,7 +2193,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             ),
           ),
         ),
-        // Right pane: summary + payment + save
         Container(
           width: 360,
           constraints: BoxConstraints(
@@ -2252,7 +2215,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // ---- Narrow (phone) layout: single column with sticky bottom ----
+  // Narrow (phone) layout: single column with sticky bottom
   Widget _buildNarrowLayout() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
@@ -2282,15 +2245,15 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: DashboardColors.neonGreen.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        color: DashboardColors.positive.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(4),
         border:
-            Border.all(color: DashboardColors.neonGreen.withValues(alpha: 0.3)),
+            Border.all(color: DashboardColors.positive.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           const Icon(Icons.check_circle_outline_rounded,
-              color: DashboardColors.neonGreen, size: 20),
+              color: DashboardColors.positive, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -2317,8 +2280,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: const BoxDecoration(
-        color: Color(0xFF0D1428),
-        border: Border(top: BorderSide(color: DashboardColors.glassBorder)),
+        color: Color(0xFF1A1B1D),
+        border: Border(top: BorderSide(color: DashboardColors.border)),
       ),
       child: Row(
         children: [
@@ -2334,8 +2297,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     '₹${NumberFormat('#,##0.00', 'en_IN').format(_calc.grandTotal)}',
                     style: DashboardTypography.poppins(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: DashboardColors.neonGreen)),
+                        fontWeight: FontWeight.w700,
+                        color: DashboardColors.positive)),
               ],
             ),
           ),
@@ -2346,9 +2309,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // =========================================================================
   // SECTION BUILDERS
-  // =========================================================================
 
   Widget _buildValidationErrors() {
     if (!_saveAttempted || _validationErrors.isEmpty) return const SizedBox();
@@ -2360,7 +2321,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: DashboardColors.alertRed.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(4),
         border:
             Border.all(color: DashboardColors.alertRed.withValues(alpha: 0.3)),
       ),
@@ -2373,7 +2334,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   color: DashboardColors.alertRed, size: 18),
               const SizedBox(width: 8),
               const Expanded(
-                child: Text('Please fix the following:',
+                child: Text('Fix the following:',
                     style: TextStyle(
                         color: DashboardColors.alertRed,
                         fontWeight: FontWeight.w700)),
@@ -2388,7 +2349,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: DashboardColors.neonGreen,
+                    backgroundColor: DashboardColors.positive,
                     foregroundColor: Colors.black,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -2419,11 +2380,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // ---- A. SUPPLIER ----
+  // A. SUPPLIER
   Widget _buildSupplierSection() {
     return _sectionCard(
       icon: Icons.business_rounded,
-      iconColor: DashboardColors.neonBlue,
+      iconColor: DashboardColors.accent,
       title: 'Supplier',
       child: _vendorKey == null ? _buildSupplierPrompt() : _buildSupplierCard(),
     );
@@ -2435,11 +2396,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       style: OutlinedButton.styleFrom(
         side: BorderSide(
             color:
-                hasError ? DashboardColors.alertRed : DashboardColors.neonBlue,
+                hasError ? DashboardColors.alertRed : DashboardColors.accent,
             width: hasError ? 1.5 : 1),
-        foregroundColor: DashboardColors.neonBlue,
+        foregroundColor: DashboardColors.accent,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       icon: const Icon(Icons.search_rounded, size: 18),
       label: const Text('Search or Add Supplier',
@@ -2455,9 +2416,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
-              color: DashboardColors.neonBlue.withValues(alpha: 0.3)),
+              color: DashboardColors.accent.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
@@ -2465,15 +2426,15 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                gradient: DashboardColors.activePillGradient,
-                borderRadius: BorderRadius.circular(10),
+                color: DashboardColors.primaryBlue,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Center(
                 child: Text(
                   _vendorName.isNotEmpty ? _vendorName[0].toUpperCase() : 'S',
                   style: const TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 18),
                 ),
               ),
@@ -2495,7 +2456,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   if (_vendorGst.isNotEmpty)
                     Text('GSTIN: $_vendorGst',
                         style: const TextStyle(
-                            color: DashboardColors.neonBlue, fontSize: 11)),
+                            color: DashboardColors.accent, fontSize: 11)),
                 ],
               ),
             ),
@@ -2510,15 +2471,15 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: DashboardColors.neonOrange))
+                          strokeWidth: 2, color: DashboardColors.caution))
                 else
                   Text(
                     '₹${NumberFormat('#,##0.00', 'en_IN').format(_vendorPrevBalance)}',
                     style: TextStyle(
                         color: _vendorPrevBalance > 0
-                            ? DashboardColors.neonOrange
-                            : DashboardColors.neonGreen,
-                        fontWeight: FontWeight.w800,
+                            ? DashboardColors.caution
+                            : DashboardColors.positive,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13),
                   ),
                 TextButton(
@@ -2539,15 +2500,14 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // ---- B. INVOICE ----
+  // B. INVOICE
   Widget _buildInvoiceSection() {
     return _sectionCard(
       icon: Icons.receipt_rounded,
-      iconColor: DashboardColors.neonPurple,
+      iconColor: DashboardColors.accentSoft,
       title: 'Invoice Details',
       child: Column(
         children: [
-          // Invoice number + date row
           Row(children: [
             Expanded(
               child: _textField(
@@ -2563,19 +2523,19 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(4),
                 onTap: _pickInvoiceDate,
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: DashboardColors.glassBorder),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: DashboardColors.border),
                   ),
                   child: Row(children: [
                     const Icon(Icons.calendar_today_rounded,
-                        color: DashboardColors.neonBlue, size: 16),
+                        color: DashboardColors.accent, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -2606,14 +2566,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             ),
           ]),
 
-          // Duplicate warning
           if (_duplicateWarning != null) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: DashboardColors.alertRed.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                     color: DashboardColors.alertRed.withValues(alpha: 0.3)),
               ),
@@ -2652,8 +2611,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       builder: (ctx, child) => Theme(
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(
-            primary: DashboardColors.neonBlue,
-            surface: Color(0xFF101846),
+            primary: DashboardColors.accent,
+            surface: Color(0xFF282A2D),
           ),
         ),
         child: child!,
@@ -2665,22 +2624,22 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     }
   }
 
-  // ---- C. ITEMS ----
+  // C. ITEMS
   Widget _buildGstToggle() {
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(4),
       onTap: () => _toggleGst(!_isGstEnabled),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: _isGstEnabled
-              ? DashboardColors.neonPurple.withValues(alpha: 0.15)
+              ? DashboardColors.accentSoft.withValues(alpha: 0.15)
               : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: _isGstEnabled
-                ? DashboardColors.neonPurple.withValues(alpha: 0.5)
-                : DashboardColors.glassBorder,
+                ? DashboardColors.accentSoft.withValues(alpha: 0.5)
+                : DashboardColors.border,
           ),
         ),
         child: Row(
@@ -2690,7 +2649,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               _isGstEnabled ? Icons.percent_rounded : Icons.money_off_rounded,
               size: 13,
               color: _isGstEnabled
-                  ? DashboardColors.neonPurple
+                  ? DashboardColors.accentSoft
                   : DashboardColors.textMuted,
             ),
             const SizedBox(width: 5),
@@ -2708,7 +2667,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               width: 30,
               child: Switch(
                 value: _isGstEnabled,
-                activeColor: DashboardColors.neonPurple,
+                activeColor: DashboardColors.accentSoft,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onChanged: _toggleGst,
               ),
@@ -2722,7 +2681,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   Widget _buildItemsSection() {
     return _sectionCard(
       icon: Icons.inventory_2_rounded,
-      iconColor: DashboardColors.neonGreen,
+      iconColor: DashboardColors.positive,
       title: 'Items (${_items.length})',
       trailing: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -2731,12 +2690,12 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           _buildGstToggle(),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: DashboardColors.neonGreen,
+              backgroundColor: DashboardColors.positive,
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               minimumSize: const Size(0, 32),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                  borderRadius: BorderRadius.circular(4)),
             ),
             icon: const Icon(Icons.add_rounded, size: 16),
             label: const Text('+ Custom / New Item',
@@ -2748,7 +2707,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // SMART INVENTORY COMBOBOX (Always accessible search bar)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: SmartInventoryCombobox(
@@ -2779,7 +2737,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               ),
             )
           else
-            // Items list
             ...List.generate(_items.length, (i) => _buildItemRow(i)),
         ],
       ),
@@ -2800,7 +2757,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
           color: DashboardColors.alertRed.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
         ),
         child: const Icon(Icons.delete_outline_rounded,
             color: DashboardColors.alertRed, size: 24),
@@ -2813,7 +2770,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: statusColor.withValues(alpha: 0.3)),
           ),
           child: Column(
@@ -2826,16 +2783,16 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
-                      color: DashboardColors.neonBlue.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
+                      color: DashboardColors.accent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
-                              DashboardColors.neonBlue.withValues(alpha: 0.3)),
+                              DashboardColors.accent.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       '#${i + 1}',
                       style: const TextStyle(
-                        color: DashboardColors.neonBlue,
+                        color: DashboardColors.accent,
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                       ),
@@ -2850,13 +2807,12 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                           fontSize: 14),
                     ),
                   ),
-                  // Match status badge
                   if (row.isMatchLoading)
                     const SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: DashboardColors.neonBlue),
+                          strokeWidth: 2, color: DashboardColors.accent),
                     )
                   else if (row.matchStatus != null)
                     _matchBadge(row.matchStatus!, row),
@@ -2883,30 +2839,29 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               ),
               const SizedBox(height: 6),
               Row(children: [
-                _itemChip('Qty: ${row.quantity}', DashboardColors.neonBlue),
+                _itemChip('Qty: ${row.quantity}', DashboardColors.accent),
                 const SizedBox(width: 6),
                 _itemChip('₹${row.purchaseRate.toStringAsFixed(0)}',
                     DashboardColors.textMuted),
                 const SizedBox(width: 6),
                 _itemChip('GST: ${row.taxPercent.toStringAsFixed(0)}%',
-                    DashboardColors.neonPurple),
+                    DashboardColors.accentSoft),
                 if (row.warrantyDuration.isNotEmpty &&
                     row.warrantyDuration !=
                         ItemWarrantyDuration.noWarranty) ...[
                   const SizedBox(width: 6),
-                  _itemChip(row.warrantyDuration, DashboardColors.neonGreen),
+                  _itemChip(row.warrantyDuration, DashboardColors.positive),
                 ],
                 const Spacer(),
                 Text(
                   '₹${NumberFormat('#,##0.00', 'en_IN').format((row.quantity * row.purchaseRate * (1 + row.taxPercent / 100)) - row.discount)}',
                   style: const TextStyle(
-                      color: DashboardColors.neonGreen,
-                      fontWeight: FontWeight.w800,
+                      color: DashboardColors.positive,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14),
                 ),
               ]),
 
-              // IMEI / Serial Number Action Button
               if (row.imeiRequired) ...[
                 const SizedBox(height: 8),
                 Wrap(
@@ -2916,19 +2871,19 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   children: [
                     InkWell(
                       onTap: () => _showImeiSerialEntryDialog(i),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           color: row.serialNumbers.length == row.quantity
-                              ? DashboardColors.neonGreen.withValues(alpha: 0.12)
-                              : DashboardColors.neonOrange.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
+                              ? DashboardColors.positive.withValues(alpha: 0.12)
+                              : DashboardColors.caution.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                             color: row.serialNumbers.length == row.quantity
-                                ? DashboardColors.neonGreen.withValues(alpha: 0.4)
-                                : DashboardColors.neonOrange.withValues(alpha: 0.5),
+                                ? DashboardColors.positive.withValues(alpha: 0.4)
+                                : DashboardColors.caution.withValues(alpha: 0.5),
                           ),
                         ),
                         child: Row(
@@ -2938,8 +2893,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                               Icons.qr_code_2_rounded,
                               size: 14,
                               color: row.serialNumbers.length == row.quantity
-                                  ? DashboardColors.neonGreen
-                                  : DashboardColors.neonOrange,
+                                  ? DashboardColors.positive
+                                  : DashboardColors.caution,
                             ),
                             const SizedBox(width: 6),
                             Text(
@@ -2948,8 +2903,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                                   : 'IMEI: ${row.serialNumbers.length} / ${row.quantity} entered',
                               style: TextStyle(
                                 color: row.serialNumbers.length == row.quantity
-                                    ? DashboardColors.neonGreen
-                                    : DashboardColors.neonOrange,
+                                    ? DashboardColors.positive
+                                    : DashboardColors.caution,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -2959,8 +2914,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                               Icons.edit_rounded,
                               size: 12,
                               color: row.serialNumbers.length == row.quantity
-                                  ? DashboardColors.neonGreen
-                                  : DashboardColors.neonOrange,
+                                  ? DashboardColors.positive
+                                  : DashboardColors.caution,
                             ),
                           ],
                         ),
@@ -2979,13 +2934,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         });
                         _scheduleDraftSave();
                       },
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(4),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.2),
                           ),
@@ -3012,7 +2967,6 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 ),
               ],
 
-              // Duplicate / review warning
               if (row.matchNotes != null &&
                   row.matchStatus == ProductMatchStatus.reviewRequired) ...[
                 const SizedBox(height: 6),
@@ -3046,7 +3000,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, color: color, size: 12),
@@ -3069,7 +3023,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(text,
           style: TextStyle(
@@ -3091,18 +3045,18 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: DashboardColors.glassBorder),
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: DashboardColors.border),
         ),
       ),
     );
   }
 
-  // ---- D. CHARGES ----
+  // D. CHARGES
   Widget _buildChargesSection() {
     return _sectionCard(
       icon: Icons.local_shipping_rounded,
-      iconColor: DashboardColors.neonOrange,
+      iconColor: DashboardColors.caution,
       title: 'Additional Charges',
       child: Column(
         children: [
@@ -3127,7 +3081,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 flex: 2,
                 child: DropdownButtonFormField<double>(
                   value: _chargesGstRate,
-                  dropdownColor: const Color(0xFF0B1030),
+                  dropdownColor: const Color(0xFF1E2022),
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   isExpanded: true,
                   decoration: InputDecoration(
@@ -3139,13 +3093,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 12),
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: DashboardColors.glassBorder)),
+                            color: DashboardColors.border)),
                     enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: DashboardColors.glassBorder)),
+                            color: DashboardColors.border)),
                   ),
                   items: [0.0, 5.0, 12.0, 18.0, 28.0]
                       .map((r) => DropdownMenuItem(
@@ -3170,13 +3124,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: DashboardColors.glassBorder),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: DashboardColors.border),
             ),
             child: Row(
               children: [
                 const Icon(Icons.auto_fix_high_rounded,
-                    color: DashboardColors.neonGreen, size: 18),
+                    color: DashboardColors.positive, size: 18),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Column(
@@ -3198,7 +3152,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 const SizedBox(width: 8),
                 Switch(
                   value: _applyRoundOff,
-                  activeColor: DashboardColors.neonGreen,
+                  activeColor: DashboardColors.positive,
                   onChanged: (v) {
                     setState(() => _applyRoundOff = v);
                     _recalcState();
@@ -3213,29 +3167,28 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // ---- E. TAX SUMMARY ----
+  // E. TAX SUMMARY
   Widget _buildTaxSummaryCard() {
     final fmt = NumberFormat('#,##0.00', 'en_IN');
     return _sectionCard(
       icon: Icons.calculate_rounded,
-      iconColor: DashboardColors.neonPurple,
+      iconColor: DashboardColors.accentSoft,
       title: 'Bill Summary',
       child: Column(
         children: [
           _summaryRow('Subtotal (Gross)', fmt.format(_calc.subtotal),
               color: Colors.white),
           _summaryRow('Total Discount', '- ₹${fmt.format(_calc.totalDiscount)}',
-              color: DashboardColors.neonOrange),
+              color: DashboardColors.caution),
           _summaryRow('Taxable Value', '₹${fmt.format(_calc.taxableValue)}',
               color: Colors.white),
-          const Divider(color: DashboardColors.glassBorder, height: 16),
-          // GST slabs
+          const Divider(color: DashboardColors.border, height: 16),
           if (_calc.gstSlabs.isNotEmpty) ...[
             for (final slab in _calc.gstSlabs) ...[
               _summaryRow(
                 'GST ${slab.rate.toStringAsFixed(0)}% on ₹${fmt.format(slab.taxable)}',
                 '₹${fmt.format(slab.totalGst)}',
-                color: DashboardColors.neonPurple,
+                color: DashboardColors.accentSoft,
                 small: true,
               ),
               if (!_engine.isInterState) ...[
@@ -3250,40 +3203,39 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     '₹${fmt.format(slab.igst)}',
                     color: DashboardColors.textMuted, small: true),
             ],
-            const Divider(color: DashboardColors.glassBorder, height: 16),
+            const Divider(color: DashboardColors.border, height: 16),
           ],
           if (_calc.chargesTotal > 0)
             _summaryRow('Other Charges', '₹${fmt.format(_calc.chargesTotal)}',
-                color: DashboardColors.neonOrange),
+                color: DashboardColors.caution),
           if (_calc.roundOffPaise != 0)
             _summaryRow('Round Off',
                 '${_calc.roundOff >= 0 ? '+' : ''}₹${fmt.format(_calc.roundOff.abs())}',
                 color: DashboardColors.textMuted),
-          const Divider(color: DashboardColors.glassBorder, height: 16),
+          const Divider(color: DashboardColors.border, height: 16),
           _summaryRow('Grand Total', '₹${fmt.format(_calc.grandTotal)}',
-              color: DashboardColors.neonGreen, bold: true, large: true),
+              color: DashboardColors.positive, bold: true, large: true),
 
-          // Mismatch warning
           if (_calc.hasMismatch) ...[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: DashboardColors.neonOrange.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: DashboardColors.caution.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: DashboardColors.neonOrange.withValues(alpha: 0.3)),
+                    color: DashboardColors.caution.withValues(alpha: 0.3)),
               ),
               child: Row(children: [
                 const Icon(Icons.warning_amber_rounded,
-                    color: DashboardColors.neonOrange, size: 16),
+                    color: DashboardColors.caution, size: 16),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Computed total differs from printed bill by '
                     '₹${((_calc.mismatchPaise ?? 0).abs() / 100).toStringAsFixed(2)}',
                     style: const TextStyle(
-                        color: DashboardColors.neonOrange, fontSize: 12),
+                        color: DashboardColors.caution, fontSize: 12),
                   ),
                 ),
               ]),
@@ -3318,38 +3270,37 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             style: TextStyle(
                 color: color,
                 fontSize: fontSize,
-                fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w600)),
       ]),
     );
   }
 
-  // ---- F. PAYMENT ----
+  // F. PAYMENT
   Widget _buildPaymentSection() {
     final fmt = NumberFormat('#,##0.00', 'en_IN');
     return _sectionCard(
       icon: Icons.payments_rounded,
-      iconColor: DashboardColors.neonGreen,
+      iconColor: DashboardColors.positive,
       title: 'Payment',
       child: Column(
         children: [
-          // Invoice balance lines
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: DashboardColors.glassBorder),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: DashboardColors.border),
             ),
             child: Column(children: [
               _summaryRow('Invoice Total', '₹${fmt.format(_calc.grandTotal)}'),
               _summaryRow('Paid Now', '- ₹${fmt.format(_calc.paidAmount)}',
-                  color: DashboardColors.neonGreen),
-              const Divider(color: DashboardColors.glassBorder, height: 12),
+                  color: DashboardColors.positive),
+              const Divider(color: DashboardColors.border, height: 12),
               _summaryRow(
                   'Invoice Balance Due', '₹${fmt.format(_calc.balanceDue)}',
                   color: _calc.balanceDue > 0
                       ? DashboardColors.alertRed
-                      : DashboardColors.neonGreen,
+                      : DashboardColors.positive,
                   bold: true),
               const SizedBox(height: 8),
               _summaryRow('Previous Vendor Balance',
@@ -3358,14 +3309,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               _summaryRow('New Vendor Outstanding',
                   '₹${fmt.format(_vendorPrevBalance + _calc.balanceDue)}',
                   color: (_vendorPrevBalance + _calc.balanceDue) > 0
-                      ? DashboardColors.neonOrange
-                      : DashboardColors.neonGreen,
+                      ? DashboardColors.caution
+                      : DashboardColors.positive,
                   bold: true),
             ]),
           ),
           const SizedBox(height: 14),
 
-          // Paid amount field
           _textField(
             _paidCtrl,
             'Amount Paid Now (₹)',
@@ -3378,27 +3328,26 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Payment method
           DropdownButtonFormField<String>(
             value: _paymentMethod,
-            dropdownColor: const Color(0xFF0B1030),
+            dropdownColor: const Color(0xFF1E2022),
             style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               labelText: 'Payment Method',
               labelStyle: const TextStyle(
                   color: DashboardColors.textMuted, fontSize: 12),
               prefixIcon: const Icon(Icons.payment_rounded,
-                  color: DashboardColors.neonBlue, size: 18),
+                  color: DashboardColors.accent, size: 18),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   borderSide:
-                      const BorderSide(color: DashboardColors.glassBorder)),
+                      const BorderSide(color: DashboardColors.border)),
               enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   borderSide:
-                      const BorderSide(color: DashboardColors.glassBorder)),
+                      const BorderSide(color: DashboardColors.border)),
             ),
             items: ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque', 'Other']
                 .map((m) => DropdownMenuItem(value: m, child: Text(m)))
@@ -3432,20 +3381,20 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // ---- G. SAVE BUTTON ----
+  // G. SAVE BUTTON
   Widget _buildSaveButton() {
     return SizedBox(
       width: double.infinity,
       height: 52,
       child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
-          backgroundColor: DashboardColors.neonGreen,
+          backgroundColor: DashboardColors.positive,
           foregroundColor: Colors.black,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           disabledBackgroundColor:
-              DashboardColors.neonGreen.withValues(alpha: 0.4),
+              DashboardColors.positive.withValues(alpha: 0.4),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           elevation: 4,
         ),
         icon: _isSaving
@@ -3462,7 +3411,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 ? 'Saving...'
                 : (_isEditing ? 'Save Changes' : 'Review & Save'),
             style: DashboardTypography.poppins(
-                fontSize: 14, fontWeight: FontWeight.w800),
+                fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),
         onPressed: (_isSaving || _items.isEmpty) ? null : _save,
@@ -3470,9 +3419,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     );
   }
 
-  // =========================================================================
   // SHARED CARD WRAPPER
-  // =========================================================================
   Widget _sectionCard({
     required IconData icon,
     required Color iconColor,
@@ -3482,11 +3429,10 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
-      decoration: DashboardColors.glassCard(radius: 16),
+      decoration: DashboardColors.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Section header
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 0),
             child: LayoutBuilder(
@@ -3529,7 +3475,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           const SizedBox(height: 10),
           const Divider(
               height: 1,
-              color: DashboardColors.glassBorder,
+              color: DashboardColors.border,
               indent: 16,
               endIndent: 16),
           Padding(
@@ -3559,21 +3505,21 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         labelText: label,
         labelStyle:
             const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
-        prefixIcon: Icon(icon, color: DashboardColors.neonBlue, size: 18),
+        prefixIcon: Icon(icon, color: DashboardColors.accent, size: 18),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: DashboardColors.glassBorder),
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: DashboardColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: DashboardColors.glassBorder),
+          borderRadius: BorderRadius.circular(4),
+          borderSide: const BorderSide(color: DashboardColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(4),
           borderSide:
-              const BorderSide(color: DashboardColors.neonBlue, width: 1.5),
+              const BorderSide(color: DashboardColors.accent, width: 1.5),
         ),
       ),
     );

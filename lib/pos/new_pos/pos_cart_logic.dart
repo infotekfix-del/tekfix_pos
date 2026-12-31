@@ -55,7 +55,7 @@ bool posImeiAlreadyInCart(List<Map> cart, dynamic key, Map item) {
   return false;
 }
 
-// ------------------------------------------------- quantity controls (− +)
+// quantity controls (− +)
 
 /// Units of item [key] already on the bill, over ALL lines (a held bill
 /// resumed into a cart can hold the same item twice). [exceptIndex] leaves

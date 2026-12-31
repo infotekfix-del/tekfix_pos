@@ -142,13 +142,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF282A2D),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           icon: const Icon(Icons.location_on_rounded,
-              size: 48, color: Color(0xFF38BDF8)),
+              size: 48, color: Color(0xFF8DB4F0)),
           title: const Text(
-            'ലൊക്കേഷൻ അനുമതി (Location Consent)',
+            'ലൊക്കേഷൻ അനുമതി',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           content: const Text(
@@ -160,9 +160,9 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           actions: [
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
+                backgroundColor: const Color(0xFF2B62C4),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(4)),
               ),
               onPressed: () async {
                 await Db.settings.put('location_consent_given', 'true');
@@ -185,7 +185,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     if (isCheckedOut) {
       HapticFeedback.lightImpact();
       toast(context,
-          'ഇന്നത്തെ ഡ്യൂട്ടി ഇതിനകം അവസാനിപ്പിച്ചു (Completed for today)');
+          'ഇന്നത്തെ ഡ്യൂട്ടി ഇതിനകം അവസാനിപ്പിച്ചു');
       return;
     }
 
@@ -200,13 +200,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         final confirmShort = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF1E293B),
+            backgroundColor: const Color(0xFF282A2D),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             icon: const Icon(Icons.warning_amber_rounded,
-                size: 40, color: Colors.orange),
+                size: 40, color: const Color(0xFFE5BC62)),
             title: const Text(
-              'കുറഞ്ഞ ജോലി സമയം (Short Duty)',
+              'കുറഞ്ഞ ജോലി സമയം',
               style:
                   TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
@@ -217,12 +217,12 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('തുടരുക (Cancel)',
+                child: const Text('തുടരുക',
                     style: TextStyle(color: Colors.white70)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                    backgroundColor: Colors.orange.shade700),
+                    backgroundColor: const Color(0xFF8F6212)),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('ചെക്ക്-ഔട്ട് ചെയ്യുക'),
               ),
@@ -232,7 +232,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         if (confirmShort != true) return;
       }
 
-      // Show Shift-End Cash Register Dialog
       final countedCash = await _showCashRegisterDialog(record);
       if (countedCash == null) return; // User cancelled
 
@@ -255,7 +254,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             backgroundColor: TekColors.primary,
             behavior: SnackBarBehavior.floating,
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
         );
       } catch (e) {
@@ -264,7 +263,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         if (mounted) setState(() => _loading = false);
       }
     } else {
-      // Check-in Flow
       HapticFeedback.mediumImpact();
       setState(() => _loading = true);
       try {
@@ -281,10 +279,10 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           SnackBar(
             content: Text(
                 'ചെക്ക്-ഇൻ രേഖപ്പെടുത്തി ($timeStr) - POS അൺലോക്ക് ചെയ്തു'),
-            backgroundColor: TekColors.success,
+            backgroundColor: TekColors.successFill,
             behavior: SnackBarBehavior.floating,
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
         );
 
@@ -324,7 +322,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           return AlertDialog(
             backgroundColor: TekColors.bgCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: TekColors.border),
             ),
             icon: const Icon(Icons.point_of_sale_rounded,
@@ -352,18 +350,17 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Shift sales summary table
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: TekColors.bgSecondary,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: TekColors.border),
                     ),
                     child: Column(
                       children: [
-                        _summaryRow('ബില്ലുകളുടെ എണ്ണം (Bills)', '$billCount'),
-                        _summaryRow('ക്യാഷ് വിൽപ്പന (Cash Sales)',
+                        _summaryRow('ബില്ലുകളുടെ എണ്ണം', '$billCount'),
+                        _summaryRow('ക്യാഷ് വിൽപ്പന',
                             '₹${expectedCash.toStringAsFixed(2)}'),
                         _summaryRow(
                             'UPI / QR വിൽപ്പന', '₹${upi.toStringAsFixed(2)}'),
@@ -401,15 +398,15 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                       filled: true,
                       fillColor: TekColors.bgSecondary,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(color: TekColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(color: TekColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
                             color: TekColors.primary, width: 1.5),
                       ),
@@ -424,7 +421,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                       color: mismatch
                           ? TekColors.error.withValues(alpha: 0.12)
                           : TekColors.success.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: mismatch
                             ? TekColors.error.withValues(alpha: 0.5)
@@ -450,8 +447,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: mismatch
-                                  ? const Color(0xFFFECDD3)
-                                  : const Color(0xFFBBF7D0),
+                                  ? const Color(0xFFE6E6E8)
+                                  : const Color(0xFF7CC893),
                               fontFamilyFallback:
                                   TekTypography.malayalamFallback,
                             ),
@@ -466,14 +463,14 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, null),
-                child: const Text('റദ്ദാക്കുക (Cancel)',
+                child: const Text('റദ്ദാക്കുക',
                     style: TextStyle(color: TekColors.textSecondary)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: TekColors.primary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(4)),
                 ),
                 onPressed: () {
                   final entered =
@@ -526,13 +523,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         icon: const Icon(Icons.error_outline_rounded,
             color: TekColors.error, size: 40),
         title: const Text(
-          'ശ്രദ്ധിക്കുക (Attention)',
+          'ശ്രദ്ധിക്കുക',
           style: TextStyle(
             color: TekColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -550,7 +547,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: TekColors.primary),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('ശരി (OK)'),
+            child: const Text('ശരി'),
           ),
         ],
       ),
@@ -622,9 +619,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           height: 64,
           decoration: BoxDecoration(
             color: TekColors.bgSecondary.withValues(alpha: 0.98),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: TekColors.border, width: 1.2),
-            boxShadow: TekColors.floatingNavShadow,
           ),
           child: Row(
             children: [
@@ -644,10 +640,10 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 6),
                         decoration: BoxDecoration(
-                          gradient: _activeTab == idx
-                              ? TekColors.primaryGradient
+                          color: _activeTab == idx
+                              ? TekColors.primary
                               : null,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -718,7 +714,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // 1. Modern Top Header: Logo, Profile Avatar, Name, Shop Badge, Notifications, Sign-Out
+                    // 1. Top Header: Logo, Profile Avatar, Name, Shop Badge, Notifications, Sign-Out
                     _buildModernHeaderCard(
                         record, isCheckedIn, isCheckedOut, shift),
                     const SizedBox(height: 8),
@@ -739,15 +735,12 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                     ),
                     const SizedBox(height: 14),
 
-                    // 2. Check-in / Check-out
                     _buildPrimaryActionCard(record, isCheckedIn, isCheckedOut),
                     const SizedBox(height: 18),
 
-                    // 3. Work shortcuts
                     _buildQuickAccessGrid(isCheckedIn, isCheckedOut),
                     const SizedBox(height: 18),
 
-                    // 4. Today's duty overview
                     _buildDutyOverviewCard(
                         record, isCheckedIn, isCheckedOut, shift),
                     const SizedBox(height: 22),
@@ -765,7 +758,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     );
   }
 
-  // 1. Modern Profile Card Header with Brand Logo, Staff Avatar, Shop Badge, Notifications
+  // 1. Profile Card Header with Brand Logo, Staff Avatar, Shop Badge, Notifications
   Widget _buildModernHeaderCard(
     AttendanceRecord? record,
     bool isCheckedIn,
@@ -782,7 +775,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             .toUpperCase()
         : 'ST';
 
-    // Status state
     final statusColor = isCheckedOut
         ? TekColors.textMuted
         : (isCheckedIn ? TekColors.success : TekColors.warning);
@@ -790,7 +782,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         ? 'Shift Ended'
         : (isCheckedIn ? 'Active • On Duty' : 'Not Punched In');
 
-    // Shift timing label
     final shiftStartStr =
         '${shift.startHour > 12 ? shift.startHour - 12 : shift.startHour}:${shift.startMinute.toString().padLeft(2, '0')} ${shift.startHour >= 12 ? 'PM' : 'AM'}';
     final shiftEndStr =
@@ -800,33 +791,29 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border, width: 1.2),
-        boxShadow: TekColors.cardShadow,
       ),
       child: Column(
         children: [
           Row(
             children: [
-              // Logo Badge
               Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  gradient: TekColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: TekColors.primaryGlow,
+                  color: TekColors.primary,
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 alignment: Alignment.center,
                 child: Text(staffInitials,
                     style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white)),
               ),
               const SizedBox(width: 12),
 
-              // Staff details & Shop badge
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -851,7 +838,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: TekColors.primary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                                 color:
                                     TekColors.primary.withValues(alpha: 0.4)),
@@ -887,7 +874,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   final unreadCount = unreadSnap.data ?? 0;
                   return IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'അറിയിപ്പുകൾ (Alerts & Notifications)',
+                    tooltip: 'അറിയിപ്പുകൾ',
                     icon: Badge(
                       isLabelVisible: unreadCount > 0,
                       label: Text(
@@ -909,7 +896,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 },
               ),
 
-              // App Update Action
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Check Updates',
@@ -922,7 +908,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 ),
               ),
 
-              // Sign Out Action
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Sign Out (ലോഗൗട്ട്)',
@@ -939,7 +924,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Shift duration label
               Flexible(
                 child: Row(
                   children: [
@@ -960,13 +944,12 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
               ),
               const SizedBox(width: 8),
 
-              // Animated Pulsing Status Chip
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: statusColor.withValues(alpha: 0.5)),
                 ),
                 child: Row(
@@ -1011,13 +994,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.8),
-                blurRadius: 6 * val,
-                spreadRadius: 1 * val,
-              ),
-            ],
           ),
         );
       },
@@ -1039,9 +1015,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border, width: 1.2),
-        boxShadow: TekColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1076,7 +1051,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           ),
           const SizedBox(height: 14),
 
-          // 2x2 Metric Grid
           Row(
             children: [
               // Metric 1: Live Working Timer (Self-updating local ticker)
@@ -1088,7 +1062,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              // Metric 2: Shift Target
               Expanded(
                 child: _buildMetricTile(
                   icon: Icons.flag_rounded,
@@ -1103,7 +1076,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              // Metric 3: Check-in Time
               Expanded(
                 child: _buildMetricTile(
                   icon: Icons.login_rounded,
@@ -1122,14 +1094,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             ],
           ),
 
-          // Late Arrival Banner
           if (record != null && record.isLate) ...[
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: TekColors.warning.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
                 border:
                     Border.all(color: TekColors.warning.withValues(alpha: 0.4)),
               ),
@@ -1140,7 +1111,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'സമയപരിധി കഴിഞ്ഞുള്ള വരവ് (Late Arrival Recorded)',
+                      'സമയപരിധി കഴിഞ്ഞുള്ള വരവ്',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
@@ -1170,7 +1141,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: TekColors.bgSecondary,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color:
               highlight ? iconColor.withValues(alpha: 0.5) : TekColors.border,
@@ -1248,7 +1219,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: TekColors.bgSecondary,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border),
       ),
       child: Column(
@@ -1299,28 +1270,20 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     );
   }
 
-  // 3. Modern Curved Elevated Primary Action Button (Check-in / Check-out)
+  // 3. Curved Elevated Primary Action Button (Check-in / Check-out)
   Widget _buildPrimaryActionCard(
     AttendanceRecord? record,
     bool isCheckedIn,
     bool isCheckedOut,
   ) {
     if (isCheckedOut) {
-      // Shift Completed Summary Card
       return Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: TekColors.bgCard,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
               color: TekColors.success.withValues(alpha: 0.5), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: TekColors.success.withValues(alpha: 0.15),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -1339,7 +1302,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'ഇന്നത്തെ ഡ്യൂട്ടി പൂർത്തിയായി!',
+                    'ഇന്നത്തെ ഡ്യൂട്ടി പൂർത്തിയായി',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -1362,25 +1325,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
     }
 
     if (isCheckedIn) {
-      // Check-out Button with Warm Amber Glow
       return GestureDetector(
         onTap: _loading ? null : () => _handleTap(record),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [TekColors.warning, Color(0xFFEA580C), TekColors.error],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFEA580C).withValues(alpha: 0.4),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: TekColors.warning,
+            borderRadius: BorderRadius.circular(4),
           ),
           child: Row(
             children: [
@@ -1432,25 +1383,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       );
     }
 
-    // Check-in Button with Vibrant Emerald Glow
     return GestureDetector(
       onTap: _loading ? null : () => _handleTap(record),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [TekColors.success, Color(0xFF16A34A), Color(0xFF15803D)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: TekColors.success.withValues(alpha: 0.4),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: TekColors.success,
+          borderRadius: BorderRadius.circular(4),
         ),
         child: Row(
           children: [
@@ -1508,7 +1447,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       ('home-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
           TekColors.primaryLight, () => _switchTab(_tabSales)),
       ('home-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
-          'New service', const Color(0xFFA78BFA), _newJobSheet),
+          'New service', const Color(0xFF8DB4F0), _newJobSheet),
       ('home-credit', Icons.menu_book_rounded, 'കടം', 'Credit',
           TekColors.error, () => _switchTab(_tabCredit)),
       ('home-order', Icons.shopping_bag_rounded, 'ഓർഡർ', 'Order',
@@ -1525,7 +1464,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             'ജോലികൾ',
             style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: TekColors.textPrimary,
               fontFamilyFallback: TekTypography.malayalamFallback,
             ),
@@ -1543,7 +1482,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
               Material(
                 color: TekColors.bgCard,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(4),
                   side: const BorderSide(color: TekColors.border),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -1564,7 +1503,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                           height: 42,
                           decoration: BoxDecoration(
                             color: color.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(13),
+                            borderRadius: BorderRadius.circular(4),
                           ),
                           child: Icon(icon, color: color, size: 23),
                         ),
@@ -1645,7 +1584,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: TekColors.bgSecondary,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(color: TekColors.border),
               ),
               child: const Text(
@@ -1680,7 +1619,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: TekColors.bgCard,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: TekColors.border),
                 ),
                 child: const Center(
@@ -1690,7 +1629,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                           size: 36, color: TekColors.textMuted),
                       SizedBox(height: 8),
                       Text(
-                        'ഹാജർ വിവരങ്ങൾ ലഭ്യമല്ല (No attendance history records)',
+                        'ഹാജർ വിവരങ്ങൾ ലഭ്യമല്ല',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -1723,7 +1662,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                   const SizedBox(height: 8),
                   const Center(
                     child: Text(
-                      'കഴിഞ്ഞ 14 ദിവസങ്ങളിലെ വിവരങ്ങൾ കാണിക്കുന്നു (Showing recent 14 records)',
+                      'കഴിഞ്ഞ 14 ദിവസങ്ങളിലെ വിവരങ്ങൾ കാണിക്കുന്നു',
                       style: TextStyle(
                         fontSize: 11,
                         color: TekColors.textMuted,
@@ -1781,15 +1720,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border, width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1816,7 +1748,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: badgeColor.withValues(alpha: 0.5)),
                 ),
                 child: Row(
@@ -1879,7 +1811,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: TekColors.bgSecondary,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   '${r.workedHours.toStringAsFixed(1)} hrs',
@@ -1899,7 +1831,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: TekColors.warning.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1929,7 +1861,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.bgCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),
         ),
         title: const Text(
@@ -1941,7 +1873,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           ),
         ),
         content: const Text(
-          'നിങ്ങൾ അക്കൗണ്ടിൽ നിന്ന് പുറത്തുകടക്കണോ? (Do you want to sign out?)',
+          'നിങ്ങൾ അക്കൗണ്ടിൽ നിന്ന് പുറത്തുകടക്കണോ?',
           style: TextStyle(
             color: TekColors.textSecondary,
             fontFamilyFallback: TekTypography.malayalamFallback,
@@ -1950,13 +1882,13 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('വേണ്ട (Cancel)',
+            child: const Text('വേണ്ട',
                 style: TextStyle(color: TekColors.textSecondary)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: TekColors.error),
+            style: FilledButton.styleFrom(backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('ലോഗൗട്ട് (Sign Out)'),
+            child: const Text('ലോഗൗട്ട്'),
           ),
         ],
       ),

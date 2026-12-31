@@ -1,11 +1,9 @@
-// ============================================================================
 // TEKFIX ERP - SHOP LOGO & SIGNATURE
 // The owner picks a logo and a signature image (browse). They are shrunk,
 // kept on this device and in the shop's cloud settings
 // (shops/{shop}/settings/branding, owner-only write) so the PC and every
 // phone print the same bills. The A4 bill shows the logo on top and the
 // signature above "Authorised Signatory"; the small receipt shows the logo.
-// ============================================================================
 
 import 'dart:convert';
 import 'dart:io';
@@ -28,7 +26,7 @@ extension BrandImageX on BrandImage {
       this == BrandImage.logo ? 'brand_logo_png_b64' : 'brand_signature_png_b64';
   String get cloudField => this == BrandImage.logo ? 'logo' : 'signature';
   int get maxWidth => this == BrandImage.logo ? 600 : 500;
-  String get title => this == BrandImage.logo ? 'ലോഗോ (Logo)' : 'സിഗ്നേച്ചർ (Signature)';
+  String get title => this == BrandImage.logo ? 'ലോഗോ' : 'സിഗ്നേച്ചർ';
 }
 
 /// The saved image, or null.
@@ -227,7 +225,7 @@ class _ShopBrandingCardState extends State<ShopBrandingCard> {
     final err = await saveBrandImage(k, bytes, shopId: widget.shopId);
     if (!mounted) return;
     setState(() => _busy.remove(k));
-    toast(context, err ?? '${k.title} സേവ് ചെയ്തു ✓', error: err != null);
+    toast(context, err ?? '${k.title} സേവ് ചെയ്തു', error: err != null);
   }
 
   Future<void> _remove(BrandImage k) async {
@@ -249,7 +247,7 @@ class _ShopBrandingCardState extends State<ShopBrandingCard> {
           decoration: BoxDecoration(
             // Light background: signatures are usually dark ink.
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: Colors.grey.shade400),
           ),
           padding: const EdgeInsets.all(8),

@@ -255,7 +255,7 @@ Future<void> _posOpenHeld(_NewPosShellState s) {
                     Expanded(
                       child: Text(who.isEmpty ? 'Walk-in (വാക്ക്-ഇൻ)' : who,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: PosTokens.text)),
                     ),
                     Text(rs(posHeldTotal(hb)),
@@ -364,7 +364,7 @@ Future<void> _posOpenRecent(BuildContext context) {
                     Expanded(
                       child: Text('${b['invoice'] ?? '-'}',
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: PosTokens.text)),
                     ),
                     Text(rs(_d(b['total'])),
@@ -461,7 +461,7 @@ Future<void> _posShowHelp(BuildContext context) {
                       ),
                       child: Text(k,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: PosTokens.primaryDark)),
                     ),
                     const SizedBox(width: 12),

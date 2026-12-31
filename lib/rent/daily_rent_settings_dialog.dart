@@ -142,7 +142,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
       if (mounted) {
         toast(context,
-            'Daily Rent settings saved successfully (വാടക വിവരങ്ങൾ സേവ് ചെയ്തു)!');
+            'Daily Rent settings saved (വാടക വിവരങ്ങൾ സേവ് ചെയ്തു)');
         widget.onSettingsSaved?.call();
         Navigator.pop(context);
       }
@@ -159,13 +159,13 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: TekColors.bgCard,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: TekColors.border, width: 1.5),
       ),
       child: _isLoading
           ? const Center(
               heightFactor: 4,
-              child: CircularProgressIndicator(color: Color(0xFFF59E0B)))
+              child: CircularProgressIndicator(color: Color(0xFFD9A03C)))
           : Form(
               key: _formKey,
               child: SingleChildScrollView(
@@ -173,7 +173,6 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Header
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -182,12 +181,12 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B)
+                                color: const Color(0xFFD9A03C)
                                     .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Icon(Icons.tune_rounded,
-                                  color: Color(0xFFF59E0B), size: 20),
+                                  color: Color(0xFFD9A03C), size: 20),
                             ),
                             const SizedBox(width: 10),
                             const Text(
@@ -210,10 +209,9 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     const SizedBox(height: 16),
 
-                    // Active Status Switch
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      activeColor: const Color(0xFFF59E0B),
+                      activeColor: const Color(0xFFD9A03C),
                       title: const Text('Rent Module Active (വാടക സജീവം)',
                           style: TextStyle(
                               color: TekColors.textPrimary,
@@ -230,7 +228,6 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                     const Divider(color: TekColors.border),
                     const SizedBox(height: 8),
 
-                    // Daily Rent Amount
                     TextFormField(
                       controller: _amountCtrl,
                       keyboardType:
@@ -244,12 +241,12 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                             'Configured Daily Rent Amount (പ്രതിദിന വാടക) *',
                         prefixText: '₹ ',
                         prefixStyle: const TextStyle(
-                            color: TekColors.primary,
+                            color: TekColors.primaryLight,
                             fontWeight: FontWeight.bold),
                         filled: true,
                         fillColor: TekColors.bgSecondary,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide:
                                 const BorderSide(color: TekColors.border)),
                       ),
@@ -263,7 +260,6 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     const SizedBox(height: 12),
 
-                    // Landlord Name
                     TextFormField(
                       controller: _landlordCtrl,
                       style: const TextStyle(
@@ -273,7 +269,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                         filled: true,
                         fillColor: TekColors.bgSecondary,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide:
                                 const BorderSide(color: TekColors.border)),
                       ),
@@ -293,7 +289,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                           label: const Text('Cash in Hand'),
                           selected: _defaultMode == ExpensePaymentMode.cash,
                           selectedColor:
-                              const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                              const Color(0xFFD9A03C).withValues(alpha: 0.25),
                           onSelected: (_) => setState(
                               () => _defaultMode = ExpensePaymentMode.cash),
                         ),
@@ -311,7 +307,6 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     const SizedBox(height: 12),
 
-                    // Schedule Type
                     DropdownButtonFormField<RentScheduleType>(
                       value: _scheduleType,
                       dropdownColor: TekColors.bgCard,
@@ -321,7 +316,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                         filled: true,
                         fillColor: TekColors.bgSecondary,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide:
                                 const BorderSide(color: TekColors.border)),
                       ),
@@ -362,7 +357,6 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                       const SizedBox(height: 12),
                     ],
 
-                    // Effective Date
                     InkWell(
                       onTap: () async {
                         final picked = await showDatePicker(
@@ -381,7 +375,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                             horizontal: 12, vertical: 12),
                         decoration: BoxDecoration(
                           color: TekColors.bgSecondary,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: TekColors.border),
                         ),
                         child: Row(
@@ -393,7 +387,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                                   color: TekColors.textPrimary, fontSize: 12.5),
                             ),
                             const Icon(Icons.calendar_today_rounded,
-                                size: 16, color: TekColors.primary),
+                                size: 16, color: TekColors.primaryLight),
                           ],
                         ),
                       ),
@@ -401,7 +395,6 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     const SizedBox(height: 12),
 
-                    // Notes
                     TextFormField(
                       controller: _notesCtrl,
                       maxLines: 2,
@@ -412,7 +405,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                         filled: true,
                         fillColor: TekColors.bgSecondary,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(4),
                             borderSide:
                                 const BorderSide(color: TekColors.border)),
                       ),
@@ -420,14 +413,13 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     const SizedBox(height: 20),
 
-                    // Save Button
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF59E0B),
+                        backgroundColor: const Color(0xFFD9A03C),
                         foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(4)),
                       ),
                       onPressed: _isSaving ? null : _save,
                       icon: _isSaving
@@ -452,7 +444,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
     return FilterChip(
       label: Text(name),
       selected: sel,
-      selectedColor: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+      selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.3),
       onSelected: (val) {
         setState(() {
           if (val) {

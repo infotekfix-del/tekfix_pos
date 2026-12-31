@@ -1,4 +1,4 @@
-// Phase 5 UI: segment builder, campaigns + report, automations, templates
+// UI: segment builder, campaigns + report, automations, templates
 // and the one-tap WhatsApp send queue. Owner only.
 
 import 'dart:async';
@@ -80,7 +80,7 @@ Widget _wrap(Widget child) => Align(
           constraints: const BoxConstraints(maxWidth: 900), child: child),
     );
 
-// ================================================================ segment
+// segment
 class _SegmentTab extends StatefulWidget {
   const _SegmentTab({required this.m});
   final CrmMessaging m;
@@ -216,7 +216,7 @@ class _SegmentTabState extends State<_SegmentTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('ഫിൽട്ടറുകൾ (Filters) — എല്ലാം ശരിയാകണം (all must match)',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+                  style: TextStyle(fontWeight: FontWeight.w700)),
               _rule('N ദിവസമായി വാങ്ങിയിട്ടില്ല (No purchase in N days)',
                   _useDays, (v) => setState(() => _useDays = v),
                   ctrl: _days, suffix: 'days'),
@@ -245,8 +245,8 @@ class _SegmentTabState extends State<_SegmentTab> {
               Row(children: [
                 const Expanded(
                     child: Text('ചേരുന്ന കസ്റ്റമർമാർ (Matching customers)',
-                        style: TextStyle(fontWeight: FontWeight.w800))),
-                Pill(r == null ? '…' : '${r.length}', Colors.indigo),
+                        style: TextStyle(fontWeight: FontWeight.w700))),
+                Pill(r == null ? '…' : '${r.length}', const Color(0xFF8DB4F0)),
               ]),
               const SizedBox(height: 6),
               if (r != null)
@@ -271,7 +271,7 @@ class _SegmentTabState extends State<_SegmentTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('മെസ്സേജ് (Message)',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+                  style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _templateId,
@@ -303,8 +303,8 @@ class _SegmentTabState extends State<_SegmentTab> {
                   margin: const EdgeInsets.only(top: 4),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.green.withAlpha(25),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFF7CC893).withAlpha(25),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: SelectableText(preview),
                 ),
@@ -324,7 +324,7 @@ class _SegmentTabState extends State<_SegmentTab> {
   }
 }
 
-// ============================================================== campaigns
+// campaigns
 class _CampaignsTab extends StatefulWidget {
   const _CampaignsTab({required this.m});
   final CrmMessaging m;
@@ -361,19 +361,19 @@ class _CampaignsTabState extends State<_CampaignsTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${c['name']}',
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text(
                     '${at == null ? '' : _day.format(at.toLocal())} • ${c['templateName']} • ${c['filterText']}',
                     style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  Pill('Targeted ${r.targeted}', Colors.indigo),
-                  Pill('Sent ${r.sent}', Colors.green),
+                  Pill('Targeted ${r.targeted}', const Color(0xFF8DB4F0)),
+                  Pill('Sent ${r.sent}', const Color(0xFF7CC893)),
                   Pill('Skipped ${r.skipped}', Colors.grey),
                   Pill('Bought in 7 days ${r.purchasedWithin7Days}',
-                      Colors.orange),
+                      const Color(0xFFE5BC62)),
                   if (r.revenuePaise > 0)
-                    Pill('Revenue ${_rsP(r.revenuePaise)}', Colors.teal),
+                    Pill('Revenue ${_rsP(r.revenuePaise)}', const Color(0xFF8DB4F0)),
                 ]),
               ],
             ),
@@ -384,7 +384,7 @@ class _CampaignsTabState extends State<_CampaignsTab> {
   }
 }
 
-// ============================================================ automations
+// automations
 class _AutomationsTab extends StatefulWidget {
   const _AutomationsTab({required this.m});
   final CrmMessaging m;
@@ -491,7 +491,7 @@ class _AutomationsTabState extends State<_AutomationsTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('അയക്കൽ പരിധി (Sending limits)',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+                  style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(
@@ -563,7 +563,7 @@ class _AutomationsTabState extends State<_AutomationsTab> {
   }
 }
 
-// ============================================================== templates
+// templates
 class _TemplatesTab extends StatefulWidget {
   const _TemplatesTab({required this.m});
   final CrmMessaging m;
@@ -601,10 +601,10 @@ class _TemplatesTabState extends State<_TemplatesTab> {
                     Expanded(
                         child: Text(t.name,
                             style:
-                                const TextStyle(fontWeight: FontWeight.w800))),
-                    Pill(t.kind, Colors.indigo),
+                                const TextStyle(fontWeight: FontWeight.w700))),
+                    Pill(t.kind, const Color(0xFF8DB4F0)),
                     const SizedBox(width: 4),
-                    if (t.promotional) const Pill('promo', Colors.orange),
+                    if (t.promotional) const Pill('promo', const Color(0xFFE5BC62)),
                   ]),
                   const SizedBox(height: 4),
                   Text(t.body,
@@ -756,8 +756,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             margin: const EdgeInsets.only(top: 4),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.green.withAlpha(25),
-              borderRadius: BorderRadius.circular(10),
+              color: const Color(0xFF7CC893).withAlpha(25),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: SelectableText(preview),
           ),
@@ -767,7 +767,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   }
 }
 
-// ============================================================= send queue
+// send queue
 /// One customer at a time: Open WhatsApp (marks Sent) / Skip / Opt out.
 /// Enforces the delay between customers and the daily cap.
 class SendQueueScreen extends StatefulWidget {
@@ -916,11 +916,11 @@ class _SendQueueScreenState extends State<SendQueueScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
-            Pill('Left ${_queue.length}', Colors.indigo),
-            Pill('Sent $_sent', Colors.green),
+            Pill('Left ${_queue.length}', const Color(0xFF8DB4F0)),
+            Pill('Sent $_sent', const Color(0xFF7CC893)),
             Pill('Skipped $_skipped', Colors.grey),
             Pill('Today ${_m.sentToday()} / ${_m.dailyCap}',
-                remaining > 0 ? Colors.teal : Colors.red),
+                remaining > 0 ? const Color(0xFF8DB4F0) : const Color(0xFFEE8078)),
           ]),
           const SizedBox(height: 12),
           if (q == null)
@@ -945,7 +945,7 @@ class _SendQueueScreenState extends State<SendQueueScreen> {
                         children: [
                           Text(q.customer.name,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 16)),
+                                  fontWeight: FontWeight.w700, fontSize: 16)),
                           Text('${q.customer.phone} • ${q.kind}'),
                         ],
                       ),
@@ -955,8 +955,8 @@ class _SendQueueScreenState extends State<SendQueueScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.green.withAlpha(25),
-                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xFF7CC893).withAlpha(25),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: SelectableText(q.text),
                   ),

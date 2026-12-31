@@ -1,7 +1,5 @@
-// =============================================================================
 // TEKFIX ERP — SMART INVENTORY SEARCH COMBOBOX
 // Version 2.0 Pro: High-Performance Autocomplete, Keyboard Nav & Barcode Scanner
-// =============================================================================
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -78,7 +76,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     _focusNode.addListener(_onFocusChanged);
     _engine.addListener(_onEngineChanged);
 
-    // Initialize search engine
     _engine.initialize();
   }
 
@@ -164,7 +161,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     final clean = rawValue.trim();
     if (clean.isEmpty) return;
 
-    // Check exact barcode or SKU match
     final exactMatch = _engine.findExactBarcodeOrSku(clean);
     if (exactMatch != null) {
       HapticFeedback.mediumImpact();
@@ -206,18 +202,14 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     widget.onAddNewItem(query);
   }
 
-  // ---------------------------------------------------------------------------
   // OVERLAY / BOTTOM SHEET LOGIC
-  // ---------------------------------------------------------------------------
 
   void _showOverlayOrBottomSheet() {
     final screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth < 600) {
-      // Mobile: Open Bottom Sheet
       _removeOverlay();
       _openMobileBottomSheet();
     } else {
-      // Desktop / Tablet: Anchored Dropdown Overlay
       _showDesktopOverlay();
     }
   }
@@ -268,18 +260,16 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     return 420.0;
   }
 
-  // ---------------------------------------------------------------------------
   // MOBILE BOTTOM SHEET
-  // ---------------------------------------------------------------------------
 
   void _openMobileBottomSheet() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0C1236),
+      backgroundColor: const Color(0xFF1E2022),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: DashboardColors.glassBorderHover),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
+        side: BorderSide(color: DashboardColors.borderHover),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setSheetState) {
@@ -301,7 +291,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -322,7 +311,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Mobile Search Input
                   TextField(
                     controller: _searchCtrl,
                     autofocus: true,
@@ -332,7 +320,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                       hintStyle: const TextStyle(
                           color: DashboardColors.textMuted, fontSize: 13),
                       prefixIcon: const Icon(Icons.search_rounded,
-                          color: DashboardColors.neonBlue, size: 20),
+                          color: DashboardColors.accent, size: 20),
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -351,9 +339,9 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                         borderSide:
-                            const BorderSide(color: DashboardColors.neonBlue),
+                            const BorderSide(color: DashboardColors.accent),
                       ),
                     ),
                     onChanged: (val) {
@@ -370,7 +358,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                   // Real-time Firestore sync status banner
                   _buildSyncStatusBanner(),
 
-                  // Results list
                   Expanded(
                     child: _searchResults.isEmpty
                         ? _buildEmptyState(query, inSheet: true)
@@ -388,7 +375,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                           ),
                   ),
 
-                  // Pinned Add New Item Footer
                   _buildPinnedAddButton(query, () {
                     Navigator.pop(ctx);
                     _triggerAddNewItem();
@@ -403,9 +389,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // DESKTOP DROPDOWN CONTAINER
-  // ---------------------------------------------------------------------------
 
   Widget _buildDropdownContainer() {
     final query = _searchCtrl.text;
@@ -417,25 +401,13 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     return Container(
       constraints: BoxConstraints(maxHeight: widget.dropdownMaxHeight),
       decoration: BoxDecoration(
-        color: const Color(0xFF0C1236),
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFF1E2022),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
-            color: DashboardColors.neonBlue.withValues(alpha: 0.4), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.7),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: DashboardColors.neonBlue.withValues(alpha: 0.15),
-            blurRadius: 12,
-            spreadRadius: 1,
-          ),
-        ],
+            color: DashboardColors.accent.withValues(alpha: 0.4), width: 1.2),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -443,7 +415,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
             // Real-time Firestore sync status banner
             _buildSyncStatusBanner(),
 
-            // Results scroll area
             Flexible(
               child: _isSearching
                   ? const Center(
@@ -454,7 +425,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: DashboardColors.neonBlue,
+                            color: DashboardColors.accent,
                           ),
                         ),
                       ),
@@ -482,7 +453,6 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                         ),
             ),
 
-            // Pinned Always-Visible Add New Item Footer
             _buildPinnedAddButton(query, _triggerAddNewItem),
           ],
         ),
@@ -490,9 +460,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // PRODUCT RESULT TILE
-  // ---------------------------------------------------------------------------
 
   Widget _buildProductResultTile(
     InventorySearchItem item,
@@ -504,29 +472,28 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
 
     return InkWell(
       onTap: onTap,
-      hoverColor: DashboardColors.neonBlue.withValues(alpha: 0.1),
-      splashColor: DashboardColors.neonBlue.withValues(alpha: 0.2),
+      hoverColor: DashboardColors.accent.withValues(alpha: 0.1),
+      splashColor: DashboardColors.accent.withValues(alpha: 0.2),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         color: isHighlighted
-            ? DashboardColors.neonBlue.withValues(alpha: 0.12)
+            ? DashboardColors.accent.withValues(alpha: 0.12)
             : Colors.transparent,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Left icon indicator
             Container(
               width: 38,
               height: 38,
               decoration: BoxDecoration(
                 color: isOut
-                    ? DashboardColors.neonOrange.withValues(alpha: 0.12)
-                    : DashboardColors.neonGreen.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+                    ? DashboardColors.caution.withValues(alpha: 0.12)
+                    : DashboardColors.positive.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: isOut
-                      ? DashboardColors.neonOrange.withValues(alpha: 0.3)
-                      : DashboardColors.neonGreen.withValues(alpha: 0.3),
+                      ? DashboardColors.caution.withValues(alpha: 0.3)
+                      : DashboardColors.positive.withValues(alpha: 0.3),
                 ),
               ),
               child: Icon(
@@ -534,20 +501,18 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                     ? Icons.smartphone_rounded
                     : Icons.inventory_2_rounded,
                 color: isOut
-                    ? DashboardColors.neonOrange
-                    : DashboardColors.neonGreen,
+                    ? DashboardColors.caution
+                    : DashboardColors.positive,
                 size: 20,
               ),
             ),
             const SizedBox(width: 12),
 
-            // Details
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Product Name with highlight
                   InventorySearchItem.buildHighlightedText(
                     text: item.name,
                     queryTokens: queryTokens,
@@ -557,15 +522,14 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                       fontSize: 13,
                     ),
                     highlightStyle: const TextStyle(
-                      color: DashboardColors.neonBlue,
-                      fontWeight: FontWeight.w800,
-                      backgroundColor: Color(0x3300D9F6),
+                      color: DashboardColors.accent,
+                      fontWeight: FontWeight.w700,
+                      backgroundColor: Color(0x338DB4F0),
                       fontSize: 13,
                     ),
                   ),
                   const SizedBox(height: 3),
 
-                  // Brand / Model / SKU subtitle
                   Text(
                     [
                       if (item.brand.isNotEmpty) 'Brand: ${item.brand}',
@@ -582,27 +546,25 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                   ),
                   const SizedBox(height: 4),
 
-                  // Rates & Stock Badge Row
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 8,
                     children: [
-                      // Stock pill
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: isOut
-                              ? DashboardColors.neonOrange
+                              ? DashboardColors.caution
                                   .withValues(alpha: 0.15)
-                              : DashboardColors.neonGreen
+                              : DashboardColors.positive
                                   .withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                             color: isOut
-                                ? DashboardColors.neonOrange
+                                ? DashboardColors.caution
                                     .withValues(alpha: 0.4)
-                                : DashboardColors.neonGreen
+                                : DashboardColors.positive
                                     .withValues(alpha: 0.4),
                           ),
                         ),
@@ -610,15 +572,14 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                           isOut ? 'Stock: 0 PCS' : 'Stock: ${item.stock} PCS',
                           style: TextStyle(
                             color: isOut
-                                ? DashboardColors.neonOrange
-                                : DashboardColors.neonGreen,
+                                ? DashboardColors.caution
+                                : DashboardColors.positive,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
 
-                      // Last purchase rate
                       if (item.lastPurchaseRate > 0)
                         Text(
                           'Last: ₹${item.lastPurchaseRate.toStringAsFixed(2)}',
@@ -626,12 +587,11 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                               color: Colors.white70, fontSize: 11),
                         ),
 
-                      // GST
                       if (item.gst > 0)
                         Text(
                           'GST: ${item.gst.toStringAsFixed(0)}%',
                           style: const TextStyle(
-                              color: DashboardColors.neonPurple, fontSize: 11),
+                              color: DashboardColors.accentSoft, fontSize: 11),
                         ),
                     ],
                   ),
@@ -640,22 +600,20 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
             ),
             const SizedBox(width: 8),
 
-            // Select button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: DashboardColors.neonBlue.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
+                color: DashboardColors.accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: DashboardColors.neonBlue.withValues(alpha: 0.35)),
+                    color: DashboardColors.accent.withValues(alpha: 0.35)),
               ),
               child: const Text(
                 'SELECT',
                 style: TextStyle(
-                  color: DashboardColors.neonBlue,
+                  color: DashboardColors.accent,
                   fontWeight: FontWeight.bold,
                   fontSize: 11,
-                  letterSpacing: 0.5,
                 ),
               ),
             ),
@@ -665,9 +623,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // EMPTY STATE & PINNED ADD ACTION
-  // ---------------------------------------------------------------------------
 
   Widget _buildEmptyState(String query, {bool inSheet = false}) {
     return Padding(
@@ -703,36 +659,36 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF101844),
+        color: const Color(0xFF282A2D),
         border: Border(
           top: BorderSide(
-              color: DashboardColors.neonBlue.withValues(alpha: 0.25)),
+              color: DashboardColors.accent.withValues(alpha: 0.25)),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: InkWell(
         onTap: onAdd,
-        borderRadius: BorderRadius.circular(8),
-        hoverColor: DashboardColors.neonGreen.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(4),
+        hoverColor: DashboardColors.positive.withValues(alpha: 0.1),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: DashboardColors.neonGreen.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(4),
+            color: DashboardColors.positive.withValues(alpha: 0.12),
             border: Border.all(
-                color: DashboardColors.neonGreen.withValues(alpha: 0.4)),
+                color: DashboardColors.positive.withValues(alpha: 0.4)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Icons.add_circle_outline_rounded,
-                  color: DashboardColors.neonGreen, size: 18),
+                  color: DashboardColors.positive, size: 18),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   '+ $label',
                   style: const TextStyle(
-                    color: DashboardColors.neonGreen,
+                    color: DashboardColors.positive,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
@@ -746,9 +702,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // FIRESTORE LIVE SYNC STATUS & CONTROLS
-  // ---------------------------------------------------------------------------
 
   Widget _buildSyncStatusBanner() {
     if (_engine.isConnected) {
@@ -769,7 +723,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
 
   Widget _buildSyncingBadge() {
     return Container(
-      color: DashboardColors.neonBlue.withValues(alpha: 0.12),
+      color: DashboardColors.accent.withValues(alpha: 0.12),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: const Row(
         children: [
@@ -778,7 +732,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
             height: 12,
             child: CircularProgressIndicator(
               strokeWidth: 1.5,
-              color: DashboardColors.neonBlue,
+              color: DashboardColors.accent,
             ),
           ),
           SizedBox(width: 8),
@@ -786,7 +740,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
             child: Text(
               'Connecting to cloud inventory server...',
               style: TextStyle(
-                color: DashboardColors.neonBlue,
+                color: DashboardColors.accent,
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -799,17 +753,17 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
 
   Widget _buildOfflineBadge() {
     return Container(
-      color: Colors.amber.shade900.withValues(alpha: 0.25),
+      color: const Color(0xFFE5BC62).withValues(alpha: 0.25),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: Colors.amber, size: 14),
+          const Icon(Icons.cloud_off_rounded, color: const Color(0xFFE5BC62), size: 14),
           const SizedBox(width: 6),
           const Expanded(
             child: Text(
               'Showing saved inventory data. Sync pending.',
               style: TextStyle(
-                  color: Colors.amber,
+                  color: const Color(0xFFE5BC62),
                   fontSize: 11,
                   fontWeight: FontWeight.w500),
             ),
@@ -821,7 +775,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
               child: Text(
                 'Retry',
                 style: TextStyle(
-                  color: DashboardColors.neonBlue,
+                  color: DashboardColors.accent,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   decoration: TextDecoration.underline,
@@ -883,7 +837,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
               height: 14,
               child: CircularProgressIndicator(
                 strokeWidth: 1.5,
-                color: DashboardColors.neonBlue,
+                color: DashboardColors.accent,
               ),
             )
           : Icon(
@@ -893,10 +847,10 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                       ? Icons.cloud_off_rounded
                       : Icons.sync_rounded),
               color: _engine.isConnected
-                  ? DashboardColors.neonGreen
+                  ? DashboardColors.positive
                   : (_engine.hasSyncError
                       ? DashboardColors.alertRed
-                      : Colors.amber),
+                      : const Color(0xFFE5BC62)),
               size: 18,
             ),
       tooltip: isBusy
@@ -920,12 +874,12 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
           content: Row(
             children: [
               Icon(Icons.cloud_done_rounded,
-                  color: DashboardColors.neonGreen, size: 18),
+                  color: DashboardColors.positive, size: 18),
               SizedBox(width: 8),
-              Text('Inventory synced successfully with cloud server!'),
+              Text('Inventory synced with cloud server'),
             ],
           ),
-          backgroundColor: Color(0xFF1E293B),
+          backgroundColor: Color(0xFF282A2D),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
         ),
@@ -945,7 +899,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF282A2D),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
         ),
@@ -953,9 +907,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // MAIN SEARCH INPUT BUILDER
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -1003,7 +955,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
             hintStyle:
                 const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
             prefixIcon: const Icon(Icons.search_rounded,
-                color: DashboardColors.neonBlue, size: 18),
+                color: DashboardColors.accent, size: 18),
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1014,7 +966,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(
-                          strokeWidth: 1.5, color: DashboardColors.neonBlue),
+                          strokeWidth: 1.5, color: DashboardColors.accent),
                     ),
                   ),
                 if (_searchCtrl.text.isNotEmpty)
@@ -1030,7 +982,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                 _buildSyncButton(),
                 IconButton(
                   icon: const Icon(Icons.qr_code_scanner_rounded,
-                      color: DashboardColors.neonBlue, size: 18),
+                      color: DashboardColors.accent, size: 18),
                   tooltip: 'Scan Barcode',
                   onPressed: widget.onBarcodeScannerPressed ??
                       () => _focusNode.requestFocus(),
@@ -1042,17 +994,17 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: DashboardColors.neonBlue),
+              borderRadius: BorderRadius.circular(4),
+              borderSide: const BorderSide(color: DashboardColors.accent),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: DashboardColors.glassBorder),
+              borderRadius: BorderRadius.circular(4),
+              borderSide: const BorderSide(color: DashboardColors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
               borderSide:
-                  const BorderSide(color: DashboardColors.neonBlue, width: 1.5),
+                  const BorderSide(color: DashboardColors.accent, width: 1.5),
             ),
           ),
           textInputAction: TextInputAction.done,

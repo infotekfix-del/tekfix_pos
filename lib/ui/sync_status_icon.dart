@@ -56,19 +56,19 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
     switch (e.state) {
       case SyncState.synced:
         icon = Icons.cloud_done_rounded;
-        color = dark ? Colors.greenAccent : Colors.green.shade700;
+        color = dark ? const Color(0xFF7CC893) : const Color(0xFF7CC893);
         label = 'Connected / Synced (സിങ്ക് ആയി)';
       case SyncState.syncing:
         icon = Icons.sync_rounded;
-        color = dark ? Colors.lightBlueAccent : Colors.blue.shade700;
+        color = dark ? const Color(0xFF8DB4F0) : const Color(0xFF8DB4F0);
         label = 'Syncing… (${e.pending} pending)';
       case SyncState.offline:
         icon = Icons.cloud_off_rounded;
-        color = Colors.amber.shade800;
+        color = const Color(0xFFE5BC62);
         label = 'Offline — ${e.pending} saved on device (ഓഫ്‌ലൈൻ)';
       case SyncState.error:
         icon = Icons.error_outline_rounded;
-        color = Colors.red.shade600;
+        color = const Color(0xFFEE8078);
         label = 'Sync problem: ${e.lastError ?? ''}';
     }
     if (e.state == SyncState.syncing) {
@@ -104,7 +104,7 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
             children: [
               Text(label,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 16)),
+                      fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
               Text('Pending uploads: ${e.pending}'),
               Text(
@@ -112,9 +112,9 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
               if (e.rejected.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                    'ക്ലൗഡ് സ്വീകരിക്കാത്തവ (Not accepted by cloud): ${e.rejected.length}',
+                    'ക്ലൗഡ് സ്വീകരിക്കാത്തവ: ${e.rejected.length}',
                     style: TextStyle(
-                        color: Colors.red.shade700,
+                        color: const Color(0xFFEE8078),
                         fontWeight: FontWeight.w700)),
                 for (final r in e.rejected.entries.take(3))
                   Text('${r.key}\n${r.value}',
@@ -151,7 +151,7 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
                   if (e.pending > 0 || e.state == SyncState.error)
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red.shade700,
+                        foregroundColor: const Color(0xFFEE8078),
                       ),
                       onPressed: () async {
                         final confirm = await showDialog<bool>(
@@ -168,7 +168,7 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
                               ),
                               FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: const Color(0xFFD9534F),
                                 ),
                                 onPressed: () => Navigator.pop(dCtx, true),
                                 child: const Text('Clear Queue'),

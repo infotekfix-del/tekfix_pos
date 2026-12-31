@@ -17,7 +17,7 @@ class SparesView extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: TekAppBar(
-          title: const Text('സ്പെയർ പാർട്ട്സ് (Spares)'),
+          title: const Text('സ്പെയർ പാർട്ട്സ്'),
           actions: [
             Builder(
               builder: (c) => MediaQuery.sizeOf(c).width < 600
@@ -58,7 +58,7 @@ class SparesView extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   onPressed: () => pickSpareVendors(c),
                   icon: const Icon(Icons.playlist_add_check_rounded,
-                      size: 20, color: Color(0xFF818CF8)),
+                      size: 20, color: Color(0xFF8DB4F0)),
                 ),
               ),
             ),
@@ -94,7 +94,7 @@ Future<void> pickItemsToSpares(BuildContext context) async {
         final allShown =
             shown.isNotEmpty && shown.every((e) => picked.contains(e.$1));
         return AlertDialog(
-          title: const Text('സ്പെയറിലേക്ക് മാറ്റുക (Move to Spares)'),
+          title: const Text('സ്പെയറിലേക്ക് മാറ്റുക'),
           content: SizedBox(
             width: 480,
             height: 520,
@@ -184,7 +184,7 @@ Future<void> pickSpareVendors(BuildContext context) async {
             .where((v) => '${v['name']}'.toLowerCase().contains(q))
             .toList();
         return AlertDialog(
-          title: const Text('സ്പെയർ വെണ്ടേഴ്സ് (Spare vendors)'),
+          title: const Text('സ്പെയർ വെണ്ടേഴ്സ്'),
           content: SizedBox(
             width: 420,
             height: 460,

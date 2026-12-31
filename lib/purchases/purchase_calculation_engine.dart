@@ -1,9 +1,7 @@
-// =============================================================================
 // TEKFIX ERP — PURCHASE CALCULATION ENGINE (SHARED)
 // Pure Dart class used by BOTH Upload Bill mode AND Manual Purchase Entry mode.
 // Uses integer paise arithmetic — never double math for money totals.
 // All rounding is documented at the point it occurs.
-// =============================================================================
 
 import 'purchase_models.dart';
 
@@ -184,10 +182,8 @@ class BillCalcResult {
   }
 }
 
-/// ============================================================================
 /// PurchaseCalculationEngine
 /// Shared, pure, unit-tested. No Flutter / Hive / Firestore dependencies.
-/// ============================================================================
 class PurchaseCalculationEngine {
   /// Inter-state flag controls whether IGST or CGST+SGST is used.
   ///
@@ -204,9 +200,7 @@ class PurchaseCalculationEngine {
     this.mismatchTolerancePaise = 100,
   });
 
-  // ---------------------------------------------------------------------------
   // STATIC HELPERS
-  // ---------------------------------------------------------------------------
 
   /// Determine inter-state flag from supplier GSTIN and store state code.
   static bool deriveInterState(String supplierGstin, String storeStateCode) {
@@ -216,9 +210,7 @@ class PurchaseCalculationEngine {
     return supplierState != storeStateCode.toUpperCase();
   }
 
-  // ---------------------------------------------------------------------------
   // PER-LINE CALCULATION
-  // ---------------------------------------------------------------------------
 
   /// Computes a single [LineCalcResult] for the given [item].
   ///
@@ -232,7 +224,6 @@ class PurchaseCalculationEngine {
     final int ratePaise = (item.purchaseRate * 100).round();
     final int grossPaise = item.quantity * ratePaise;
 
-    // Discount
     int discountPaise;
     if (discountType == DiscountType.percent) {
       // percentage discount: floor to paisa
@@ -244,14 +235,12 @@ class PurchaseCalculationEngine {
     // Clamp so discount never exceeds gross
     discountPaise = discountPaise.clamp(0, grossPaise);
 
-    // Taxable
     final int taxablePaise = grossPaise - discountPaise;
 
     // GST on taxable — rounded to nearest paisa
     final int gstPaise =
         ((taxablePaise * item.taxPercent / 100).round()).clamp(0, taxablePaise);
 
-    // Line total
     final int lineTotalPaise = taxablePaise + gstPaise;
 
     return LineCalcResult(
@@ -266,9 +255,7 @@ class PurchaseCalculationEngine {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // FULL BILL CALCULATION
-  // ---------------------------------------------------------------------------
 
   /// Computes [BillCalcResult] for the full bill.
   ///
@@ -284,7 +271,7 @@ class PurchaseCalculationEngine {
     int? printedTotalPaise,
     DiscountType discountType = DiscountType.rupees,
   }) {
-    // ---- Per-line calculations ----
+    // Per-line calculations
     final lineResults = <LineCalcResult>[];
     int subtotalPaise = 0;
     int totalDiscountPaise = 0;
@@ -310,7 +297,6 @@ class PurchaseCalculationEngine {
       slabGst[lr.gstRate] = (slabGst[lr.gstRate] ?? 0) + lr.gstPaise;
     }
 
-    // ---- Build GST slabs ----
     final gstSlabs = <GstSlabSummary>[];
     for (final rate in slabTaxable.keys.toList()..sort()) {
       final taxable = slabTaxable[rate]!;
@@ -334,7 +320,6 @@ class PurchaseCalculationEngine {
       ));
     }
 
-    // ---- Charges ----
     int chargesGrossPaise = 0;
     int chargesGstPaise = 0;
     for (final c in charges) {
@@ -343,7 +328,7 @@ class PurchaseCalculationEngine {
     }
     final int chargesTotalPaise = chargesGrossPaise + chargesGstPaise;
 
-    // ---- Bill-level GST split (TAX-01: include chargesGstPaise) ----
+    // Bill-level GST split (TAX-01: include chargesGstPaise)
     final int combinedGstPaise = totalGstPaise + chargesGstPaise;
     int cgstPaise = 0, sgstPaise = 0, igstPaise = 0;
     if (isInterState) {
@@ -353,7 +338,6 @@ class PurchaseCalculationEngine {
       cgstPaise = combinedGstPaise - sgstPaise;
     }
 
-    // ---- Grand total ----
     final int rawGrandTotalPaise =
         taxableValuePaise + totalGstPaise + chargesTotalPaise;
 
@@ -367,12 +351,10 @@ class PurchaseCalculationEngine {
 
     final int grandTotalPaise = rawGrandTotalPaise + roundOffPaise;
 
-    // ---- Payment ----
     final int safePaidPaise = paidAmountPaise.clamp(0, grandTotalPaise);
     final int balanceDuePaise =
         (grandTotalPaise - safePaidPaise).clamp(0, grandTotalPaise);
 
-    // ---- Printed total mismatch ----
     int? mismatchPaise;
     if (printedTotalPaise != null) {
       final diff = (grandTotalPaise - printedTotalPaise).abs();

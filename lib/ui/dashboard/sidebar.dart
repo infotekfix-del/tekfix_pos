@@ -22,13 +22,14 @@ class TekSidebar extends StatelessWidget {
 
   bool _isActive(String label) {
     if (label == 'Settings & Print') {
-      return activeItem == 'Settings & Print' || activeItem == 'System Settings';
+      return activeItem == 'Settings & Print' ||
+          activeItem == 'System Settings';
     }
     return activeItem == label;
   }
 
   Widget _item(String label, IconData icon,
-      {int badgeCount = 0, Color badgeColor = DashboardColors.neonOrange}) {
+      {int badgeCount = 0, Color badgeColor = DashboardColors.caution}) {
     return _buildNavItem(
       label: label,
       icon: icon,
@@ -45,14 +46,13 @@ class TekSidebar extends StatelessWidget {
     return Container(
       width: 248,
       decoration: const BoxDecoration(
-        color: Color(0xFF0E131D),
+        color: Color(0xFF1A1B1D),
         border: Border(
           right: BorderSide(color: DashboardColors.border, width: 1),
         ),
       ),
       child: Column(
         children: [
-          // 1. Logo & Brand Header
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
             child: Row(
@@ -72,15 +72,6 @@ class TekSidebar extends StatelessWidget {
                           letterSpacing: -0.2,
                         ),
                       ),
-                      const SizedBox(height: 1),
-                      Text(
-                        'Smarter Business Together',
-                        style: DashboardTypography.inter(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w400,
-                          color: DashboardColors.textMuted,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -95,12 +86,12 @@ class TekSidebar extends StatelessWidget {
               children: [
                 _item('Dashboard', Icons.dashboard_rounded),
 
-                _buildSectionHeader('SALES'),
+                _buildSectionHeader('Sales'),
                 _item('Sale / POS', Icons.point_of_sale_rounded),
                 _item('Daily Sales & EOD', Icons.receipt_long_rounded),
                 _item('Customer Returns', Icons.assignment_return_rounded),
 
-                _buildSectionHeader('INVENTORY & SERVICE'),
+                _buildSectionHeader('Stock and service'),
                 _item('Items / Stock', Icons.inventory_2_rounded),
                 _item('Spares', Icons.build_circle_rounded),
                 _item('Purchase Bills', Icons.description_rounded),
@@ -108,19 +99,19 @@ class TekSidebar extends StatelessWidget {
                 _item('Services / Repairs', Icons.build_circle_rounded),
                 _item('After-Sales Follow-ups', Icons.mark_chat_read_rounded),
 
-                _buildSectionHeader('FINANCE'),
+                _buildSectionHeader('Money'),
                 _item(
                   'Payment Reminders',
                   Icons.notification_important_rounded,
                   badgeCount: overdueRemindersCount,
-                  badgeColor: DashboardColors.neonPink,
+                  badgeColor: DashboardColors.negative,
                 ),
                 _item('Expenses', Icons.payments_rounded),
                 _item('Daily Rent Ledger', Icons.calendar_today_rounded),
                 _item('Owner Salary & Drawings', Icons.account_circle_rounded),
                 if (isOwner) _item('Profit & Loss', Icons.insights_rounded),
 
-                _buildSectionHeader('PEOPLE'),
+                _buildSectionHeader('People'),
                 _item('Customer Management', Icons.groups_rounded),
                 // Offers to customers by WhatsApp (owner only; opens the CRM
                 // offers screen registered as 'Customer Offers (WhatsApp)').
@@ -140,7 +131,7 @@ class TekSidebar extends StatelessWidget {
                   _item('Staff Orders', Icons.shopping_basket_rounded),
                 ],
 
-                _buildSectionHeader('SYSTEM'),
+                _buildSectionHeader('System'),
                 _item('Settings & Print', Icons.settings_rounded),
                 _item('Backup & Sync', Icons.cloud_sync_rounded),
                 _item('Audit / Change History', Icons.history_rounded),
@@ -150,7 +141,6 @@ class TekSidebar extends StatelessWidget {
             ),
           ),
 
-          // 3. Footer
           Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             decoration: const BoxDecoration(
@@ -162,7 +152,7 @@ class TekSidebar extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Powered by Tekfix Digital',
+                    'Tekfix Digital',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DashboardTypography.inter(
@@ -170,13 +160,6 @@ class TekSidebar extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       color: DashboardColors.textMuted,
                     ),
-                  ),
-                ),
-                Text(
-                  'Since 2025',
-                  style: DashboardTypography.inter(
-                    fontSize: 11,
-                    color: DashboardColors.textDarkMuted,
                   ),
                 ),
               ],
@@ -196,7 +179,6 @@ class TekSidebar extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: DashboardColors.textDarkMuted,
-          letterSpacing: 0.9,
         ),
       ),
     );
@@ -208,16 +190,16 @@ class TekSidebar extends StatelessWidget {
     required bool isActive,
     required VoidCallback onTap,
     int badgeCount = 0,
-    Color badgeColor = DashboardColors.neonOrange,
+    Color badgeColor = DashboardColors.caution,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(4),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          hoverColor: const Color(0xFF171E2E),
+          borderRadius: BorderRadius.circular(4),
+          hoverColor: const Color(0xFF1E2022),
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
@@ -225,18 +207,17 @@ class TekSidebar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: isActive ? DashboardColors.accentBg : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Row(
               children: [
-                // Active indicator bar
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   width: 3,
                   height: isActive ? 18 : 0,
                   margin: const EdgeInsets.only(right: 9),
                   decoration: BoxDecoration(
-                    color: DashboardColors.neonBlue,
+                    color: DashboardColors.accent,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -244,7 +225,7 @@ class TekSidebar extends StatelessWidget {
                   icon,
                   size: 18,
                   color: isActive
-                      ? DashboardColors.neonBlue
+                      ? DashboardColors.accent
                       : DashboardColors.textMuted,
                 ),
                 const SizedBox(width: 12),
@@ -258,7 +239,7 @@ class TekSidebar extends StatelessWidget {
                       fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                       color: isActive
                           ? DashboardColors.textWhite
-                          : const Color(0xFFB4BAC4),
+                          : const Color(0xFFBCBCBE),
                     ),
                   ),
                 ),
@@ -268,7 +249,7 @@ class TekSidebar extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: badgeColor.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       badgeCount > 99 ? '99+' : badgeCount.toString(),

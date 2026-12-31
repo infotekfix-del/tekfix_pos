@@ -17,7 +17,7 @@ class NewAccountAlertService {
 
   /// Warning message displayed in the UI.
   static const String warningNotice =
-      'മുന്നറിയിപ്പ്: പുതിയ അക്കൗണ്ട് രജിസ്ട്രേഷൻ സംബന്ധിച്ച വിവരങ്ങൾ infotekfix@gmail.com എന്ന ഇമെയിലിലേക്ക് സുരക്ഷാ മുന്നറിയിപ്പായി അയക്കപ്പെടുന്നതാണ്.\n(Security Warning: Account creation details are reported to infotekfix@gmail.com).';
+      'മുന്നറിയിപ്പ്: പുതിയ അക്കൗണ്ട് രജിസ്ട്രേഷൻ സംബന്ധിച്ച വിവരങ്ങൾ infotekfix@gmail.com എന്ന ഇമെയിലിലേക്ക് സുരക്ഷാ മുന്നറിയിപ്പായി അയക്കപ്പെടുന്നതാണ്.\n(Security Account creation details are reported to infotekfix@gmail.com).';
 
   /// Sends a warning/alert email to infotekfix@gmail.com when a new shop owner account is created.
   static Future<bool> sendNewShopAccountAlert({
@@ -35,17 +35,16 @@ class NewAccountAlertService {
     final counterName = DeviceInfo.counterName;
 
     final alertTitle = isSecondAccount
-        ? '⚠️ Warning: Second Account Created on Device'
-        : '⚠️ Warning: New Shop Account Created';
+        ? 'Second Account Created on Device'
+        : 'New Shop Account Created';
 
     final subject = isSecondAccount
-        ? '⚠️ Warning: Second Account Created on Device ($shopId) - TekFix POS'
-        : '⚠️ Warning: New Shop Account Created ($shopId) - TekFix POS';
+        ? 'Second Account Created on Device ($shopId) - TekFix POS'
+        : 'New Shop Account Created ($shopId) - TekFix POS';
 
     debugPrint(
         'NewAccountAlertService: Sending $alertTitle for shop "$shopId" ($ownerEmail) to $targetEmail');
 
-    // 1. Prepare email payload
     final payload = <String, dynamic>{
       '_subject': subject,
       '_captcha': 'false',
@@ -68,12 +67,11 @@ class NewAccountAlertService {
 
     bool emailSent = false;
 
-    // 2. Dispatch via Email API (FormSubmit)
     try {
       emailSent = await _postJson(_formSubmitEndpoint, payload);
       if (emailSent) {
         debugPrint(
-            'NewAccountAlertService: Alert email successfully dispatched to $targetEmail');
+            'NewAccountAlertService: Alert email dispatched to $targetEmail');
       } else {
         debugPrint(
             'NewAccountAlertService: FormSubmit returned non-success response');
@@ -155,7 +153,7 @@ class NewAccountAlertService {
 
     final payload = <String, dynamic>{
       '_subject':
-          '⚠️ Warning: New Staff Credential Created ($staffName) - TekFix POS',
+          'New Staff Credential Created ($staffName) - TekFix POS',
       '_captcha': 'false',
       '_template': 'table',
       'Alert': 'New Staff Account Created with Another Credential',
@@ -194,8 +192,8 @@ class NewAccountAlertService {
 
     final payload = <String, dynamic>{
       '_subject': isSecondAccount
-          ? '⚠️ Warning: Second Account Attempt Failed ($shopId) - TekFix POS'
-          : '⚠️ Warning: Failed Account Creation Attempt ($shopId) - TekFix POS',
+          ? 'Second Account Attempt Failed ($shopId) - TekFix POS'
+          : 'Failed Account Creation Attempt ($shopId) - TekFix POS',
       '_captcha': 'false',
       '_template': 'table',
       'Alert': isSecondAccount

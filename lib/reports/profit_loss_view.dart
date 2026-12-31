@@ -113,20 +113,20 @@ class _ProfitLossViewState extends State<ProfitLossView> {
 
   Widget _resultCard(ProfitReport r, ProfitReport? p) {
     final profit = r.isProfit;
-    final color = profit ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
+    final color = profit ? const Color(0xFF3E9B5F) : const Color(0xFFD9534F);
     return AppCard(
       child: Row(children: [
         Icon(profit ? Icons.trending_up_rounded : Icons.trending_down_rounded, color: color, size: 44),
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(profit ? 'ഈ മാസം ലാഭത്തിലാണ് (Profit)' : 'ഈ മാസം നഷ്ടത്തിലാണ് (Loss)',
+            Text(profit ? 'ഈ മാസം ലാഭത്തിലാണ്' : 'ഈ മാസം നഷ്ടത്തിലാണ്',
                 style: TextStyle(color: color, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text(_m(r.netProfitPaise.abs()),
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: color)),
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: color)),
             if (p != null)
-              Text('കഴിഞ്ഞ മാസം (Last month): ${_m(p.netProfitPaise)}  ${_change(r.netProfitPaise, p.netProfitPaise)}',
+              Text('കഴിഞ്ഞ മാസം: ${_m(p.netProfitPaise)}  ${_change(r.netProfitPaise, p.netProfitPaise)}',
                   style: const TextStyle(fontSize: 12, color: Colors.grey)),
           ]),
         ),
@@ -140,28 +140,28 @@ class _ProfitLossViewState extends State<ProfitLossView> {
           if (r.returnsPaise > 0)
             Text('  Returns (${r.returnCount}) not counted: ${_m(r.returnsPaise)}',
                 style: const TextStyle(fontSize: 11, color: Colors.grey)),
-          _row('− Cost of goods sold (വാങ്ങിയ വില)', r.cogsPaise, color: Colors.redAccent),
+          _row('− Cost of goods sold (വാങ്ങിയ വില)', r.cogsPaise, color: const Color(0xFFEE8078)),
           const Divider(),
           _row('Gross Profit (മൊത്ത ലാഭം) · ${r.marginPercent.toStringAsFixed(1)}%', r.grossProfitPaise, bold: true),
-          for (final e in r.otherIncome.entries) _row('+ ${e.key}', e.value, color: Colors.teal),
+          for (final e in r.otherIncome.entries) _row('+ ${e.key}', e.value, color: const Color(0xFF8DB4F0)),
           for (final e in (r.expensesByCategory.entries.toList()..sort((a, b) => b.value.compareTo(a.value))))
-            _row('− ${e.key}', e.value, color: Colors.redAccent),
+            _row('− ${e.key}', e.value, color: const Color(0xFFEE8078)),
           const Divider(),
           _row(r.isProfit ? 'Net Profit (അറ്റാദായം)' : 'Net Loss (നഷ്ടം)', r.netProfitPaise.abs(),
-              bold: true, color: r.isProfit ? Colors.green : Colors.red),
+              bold: true, color: r.isProfit ? const Color(0xFF7CC893) : const Color(0xFFEE8078)),
           const SizedBox(height: 10),
           Text('Owner (ഉടമ എടുത്തത് — ചിലവല്ല):', style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
           _row('  Owner salary', r.ownerSalaryPaise),
           _row('  Owner drawings', r.ownerDrawingsPaise),
           _row('Left in the business (ബിസിനസ്സിൽ ബാക്കി)', r.afterOwnerPaise,
-              bold: true, color: r.afterOwnerPaise >= 0 ? Colors.green : Colors.red),
+              bold: true, color: r.afterOwnerPaise >= 0 ? const Color(0xFF7CC893) : const Color(0xFFEE8078)),
           if (r.estimatedLines > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                   '${r.estimatedLines} older sale lines had no saved cost; their cost uses today\'s item cost (estimated). '
                   '(പഴയ ചില sales-ന്റെ cost ഏകദേശമാണ്)',
-                  style: const TextStyle(fontSize: 11, color: Colors.orange)),
+                  style: const TextStyle(fontSize: 11, color: const Color(0xFFE5BC62))),
             ),
         ]),
       );
@@ -188,7 +188,7 @@ class _ProfitLossViewState extends State<ProfitLossView> {
                     margin: const EdgeInsets.symmetric(horizontal: 1),
                     height: 4 + 100 * values[i].abs() / maxAbs,
                     decoration: BoxDecoration(
-                      color: values[i] >= 0 ? const Color(0xFF22C55E) : const Color(0xFFEF4444),
+                      color: values[i] >= 0 ? const Color(0xFF3E9B5F) : const Color(0xFFD9534F),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -218,7 +218,7 @@ class _ProfitLossViewState extends State<ProfitLossView> {
             ChoiceChip(label: Text(label), selected: _topTab == i, onSelected: (_) => setState(() => _topTab = i)),
         ]),
         const SizedBox(height: 8),
-        if (list.isEmpty) const Text('ഈ മാസം വിൽപന ഇല്ല (No sales this month)'),
+        if (list.isEmpty) const Text('ഈ മാസം വിൽപന ഇല്ല'),
         for (var i = 0; i < list.length; i++)
           ListTile(
             dense: true,
@@ -230,7 +230,7 @@ class _ProfitLossViewState extends State<ProfitLossView> {
             trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(_m(list[i].revenuePaise), style: const TextStyle(fontWeight: FontWeight.bold)),
               Text('profit ${_m(list[i].profitPaise)}',
-                  style: TextStyle(fontSize: 11, color: list[i].profitPaise >= 0 ? Colors.green : Colors.red)),
+                  style: TextStyle(fontSize: 11, color: list[i].profitPaise >= 0 ? const Color(0xFF7CC893) : const Color(0xFFEE8078))),
             ]),
           ),
       ]),
@@ -240,16 +240,16 @@ class _ProfitLossViewState extends State<ProfitLossView> {
   Widget _lowStock() => AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (_low.isEmpty)
-            const Text('വിൽക്കുന്ന സാധനങ്ങൾക്കെല്ലാം stock ഉണ്ട് (Items that sell are in stock)'),
+            const Text('വിൽക്കുന്ന സാധനങ്ങൾക്കെല്ലാം stock ഉണ്ട്'),
           for (final it in _low.take(20))
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.warning_amber_rounded, color: it.stock <= 0 ? Colors.red : Colors.orange),
+              leading: Icon(Icons.warning_amber_rounded, color: it.stock <= 0 ? const Color(0xFFEE8078) : const Color(0xFFE5BC62)),
               title: Text(it.name),
               subtitle: Text('Min ${it.minStock} · this month ${_r?.items[it.name.toLowerCase()]?.qty ?? 0} · last month ${it.soldLastPeriod}'),
               trailing: Text(it.stock <= 0 ? 'OUT (തീർന്നു)' : 'Stock ${it.stock}',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: it.stock <= 0 ? Colors.red : Colors.orange)),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: it.stock <= 0 ? const Color(0xFFEE8078) : const Color(0xFFE5BC62))),
             ),
           if (_low.length > 20) Text('+ ${_low.length - 20} more', style: const TextStyle(color: Colors.grey)),
           if (_lowDormant > 0)
@@ -300,13 +300,13 @@ class _ProfitLossViewState extends State<ProfitLossView> {
                 const SizedBox(height: 12),
                 statGrid([
                   StatCard('Sales · ${p == null ? '' : _change(r.grossSalesPaise, p.grossSalesPaise)}',
-                      _m(r.grossSalesPaise), Icons.point_of_sale, Colors.green),
+                      _m(r.grossSalesPaise), Icons.point_of_sale, const Color(0xFF7CC893)),
                   StatCard('Gross Profit · ${r.marginPercent.toStringAsFixed(0)}%', _m(r.grossProfitPaise),
-                      Icons.trending_up, Colors.teal),
-                  StatCard('Expenses (ചിലവ്)', _m(r.totalExpensesPaise), Icons.money_off, Colors.redAccent),
-                  StatCard('Other income', _m(r.otherIncomePaise), Icons.flash_on, Colors.indigo),
+                      Icons.trending_up, const Color(0xFF8DB4F0)),
+                  StatCard('Expenses (ചിലവ്)', _m(r.totalExpensesPaise), Icons.money_off, const Color(0xFFEE8078)),
+                  StatCard('Other income', _m(r.otherIncomePaise), Icons.flash_on, const Color(0xFF8DB4F0)),
                 ]),
-                const SectionTitle('ലാഭ-നഷ്ട കണക്ക് (Profit & Loss statement)'),
+                const SectionTitle('ലാഭ-നഷ്ട കണക്ക്'),
                 _statement(r),
                 const SectionTitle('Daily (ദിവസം തിരിച്ച്)'),
                 _dailyChart(r),
@@ -320,7 +320,7 @@ class _ProfitLossViewState extends State<ProfitLossView> {
                     _row('Purchases this month (വാങ്ങിയത്)', r.purchasesPaise),
                     _row('Paid to vendors (കൊടുത്തത്)', r.vendorPaidPaise),
                     _row('Vendors still to be paid (ഇനി കൊടുക്കാനുള്ളത്)', _vendorOutstandingPaise,
-                        bold: true, color: Colors.orange),
+                        bold: true, color: const Color(0xFFE5BC62)),
                     const Text(
                         'Purchases are not an expense: their cost is counted when the items are sold. '
                         '(വാങ്ങിയ സാധനം വിൽക്കുമ്പോഴാണ് cost കണക്കാക്കുന്നത്)',
