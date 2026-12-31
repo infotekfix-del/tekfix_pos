@@ -28,6 +28,7 @@ import '../pos/staff_pos_screen.dart';
 import '../recharge/owner_recharge_requests.dart';
 import '../recharge/quick_recharge_dialog.dart';
 import '../recharge/staff_recharge_requests.dart';
+import '../ui/stable_stream_builder.dart';
 import '../repairs/staff_job_sheet_screen.dart';
 import '../repairs/staff_repairs_screen.dart';
 import '../staff/staff_credit_screen.dart';
@@ -538,8 +539,9 @@ class _OwnerHomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  StreamBuilder<int>(
-                    stream: auth.shopId.isEmpty
+                  StableStreamBuilder<int>(
+                    id: '${auth.shopId}|${auth.uid}',
+                    create: () => auth.shopId.isEmpty
                         ? const Stream<int>.empty()
                         : NotificationService.instance
                             .streamUnreadCount(auth.shopId, auth.uid),
@@ -717,10 +719,12 @@ class _Approvals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shopId = shell._shopId;
-    return StreamBuilder<List<RechargeRequest>>(
-      stream: RechargeRequestStore.instance.watch(shopId, pendingOnly: true),
-      builder: (context, rc) => StreamBuilder<List<AttendanceRecord>>(
-        stream: shopId.isEmpty
+    return StableStreamBuilder<List<RechargeRequest>>(
+      id: shopId,
+      create: () => RechargeRequestStore.instance.watch(shopId, pendingOnly: true),
+      builder: (context, rc) => StableStreamBuilder<List<AttendanceRecord>>(
+        id: shopId,
+        create: () => shopId.isEmpty
             ? const Stream<List<AttendanceRecord>>.empty()
             : AttendanceService.instance.streamPendingApprovals(shopId),
         builder: (context, at) {

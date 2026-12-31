@@ -11,6 +11,7 @@ import '../storage/storage_bridge.dart';
 import '../storage/supabase_storage_bridge_client.dart';
 import 'expense_models.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/shop_transaction.dart';
 
 class ExpenseMetrics {
   final double todayTotal;
@@ -367,7 +368,7 @@ class ExpenseService {
       };
 
       try {
-        await firestore.runTransaction((tx) async {
+        await runShopTransaction(firestore, (tx) async {
           tx.update(expRef, {
             'isVoided': true,
             'status': 'VOIDED',

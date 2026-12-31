@@ -14,6 +14,7 @@ import '../recharge/recharge_period_accounting.dart' show rechargeCashCollectedP
 import '../recharge/recharge_accounting_service.dart';
 import '../recharge/recharge_service.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
+import '../sync/shop_transaction.dart';
 
 class DailyRegisterService {
   DailyRegisterService._();
@@ -546,7 +547,7 @@ class DailyRegisterService {
         final nextDayOpeningRef =
             shopDoc.collection('register_openings').doc(nextDayStr);
 
-        await FirebaseFirestore.instance.runTransaction((transaction) async {
+        await runShopTransaction(FirebaseFirestore.instance, (transaction) async {
           final registerSnap = await transaction.get(registerRef);
           if (!allowReopen &&
               registerSnap.exists &&
