@@ -355,7 +355,10 @@ class SyncEngine extends ChangeNotifier {
       // Not gated on connectivity_plus: some Android phones report "no
       // network" while online, and sync then never started. Real offline
       // shows up as a transient error (-> _fail retries every 20 s).
+      // Only an owner device can be the first one, which uploads its balance.
+      if (!_owner) await _ensureBankBaseline();
       if (_meta.get('seed_done') != true) await _ensureSeed();
+      if (_owner && _meta.get('seed_done') == true) await _ensureBankBaseline();
       if (_meta.get('seed_done') == true && !_listening) {
         _listening = true;
         _listenRemote();
@@ -365,6 +368,33 @@ class SyncEngine extends ChangeNotifier {
     }
     _schedule();
   }
+
+  /// A reinstalled phone has no baseline for the cash and bank balance, so its
+  /// first sale REPLACED the shop's balance with that phone's own small total
+  /// (28-12-2026: cash became 480). Start from what is already on the
+  /// device, minus moves the cloud has not seen (no `_id` yet).
+  Future<void> _ensureBankBaseline() async {
+    final log = Db.bank.get('txn_log');
+    for (final (k, account) in const [
+      ('cash_in_hand', 'Cash'),
+      ('bank_balance', 'Bank')
+    ]) {
+      if (_meta.containsKey('ls:bank|$k') || _outbox.containsKey('bank|$k')) {
+        continue;
+      }
+      final unsent = [
+        if (log is List)
+          for (final e in log.map(_asMap))
+            if (e['_id'] == null && e['account'] == account) _num(e['amount'])
+      ].fold<double>(0, (a, b) => a + b);
+      final base = _r(_num(Db.bank.get(k)) - unsent);
+      await _meta.put('ls:bank|$k', base);
+      if (unsent != 0) _enqueueRaw('bank', k, 'upsert');
+    }
+  }
+
+  @visibleForTesting
+  Future<void> ensureBankBaselineForTesting() => _ensureBankBaseline();
 
   /// The FIRST device that owns real data uploads it. Any other device with
   /// old, unstamped local data must choose: discard local + pull from cloud.

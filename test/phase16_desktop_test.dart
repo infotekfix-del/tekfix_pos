@@ -1,18 +1,12 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:tekfix_erp_pos/auth/auth_controller.dart';
 import 'package:tekfix_erp_pos/main.dart';
-import 'package:tekfix_erp_pos/recharge/recharge_backend_bridge.dart';
-import 'package:tekfix_erp_pos/recharge/supabase_recharge_bridge_client.dart';
 import 'package:tekfix_erp_pos/rent/daily_rent_history_view.dart';
 import 'package:tekfix_erp_pos/rent/rent_models.dart';
-import 'package:tekfix_erp_pos/security/device_security_service.dart';
 import 'package:tekfix_erp_pos/security/staging_identity_service.dart';
 import 'package:tekfix_erp_pos/sync/sync_engine.dart';
 import 'package:tekfix_erp_pos/ui/dashboard/dashboard_screen.dart';
@@ -49,53 +43,6 @@ void main() {
     await Db.settings.clear();
     await Db.bank.clear();
     await Db.parties.clear();
-    await Db.recharges.clear();
-
-    final sec = DeviceSecurityService.instance;
-    await sec.init();
-    await sec.setEnrolledLocally(true);
-
-    final mockHttpClient = MockClient((request) async {
-      final path = request.url.path;
-      if (path.endsWith('/request-challenge')) {
-        return http.Response(
-          jsonEncode({'nonce': 'NONCE_${DateTime.now().microsecondsSinceEpoch}', 'expiresAt': DateTime.now().add(const Duration(seconds: 300)).toIso8601String()}),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }
-      if (path.endsWith('/process-debit')) {
-        final body = jsonDecode(request.body) as Map<String, dynamic>;
-        final idempotencyKey = body['idempotencyKey']?.toString() ?? '';
-        final amountPaise = (body['amountPaise'] as num?)?.toInt() ?? 0;
-        return http.Response(
-          jsonEncode({
-            'success': true,
-            'idempotentReplay': false,
-            'txn_key': idempotencyKey,
-            'rechargeId': idempotencyKey,
-            'amountPaise': amountPaise,
-            'balanceBeforePaise': 500000,
-            'balanceAfterPaise': 500000 - amountPaise,
-            'totalBalancePaise': 500000 - amountPaise,
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }
-      return http.Response('{"error": "Not Found"}', 404);
-    });
-
-    final bridgeClient = SupabaseRechargeBridgeClient(
-      edgeFunctionBaseUrl: 'https://mwhsvidbrfkryuiwhnev.supabase.co/functions/v1/recharge-bridge',
-      getFirebaseIdToken: () async => 'VALID_STAGING_MOCK_JWT_TOKEN',
-      httpClient: mockHttpClient,
-    );
-
-    RechargeBackendBridge.configure(
-      mode: RechargeBackendMode.supabaseEdgeFunction,
-      supabaseClient: bridgeClient,
-    );
   });
 
   group('TEKFIX ERP — Phase 16 Desktop Verification & Feature Tests', () {

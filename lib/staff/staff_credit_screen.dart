@@ -148,7 +148,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
                 style: staffText,
                 decoration: staffInput('എന്ത് വാങ്ങി? *',
                     icon: Icons.shopping_bag_rounded,
-                    hint: 'ഉദാ: Charger, Recharge, Display മാറ്റി'),
+                    hint: 'ഉദാ: Charger, Display മാറ്റി'),
               ),
               const SizedBox(height: 10),
               Row(children: [

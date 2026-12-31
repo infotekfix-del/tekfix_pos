@@ -10,7 +10,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../firebase_options.dart';
 import '../main.dart' show Db, tekM, toast;
 import 'daily_register_models.dart';
-import '../recharge/recharge_history.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
 import '../sync/shop_transaction.dart';
 
@@ -173,19 +172,6 @@ class DailyRegisterService {
     return list;
   }
 
-  /// Quick Recharge cash taken at the counter on [date] (net of cash
-  /// refunds), from the recharge records saved on this device. 0 on error.
-  Future<double> rechargeCashForDate(DateTime date, {String? shopId}) async {
-    try {
-      final shop = shopId ?? Db.setting('shop_id', '');
-      return oldRechargeCashPaise(
-              Db.recharges.toMap(), toDateString(date), shop) /
-          100.0;
-    } catch (_) {
-      return 0.0;
-    }
-  }
-
   /// Vendor payments, customer dues, service advances, manual Money In/Out
   /// and commission cash on [date], from the shop's cash log.
   OtherCashFlows otherCashForDate(DateTime date) {
@@ -194,20 +180,6 @@ class DailyRegisterService {
       return OtherCashFlows.fromLog(log, DateFormat('yyyy-MM-dd').format(date));
     } catch (_) {
       return OtherCashFlows.zero;
-    }
-  }
-
-  /// Cash paid from the drawer to recharge distributors/agents on [date]
-  /// (net of agent cash returns), from the recharge accounting server.
-  /// 0 when it cannot be read (offline / server not set up).
-  Future<double> distributorCashPaidForDate(DateTime date, {String? shopId}) async {
-    try {
-      final shop = shopId ?? Db.setting('shop_id', '');
-      if (shop.isEmpty || !date.isBefore(kRechargeMovedOut)) return 0.0;
-      final net = await oldRechargeAgentCashPaise(shop, toDateString(date));
-      return -net / 100.0;
-    } catch (_) {
-      return 0.0;
     }
   }
 
@@ -686,10 +658,6 @@ class DailyRegisterService {
           sales: s,
           date: targetDate,
           openingCash: openCash,
-          rechargeCashCollection:
-              await rechargeCashForDate(targetDate, shopId: shopId),
-          distributorCashPaid:
-              await distributorCashPaidForDate(targetDate, shopId: shopId),
           otherCash: otherCashForDate(targetDate),
         );
         list.add(pending);

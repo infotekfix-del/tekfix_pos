@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
 
-import '../auth/auth_controller.dart';
 import '../main.dart'
     show AppCard, Db, SectionTitle, StatCard, boxPurchaseBills, boxVendorPayments, rs, statGrid;
 import '../owner/owner_finance_service.dart';
-import '../recharge/recharge_history.dart';
 import 'profit_report.dart';
 
 class ProfitLossView extends StatefulWidget {
@@ -44,30 +42,6 @@ class _ProfitLossViewState extends State<ProfitLossView> {
         ]
       : const [];
 
-  /// Recharge margin from local recharge records + server top-up commission.
-  Future<int> _rechargeIncome(DateTime start, DateTime end) async {
-    var paise = 0;
-    if (Db.recharges.isOpen) {
-      for (final v in Db.recharges.values) {
-        if (v is! Map) continue;
-        if ('${v['status'] ?? ''}'.toUpperCase() != 'SUCCESS') continue;
-        final d = DateTime.tryParse('${v['createdAt'] ?? v['date'] ?? ''}');
-        if (d == null || d.isBefore(start) || !d.isBefore(end)) continue;
-        paise += (((v['commission'] as num?) ?? 0) * 100).round();
-      }
-    }
-    try {
-      final shop = AuthController.instance.shopId;
-      if (shop.isNotEmpty && start.isBefore(kRechargeMovedOut)) {
-        paise += await oldRechargeTopUpCommissionPaise(shop, start, end)
-            .timeout(const Duration(seconds: 6));
-      }
-    } catch (_) {
-      // Offline: top-up commission is left out; noted on screen.
-    }
-    return paise;
-  }
-
   Future<int> _ownerDrawings(DateTime month) async {
     try {
       final list = await OwnerFinanceService.instance.getWithdrawalsForMonth(month);
@@ -87,7 +61,6 @@ class _ProfitLossViewState extends State<ProfitLossView> {
       expenses: Db.expenses.isOpen ? [for (final v in Db.expenses.values) if (v is Map) v] : const [],
       purchaseBills: _values(boxPurchaseBills),
       vendorPayments: _values(boxVendorPayments),
-      otherIncome: {'Recharge commission (റീചാർജ് കമ്മീഷൻ)': await _rechargeIncome(start, end)},
       ownerDrawingsPaise: await _ownerDrawings(month),
     );
   }

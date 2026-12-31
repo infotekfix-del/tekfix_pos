@@ -23,15 +23,10 @@ import 'package:printing/printing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 import 'auth/auth_controller.dart';
 import 'auth/login_gate.dart';
 import 'core/device.dart';
-import 'recharge/recharge_backend_bridge.dart';
-import 'recharge/supabase_recharge_bridge_client.dart';
-import 'security/device_security_service.dart';
-import 'security/staging_identity_service.dart';
 import 'staff/activity_log.dart';
 import 'staff/staff_accounts_view.dart';
 import 'staff/staff_tracking_view.dart';
@@ -154,13 +149,6 @@ const String boxSyncQueue = 'tek_sync_queue';
 const String boxReturns = 'tek_returns';
 const String boxPurchaseBills = 'tek_purchase_bills';
 const String boxVendorPayments = 'tek_vendor_payments';
-// Old Quick Recharge records (now a separate app): kept for old days and backups.
-const String boxRecharges = 'tek_recharges';
-const String boxRechargeQueue = 'tek_recharge_queue';
-const String boxRechargeDeadLetter = 'tek_recharge_dead_letter';
-const String boxRechargeReconciliation = 'tek_recharge_reconciliation';
-const String boxRechargeWalletLedger = 'tek_recharge_wallet_ledger';
-const String boxAgentVisits = 'tek_agent_visits';
 const List<String> allBoxes = [
   boxItems,
   boxParties,
@@ -177,13 +165,7 @@ const List<String> allBoxes = [
   boxReturns,
   boxPurchaseBills,
   boxVendorPayments,
-  boxRecharges,
-  boxRechargeQueue,
-  boxRechargeDeadLetter,
-  boxRechargeReconciliation,
-  boxRechargeWalletLedger,
   boxVendorReturns,
-  boxAgentVisits,
 ];
 
 const Color kPrimary = Color(0xFF4F46E5);
@@ -249,7 +231,6 @@ class Db {
   static Box get returns => Hive.box(boxReturns);
   static Box get purchaseBills => Hive.box(boxPurchaseBills);
   static Box get vendorPayments => Hive.box(boxVendorPayments);
-  static Box get recharges => Hive.box(boxRecharges);
 
   // ---- Cross-device references ---------------------------------------------
   // Hive keys (0,1,2...) differ on every device; the `_id` stamped by the sync
@@ -408,16 +389,30 @@ class Db {
     });
   }
 
-  static Future<String> nextInvoice() async {
-    final n = _i(settings.get('invoice_seq', defaultValue: 0)) + 1;
-    await settings.put('invoice_seq', n);
-    return '${setting('invoice_prefix', 'INV')}-${DeviceInfo.counterCode}${n.toString().padLeft(4, '0')}';
+  /// Raises the counter [seqKey] until [build] gives a number no record in
+  /// [box] has: a reinstalled app starts counting again from the beginning.
+  static Future<String> nextFreeNumber(Box box, String field, String seqKey,
+      String Function(int n) build, {int start = 0}) async {
+    final used = {for (final v in box.values) if (v is Map) '${v[field]}'};
+    var n = _i(settings.get(seqKey, defaultValue: start)) + 1;
+    while (used.contains(build(n))) {
+      n++;
+    }
+    await settings.put(seqKey, n);
+    return build(n);
   }
 
-  static Future<String> nextJobId() async {
-    final n = _i(settings.get('job_seq', defaultValue: 0)) + 1;
-    await settings.put('job_seq', n);
-    return 'SRV-${DateFormat('yyyyMMdd').format(DateTime.now())}-${DeviceInfo.counterCode}${n.toString().padLeft(3, '0')}';
+  static Future<String> nextInvoice() => nextFreeNumber(
+      sales,
+      'invoice',
+      'invoice_seq',
+      (n) =>
+          '${setting('invoice_prefix', 'INV')}-${DeviceInfo.counterCode}${n.toString().padLeft(4, '0')}');
+
+  static Future<String> nextJobId() {
+    final day = DateFormat('yyyyMMdd').format(DateTime.now());
+    return nextFreeNumber(services, 'jobId', 'job_seq',
+        (n) => 'SRV-$day-${DeviceInfo.counterCode}${n.toString().padLeft(3, '0')}');
   }
 
   static Future<void> _restoreStock(
@@ -683,22 +678,6 @@ Future<void> main() async {
     if (DefaultFirebaseOptions.isUatMode) {
       debugPrint('[TekFix Startup] 2. STAGING UAT ISOLATION ACTIVE');
       debugPrint('[TekFix Startup] 2. Production Firebase (tekfix-45b38) strictly BLOCKED.');
-      debugPrint('[TekFix Startup] 2. Initializing Supabase Recharge Bridge client for ap-south-1 Mumbai...');
-      DefaultFirebaseOptions.validateStagingSupabaseReference(DefaultFirebaseOptions.expectedSupabaseEdgeUrl);
-      final stagingClient = SupabaseRechargeBridgeClient(
-        edgeFunctionBaseUrl: DefaultFirebaseOptions.expectedSupabaseEdgeUrl,
-        getFirebaseIdToken: () async => StagingIdentityService.getOptionAToken(
-          edgeFunctionBaseUrl: DefaultFirebaseOptions.expectedSupabaseEdgeUrl,
-          shopId: AuthController.instance.shopId,
-          ownerUid: AuthController.instance.uid,
-          deviceId: DeviceSecurityService.instance.deviceId,
-        ),
-      );
-      RechargeBackendBridge.configure(
-        mode: RechargeBackendMode.supabaseEdgeFunction,
-        supabaseClient: stagingClient,
-      );
-      debugPrint('[TekFix Startup] 2. Supabase Recharge Bridge configured successfully');
     } else {
       try {
         DefaultFirebaseOptions.enforceProductionIsolation(
@@ -716,28 +695,6 @@ Future<void> main() async {
         );
         debugPrint(
             '[TekFix Startup] 2. Firebase initialized with offline persistence');
-
-        // Configure Supabase Recharge Bridge for Production using genuine Firebase Auth ID Tokens
-        try {
-          final prodEdgeUrl = DefaultFirebaseOptions.productionSupabaseEdgeUrl;
-          final prodClient = SupabaseRechargeBridgeClient(
-            edgeFunctionBaseUrl: prodEdgeUrl,
-            getFirebaseIdToken: () async {
-              final user = FirebaseAuth.instance.currentUser;
-              if (user == null) return null;
-              return await user.getIdToken();
-            },
-          );
-          RechargeBackendBridge.configure(
-            mode: RechargeBackendMode.supabaseEdgeFunction,
-            supabaseClient: prodClient,
-          );
-          debugPrint('[TekFix Startup] 2. Production Supabase Recharge Bridge configured successfully ($prodEdgeUrl)');
-        } on StateError catch (se) {
-          debugPrint('[TekFix Startup] 2. Production Supabase Recharge Bridge configuration warning: $se');
-        } catch (bridgeErr) {
-          debugPrint('[TekFix Startup] 2. Production Supabase Recharge Bridge initialization failed: $bridgeErr');
-        }
       } on StateError catch (se) {
         debugPrint('[TekFix Startup] 2. CRITICAL PRODUCTION FAILURE: $se');
         rethrow;
@@ -823,24 +780,6 @@ Future<void> main() async {
       await AuthController.instance.init().timeout(const Duration(seconds: 4));
     } catch (e) {
       debugPrint('[TekFix Startup] AuthController init warning: $e');
-    }
-
-    // 5.1 DeviceSecurityService Init & Staging Trusted Device Auto-Enrollment
-    debugPrint('[TekFix Startup] 4.1 Initializing DeviceSecurityService...');
-    try {
-      final sec = DeviceSecurityService.instance;
-      await sec.init();
-      debugPrint('[TekFix Startup] 4.1 Staging UAT: Device ${sec.deviceId} initialized.');
-      debugPrint('[TekFix Startup] 4.1 Staging UAT Public Key:\n${sec.publicKeyPem}');
-      if (DefaultFirebaseOptions.isUatMode) {
-        // In Staging UAT mode, auto-enroll the active authorized device for Owner
-        if (!sec.isEnrolledLocally) {
-          await sec.setEnrolledLocally(true);
-          debugPrint('[TekFix Startup] 4.1 Staging UAT: Device ${sec.deviceId} auto-enrolled locally.');
-        }
-      }
-    } catch (e) {
-      debugPrint('[TekFix Startup] DeviceSecurityService init warning: $e');
     }
 
     // 4.3 Run One-Time Feature Upgrade Migration with Safety Backup
