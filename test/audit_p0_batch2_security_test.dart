@@ -8,7 +8,6 @@ import 'package:hive/hive.dart';
 import 'package:tekfix_erp_pos/auth/auth_controller.dart';
 import 'package:tekfix_erp_pos/auth/login_gate.dart';
 import 'package:tekfix_erp_pos/main.dart';
-import 'package:tekfix_erp_pos/recharge/recharge_service.dart';
 import 'package:tekfix_erp_pos/security/admin_pass.dart';
 
 void main() {
@@ -103,14 +102,6 @@ void main() {
       expect(auth.isStaffLoggedIn, isFalse);
     });
 
-    test('isAuthorizedShopOwner refuses empty shop / no signed-in owner',
-        () async {
-      final svc = RechargeService.instance;
-      expect(await svc.isAuthorizedShopOwner(shopId: '', uid: 'u1'), isFalse);
-      await AuthController.instance.signOut();
-      expect(await svc.isAuthorizedShopOwner(shopId: 'shop_x', uid: 'u1'),
-          isFalse);
-    });
   });
 
   group('Server / platform config (code only, not deployed)', () {

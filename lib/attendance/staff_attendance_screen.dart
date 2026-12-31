@@ -11,7 +11,6 @@ import '../pos/staff_pos_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../repairs/staff_repairs_screen.dart';
 import '../shared/tek_pos_strings.dart';
-import '../recharge/staff_recharge_screen.dart';
 import '../repairs/staff_job_sheet_screen.dart';
 import '../staff/staff_credit_screen.dart';
 import '../staff/staff_price_lookup.dart';
@@ -78,12 +77,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         staffId: widget.staffId,
         staffName: widget.staffName,
         isOwner: false,
-      ));
-
-  void _openRecharge() => _push(StaffRechargeScreen(
-        shopId: widget.shopId,
-        staffId: widget.staffId,
-        staffName: widget.staffName,
       ));
 
   Future<void> _newJobSheet() async {
@@ -1516,8 +1509,6 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           TekColors.primaryLight, () => _switchTab(_tabSales)),
       ('home-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
           'New service', const Color(0xFFA78BFA), _newJobSheet),
-      ('home-recharge', Icons.bolt_rounded, 'റീചാർജ്', 'Recharge',
-          TekColors.info, _openRecharge),
       ('home-credit', Icons.menu_book_rounded, 'കടം', 'Credit',
           TekColors.error, () => _switchTab(_tabCredit)),
       ('home-order', Icons.shopping_bag_rounded, 'ഓർഡർ', 'Order',

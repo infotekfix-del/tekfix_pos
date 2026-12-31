@@ -10,9 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../firebase_options.dart';
 import '../main.dart' show Db, tekM, toast;
 import 'daily_register_models.dart';
-import '../recharge/recharge_period_accounting.dart' show rechargeCashCollectedPaise;
-import '../recharge/recharge_accounting_service.dart';
-import '../recharge/recharge_service.dart';
+import '../recharge/recharge_history.dart';
 import '../sync/sync_engine.dart' show cloudWrite;
 import '../sync/shop_transaction.dart';
 
@@ -180,11 +178,9 @@ class DailyRegisterService {
   Future<double> rechargeCashForDate(DateTime date, {String? shopId}) async {
     try {
       final shop = shopId ?? Db.setting('shop_id', '');
-      await RechargeService.instance.rehydrateFromHive(defaultShopId: shop);
-      final paise = rechargeCashCollectedPaise(
-          RechargeService.instance.getLocalRecharges(shopId: shop.isEmpty ? null : shop),
-          toDateString(date));
-      return paise / 100.0;
+      return oldRechargeCashPaise(
+              Db.recharges.toMap(), toDateString(date), shop) /
+          100.0;
     } catch (_) {
       return 0.0;
     }
@@ -207,9 +203,8 @@ class DailyRegisterService {
   Future<double> distributorCashPaidForDate(DateTime date, {String? shopId}) async {
     try {
       final shop = shopId ?? Db.setting('shop_id', '');
-      if (shop.isEmpty) return 0.0;
-      final net = await RechargeAccountingService.instance
-          .distributorCashForDate(shop, toDateString(date));
+      if (shop.isEmpty || !date.isBefore(kRechargeMovedOut)) return 0.0;
+      final net = await oldRechargeAgentCashPaise(shop, toDateString(date));
       return -net / 100.0;
     } catch (_) {
       return 0.0;

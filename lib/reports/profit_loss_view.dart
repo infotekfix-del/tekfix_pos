@@ -8,7 +8,7 @@ import '../auth/auth_controller.dart';
 import '../main.dart'
     show AppCard, Db, SectionTitle, StatCard, boxPurchaseBills, boxVendorPayments, rs, statGrid;
 import '../owner/owner_finance_service.dart';
-import '../recharge/recharge_accounting_service.dart';
+import '../recharge/recharge_history.dart';
 import 'profit_report.dart';
 
 class ProfitLossView extends StatefulWidget {
@@ -58,14 +58,9 @@ class _ProfitLossViewState extends State<ProfitLossView> {
     }
     try {
       final shop = AuthController.instance.shopId;
-      if (shop.isNotEmpty) {
-        final s = await RechargeAccountingService.instance
-            .topUpCommissionSummary(shop)
+      if (shop.isNotEmpty && start.isBefore(kRechargeMovedOut)) {
+        paise += await oldRechargeTopUpCommissionPaise(shop, start, end)
             .timeout(const Duration(seconds: 6));
-        for (final e in s.entries) {
-          final at = e.at.toLocal();
-          if (!at.isBefore(start) && at.isBefore(end)) paise += e.amountPaise;
-        }
       }
     } catch (_) {
       // Offline: top-up commission is left out; noted on screen.

@@ -82,7 +82,7 @@ class _OwnerTrustedDevicesScreenState extends State<OwnerTrustedDevicesScreen> {
         title: const Text('ഉപകരണം റദ്ദാക്കുക (Revoke Device)?', style: TextStyle(color: Colors.white)),
         content: Text(
           'നിങ്ങൾ "${device.deviceModel}" (${device.deviceId}) റദ്ദാക്കാൻ ആഗ്രഹിക്കുന്നുണ്ടോ? '
-          'റദ്ദാക്കിയ ശേഷം ഈ ഉപകരണത്തിൽ നിന്ന് റീച്ചാർജ് ഇടപാടുകൾ അനുവദിക്കില്ല.',
+          'റദ്ദാക്കിയ ശേഷം ഇത് വിശ്വസനീയ ഉപകരണമായി കണക്കാക്കില്ല.',
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
@@ -221,7 +221,7 @@ class _OwnerTrustedDevicesScreenState extends State<OwnerTrustedDevicesScreen> {
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              'റീച്ചാർജ് അക്കൗണ്ടിംഗ് ഉടമയുടെ രജിസ്റ്റർ ചെയ്ത മൊബൈലിൽ നിന്നും ഒരു ലാപ്‌ടോപ്പിൽ നിന്നും മാത്രമേ പ്രവർത്തിക്കൂ (പരമാവധി 2 ഉപകരണങ്ങൾ). സ്റ്റാഫ് ഉപകരണങ്ങളിൽ നിന്ന് റീച്ചാർജ് അനുവദിക്കില്ല.',
+              'ഉടമയുടെ വിശ്വസനീയ ഉപകരണങ്ങൾ: ഒരു മൊബൈലും ഒരു ലാപ്‌ടോപ്പും (പരമാവധി 2).',
               style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
             ),
           ),

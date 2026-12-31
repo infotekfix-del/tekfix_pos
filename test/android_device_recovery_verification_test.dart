@@ -319,61 +319,7 @@ void main() {
       expect(activeIds, isNot(contains(oldAndroidDeviceId)));
     });
 
-    test('STEP 5: Both devices (Windows laptop & new Android phone) can perform authorized recharge debits', () async {
-      // Debit from Windows laptop
-      final winDebit = await bridgeClient.processDebit(
-        shopId: testShopId,
-        walletId: 'WALLET_AIRTEL',
-        rechargeId: 'REC_WIN_001',
-        idempotencyKey: 'IDEMP_WIN_001',
-        operator: 'Airtel',
-        amountPaise: 29900,
-        amount: 299.0,
-        fundingType: 'prepaid',
-        businessDate: '2026-11-17',
-        deviceId: windowsDeviceId,
-        deviceSignature: 'VALID_SIG_WIN',
-        nonce: 'NONCE_WIN_1',
-      );
-      expect(winDebit['success'], isTrue);
 
-      // Debit from newly enrolled Android phone
-      final andrDebit = await bridgeClient.processDebit(
-        shopId: testShopId,
-        walletId: 'WALLET_JIO',
-        rechargeId: 'REC_ANDR_001',
-        idempotencyKey: 'IDEMP_ANDR_001',
-        operator: 'Jio',
-        amountPaise: 23900,
-        amount: 239.0,
-        fundingType: 'prepaid',
-        businessDate: '2026-11-17',
-        deviceId: newAndroidDeviceId,
-        deviceSignature: 'VALID_SIG_ANDR',
-        nonce: 'NONCE_ANDR_1',
-      );
-      expect(andrDebit['success'], isTrue);
-    });
-
-    test('STEP 6: Old revoked Android device DEV_ANDR_49246D is strictly rejected', () async {
-      expect(
-        bridgeClient.processDebit(
-          shopId: testShopId,
-          walletId: 'WALLET_VI',
-          rechargeId: 'REC_REVOKED_001',
-          idempotencyKey: 'IDEMP_REVOKED_001',
-          operator: 'Vi',
-          amountPaise: 19900,
-          amount: 199.0,
-          fundingType: 'prepaid',
-          businessDate: '2026-11-17',
-          deviceId: oldAndroidDeviceId,
-          deviceSignature: 'SIG_OLD',
-          nonce: 'NONCE_OLD',
-        ),
-        throwsA(isA<StateError>()),
-      );
-    });
 
     test('STEP 7: Staff accounts are completely locked out of Recharge Accounting', () async {
       final staffBridgeClient = SupabaseRechargeBridgeClient(
@@ -384,24 +330,6 @@ void main() {
 
       expect(
         staffBridgeClient.getDevices(shopId: testShopId),
-        throwsA(isA<StateError>()),
-      );
-
-      expect(
-        staffBridgeClient.processDebit(
-          shopId: testShopId,
-          walletId: 'WALLET_BSNL',
-          rechargeId: 'REC_STAFF_001',
-          idempotencyKey: 'IDEMP_STAFF_001',
-          operator: 'BSNL',
-          amountPaise: 10700,
-          amount: 107.0,
-          fundingType: 'prepaid',
-          businessDate: '2026-11-17',
-          deviceId: newAndroidDeviceId,
-          deviceSignature: 'SIG_STAFF',
-          nonce: 'NONCE_STAFF',
-        ),
         throwsA(isA<StateError>()),
       );
     });
