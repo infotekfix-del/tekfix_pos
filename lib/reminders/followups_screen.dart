@@ -164,7 +164,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                   ),
                 const SizedBox(height: 12),
                 Card(
-                  color: const Color(0xFFFBE8DB),
+                  color: const Color(0xFF3D2B1E),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
@@ -292,9 +292,9 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
-                    backgroundColor: const Color(0xFFFBE8DB),
+                    backgroundColor: const Color(0xFF3D2B1E),
                     child:
-                        const Icon(Icons.verified_outlined, color: const Color(0xFFA8430C)),
+                        const Icon(Icons.verified_outlined, color: const Color(0xFFF7B27A)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -314,13 +314,13 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                         Text(
                           'വാങ്ങിയത്: ${fu['saleDate']} • വാറണ്ടി: ${fu['warranty']}',
                           style: const TextStyle(
-                              fontSize: 11.5, color: const Color(0xFF756B61)),
+                              fontSize: 11.5, color: const Color(0xFF92969C)),
                         ),
                         if (fu['warrantyEnd'] != 'N/A')
                           Text('വാറണ്ടി തീരുന്നത്: ${fu['warrantyEnd']}',
                               style: const TextStyle(
                                   fontSize: 11,
-                                  color: const Color(0xFFA8430C),
+                                  color: const Color(0xFFF7B27A),
                                   fontWeight: FontWeight.bold)),
                       ],
                     ),
@@ -339,8 +339,8 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                       style: TextStyle(
                           fontSize: 10,
                           color: fu['fu1Sent']
-                              ? const Color(0xFF2A7A45)
-                              : (is1Due ? const Color(0xFFB93A33) : const Color(0xFF756B61))),
+                              ? const Color(0xFF7CC893)
+                              : (is1Due ? const Color(0xFFEE8078) : const Color(0xFF92969C))),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -354,8 +354,8 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                         style: TextStyle(
                             fontSize: 10,
                             color: fu['fu2Sent']
-                                ? const Color(0xFF2A7A45)
-                                : (is2Due ? const Color(0xFFB93A33) : const Color(0xFF756B61))),
+                                ? const Color(0xFF7CC893)
+                                : (is2Due ? const Color(0xFFEE8078) : const Color(0xFF92969C))),
                       ),
                     ),
                 ],

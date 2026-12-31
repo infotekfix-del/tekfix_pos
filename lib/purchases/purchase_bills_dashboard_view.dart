@@ -109,7 +109,7 @@ class _PurchaseBillsDashboardViewState
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFFF3EEE8),
+            backgroundColor: const Color(0xFF282A2D),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: DashboardColors.borderHover),
@@ -132,8 +132,8 @@ class _PurchaseBillsDashboardViewState
                   children: [
                     DropdownButtonFormField<dynamic>(
                       value: selVendorKey,
-                      dropdownColor: const Color(0xFFF3EEE8),
-                      style: const TextStyle(color: TekColors.textPrimary),
+                      dropdownColor: const Color(0xFF282A2D),
+                      style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Select Vendor *',
                         labelStyle:
@@ -141,7 +141,7 @@ class _PurchaseBillsDashboardViewState
                         prefixIcon: const Icon(Icons.business_rounded,
                             color: DashboardColors.accent),
                         filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.05),
+                        fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide:
@@ -169,7 +169,7 @@ class _PurchaseBillsDashboardViewState
                       controller: amountCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(color: TekColors.textPrimary),
+                      style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Advance Amount (₹) *',
                         labelStyle:
@@ -177,7 +177,7 @@ class _PurchaseBillsDashboardViewState
                         prefixIcon: const Icon(Icons.currency_rupee_rounded,
                             color: DashboardColors.positive),
                         filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.05),
+                        fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide:
@@ -188,8 +188,8 @@ class _PurchaseBillsDashboardViewState
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: payMethod,
-                      dropdownColor: const Color(0xFFF3EEE8),
-                      style: const TextStyle(color: TekColors.textPrimary),
+                      dropdownColor: const Color(0xFF282A2D),
+                      style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Payment Method',
                         labelStyle:
@@ -197,7 +197,7 @@ class _PurchaseBillsDashboardViewState
                         prefixIcon: const Icon(Icons.payment_rounded,
                             color: DashboardColors.accent),
                         filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.05),
+                        fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide:
@@ -222,7 +222,7 @@ class _PurchaseBillsDashboardViewState
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: refCtrl,
-                      style: const TextStyle(color: TekColors.textPrimary),
+                      style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Transaction Reference / Cheque No.',
                         labelStyle:
@@ -230,7 +230,7 @@ class _PurchaseBillsDashboardViewState
                         prefixIcon: const Icon(Icons.tag_rounded,
                             color: DashboardColors.accent),
                         filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.05),
+                        fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide:
@@ -242,7 +242,7 @@ class _PurchaseBillsDashboardViewState
                     TextFormField(
                       controller: notesCtrl,
                       maxLines: 2,
-                      style: const TextStyle(color: TekColors.textPrimary),
+                      style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Notes / Remarks (Optional)',
                         labelStyle:
@@ -250,7 +250,7 @@ class _PurchaseBillsDashboardViewState
                         prefixIcon: const Icon(Icons.notes_rounded,
                             color: DashboardColors.accent),
                         filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.05),
+                        fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide:
@@ -307,7 +307,7 @@ class _PurchaseBillsDashboardViewState
                 },
                 child: const Text('Confirm Payment',
                     style: TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.bold)),
+                        color: Colors.black, fontWeight: FontWeight.bold)),
               ),
             ],
           );
@@ -752,9 +752,9 @@ class _PurchaseBillsDashboardViewState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.03),
+        color: Colors.white.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0x14000000)),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Row(
         children: [
@@ -762,7 +762,7 @@ class _PurchaseBillsDashboardViewState
             flex: 3,
             child: TextField(
               controller: _searchCtrl,
-              style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
                 hintText:
                     'Search by Bill #, Invoice #, Vendor Name, or Item Name...',
@@ -781,7 +781,7 @@ class _PurchaseBillsDashboardViewState
                       )
                     : null,
                 filled: true,
-                fillColor: Colors.black.withValues(alpha: 0.04),
+                fillColor: Colors.white.withValues(alpha: 0.04),
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(4),
@@ -797,13 +797,13 @@ class _PurchaseBillsDashboardViewState
             child: DropdownButtonFormField<dynamic>(
               isExpanded: true,
               value: _selectedVendorKey,
-              dropdownColor: const Color(0xFFF3EEE8),
-              style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+              dropdownColor: const Color(0xFF282A2D),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 filled: true,
-                fillColor: Colors.black.withValues(alpha: 0.04),
+                fillColor: Colors.white.withValues(alpha: 0.04),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(4),
                   borderSide: BorderSide.none,
@@ -833,8 +833,8 @@ class _PurchaseBillsDashboardViewState
           const SizedBox(width: 12),
           DropdownButton<String>(
             value: _statusFilter,
-            dropdownColor: const Color(0xFFF3EEE8),
-            style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+            dropdownColor: const Color(0xFF282A2D),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
             underline: const SizedBox(),
             items: [
               'All',
@@ -862,8 +862,8 @@ class _PurchaseBillsDashboardViewState
           const SizedBox(width: 12),
           DropdownButton<String>(
             value: _dateRangePreset,
-            dropdownColor: const Color(0xFFF3EEE8),
-            style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+            dropdownColor: const Color(0xFF282A2D),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
             underline: const SizedBox(),
             items: ['All Time', 'Today', 'This Week', 'This Month', 'Custom']
                 .map((p) {
@@ -929,7 +929,7 @@ class _PurchaseBillsDashboardViewState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3EEE8),
+        color: const Color(0xFF282A2D),
         borderRadius: BorderRadius.circular(4),
         border:
             Border.all(color: DashboardColors.accent.withValues(alpha: 0.35)),
@@ -972,7 +972,7 @@ class _PurchaseBillsDashboardViewState
                             style: DashboardTypography.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: TekColors.textPrimary,
+                              color: Colors.white,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1210,7 +1210,7 @@ class _PurchaseBillsDashboardViewState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.04),
+        color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
@@ -1255,7 +1255,7 @@ class _PurchaseBillsDashboardViewState
           border: Border.all(
             color: isSel
                 ? DashboardColors.accent
-                : Colors.black.withValues(alpha: 0.1),
+                : Colors.white.withValues(alpha: 0.1),
           ),
         ),
         child: Row(
@@ -1269,7 +1269,7 @@ class _PurchaseBillsDashboardViewState
             Text(
               title,
               style: TextStyle(
-                color: isSel ? TekColors.textPrimary : DashboardColors.textMuted,
+                color: isSel ? Colors.white : DashboardColors.textMuted,
                 fontSize: 12,
                 fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -1288,9 +1288,9 @@ class _PurchaseBillsDashboardViewState
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 40),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.02),
+          color: Colors.white.withValues(alpha: 0.02),
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0x14000000)),
+          border: Border.all(color: const Color(0x1AFFFFFF)),
         ),
         child: Center(
           child: Column(
@@ -1322,9 +1322,9 @@ class _PurchaseBillsDashboardViewState
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.02),
+        color: Colors.white.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0x14000000)),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1342,7 +1342,7 @@ class _PurchaseBillsDashboardViewState
                   style: DashboardTypography.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: TekColors.textPrimary,
+                    color: Colors.white,
                   ),
                 ),
                 ElevatedButton.icon(
@@ -1355,7 +1355,7 @@ class _PurchaseBillsDashboardViewState
                         borderRadius: BorderRadius.circular(4)),
                   ),
                   icon: const Icon(Icons.add_rounded,
-                      size: 16, color: Colors.white),
+                      size: 16, color: Colors.black),
                   label: const Text('Record Payment',
                       style:
                           TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
@@ -1369,7 +1369,7 @@ class _PurchaseBillsDashboardViewState
             scrollDirection: Axis.horizontal,
             child: DataTable(
               headingRowColor:
-                  WidgetStateProperty.all(Colors.black.withValues(alpha: 0.04)),
+                  WidgetStateProperty.all(Colors.white.withValues(alpha: 0.04)),
               columns: const [
                 DataColumn(
                     label: Text('DATE',
@@ -1426,12 +1426,12 @@ class _PurchaseBillsDashboardViewState
                     DataCell(Text(
                         DateFormat('dd MMM yyyy').format(p.paymentDate),
                         style: const TextStyle(
-                            color: TekColors.textPrimary, fontSize: 12.5))),
+                            color: Colors.white, fontSize: 12.5))),
                     DataCell(Text(PurchaseBillService.paymentKind(p),
                         style: TextStyle(
                             color: p.isReturn
                                 ? DashboardColors.accentSoft
-                                : TekColors.textSecondary,
+                                : Colors.white70,
                             fontSize: 12))),
                     DataCell(Text(
                         p.transactionReference.isNotEmpty
@@ -1443,17 +1443,17 @@ class _PurchaseBillsDashboardViewState
                             fontWeight: FontWeight.w600))),
                     DataCell(Text(p.billNumber.isNotEmpty ? p.billNumber : '—',
                         style: const TextStyle(
-                            color: TekColors.textSecondary, fontSize: 12))),
+                            color: Colors.white70, fontSize: 12))),
                     DataCell(Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.05),
+                        color: Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(p.paymentMethod,
                           style: const TextStyle(
-                              color: TekColors.textPrimary, fontSize: 11.5)),
+                              color: Colors.white, fontSize: 11.5)),
                     )),
                     DataCell(Text(
                         '₹${NumberFormat('#,##0.00').format(p.amount)}',
@@ -1488,9 +1488,9 @@ class _PurchaseBillsDashboardViewState
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 60),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.02),
+          color: Colors.white.withValues(alpha: 0.02),
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0x14000000)),
+          border: Border.all(color: const Color(0x1AFFFFFF)),
         ),
         child: Center(
           child: Column(
@@ -1500,7 +1500,7 @@ class _PurchaseBillsDashboardViewState
               const SizedBox(height: 14),
               const Text('No purchase bills found matching your criteria',
                   style: TextStyle(
-                      color: TekColors.textPrimary,
+                      color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
@@ -1570,9 +1570,9 @@ class _PurchaseBillsDashboardViewState
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.02),
+        color: Colors.white.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0x14000000)),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(4),
@@ -1580,30 +1580,30 @@ class _PurchaseBillsDashboardViewState
           scrollDirection: Axis.horizontal,
           child: DataTable(
             headingRowColor:
-                WidgetStateProperty.all(Colors.black.withValues(alpha: 0.06)),
+                WidgetStateProperty.all(Colors.white.withValues(alpha: 0.06)),
             dataRowColor: WidgetStateProperty.all(Colors.transparent),
             columnSpacing: 24,
             columns: const [
               DataColumn(
                   label: Text('Bill #',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Vendor Details',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Invoice #',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Purchase Date',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Grand Total',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Paid',
                       style: TextStyle(
@@ -1617,19 +1617,19 @@ class _PurchaseBillsDashboardViewState
               DataColumn(
                   label: Text('Payment Status',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Items',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Attachment',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
               DataColumn(
                   label: Text('Actions',
                       style: TextStyle(
-                          color: TekColors.textPrimary, fontWeight: FontWeight.bold))),
+                          color: Colors.white, fontWeight: FontWeight.bold))),
             ],
             rows: bills.map((b) {
               return DataRow(
@@ -1682,7 +1682,7 @@ class _PurchaseBillsDashboardViewState
                       children: [
                         Text(b.vendorName,
                             style: const TextStyle(
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                                 fontWeight: FontWeight.w600)),
                         if (b.vendorPhone.isNotEmpty)
                           Text(b.vendorPhone,
@@ -1693,7 +1693,7 @@ class _PurchaseBillsDashboardViewState
                     ),
                   ),
                   DataCell(Text(b.vendorInvoiceNumber,
-                      style: const TextStyle(color: TekColors.textPrimary))),
+                      style: const TextStyle(color: Colors.white))),
                   DataCell(
                     Text(
                       DateFormat('dd MMM yyyy, hh:mm a').format(b.purchaseDate),
@@ -1704,7 +1704,7 @@ class _PurchaseBillsDashboardViewState
                   DataCell(
                     Text('₹${b.grandTotal.toStringAsFixed(2)}',
                         style: const TextStyle(
-                            color: TekColors.textPrimary, fontWeight: FontWeight.bold)),
+                            color: Colors.white, fontWeight: FontWeight.bold)),
                   ),
                   DataCell(
                     Text('₹${b.paidAmount.toStringAsFixed(2)}',
@@ -1735,7 +1735,7 @@ class _PurchaseBillsDashboardViewState
                                 : Icons.image_rounded,
                             size: 18,
                             color: b.attachment!.isPdf
-                                ? const Color(0xFFB93A33)
+                                ? const Color(0xFFEE8078)
                                 : DashboardColors.accent,
                           )
                         : const Text('-',
@@ -1822,9 +1822,9 @@ class _PurchaseBillsDashboardViewState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         title: const Text('ബിൽ ഡിലീറ്റ് ചെയ്യണോ?',
-            style: TextStyle(color: TekColors.textPrimary)),
+            style: TextStyle(color: Colors.white)),
         content: SizedBox(
           width: 420,
           child: Column(
@@ -1836,7 +1836,7 @@ class _PurchaseBillsDashboardViewState
                 'Supplier bill: ${b.vendorInvoiceNumber} • '
                 '₹${b.grandTotal.toStringAsFixed(2)}',
                 style: const TextStyle(
-                    color: TekColors.textPrimary, fontWeight: FontWeight.w700),
+                    color: Colors.white, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               const Text(
@@ -1844,16 +1844,16 @@ class _PurchaseBillsDashboardViewState
                 '• സപ്ലയർക്ക് കൊടുക്കാനുള്ള ബാക്കി കുറയും.\n'
                 '• കൊടുത്ത പണം സപ്ലയറുടെ അഡ്വാൻസായി നിൽക്കും.\n'
                 '• ബിൽ "Deleted" ആയി രേഖയിൽ സൂക്ഷിക്കും.',
-                style: TextStyle(color: TekColors.textSecondary, fontSize: 13),
+                style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
               const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('bill-delete-reason'),
                 controller: reason,
-                style: const TextStyle(color: TekColors.textPrimary),
+                style: const TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   labelText: 'കാരണം (ഉദാ: ഡബിൾ എൻട്രി)',
-                  labelStyle: TextStyle(color: TekColors.textSecondary),
+                  labelStyle: TextStyle(color: Colors.white70),
                 ),
               ),
             ],
@@ -1863,7 +1863,7 @@ class _PurchaseBillsDashboardViewState
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child:
-                  const Text('വേണ്ട', style: TextStyle(color: TekColors.textSecondary))),
+                  const Text('വേണ്ട', style: TextStyle(color: Colors.white70))),
           FilledButton(
             key: const ValueKey('bill-delete-confirm'),
             style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -1916,9 +1916,9 @@ class _PurchaseBillsDashboardViewState
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.03),
+              color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0x14000000)),
+              border: Border.all(color: const Color(0x1AFFFFFF)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1954,7 +1954,7 @@ class _PurchaseBillsDashboardViewState
                           Text(
                             b.vendorName,
                             style: const TextStyle(
-                              color: TekColors.textPrimary,
+                              color: Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -1977,7 +1977,7 @@ class _PurchaseBillsDashboardViewState
                     ),
                   ],
                 ),
-                const Divider(color: Color(0x14000000), height: 18),
+                const Divider(color: Color(0x1AFFFFFF), height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1990,7 +1990,7 @@ class _PurchaseBillsDashboardViewState
                                 fontSize: 11)),
                         Text('₹${b.grandTotal.toStringAsFixed(2)}',
                             style: const TextStyle(
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14)),
                       ],
@@ -2118,12 +2118,12 @@ class _PurchaseBillsDashboardViewState
         ),
         const SizedBox(width: 14),
         IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, color: TekColors.textPrimary),
+          icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
           onPressed:
               _currentPage > 0 ? () => setState(() => _currentPage--) : null,
         ),
         IconButton(
-          icon: const Icon(Icons.chevron_right_rounded, color: TekColors.textPrimary),
+          icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
           onPressed: _currentPage < totalPages - 1
               ? () => setState(() => _currentPage++)
               : null,

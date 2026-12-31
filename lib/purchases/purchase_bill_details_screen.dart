@@ -80,10 +80,10 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
         if (bill == null) {
           return Scaffold(
             backgroundColor: DashboardColors.bg,
-            appBar: AppBar(backgroundColor: const Color(0xFFFFFFFF)),
+            appBar: AppBar(backgroundColor: const Color(0xFF1E2022)),
             body: const Center(
               child: Text('Purchase bill not found',
-                  style: TextStyle(color: TekColors.textPrimary)),
+                  style: TextStyle(color: Colors.white)),
             ),
           );
         }
@@ -156,7 +156,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
   PreferredSizeWidget _buildAppBar(PurchaseBill bill, AuthController auth) {
     return AppBar(
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFF1E2022),
       elevation: 0,
       title: Row(
         children: [
@@ -231,9 +231,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0x338A6D00),
+              color: const Color(0x33D9A03C),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0x668A6D00)),
+              border: Border.all(color: const Color(0x66D9A03C)),
             ),
             child: Text(
               'Draft Bill',
@@ -248,9 +248,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0x33C23B34),
+              color: const Color(0x33D9534F),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0x66C23B34)),
+              border: Border.all(color: const Color(0x66D9534F)),
             ),
             child: Text(
               'Voided Bill',
@@ -305,16 +305,16 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           style: DashboardTypography.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: TekColors.textPrimary),
+                              color: Colors.white),
                         ),
                         const SizedBox(width: 10),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0x262B62C4),
+                            color: const Color(0x268DB4F0),
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: const Color(0x4D2B62C4)),
+                            border: Border.all(color: const Color(0x4D8DB4F0)),
                           ),
                           child: Text(
                             'Vendor Inv: ${bill.vendorInvoiceNumber}',
@@ -373,7 +373,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                               ? 'Due: ₹${bill.balanceDue.toStringAsFixed(2)}'
                               : 'Settled in Full',
                           style: DashboardTypography.inter(
-                              fontSize: 10.5, color: TekColors.textSecondary),
+                              fontSize: 10.5, color: Colors.white70),
                         ),
                       ],
                     ),
@@ -403,9 +403,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0x262A7A45),
+                color: const Color(0x263E9B5F),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0x662A7A45)),
+                border: Border.all(color: const Color(0x663E9B5F)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -511,7 +511,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: DashboardColors.positive,
-              foregroundColor: Colors.white,
+              foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -519,13 +519,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             onPressed: () =>
                 BarcodePrintDialog.showForPurchaseBill(context, bill),
             icon: const Icon(Icons.qr_code_2_rounded,
-                size: 16, color: Colors.white),
+                size: 16, color: Colors.black),
             label: Text(
               'Print Barcode Labels (38×25mm)',
               style: DashboardTypography.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white),
+                  color: Colors.black),
             ),
           ),
 
@@ -611,7 +611,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   style: DashboardTypography.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: TekColors.textPrimary),
+                      color: Colors.white),
                 ),
               ],
             ),
@@ -627,7 +627,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 headingRowHeight: 44,
                 dataRowMaxHeight: 60,
                 headingRowColor:
-                    WidgetStateProperty.all(const Color(0xFFFFFFFF)),
+                    WidgetStateProperty.all(const Color(0xFF1E2022)),
                 columns: [
                   DataColumn(label: Text('ITEM NAME', style: _colHeaderStyle)),
                   DataColumn(
@@ -656,7 +656,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                 style: DashboardTypography.inter(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: TekColors.textPrimary)),
+                                    color: Colors.white)),
                             if (it.brand.isNotEmpty || it.model.isNotEmpty)
                               Text('${it.brand} ${it.model}'.trim(),
                                   style: DashboardTypography.inter(
@@ -683,11 +683,11 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
 
                       DataCell(Text('${it.quantity}',
                           style: DashboardTypography.inter(
-                              fontSize: 13, color: TekColors.textPrimary))),
+                              fontSize: 13, color: Colors.white))),
 
                       DataCell(Text('₹${it.purchaseRate.toStringAsFixed(2)}',
                           style: DashboardTypography.inter(
-                              fontSize: 12.5, color: TekColors.textPrimary))),
+                              fontSize: 12.5, color: Colors.white))),
 
                       DataCell(Text(
                           it.discount > 0
@@ -707,7 +707,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           style: DashboardTypography.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: TekColors.textPrimary))),
+                              color: Colors.white))),
 
                       DataCell(
                         Container(
@@ -715,13 +715,13 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: it.warrantyAvailable
-                                ? const Color(0x262A7A45)
-                                : const Color(0x14000000),
+                                ? const Color(0x263E9B5F)
+                                : const Color(0x1AFFFFFF),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: it.warrantyAvailable
-                                  ? const Color(0x662A7A45)
-                                  : const Color(0x1A000000),
+                                  ? const Color(0x663E9B5F)
+                                  : const Color(0x26FFFFFF),
                             ),
                           ),
                           child: Text(
@@ -804,7 +804,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     style: DashboardTypography.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: TekColors.textPrimary),
+                        color: Colors.white),
                   ),
                 ],
               ),
@@ -836,7 +836,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: bill.payments.length,
               separatorBuilder: (_, __) =>
-                  const Divider(height: 16, color: Color(0x0F000000)),
+                  const Divider(height: 16, color: Color(0x14FFFFFF)),
               itemBuilder: (context, idx) {
                 final p = bill.payments[idx];
                 return Row(
@@ -844,7 +844,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0x1F2A7A45),
+                        color: const Color(0x1F3E9B5F),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Icon(Icons.check_rounded,
@@ -862,7 +862,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                 style: DashboardTypography.poppins(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: TekColors.textPrimary),
+                                    color: Colors.white),
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -915,7 +915,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           Text(
             'Purchase Bill Financials',
             style: DashboardTypography.poppins(
-                fontSize: 14, fontWeight: FontWeight.bold, color: TekColors.textPrimary),
+                fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
           ),
           const SizedBox(height: 14),
           _buildSummaryLine('Subtotal', '₹${bill.subtotal.toStringAsFixed(2)}'),
@@ -930,7 +930,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           if (bill.otherCharges > 0)
             _buildSummaryLine(
                 'Other Charges', '+₹${bill.otherCharges.toStringAsFixed(2)}'),
-          const Divider(height: 18, color: Color(0x1A000000)),
+          const Divider(height: 18, color: Color(0x26FFFFFF)),
           _buildSummaryLine(
               'Grand Total Purchase', '₹${bill.grandTotal.toStringAsFixed(2)}',
               highlight: true, fontSize: 16),
@@ -967,7 +967,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             style: DashboardTypography.inter(
               fontSize: fontSize,
               fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
-              color: highlight ? TekColors.textPrimary : DashboardColors.textLight,
+              color: highlight ? Colors.white : DashboardColors.textLight,
             ),
           ),
           Text(
@@ -975,7 +975,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             style: DashboardTypography.poppins(
               fontSize: fontSize,
               fontWeight: highlight ? FontWeight.w700 : FontWeight.w600,
-              color: color ?? TekColors.textPrimary,
+              color: color ?? Colors.white,
             ),
           ),
         ],
@@ -1002,14 +1002,14 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 style: DashboardTypography.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: TekColors.textPrimary),
+                    color: Colors.white),
               ),
               if (att != null)
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0x332B62C4),
+                    color: const Color(0x338DB4F0),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1049,9 +1049,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0x1FF3EEE8),
+                  color: const Color(0x1F282A2D),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0x24000000)),
+                  border: Border.all(color: const Color(0x33FFFFFF)),
                 ),
                 child: Row(
                   children: [
@@ -1060,8 +1060,8 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       height: 44,
                       decoration: BoxDecoration(
                         color: att.fileType == 'pdf'
-                            ? const Color(0x33C23B34)
-                            : const Color(0x332B62C4),
+                            ? const Color(0x33D9534F)
+                            : const Color(0x338DB4F0),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Icon(
@@ -1069,7 +1069,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                             ? Icons.picture_as_pdf_rounded
                             : Icons.image_rounded,
                         color: att.fileType == 'pdf'
-                            ? const Color(0xFFC23B34)
+                            ? const Color(0xFFD9534F)
                             : DashboardColors.accent,
                         size: 24,
                       ),
@@ -1086,7 +1086,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                             style: DashboardTypography.inter(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary),
+                                color: Colors.white),
                           ),
                           Text(
                             'Uploaded ${_dateFormat.format(att.uploadedAt)}',
@@ -1144,7 +1144,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   fontSize: 11, color: DashboardColors.textMuted)),
           Text(value,
               style: DashboardTypography.inter(
-                  fontSize: 11.5, color: TekColors.textSecondary)),
+                  fontSize: 11.5, color: Colors.white70)),
         ],
       ),
     );
@@ -1172,7 +1172,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
@@ -1185,7 +1185,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: TekColors.textPrimary),
+                    color: Colors.white),
               ),
             ],
           ),
@@ -1207,16 +1207,16 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(
-                      color: TekColors.textPrimary, fontWeight: FontWeight.bold),
+                      color: Colors.white, fontWeight: FontWeight.bold),
                   decoration: const InputDecoration(
                     labelText: 'Amount (₹) *',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     prefixText: '₹ ',
                     prefixStyle: TextStyle(
                         color: DashboardColors.positive,
                         fontWeight: FontWeight.bold),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1228,14 +1228,14 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0x0A000000),
+                    color: const Color(0x26000000),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x24000000)),
+                    border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFFF3EEE8),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: method,
                       items: [
                         'Cash',
@@ -1248,7 +1248,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                         return DropdownMenuItem(
                             value: m,
                             child: Text(m,
-                                style: const TextStyle(color: TekColors.textPrimary)));
+                                style: const TextStyle(color: Colors.white)));
                       }).toList(),
                       onChanged: (val) => setD(() => method = val ?? 'UPI'),
                     ),
@@ -1257,24 +1257,24 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: refCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary),
+                  style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'Transaction Reference / UTR # *',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary),
+                  style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'Notes',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1285,7 +1285,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
+                  style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -1344,10 +1344,10 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2))
+                          color: Colors.black, strokeWidth: 2))
                   : Text('Confirm Payment',
                       style: DashboardTypography.inter(
-                          fontWeight: FontWeight.bold, color: Colors.white)),
+                          fontWeight: FontWeight.bold, color: Colors.black)),
             ),
           ],
         ),
@@ -1362,7 +1362,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1371,9 +1371,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 style: DashboardTypography.poppins(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: TekColors.textPrimary)),
+                    color: Colors.white)),
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: TekColors.textSecondary),
+              icon: const Icon(Icons.close_rounded, color: Colors.white70),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -1405,12 +1405,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       const SizedBox(height: 12),
                       Text(att.fileName,
                           style: const TextStyle(
-                              color: TekColors.textPrimary,
+                              color: Colors.white,
                               fontWeight: FontWeight.bold)),
                       const SizedBox(height: 4),
                       Text(
                           'Size: ${(att.fileSizeBytes / 1024).toStringAsFixed(1)} KB',
-                          style: const TextStyle(color: TekColors.textSecondary)),
+                          style: const TextStyle(color: Colors.white60)),
                     ],
                   ),
                 ),
@@ -1447,7 +1447,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(
           children: [
@@ -1458,7 +1458,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               style: DashboardTypography.poppins(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: TekColors.textPrimary,
+                color: Colors.white,
               ),
             ),
           ],
@@ -1474,16 +1474,16 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 style: DashboardTypography.inter(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: TekColors.textPrimary,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0x26C23B34),
+                  color: const Color(0x26D9534F),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0x66C23B34)),
+                  border: Border.all(color: const Color(0x66D9534F)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1500,12 +1500,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     Text(
                       '• Reverses vendor payable by ₹${bill.grandTotal.toStringAsFixed(2)}',
                       style: DashboardTypography.inter(
-                          fontSize: 11.5, color: TekColors.textSecondary),
+                          fontSize: 11.5, color: Colors.white70),
                     ),
                     Text(
                       '• Decrements inventory quantities added by this bill',
                       style: DashboardTypography.inter(
-                          fontSize: 11.5, color: TekColors.textSecondary),
+                          fontSize: 11.5, color: Colors.white70),
                     ),
                     if (bill.paidAmountPaise > 0)
                       Text(
@@ -1521,7 +1521,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0x33C23B34),
+                    color: const Color(0x33D9534F),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: DashboardColors.alertRed),
                   ),
@@ -1548,7 +1548,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                         (w) => Text(
                           '• $w',
                           style: DashboardTypography.inter(
-                              fontSize: 11, color: TekColors.textPrimary),
+                              fontSize: 11, color: Colors.white),
                         ),
                       ),
                     ],
@@ -1558,12 +1558,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               const SizedBox(height: 14),
               TextField(
                 controller: reasonCtrl,
-                style: const TextStyle(color: TekColors.textPrimary),
+                style: const TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   labelText: 'Reason for voiding (ഒഴിവാക്കാനുള്ള കാരണം) *',
-                  labelStyle: TextStyle(color: TekColors.textSecondary),
+                  labelStyle: TextStyle(color: Colors.white70),
                   filled: true,
-                  fillColor: Color(0x0A000000),
+                  fillColor: Color(0x26000000),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -1574,7 +1574,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Cancel',
-                style: DashboardTypography.inter(color: TekColors.textSecondary)),
+                style: DashboardTypography.inter(color: Colors.white70)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -1588,7 +1588,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               Navigator.pop(ctx, true);
             },
             child: Text('Void Bill',
-                style: DashboardTypography.inter(color: Colors.white, fontWeight: FontWeight.bold)),
+                style: DashboardTypography.inter(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1648,7 +1648,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
@@ -1661,7 +1661,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 style: DashboardTypography.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: TekColors.textPrimary,
+                  color: Colors.white,
                 ),
               ),
             ],
@@ -1676,9 +1676,9 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0x262B62C4),
+                      color: const Color(0x268DB4F0),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0x4D2B62C4)),
+                      border: Border.all(color: const Color(0x4D8DB4F0)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1688,7 +1688,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                           style: DashboardTypography.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: TekColors.textPrimary),
+                              color: Colors.white),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -1706,22 +1706,22 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       style: DashboardTypography.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: TekColors.textPrimary,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Container(
                       constraints: const BoxConstraints(maxHeight: 160),
                       decoration: BoxDecoration(
-                        color: const Color(0x14000000),
+                        color: const Color(0x1AFFFFFF),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0x24000000)),
+                        border: Border.all(color: const Color(0x33FFFFFF)),
                       ),
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: bill.items.length,
                         separatorBuilder: (_, __) =>
-                            const Divider(height: 1, color: Color(0x14000000)),
+                            const Divider(height: 1, color: Color(0x1AFFFFFF)),
                         itemBuilder: (ctx, idx) {
                           final item = bill.items[idx];
                           final q = selectedQuantities[item.id] ?? 0;
@@ -1769,7 +1769,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                         style: DashboardTypography.inter(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
-                                          color: TekColors.textPrimary,
+                                          color: Colors.white,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -1788,7 +1788,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                     icon: const Icon(
                                       Icons.remove_circle_outline,
                                       size: 18,
-                                      color: TekColors.textSecondary,
+                                      color: Colors.white70,
                                     ),
                                     onPressed: q > 1
                                         ? () {
@@ -1816,7 +1816,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                   Text(
                                     '$q',
                                     style: const TextStyle(
-                                      color: TekColors.textPrimary,
+                                      color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -1824,7 +1824,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                                     icon: const Icon(
                                       Icons.add_circle_outline,
                                       size: 18,
-                                      color: TekColors.textSecondary,
+                                      color: Colors.white70,
                                     ),
                                     onPressed: q < item.quantity
                                         ? () {
@@ -1862,19 +1862,19 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                     controller: amountCtrl,
                     keyboardType: TextInputType.number,
                     style: const TextStyle(
-                        color: TekColors.textPrimary, fontWeight: FontWeight.bold),
+                        color: Colors.white, fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
                       labelText: 'Return Amount (₹) *',
                       hintText:
                           'Max ₹${(remainingReturnPaise / 100.0).toStringAsFixed(2)}',
-                      hintStyle: const TextStyle(color: TekColors.textMuted),
-                      labelStyle: TextStyle(color: TekColors.textSecondary),
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      labelStyle: TextStyle(color: Colors.white70),
                       prefixText: '₹ ',
                       prefixStyle: TextStyle(
                           color: DashboardColors.caution,
                           fontWeight: FontWeight.bold),
                       filled: true,
-                      fillColor: Color(0x0A000000),
+                      fillColor: Color(0x26000000),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1886,25 +1886,25 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0x0A000000),
+                      color: const Color(0x26000000),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0x24000000)),
+                      border: Border.all(color: const Color(0x33FFFFFF)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        dropdownColor: const Color(0xFFF3EEE8),
+                        dropdownColor: const Color(0xFF282A2D),
                         value: returnType,
                         items: const [
                           DropdownMenuItem(
                             value: 'credit_note',
                             child: Text('Credit Note (Reduce Vendor Payable)',
-                                style: TextStyle(color: TekColors.textPrimary)),
+                                style: TextStyle(color: Colors.white)),
                           ),
                           DropdownMenuItem(
                             value: 'cash_refund',
                             child: Text('Cash / Bank Refund Received',
-                                style: TextStyle(color: TekColors.textPrimary)),
+                                style: TextStyle(color: Colors.white)),
                           ),
                         ],
                         onChanged: (val) =>
@@ -1915,12 +1915,12 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: reasonCtrl,
-                    style: const TextStyle(color: TekColors.textPrimary),
+                    style: const TextStyle(color: Colors.white),
                     decoration: const InputDecoration(
                       labelText: 'Reason for Return (റിട്ടേൺ കാരണം) *',
-                      labelStyle: TextStyle(color: TekColors.textSecondary),
+                      labelStyle: TextStyle(color: Colors.white70),
                       filled: true,
-                      fillColor: Color(0x0A000000),
+                      fillColor: Color(0x26000000),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1932,7 +1932,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
+                  style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -2039,7 +2039,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white))
                   : Text('Save Return',
-                      style: DashboardTypography.inter(color: Colors.white, 
+                      style: DashboardTypography.inter(
                           fontWeight: FontWeight.bold)),
             ),
           ],

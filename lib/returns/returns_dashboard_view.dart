@@ -137,8 +137,8 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
       decoration: const BoxDecoration(
-        color: Color(0xFFFFFFFF),
-        border: Border(bottom: BorderSide(color: Color(0x0F000000))),
+        color: Color(0xFF1E2022),
+        border: Border(bottom: BorderSide(color: Color(0x14FFFFFF))),
       ),
       child: Row(
         children: [
@@ -161,7 +161,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   style: DashboardTypography.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: TekColors.textPrimary,
+                    color: Colors.white,
                   ),
                 ),
                 Text(
@@ -286,14 +286,14 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                 child: Container(
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0x0A000000),
+                    color: const Color(0x26000000),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x24000000)),
+                    border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: TextField(
                     controller: _searchCtrl,
                     style: DashboardTypography.inter(
-                        color: TekColors.textPrimary, fontSize: 13.5),
+                        color: Colors.white, fontSize: 13.5),
                     decoration: InputDecoration(
                       hintText:
                           'Search by Return ID, Customer, Phone, Product, IMEI, Invoice, Vendor...',
@@ -358,7 +358,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   side: BorderSide(
                     color: _startDate != null
                         ? DashboardColors.accent
-                        : const Color(0x24000000),
+                        : const Color(0x33FFFFFF),
                   ),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
@@ -390,14 +390,14 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: const Color(0x0A000000),
+        color: const Color(0x26000000),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0x24000000)),
+        border: Border.all(color: const Color(0x33FFFFFF)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           isExpanded: true,
-          dropdownColor: const Color(0xFFF3EEE8),
+          dropdownColor: const Color(0xFF282A2D),
           value: items.contains(value) ? value : items.first,
           items: items.map((i) {
             return DropdownMenuItem(
@@ -407,7 +407,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: DashboardTypography.inter(
-                    color: TekColors.textPrimary, fontSize: 12.5),
+                    color: Colors.white, fontSize: 12.5),
               ),
             );
           }).toList(),
@@ -426,12 +426,12 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
           ? DateTimeRange(start: _startDate!, end: _endDate!)
           : null,
       builder: (context, child) => Theme(
-        data: ThemeData.light().copyWith(
-          colorScheme: const ColorScheme.light(
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(
             primary: DashboardColors.primaryBlue,
             onPrimary: TekColors.onPrimary,
-            surface: Color(0xFFFFFFFF),
-            onSurface: TekColors.textPrimary,
+            surface: Color(0xFF1E2022),
+            onSurface: Colors.white,
           ),
         ),
         child: child!,
@@ -452,7 +452,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
         Text(
           'Matching Records: $matchCount',
           style: DashboardTypography.inter(
-              fontSize: 12.5, fontWeight: FontWeight.bold, color: TekColors.textPrimary),
+              fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         const SizedBox(width: 12),
         if (_selectedCardFilter != null)
@@ -502,12 +502,12 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
         children: [
           Text(label,
               style:
-                  DashboardTypography.inter(fontSize: 11, color: TekColors.textPrimary)),
+                  DashboardTypography.inter(fontSize: 11, color: Colors.white)),
           const SizedBox(width: 4),
           InkWell(
             onTap: onRemove,
             child: const Icon(Icons.close_rounded,
-                size: 14, color: TekColors.textSecondary),
+                size: 14, color: Colors.white70),
           ),
         ],
       ),
@@ -532,7 +532,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
               style: DashboardTypography.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: TekColors.textPrimary),
+                  color: Colors.white),
             ),
             const SizedBox(height: 6),
             Text(
@@ -556,7 +556,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             columnSpacing: 22,
             headingRowHeight: 48,
             dataRowMaxHeight: 64,
-            headingRowColor: WidgetStateProperty.all(const Color(0xFFFFFFFF)),
+            headingRowColor: WidgetStateProperty.all(const Color(0xFF1E2022)),
             columns: [
               DataColumn(label: Text('RETURN ID', style: _tableHeaderStyle)),
               DataColumn(label: Text('CUSTOMER', style: _tableHeaderStyle)),
@@ -584,7 +584,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   if (states.contains(WidgetState.hovered)) {
                     return const Color(0x2B2B62C4);
                   }
-                  return const Color(0x08000000);
+                  return const Color(0x0AFFFFFF);
                 }),
                 cells: [
                   DataCell(
@@ -613,7 +613,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                             style: DashboardTypography.inter(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: TekColors.textPrimary)),
+                                color: Colors.white)),
                         Text(r.customerPhone,
                             style: DashboardTypography.inter(
                                 fontSize: 11,
@@ -632,7 +632,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                             style: DashboardTypography.inter(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: TekColors.textPrimary)),
+                                color: Colors.white)),
                         Text(
                             'IMEI: ${r.serialNumber?.isNotEmpty == true ? r.serialNumber : "N/A"}',
                             style: DashboardTypography.inter(
@@ -647,7 +647,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       children: [
                         Text(r.originalInvoiceNumber,
                             style: DashboardTypography.inter(
-                                fontSize: 12, color: TekColors.textPrimary)),
+                                fontSize: 12, color: Colors.white)),
                         Text(_shortDateFormat.format(r.createdAt),
                             style: DashboardTypography.inter(
                                 fontSize: 11,
@@ -673,12 +673,12 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                               color: isOverdue
                                   ? DashboardColors.negative
                                       .withValues(alpha: 0.2)
-                                  : const Color(0x14000000),
+                                  : const Color(0x1AFFFFFF),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                 color: isOverdue
                                     ? DashboardColors.negative
-                                    : const Color(0x24000000),
+                                    : const Color(0x33FFFFFF),
                               ),
                             ),
                             child: Row(
@@ -697,7 +697,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                                     fontWeight: FontWeight.bold,
                                     color: isOverdue
                                         ? DashboardColors.negative
-                                        : TekColors.textSecondary,
+                                        : Colors.white70,
                                   ),
                                 ),
                               ],
@@ -776,7 +776,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
@@ -788,7 +788,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: TekColors.textPrimary),
+                    color: Colors.white),
               ),
             ],
           ),
@@ -815,16 +815,16 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
               TextField(
                 controller: daysCtrl,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: TekColors.textPrimary),
+                style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0x0A000000),
+                  fillColor: const Color(0x26000000),
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4)),
                   suffixText: 'Days',
-                  suffixStyle: const TextStyle(color: TekColors.textSecondary),
+                  suffixStyle: const TextStyle(color: Colors.white70),
                 ),
               ),
             ],
@@ -833,7 +833,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             TextButton(
               onPressed: saving ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
+                  style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -864,7 +864,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2))
                   : Text('Save Setting',
-                      style: DashboardTypography.inter(color: Colors.white, 
+                      style: DashboardTypography.inter(
                           fontWeight: FontWeight.bold)),
             ),
           ],

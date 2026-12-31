@@ -154,7 +154,7 @@ Future<void> showItemDetailsSheet(
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)),
               ),
-              icon: const Icon(Icons.send_rounded, color: Color(0xFF128C7E)),
+              icon: const Icon(Icons.send_rounded, color: Color(0xFF25D366)),
               label: const Text('വില WhatsApp-ൽ അയക്കുക',
                   style: TextStyle(
                       fontWeight: FontWeight.bold,

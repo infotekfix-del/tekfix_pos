@@ -53,11 +53,11 @@ void main() {
 
       // Check colors
       expect(ProductMatchStatus.getColor(ProductMatchStatus.matched),
-          equals(const Color(0xFF2A7A45)));
+          equals(const Color(0xFF3E9B5F)));
       expect(ProductMatchStatus.getColor(ProductMatchStatus.quickRegister),
-          equals(const Color(0xFF7D6200)));
+          equals(const Color(0xFFD4B73A)));
       expect(ProductMatchStatus.getColor(ProductMatchStatus.reviewRequired),
-          equals(const Color(0xFFC23B34)));
+          equals(const Color(0xFFD9534F)));
 
       // Check labels
       expect(ProductMatchStatus.getLabel(ProductMatchStatus.matched),

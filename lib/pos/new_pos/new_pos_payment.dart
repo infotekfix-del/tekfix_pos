@@ -94,7 +94,7 @@ class _PosPaymentBox extends StatelessWidget {
                 : FilledButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
-                    foregroundColor: TekColors.textPrimary),
+                    foregroundColor: Colors.white),
             onPressed: empty || busy
                 ? null
                 : () => shell._complete(sheetCtx: sheetCtx),
@@ -103,16 +103,16 @@ class _PosPaymentBox extends StatelessWidget {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.4, color: TekColors.textPrimary))
+                        strokeWidth: 2.4, color: Colors.white))
                 : const Icon(Icons.check_circle_rounded),
             label: FittedBox(
               child: PosBiText('COMPLETE PAYMENT  ·  F12', 'ബിൽ പൂർത്തിയാക്കുക',
                   cross: CrossAxisAlignment.center,
-                  mlColor: empty ? PosTokens.subtle : TekColors.textSecondary,
+                  mlColor: empty ? PosTokens.subtle : Colors.white70,
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: empty ? PosTokens.subtle : TekColors.textPrimary)),
+                      color: empty ? PosTokens.subtle : Colors.white)),
             ),
           ),
         ),

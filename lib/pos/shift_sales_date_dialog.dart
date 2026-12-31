@@ -120,10 +120,10 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: const Row(
             children: [
-              Icon(Icons.lock_rounded, color: const Color(0xFF7D6200), size: 20),
+              Icon(Icons.lock_rounded, color: const Color(0xFFE8D05A), size: 20),
               SizedBox(width: 8),
               Text('ഉടമസ്ഥന്റെ അനുമതി',
-                  style: TextStyle(fontSize: 15, color: TekColors.textPrimary)),
+                  style: TextStyle(fontSize: 15, color: Colors.white)),
             ],
           ),
           content: Column(
@@ -132,20 +132,20 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
             children: [
               Text(
                 '${salesToShift.length} സെയിലുകൾ ${DateFormat('dd MMM yyyy').format(_targetDate)}-ലേക്ക് മാറ്റാൻ PIN / Password നൽകുക:',
-                style: const TextStyle(fontSize: 12.5, color: TekColors.textSecondary),
+                style: const TextStyle(fontSize: 12.5, color: Colors.white70),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: pwCtrl,
                 obscureText: true,
                 autofocus: true,
-                style: const TextStyle(color: TekColors.textPrimary),
+                style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'PIN / Password',
-                  labelStyle: const TextStyle(color: TekColors.textSecondary),
+                  labelStyle: const TextStyle(color: Colors.white70),
                   errorText: err,
                   filled: true,
-                  fillColor: const Color(0x0A000000),
+                  fillColor: const Color(0x26000000),
                   border: const OutlineInputBorder(),
                 ),
                 onSubmitted: (_) {
@@ -312,11 +312,11 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF7D6200).withValues(alpha: 0.15),
+              color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(4),
             ),
             child: const Icon(Icons.edit_calendar_rounded,
-                color: const Color(0xFF7D6200), size: 22),
+                color: const Color(0xFFE8D05A), size: 22),
           ),
           const SizedBox(width: 10),
           const Expanded(
@@ -328,11 +328,11 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: TekColors.textPrimary),
+                      color: Colors.white),
                 ),
                 Text(
                   'ഇന്ന് അടിച്ച സെയിൽ ഇന്നലത്തേക്ക് മാറ്റാം',
-                  style: TextStyle(fontSize: 11.5, color: TekColors.textSecondary),
+                  style: TextStyle(fontSize: 11.5, color: Colors.white70),
                 ),
               ],
             ),
@@ -348,9 +348,9 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0x1A2B62C4),
+                color: const Color(0x1A8DB4F0),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0x4D2B62C4)),
+                border: Border.all(color: const Color(0x4D8DB4F0)),
               ),
               child: Row(
                 children: [
@@ -360,24 +360,24 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                       children: [
                         const Text('ഇപ്പോൾ നിൽക്കുന്നത്:',
                             style: TextStyle(
-                                fontSize: 11, color: TekColors.textSecondary)),
+                                fontSize: 11, color: Colors.white70)),
                         Text(dateFmt.format(_sourceDate),
                             style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary)),
+                                color: Colors.white)),
                       ],
                     ),
                   ),
                   const Icon(Icons.arrow_forward_rounded,
-                      color: const Color(0xFF7D6200), size: 20),
+                      color: const Color(0xFFE8D05A), size: 20),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         const Text('മാറ്റേണ്ടത്:',
                             style: TextStyle(
-                                fontSize: 11, color: TekColors.textSecondary)),
+                                fontSize: 11, color: Colors.white70)),
                         InkWell(
                           onTap: _pickTargetDate,
                           child: Row(
@@ -388,13 +388,13 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF7D6200),
+                                  color: const Color(0xFFE8D05A),
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
                               const SizedBox(width: 4),
                               const Icon(Icons.edit,
-                                  size: 14, color: const Color(0xFF7D6200)),
+                                  size: 14, color: const Color(0xFFE8D05A)),
                             ],
                           ),
                         ),
@@ -414,7 +414,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                   style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: TekColors.textPrimary),
+                      color: Colors.white),
                 ),
                 TextButton(
                   onPressed: () {
@@ -442,22 +442,22 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                 alignment: Alignment.center,
                 child: Text(
                   '${dateFmt.format(_sourceDate)}-ൽ സെയിലുകളൊന്നും കാണുന്നില്ല.',
-                  style: const TextStyle(color: TekColors.textSecondary),
+                  style: const TextStyle(color: Colors.white60),
                 ),
               )
             else
               Container(
                 constraints: const BoxConstraints(maxHeight: 220),
                 decoration: BoxDecoration(
-                  color: const Color(0x14000000),
+                  color: const Color(0x1AFFFFFF),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0x1A000000)),
+                  border: Border.all(color: const Color(0x26FFFFFF)),
                 ),
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: sales.length,
                   separatorBuilder: (_, __) =>
-                      const Divider(height: 1, color: Color(0x14000000)),
+                      const Divider(height: 1, color: Color(0x1AFFFFFF)),
                   itemBuilder: (ctx, i) {
                     final item = sales[i];
                     final s = item.value;
@@ -481,7 +481,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                     return CheckboxListTile(
                       dense: true,
                       value: isChecked,
-                      activeColor: const Color(0xFF7D6200),
+                      activeColor: const Color(0xFFE8D05A),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 0),
                       onChanged: (val) {
@@ -499,21 +499,21 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                             inv,
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                                 fontSize: 13),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             timeStr,
                             style: const TextStyle(
-                                color: TekColors.textMuted, fontSize: 11),
+                                color: Colors.white54, fontSize: 11),
                           ),
                           const Spacer(),
                           Text(
                             '₹${total.toStringAsFixed(2)}',
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF2A7A45),
+                                color: const Color(0xFF7CC893),
                                 fontSize: 13),
                           ),
                         ],
@@ -524,18 +524,18 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                             child: Text(
                               customer,
                               style: const TextStyle(
-                                  color: TekColors.textSecondary, fontSize: 11.5),
+                                  color: Colors.white70, fontSize: 11.5),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (cashAmt > 0)
                             Text('Cash: ₹${cashAmt.toStringAsFixed(0)} ',
                                 style: const TextStyle(
-                                    color: const Color(0xFF7D6200), fontSize: 11)),
+                                    color: const Color(0xFFE8D05A), fontSize: 11)),
                           if (upiAmt > 0)
                             Text('UPI: ₹${upiAmt.toStringAsFixed(0)}',
                                 style: const TextStyle(
-                                    color: const Color(0xFFA8430C), fontSize: 11)),
+                                    color: const Color(0xFFF7B27A), fontSize: 11)),
                         ],
                       ),
                     );
@@ -555,7 +555,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('മൊത്തം മാറ്റുന്നത്:',
-                      style: TextStyle(fontSize: 12, color: TekColors.textSecondary)),
+                      style: TextStyle(fontSize: 12, color: Colors.white70)),
                   Text(
                     totalUpi > 0
                         ? '₹${grandTotal.toStringAsFixed(2)} (Cash: ₹${totalCash.toStringAsFixed(0)}, UPI: ₹${totalUpi.toStringAsFixed(0)})'
@@ -563,7 +563,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                     style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: TekColors.textPrimary),
+                        color: Colors.white),
                   ),
                 ],
               ),
@@ -574,11 +574,11 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
               dense: true,
               value: _updateCashLog,
               contentPadding: EdgeInsets.zero,
-              activeColor: const Color(0xFF7D6200),
+              activeColor: const Color(0xFFE8D05A),
               onChanged: (v) => setState(() => _updateCashLog = v ?? true),
               title: const Text(
                 'ക്യാഷ് ലെഡ്ജറിലെ തീയതിയും ഇന്നലത്തേക്ക് മാറ്റുക',
-                style: TextStyle(fontSize: 12, color: TekColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: Colors.white70),
               ),
             ),
           ],

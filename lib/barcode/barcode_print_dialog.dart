@@ -1,4 +1,3 @@
-import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../main.dart' show Db;
@@ -344,7 +343,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFF3EEE8),
+        backgroundColor: const Color(0xFF282A2D),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.borderHover),
@@ -355,7 +354,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             SizedBox(width: 8),
             Text(
               'TVS LP 46 Lite Native TSPL Commands',
-              style: TextStyle(color: TekColors.textPrimary, fontSize: 16),
+              style: TextStyle(color: Colors.white, fontSize: 16),
             ),
           ],
         ),
@@ -364,9 +363,9 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
           height: 340,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: TekColors.border),
+            border: Border.all(color: Colors.white12),
           ),
           child: SelectableText(
             tspl,
@@ -408,7 +407,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
     final activePrinterName = _service.config.printerName;
 
     return Dialog(
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFF1E2022),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(4),
         side: const BorderSide(color: DashboardColors.borderHover),
@@ -442,7 +441,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                         style: DashboardTypography.poppins(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: TekColors.textPrimary,
+                          color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -472,7 +471,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: TekColors.textSecondary),
+                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
                   tooltip: 'Close',
                 ),
               ],
@@ -483,7 +482,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.04),
+                color: Colors.white.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                   color: isPrinterConnected
@@ -526,7 +525,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                 ? activePrinterName
                                 : 'No printers detected. Click refresh to scan.',
                             style: const TextStyle(
-                                color: TekColors.textSecondary, fontSize: 12),
+                                color: Colors.white70, fontSize: 12),
                           )
                         : DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
@@ -537,9 +536,9 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                       ? _service.availablePrinters.first.name
                                       : null),
                               isDense: true,
-                              dropdownColor: const Color(0xFFF3EEE8),
+                              dropdownColor: const Color(0xFF282A2D),
                               style: const TextStyle(
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -554,7 +553,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                         style: TextStyle(
                                           color: isTvs
                                               ? DashboardColors.positive
-                                              : TekColors.textPrimary,
+                                              : Colors.white,
                                           fontWeight: isTvs
                                               ? FontWeight.bold
                                               : FontWeight.normal,
@@ -663,7 +662,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                 style: DashboardTypography.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: TekColors.textPrimary,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
@@ -694,16 +693,16 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                         Expanded(
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.03),
+                              color: Colors.white.withValues(alpha: 0.03),
                               borderRadius: BorderRadius.circular(4),
                               border:
-                                  Border.all(color: const Color(0x14000000)),
+                                  Border.all(color: const Color(0x1AFFFFFF)),
                             ),
                             child: ListView.separated(
                               padding: const EdgeInsets.all(8),
                               itemCount: _items.length,
                               separatorBuilder: (_, __) => const Divider(
-                                  color: Color(0x0D000000), height: 12),
+                                  color: Color(0x12FFFFFF), height: 12),
                               itemBuilder: (ctx, idx) {
                                 final it = _items[idx];
                                 final isSelected = _selectedPreviewIndex == idx;
@@ -752,7 +751,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
-                                                  color: TekColors.textPrimary,
+                                                  color: Colors.white,
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 13,
                                                 ),
@@ -817,11 +816,12 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
 
                                         Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.black.withValues(alpha: 0.05),
+                                            color: Colors.black
+                                                .withValues(alpha: 0.4),
                                             borderRadius:
                                                 BorderRadius.circular(4),
                                             border: Border.all(
-                                                color: const Color(0x1F000000)),
+                                                color: const Color(0x2AFFFFFF)),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -835,7 +835,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                                 icon: const Icon(
                                                     Icons.remove_rounded,
                                                     size: 15,
-                                                    color: TekColors.textSecondary),
+                                                    color: Colors.white70),
                                                 onPressed: () {
                                                   if (it.quantity > 0) {
                                                     setState(
@@ -849,7 +849,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                                 child: Text(
                                                   '${it.quantity}',
                                                   style: const TextStyle(
-                                                    color: TekColors.textPrimary,
+                                                    color: Colors.white,
                                                     fontWeight: FontWeight.bold,
                                                     fontSize: 12,
                                                   ),
@@ -905,7 +905,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: TekColors.textPrimary,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
@@ -914,7 +914,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.08),
+                                  color: Colors.white.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
                                       color: DashboardColors.accent
@@ -924,7 +924,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                   child: DropdownButton<LabelPreset>(
                                     value: _service.config.preset,
                                     isDense: true,
-                                    dropdownColor: const Color(0xFFF3EEE8),
+                                    dropdownColor: const Color(0xFF282A2D),
                                     style: const TextStyle(
                                       color: DashboardColors.accent,
                                       fontSize: 11,
@@ -958,7 +958,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                     controller: _customWidthController,
                                     keyboardType: TextInputType.number,
                                     style: const TextStyle(
-                                        color: TekColors.textPrimary, fontSize: 11),
+                                        color: Colors.white, fontSize: 11),
                                     decoration: const InputDecoration(
                                       labelText: 'Width (mm)',
                                       labelStyle: TextStyle(
@@ -981,7 +981,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                     controller: _customHeightController,
                                     keyboardType: TextInputType.number,
                                     style: const TextStyle(
-                                        color: TekColors.textPrimary, fontSize: 11),
+                                        color: Colors.white, fontSize: 11),
                                     decoration: const InputDecoration(
                                       labelText: 'Height (mm)',
                                       labelStyle: TextStyle(
@@ -1018,7 +1018,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 8),
                                   decoration: BoxDecoration(
-                                    color: Colors.white, border: Border.all(color: TekColors.border),
+                                    color: Colors.white,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: previewItem != null
@@ -1096,7 +1096,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                               const Text(
                                                 'MRP NOT SET',
                                                 style: TextStyle(
-                                                  color: const Color(0xFFB93A33),
+                                                  color: const Color(0xFFEE8078),
                                                   fontSize: 8.5,
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -1127,22 +1127,22 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF7D6200).withValues(alpha: 0.15),
+                                color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                     color:
-                                        const Color(0xFF7D6200).withValues(alpha: 0.4)),
+                                        const Color(0xFFE8D05A).withValues(alpha: 0.4)),
                               ),
                               child: const Row(
                                 children: [
                                   Icon(Icons.warning_amber_rounded,
-                                      color: const Color(0xFF7D6200), size: 16),
+                                      color: const Color(0xFFE8D05A), size: 16),
                                   SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
                                       'MRP is missing or ₹0. Price will not be printed on sticker.',
                                       style: TextStyle(
-                                          color: const Color(0xFF7D6200),
+                                          color: const Color(0xFFE8D05A),
                                           fontSize: 11),
                                     ),
                                   ),
@@ -1157,10 +1157,10 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.04),
+                              color: Colors.white.withValues(alpha: 0.04),
                               borderRadius: BorderRadius.circular(4),
                               border:
-                                  Border.all(color: const Color(0x14000000)),
+                                  Border.all(color: const Color(0x1AFFFFFF)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1173,7 +1173,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                     title: const Text(
                                       'Print MRP',
                                       style: TextStyle(
-                                          color: TekColors.textPrimary,
+                                          color: Colors.white,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600),
                                     ),
@@ -1192,7 +1192,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                   ),
                                 ),
                                 const Divider(
-                                    color: Color(0x14000000), height: 12),
+                                    color: Color(0x1AFFFFFF), height: 12),
 
                                 // DENSITY Setting (1-15, default 8)
                                 Row(
@@ -1200,7 +1200,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                     Text(
                                       'Density: ${_service.config.darkness}',
                                       style: const TextStyle(
-                                          color: TekColors.textSecondary, fontSize: 11),
+                                          color: Colors.white70, fontSize: 11),
                                     ),
                                     Expanded(
                                       child: SliderTheme(
@@ -1235,7 +1235,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                     Text(
                                       'X Offset: ${_service.config.xOffsetMm.toStringAsFixed(1)} mm',
                                       style: const TextStyle(
-                                          color: TekColors.textSecondary, fontSize: 11),
+                                          color: Colors.white70, fontSize: 11),
                                     ),
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -1283,7 +1283,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                                     Text(
                                       'Y Offset: ${_service.config.yOffsetMm.toStringAsFixed(1)} mm',
                                       style: const TextStyle(
-                                          color: TekColors.textSecondary, fontSize: 11),
+                                          color: Colors.white70, fontSize: 11),
                                     ),
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -1349,7 +1349,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             ),
 
             const SizedBox(height: 12),
-            const Divider(color: Color(0x14000000)),
+            const Divider(color: Color(0x1AFFFFFF)),
             const SizedBox(height: 8),
 
             Wrap(
@@ -1421,7 +1421,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: DashboardColors.positive,
-                        foregroundColor: Colors.white,
+                        foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 10),
                         shape: RoundedRectangleBorder(
@@ -1433,7 +1433,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                               height: 16,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: Colors.black,
                               ),
                             )
                           : const Icon(Icons.print_rounded, size: 16),

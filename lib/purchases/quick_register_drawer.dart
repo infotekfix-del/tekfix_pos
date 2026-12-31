@@ -299,7 +299,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       builder: (ctx, scrollCtrl) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFFFFFFFF),
+            color: Color(0xFF1E2022),
             borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
             border: Border(
               top: BorderSide(color: DashboardColors.positive, width: 1.5),
@@ -437,7 +437,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.03),
+                          color: Colors.white.withValues(alpha: 0.03),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
                               color: _trackImei
@@ -456,7 +456,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                                 children: [
                                   const Text('Track IMEI / Serial Numbers',
                                       style: TextStyle(
-                                          color: TekColors.textPrimary,
+                                          color: Colors.white,
                                           fontWeight: FontWeight.w600)),
                                   const Text(
                                       'Each unit will require a unique IMEI or serial.',
@@ -487,7 +487,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: DashboardColors.positive,
-                          foregroundColor: Colors.white,
+                          foregroundColor: Colors.black,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4)),
@@ -497,7 +497,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white),
+                                    strokeWidth: 2, color: Colors.black),
                               )
                             : const Icon(Icons.check_circle_rounded, size: 20),
                         label: Text(
@@ -553,7 +553,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
         controller: ctrl,
         keyboardType: keyboardType,
         validator: validator,
-        style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+        style: const TextStyle(color: Colors.white, fontSize: 13),
         inputFormatters: keyboardType == TextInputType.number ||
                 keyboardType ==
                     const TextInputType.numberWithOptions(decimal: true)
@@ -568,7 +568,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
               color: DashboardColors.textDarkMuted, fontSize: 11),
           isDense: true,
           filled: true,
-          fillColor: Colors.black.withValues(alpha: 0.04),
+          fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: DashboardColors.border),
@@ -596,15 +596,15 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<double>(
         value: _gstRate,
-        dropdownColor: const Color(0xFFFFFFFF),
-        style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+        dropdownColor: const Color(0xFF1E2022),
+        style: const TextStyle(color: Colors.white, fontSize: 13),
         decoration: InputDecoration(
           labelText: 'GST Rate %',
           labelStyle:
               const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
           isDense: true,
           filled: true,
-          fillColor: Colors.black.withValues(alpha: 0.04),
+          fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: DashboardColors.border),
@@ -632,15 +632,15 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
         value: _unit,
-        dropdownColor: const Color(0xFFFFFFFF),
-        style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+        dropdownColor: const Color(0xFF1E2022),
+        style: const TextStyle(color: Colors.white, fontSize: 13),
         decoration: InputDecoration(
           labelText: 'Unit',
           labelStyle:
               const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
           isDense: true,
           filled: true,
-          fillColor: Colors.black.withValues(alpha: 0.04),
+          fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: DashboardColors.border),
@@ -666,15 +666,15 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
       child: DropdownButtonFormField<String>(
         value:
             _warrantyCtrl.text.isNotEmpty ? _warrantyCtrl.text : 'No Warranty',
-        dropdownColor: const Color(0xFFFFFFFF),
-        style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+        dropdownColor: const Color(0xFF1E2022),
+        style: const TextStyle(color: Colors.white, fontSize: 13),
         decoration: InputDecoration(
           labelText: 'Default Warranty',
           labelStyle:
               const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
           isDense: true,
           filled: true,
-          fillColor: Colors.black.withValues(alpha: 0.04),
+          fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
             borderSide: const BorderSide(color: DashboardColors.border),

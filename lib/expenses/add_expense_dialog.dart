@@ -128,8 +128,8 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
       firstDate: DateTime(2023),
       lastDate: DateTime.now().add(const Duration(days: 1)),
       builder: (ctx, child) => Theme(
-        data: ThemeData.light().copyWith(
-          colorScheme: const ColorScheme.light(
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(
             primary: TekColors.primary,
             surface: TekColors.bgCard,
           ),
@@ -143,8 +143,8 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
         context: context,
         initialTime: TimeOfDay.fromDateTime(_expenseDate),
         builder: (ctx, child) => Theme(
-          data: ThemeData.light().copyWith(
-            colorScheme: const ColorScheme.light(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(
               primary: TekColors.primary,
               surface: TekColors.bgCard,
             ),
@@ -293,7 +293,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Color(0xFFC23B34),
+                      color: Color(0xFFD9534F),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(
@@ -357,7 +357,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
-                            color: TekColors.textPrimary,
+                            color: Color(0xFFE6E6E8),
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
                           ),
@@ -466,7 +466,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                   hintText: '0.00',
                   prefixText: '₹ ',
                   prefixStyle: TextStyle(
-                    color: Color(0xFFC23B34),
+                    color: Color(0xFFD9534F),
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                   ),
@@ -503,7 +503,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       subtitle: 'ക്യാഷ് ഡ്രോയർ',
                       icon: Icons.payments_rounded,
                       mode: ExpensePaymentMode.cash,
-                      activeColor: const Color(0xFF7D6200),
+                      activeColor: const Color(0xFFE8D05A),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -513,7 +513,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       subtitle: 'GPay / PhonePe',
                       icon: Icons.qr_code_rounded,
                       mode: ExpensePaymentMode.upi,
-                      activeColor: const Color(0xFFA8430C),
+                      activeColor: const Color(0xFFF7B27A),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -523,7 +523,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                       subtitle: 'അക്കൗണ്ട് ട്രാൻസ്ഫർ',
                       icon: Icons.account_balance_rounded,
                       mode: ExpensePaymentMode.bank,
-                      activeColor: const Color(0xFFA8430C),
+                      activeColor: const Color(0xFFF7B27A),
                     ),
                   ),
                 ],
@@ -719,7 +719,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 height: 50,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFC23B34),
+                    backgroundColor: const Color(0xFFD9534F),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4)),

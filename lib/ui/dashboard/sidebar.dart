@@ -2,15 +2,6 @@ import 'package:flutter/material.dart';
 import '../../auth/auth_controller.dart';
 import 'dashboard_tokens.dart';
 
-// The sidebar stays dark beside the light pages.
-const _bg = Color(0xFF1E1A17);
-const _hover = Color(0xFF2B2622);
-const _line = Color(0xFF38322C);
-const _selected = Color(0xFF4A2814);
-const _accent = Color(0xFFF7A468);
-const _text = Color(0xFFD6CEC5);
-const _muted = Color(0xFFA0968B);
-
 /// Left sidebar (v2): grouped sections (Sales, Inventory & Service, Finance,
 /// People, System), subtle active state with an accent bar, badge counts.
 class TekSidebar extends StatelessWidget {
@@ -38,7 +29,7 @@ class TekSidebar extends StatelessWidget {
   }
 
   Widget _item(String label, IconData icon,
-      {int badgeCount = 0, Color badgeColor = const Color(0xFFE8D05A)}) {
+      {int badgeCount = 0, Color badgeColor = DashboardColors.caution}) {
     return _buildNavItem(
       label: label,
       icon: icon,
@@ -55,9 +46,9 @@ class TekSidebar extends StatelessWidget {
     return Container(
       width: 248,
       decoration: const BoxDecoration(
-        color: _bg,
+        color: Color(0xFF1A1B1D),
         border: Border(
-          right: BorderSide(color: _line, width: 1),
+          right: BorderSide(color: DashboardColors.border, width: 1),
         ),
       ),
       child: Column(
@@ -79,7 +70,6 @@ class TekSidebar extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
-                          color: Colors.white,
                         ),
                       ),
                     ],
@@ -114,7 +104,7 @@ class TekSidebar extends StatelessWidget {
                   'Payment Reminders',
                   Icons.notification_important_rounded,
                   badgeCount: overdueRemindersCount,
-                  badgeColor: const Color(0xFFEE8078),
+                  badgeColor: DashboardColors.negative,
                 ),
                 _item('Expenses', Icons.payments_rounded),
                 _item('Daily Rent Ledger', Icons.calendar_today_rounded),
@@ -155,7 +145,7 @@ class TekSidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             decoration: const BoxDecoration(
               border: Border(
-                top: BorderSide(color: _line, width: 1),
+                top: BorderSide(color: DashboardColors.border, width: 1),
               ),
             ),
             child: Row(
@@ -168,7 +158,7 @@ class TekSidebar extends StatelessWidget {
                     style: DashboardTypography.inter(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
-                      color: _muted,
+                      color: DashboardColors.textMuted,
                     ),
                   ),
                 ),
@@ -188,7 +178,7 @@ class TekSidebar extends StatelessWidget {
         style: DashboardTypography.inter(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: _muted,
+          color: DashboardColors.textDarkMuted,
         ),
       ),
     );
@@ -200,7 +190,7 @@ class TekSidebar extends StatelessWidget {
     required bool isActive,
     required VoidCallback onTap,
     int badgeCount = 0,
-    Color badgeColor = const Color(0xFFE8D05A),
+    Color badgeColor = DashboardColors.caution,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
@@ -209,14 +199,14 @@ class TekSidebar extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         child: InkWell(
           borderRadius: BorderRadius.circular(4),
-          hoverColor: _hover,
+          hoverColor: const Color(0xFF1E2022),
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: isActive ? _selected : Colors.transparent,
+              color: isActive ? DashboardColors.accentBg : Colors.transparent,
               borderRadius: BorderRadius.circular(4),
             ),
             child: Row(
@@ -227,7 +217,7 @@ class TekSidebar extends StatelessWidget {
                   height: isActive ? 18 : 0,
                   margin: const EdgeInsets.only(right: 9),
                   decoration: BoxDecoration(
-                    color: _accent,
+                    color: DashboardColors.accent,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -235,8 +225,8 @@ class TekSidebar extends StatelessWidget {
                   icon,
                   size: 18,
                   color: isActive
-                      ? _accent
-                      : _muted,
+                      ? DashboardColors.accent
+                      : DashboardColors.textMuted,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -248,8 +238,8 @@ class TekSidebar extends StatelessWidget {
                       fontSize: 13.5,
                       fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                       color: isActive
-                          ? Colors.white
-                          : _text,
+                          ? DashboardColors.textWhite
+                          : const Color(0xFFBCBCBE),
                     ),
                   ),
                 ),

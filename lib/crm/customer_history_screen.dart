@@ -5,7 +5,6 @@
 //
 // Opened from: POS customer card, Parties list, global search.
 
-import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -296,9 +295,9 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               ),
             ),
             if (c.doNotMessage)
-              const Pill('Do not message', const Color(0xFFB93A33))
+              const Pill('Do not message', const Color(0xFFEE8078))
             else if (c.whatsappOptIn)
-              const Pill('WhatsApp OK', const Color(0xFF2A7A45)),
+              const Pill('WhatsApp OK', const Color(0xFF7CC893)),
           ]),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 10, children: [
@@ -307,7 +306,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
             stat('ആദ്യം', _fmtDay(c.firstPurchaseAt)),
             stat('അവസാനം', _fmtDay(c.lastPurchaseAt)),
             stat('ബാക്കി', _rsP(c.balancePaise),
-                color: c.balancePaise > 0 ? const Color(0xFFB93A33) : null),
+                color: c.balancePaise > 0 ? const Color(0xFFEE8078) : null),
           ]),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -433,7 +432,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             if (returned) ...[
-              const Pill('RETURNED', const Color(0xFFB93A33)),
+              const Pill('RETURNED', const Color(0xFFEE8078)),
               const SizedBox(width: 6),
             ],
             Text(_rsP(toPaise(s['total'])),
@@ -488,7 +487,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
             if (isSaleReturnedMap(s))
               const Padding(
                 padding: EdgeInsets.only(top: 6),
-                child: Pill('RETURNED (തിരിച്ചു നൽകി)', const Color(0xFFB93A33)),
+                child: Pill('RETURNED (തിരിച്ചു നൽകി)', const Color(0xFFEE8078)),
               ),
             const Divider(height: 24),
             for (final l in lines)
@@ -560,7 +559,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                   child: Text('${e.value['jobId'] ?? '-'}',
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
-                Pill('${e.value['status'] ?? '-'}', const Color(0xFFA8430C)),
+                Pill('${e.value['status'] ?? '-'}', const Color(0xFFF7B27A)),
               ]),
               const SizedBox(height: 4),
               Text(
@@ -609,8 +608,8 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               ),
             ),
             w.activeOn(now)
-                ? const Pill('Active', const Color(0xFF2A7A45))
-                : const Pill('Expired', TekColors.textMuted),
+                ? const Pill('Active', const Color(0xFF7CC893))
+                : const Pill('Expired', Colors.grey),
           ]),
         ),
     ];

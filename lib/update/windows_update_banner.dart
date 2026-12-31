@@ -28,7 +28,7 @@ class WindowsUpdateBanner extends StatelessWidget {
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: const Color(0xFFC8500F).withAlpha(100),
+              color: const Color(0xFFF0883A).withAlpha(100),
               width: 1.2,
             ),
           ),
@@ -37,12 +37,12 @@ class WindowsUpdateBanner extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFC8500F).withAlpha(40),
+                  color: const Color(0xFFF0883A).withAlpha(40),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.system_update_alt,
-                  color: Color(0xFFC8500F),
+                  color: Color(0xFFF0883A),
                   size: 22,
                 ),
               ),
@@ -66,15 +66,15 @@ class WindowsUpdateBanner extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2A7A45).withAlpha(40),
+                            color: const Color(0xFF3E9B5F).withAlpha(40),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: const Color(0xFF2A7A45).withAlpha(120)),
+                                color: const Color(0xFF3E9B5F).withAlpha(120)),
                           ),
                           child: Text(
                             release.tagName,
                             style: const TextStyle(
-                              color: Color(0xFF2A7A45),
+                              color: Color(0xFF3E9B5F),
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -109,7 +109,7 @@ class WindowsUpdateBanner extends StatelessWidget {
               const SizedBox(width: 8),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFC8500F),
+                  backgroundColor: const Color(0xFFF0883A),
                   foregroundColor: TekColors.onPrimary,
                   visualDensity: VisualDensity.compact,
                   padding:

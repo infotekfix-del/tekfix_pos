@@ -158,7 +158,7 @@ class PosCustomerPanel extends StatelessWidget {
                   prefixIcon: const Icon(Icons.phone_rounded, size: 20),
                   errorText: controller.phoneErr,
                   suffixIcon: c != null
-                      ? Icon(Icons.verified_rounded, color: const Color(0xFF2A7A45))
+                      ? Icon(Icons.verified_rounded, color: const Color(0xFF7CC893))
                       : controller.isNewCustomer
                           ? Icon(Icons.person_add_alt_1_rounded, color: cs.primary)
                           : null,
@@ -238,7 +238,7 @@ class PosCustomerPanel extends StatelessWidget {
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 15)),
               ),
-              Pill('${c.billCount} bills', const Color(0xFFA8430C)),
+              Pill('${c.billCount} bills', const Color(0xFFF7B27A)),
             ],
           ),
           const SizedBox(height: 10),
@@ -247,7 +247,7 @@ class PosCustomerPanel extends StatelessWidget {
             stat('അവസാനം', _dayOf(c.lastPurchaseAt?.toIso8601String())),
             if (c.balancePaise > 0)
               stat('ബാക്കി', _rsPaise(c.balancePaise),
-                  color: const Color(0xFFB93A33)),
+                  color: const Color(0xFFEE8078)),
           ]),
           if (controller.recent.isNotEmpty) ...[
             const Divider(height: 18),

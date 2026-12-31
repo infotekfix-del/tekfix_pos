@@ -66,7 +66,7 @@ Future<double?> askHours(BuildContext context,
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(error!,
                         style: TextStyle(
-                            color: const Color(0xFFB93A33), fontSize: 13)),
+                            color: const Color(0xFFEE8078), fontSize: 13)),
                   ),
               ],
             ),

@@ -1044,7 +1044,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                       height: 52,
                       decoration: BoxDecoration(
                         color: _submitting
-                            ? TekColors.textMuted
+                            ? Colors.grey
                             : TekColors.primary,
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -1120,7 +1120,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
         actions: [
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF2A7A45)),
+              side: const BorderSide(color: Color(0xFF3E9B5F)),
             ),
             // Text + invoice PDF (asks for the number if the bill has none).
             onPressed: () => sendInvoiceWhatsApp(ctx, {
@@ -1136,9 +1136,9 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
               'createdAt': invoice.createdAt,
             }),
             icon: const Icon(Icons.chat_rounded,
-                color: Color(0xFF2A7A45), size: 18),
+                color: Color(0xFF3E9B5F), size: 18),
             label: const Text(TekStrings.btnShareWhatsApp,
-                style: TextStyle(color: Color(0xFF2A7A45))),
+                style: TextStyle(color: Color(0xFF3E9B5F))),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: TekColors.primary),

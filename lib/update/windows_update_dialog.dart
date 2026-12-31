@@ -69,15 +69,15 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
       child: Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         elevation: 16,
-        backgroundColor: isDark ? const Color(0xFFF3EEE8) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF282A2D) : Colors.white,
         child: Container(
           width: 520,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFFF3EEE8) : Colors.white,
+            color: isDark ? const Color(0xFF282A2D) : Colors.white,
             borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: isDark ? const Color(0xFFE4DCD2) : const Color(0xFFE9E9EB),
+              color: isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB),
             ),
           ),
           child: Column(
@@ -90,12 +90,12 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC8500F).withAlpha(30),
+                      color: const Color(0xFFF0883A).withAlpha(30),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(
                       Icons.system_update_rounded,
-                      color: Color(0xFFC8500F),
+                      color: Color(0xFFF0883A),
                       size: 28,
                     ),
                   ),
@@ -119,7 +119,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                                   horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
                                 color: isDark
-                                    ? const Color(0xFFE4DCD2)
+                                    ? const Color(0xFF34373B)
                                     : const Color(0xFFF5F5F7),
                                 borderRadius: BorderRadius.circular(4),
                               ),
@@ -128,30 +128,30 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color:
-                                      isDark ? TekColors.textSecondary : Colors.black87,
+                                      isDark ? Colors.white70 : Colors.black87,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             const Icon(Icons.arrow_forward_rounded,
-                                size: 14, color: Color(0xFFC8500F)),
+                                size: 14, color: Color(0xFFF0883A)),
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF2A7A45).withAlpha(30),
+                                color: const Color(0xFF3E9B5F).withAlpha(30),
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                     color:
-                                        const Color(0xFF2A7A45).withAlpha(80)),
+                                        const Color(0xFF3E9B5F).withAlpha(80)),
                               ),
                               child: Text(
                                 'Latest: ${widget.release.tagName}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2A7A45),
+                                  color: Color(0xFF3E9B5F),
                                 ),
                               ),
                             ),
@@ -188,12 +188,12 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFFFFFFFF)
+                        ? const Color(0xFF1E2022)
                         : const Color(0xFFFAFAFC),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: isDark
-                          ? const Color(0xFFE4DCD2)
+                          ? const Color(0xFF34373B)
                           : const Color(0xFFE9E9EB),
                     ),
                   ),
@@ -217,10 +217,10 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC8500F).withAlpha(15),
+                    color: const Color(0xFFF0883A).withAlpha(15),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFFC8500F).withAlpha(60)),
+                        color: const Color(0xFFF0883A).withAlpha(60)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +235,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFFC8500F),
+                              color: Color(0xFFF0883A),
                             ),
                           ),
                           Text(
@@ -243,7 +243,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFC8500F),
+                              color: Color(0xFFF0883A),
                             ),
                           ),
                         ],
@@ -256,10 +256,10 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                               progress.progress > 0 ? progress.progress : null,
                           minHeight: 8,
                           backgroundColor: isDark
-                              ? const Color(0xFFE4DCD2)
+                              ? const Color(0xFF34373B)
                               : const Color(0xFFE9E9EB),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFFC8500F)),
+                              Color(0xFFF0883A)),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -270,7 +270,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             '${progress.downloadedFormatted} / ${progress.totalFormatted}',
                             style: TextStyle(
                               fontSize: 12,
-                              color: isDark ? TekColors.textSecondary : Colors.black54,
+                              color: isDark ? Colors.white60 : Colors.black54,
                             ),
                           ),
                           Text(
@@ -278,7 +278,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: isDark ? TekColors.textSecondary : Colors.black54,
+                              color: isDark ? Colors.white60 : Colors.black54,
                             ),
                           ),
                         ],
@@ -294,15 +294,15 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A7A45).withAlpha(20),
+                    color: const Color(0xFF3E9B5F).withAlpha(20),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFF2A7A45).withAlpha(80)),
+                        color: const Color(0xFF3E9B5F).withAlpha(80)),
                   ),
                   child: const Row(
                     children: [
                       Icon(Icons.check_circle_rounded,
-                          color: Color(0xFF2A7A45), size: 24),
+                          color: Color(0xFF3E9B5F), size: 24),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -312,7 +312,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                               'Update Ready! (ഇൻസ്റ്റാളേഷൻ തയ്യാർ)',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2A7A45),
+                                color: Color(0xFF3E9B5F),
                                 fontSize: 14,
                               ),
                             ),
@@ -334,21 +334,21 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC23B34).withAlpha(20),
+                    color: const Color(0xFFD9534F).withAlpha(20),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFFC23B34).withAlpha(80)),
+                        color: const Color(0xFFD9534F).withAlpha(80)),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.error_outline_rounded,
-                          color: Color(0xFFC23B34), size: 22),
+                          color: Color(0xFFD9534F), size: 22),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _service.errorMessage!,
                           style: const TextStyle(
-                            color: Color(0xFFC23B34),
+                            color: Color(0xFFD9534F),
                             fontSize: 12.5,
                             height: 1.3,
                           ),
@@ -383,7 +383,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   if (isReady)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF2A7A45),
+                        backgroundColor: const Color(0xFF3E9B5F),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
@@ -404,7 +404,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   else if (!isDownloading && !isInstalling)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFC8500F),
+                        backgroundColor: const Color(0xFFF0883A),
                         foregroundColor: TekColors.onPrimary,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),

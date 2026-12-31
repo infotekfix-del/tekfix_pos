@@ -710,7 +710,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                               Text(
                                 rs(totalPending),
                                 style: const TextStyle(
-                                  color: TekColors.textPrimary,
+                                  color: Colors.white,
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1005,7 +1005,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                     ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
-                                            const Color(0xFF2A7A45),
+                                            const Color(0xFF3E9B5F),
                                         foregroundColor: Colors.white,
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 8),
@@ -1120,7 +1120,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                           ? Icons.done_rounded
                           : Icons.error_outline_rounded),
                   color: isWhatsApp
-                      ? const Color(0xFF2A7A45)
+                      ? const Color(0xFF3E9B5F)
                       : (success ? TekColors.success : TekColors.error),
                   size: 18,
                 ),
