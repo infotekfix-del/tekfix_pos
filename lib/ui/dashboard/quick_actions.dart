@@ -17,7 +17,6 @@ class TekQuickActionsGrid extends StatelessWidget {
   final VoidCallback? onAddExpense;
   final VoidCallback? onDailyRent;
   final VoidCallback? onOwnerWithdrawal;
-  final VoidCallback? onRecharge;
   final VoidCallback? onVendorReturn;
 
   const TekQuickActionsGrid({
@@ -31,26 +30,12 @@ class TekQuickActionsGrid extends StatelessWidget {
     this.onAddExpense,
     this.onDailyRent,
     this.onOwnerWithdrawal,
-    this.onRecharge,
     this.onVendorReturn,
   });
 
   @override
   Widget build(BuildContext context) {
     final actions = [
-      if (onRecharge != null)
-        _ActionTileData(
-          title: 'Recharge',
-          subtitle: 'റീചാർജ്',
-          icon: Icons.phone_android_rounded,
-          gradient: const LinearGradient(
-            colors: [Color(0xFF06B6D4), Color(0xFF0891B2)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          glowColor: const Color(0xFF06B6D4),
-          onTap: onRecharge!,
-        ),
       _ActionTileData(
         title: 'Add Item',
         subtitle: 'സാധനം ചേർക്കുക',

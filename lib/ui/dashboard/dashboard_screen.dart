@@ -46,9 +46,6 @@ import '../../rent/daily_rent_payment_dialog.dart';
 import '../../owner/owner_withdrawal_dialog.dart';
 import '../../owner/owner_ledger_view.dart';
 import '../../owner/owner_trusted_devices_screen.dart';
-import '../../recharge/quick_recharge_screen.dart';
-import '../../recharge/quick_recharge_dialog.dart';
-import '../../recharge/agent_visit_calendar.dart' show AgentVisitReminder;
 import '../../returns/returns_dashboard_view.dart';
 import '../../purchases/purchase_bills_dashboard_view.dart';
 import '../../purchases/vendor_return.dart';
@@ -140,21 +137,6 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
         break;
       case 'Sale / POS':
         _navigateTo(const SaleView(), item);
-        break;
-      case 'Quick Recharge':
-        // Phase 13.3.0 Owner-Only Recharge Policy enforcement
-        if (!AuthController.instance.isOwner) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                '❌ അനധികൃത പ്രവേശനം: ഉടമയ്ക്ക് മാത്രമേ റീച്ചാർജ് അക്കൗണ്ടിംഗ് ഉപയോഗിക്കാൻ അനുവാദമുള്ളൂ (Owner only).',
-              ),
-              backgroundColor: Colors.redAccent,
-            ),
-          );
-          break;
-        }
-        _navigateTo(const QuickRechargeScreen(), item);
         break;
       case 'Items / Stock':
         _navigateTo(const ItemsView(), item);
@@ -545,8 +527,6 @@ class TekDashboardContent extends StatelessWidget {
               // (previously shown to everyone).
               onOwnerWithdrawal:
                   ownerView ? () => OwnerWithdrawalDialog.show(context) : null,
-              onRecharge:
-                  ownerView ? () => QuickRechargeDialog.show(context) : null,
               onVendorReturn: ownerView
                   ? () => _nav(context, const VendorReturnScreen())
                   : null,
@@ -622,11 +602,6 @@ class TekDashboardContent extends StatelessWidget {
                           context,
                           OwnerAttendanceApprovalsView(shopId: auth.shopId),
                         ),
-                      ),
-
-                    if (ownerView)
-                      AgentVisitReminder(
-                        onTap: () => _nav(context, const QuickRechargeScreen()),
                       ),
 
                     const SizedBox(height: 20),

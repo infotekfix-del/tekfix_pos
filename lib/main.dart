@@ -29,9 +29,6 @@ import 'auth/auth_controller.dart';
 import 'auth/login_gate.dart';
 import 'core/device.dart';
 import 'recharge/recharge_backend_bridge.dart';
-import 'recharge/refill_inbox_service.dart';
-import 'recharge/recharge_recovery_engine.dart';
-import 'recharge/quick_recharge_screen.dart';
 import 'recharge/supabase_recharge_bridge_client.dart';
 import 'security/device_security_service.dart';
 import 'security/staging_identity_service.dart';
@@ -69,7 +66,6 @@ import 'notifications/tek_notification_panel.dart';
 import 'returns/returns_dashboard_view.dart';
 import 'purchases/purchase_bills_dashboard_view.dart';
 import 'purchases/vendor_return.dart';
-import 'recharge/agent_visit_calendar.dart' show boxAgentVisits;
 import 'purchases/purchase_bill_service.dart' show PurchaseBillService;
 import 'pos/daily_sales_ledger_view.dart';
 import 'pos/daily_register_service.dart';
@@ -158,11 +154,13 @@ const String boxSyncQueue = 'tek_sync_queue';
 const String boxReturns = 'tek_returns';
 const String boxPurchaseBills = 'tek_purchase_bills';
 const String boxVendorPayments = 'tek_vendor_payments';
+// Old Quick Recharge records (now a separate app): kept for old days and backups.
 const String boxRecharges = 'tek_recharges';
 const String boxRechargeQueue = 'tek_recharge_queue';
 const String boxRechargeDeadLetter = 'tek_recharge_dead_letter';
 const String boxRechargeReconciliation = 'tek_recharge_reconciliation';
 const String boxRechargeWalletLedger = 'tek_recharge_wallet_ledger';
+const String boxAgentVisits = 'tek_agent_visits';
 const List<String> allBoxes = [
   boxItems,
   boxParties,
@@ -252,10 +250,6 @@ class Db {
   static Box get purchaseBills => Hive.box(boxPurchaseBills);
   static Box get vendorPayments => Hive.box(boxVendorPayments);
   static Box get recharges => Hive.box(boxRecharges);
-  static Box get rechargeQueue => Hive.box(boxRechargeQueue);
-  static Box get rechargeDeadLetter => Hive.box(boxRechargeDeadLetter);
-  static Box get rechargeReconciliation => Hive.box(boxRechargeReconciliation);
-  static Box get rechargeWalletLedger => Hive.box(boxRechargeWalletLedger);
 
   // ---- Cross-device references ---------------------------------------------
   // Hive keys (0,1,2...) differ on every device; the `_id` stamped by the sync
@@ -849,15 +843,6 @@ Future<void> main() async {
       debugPrint('[TekFix Startup] DeviceSecurityService init warning: $e');
     }
 
-    // 4.2 Run RechargeRecoveryEngine startup reconciliation
-    try {
-      debugPrint('[TekFix Startup] 4.2 Running RechargeRecoveryEngine pending settlement reconciliation...');
-      final recovered = await RechargeRecoveryEngine.reconcilePendingSettlements();
-      debugPrint('[TekFix Startup] 4.2 RechargeRecoveryEngine reconciled $recovered pending item(s)');
-    } catch (e) {
-      debugPrint('[TekFix Startup] RechargeRecoveryEngine reconciliation warning: $e');
-    }
-
     // 4.3 Run One-Time Feature Upgrade Migration with Safety Backup
     try {
       debugPrint('[TekFix Startup] 4.3 Running FeatureUpgradeMigration...');
@@ -947,7 +932,6 @@ Future<void> main() async {
 
     debugPrint('[TekFix Startup] 5. Launching TekFixApp UI...');
     AutoLockService.instance.startMonitoring();
-    RefillInboxService.instance.start(); // owner devices: distributor refill SMS alerts
     runApp(const TekFixApp());
   }, (error, stack) {
     // Hive also reports a lock failure as an uncaught error: that only means
@@ -1036,7 +1020,6 @@ class TekFixApp extends StatelessWidget {
         child: MaterialApp(
           title: 'TekFix ERP & POS',
           debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: RefillInboxService.messengerKey,
           theme: _buildTheme(),
           darkTheme: _buildTheme(Brightness.dark),
           // Enterprise dark theme as primary
@@ -1538,9 +1521,6 @@ List<NavCategory> getNavCategories(String shopId, {bool isOwner = false}) => [
               'Sale / POS', Icons.point_of_sale_rounded, SaleView()),
           AppModule('Daily Sales & EOD', Icons.receipt_long_rounded,
               DailySalesLedgerView(shopId: shopId)),
-          if (isOwner)
-            const AppModule('Quick Recharge', Icons.flash_on_rounded,
-                QuickRechargeScreen()),
           const AppModule(
               'Items / Stock', Icons.inventory_2_rounded, ItemsView()),
           const AppModule('Spares', Icons.build_circle_rounded, SparesView()),
@@ -1925,28 +1905,26 @@ class _AppShellState extends State<AppShell> {
       case 2:
         return 'Daily Sales & EOD';
       case 3:
-        return 'Quick Recharge';
-      case 4:
         return 'Items / Stock';
-      case 5:
+      case 4:
         return 'Services / Repairs';
-      case 6:
+      case 5:
         return 'Customer Returns';
-      case 7:
+      case 6:
         return 'Purchase Bills';
-      case 8:
+      case 7:
         return 'Expenses';
-      case 9:
+      case 8:
         return 'Daily Rent Ledger';
-      case 10:
+      case 9:
         return 'Owner Salary & Drawings';
-      case 11:
+      case 10:
         return 'Purchase & Expense';
-      case 12:
+      case 11:
         return 'Parties';
-      case 13:
+      case 12:
         return 'Cash & Bank';
-      case 14:
+      case 13:
         return 'Reports';
       default:
         return '';
@@ -1962,7 +1940,6 @@ class _AppShellState extends State<AppShell> {
       final target = switch (item) {
         'Dashboard' || 'Home' => 'Home',
         'Daily Sales Ledger / Orders' || 'Daily Sales & EOD' => 'Daily Sales & EOD',
-        'Quick Recharge' => 'Quick Recharge',
         'Customer Management' || 'Parties' => 'Parties',
         'Staff Management' || 'Staff & Attendance' => 'Staff & Attendance',
         'Shop Rent' || 'Daily Rent Ledger' => 'Daily Rent Ledger',
@@ -1985,33 +1962,31 @@ class _AppShellState extends State<AppShell> {
       case 'Daily Sales & EOD':
       case 'Daily Sales Ledger / Orders':
         return 2;
-      case 'Quick Recharge':
-        return 3;
       case 'Items / Stock':
-        return 4;
+        return 3;
       case 'Services / Repairs':
-        return 5;
+        return 4;
       case 'Customer Returns':
-        return 6;
+        return 5;
       case 'Purchase Bills':
-        return 7;
+        return 6;
       case 'Expenses':
-        return 8;
+        return 7;
       case 'Daily Rent Ledger':
       case 'Shop Rent':
-        return 9;
+        return 8;
       case 'Owner Salary & Drawings':
       case 'Owner Drawings':
-        return 10;
+        return 9;
       case 'Purchase & Expense':
-        return 11;
+        return 10;
       case 'Customer Management':
       case 'Parties':
-        return 12;
+        return 11;
       case 'Cash & Bank':
-        return 13;
+        return 12;
       case 'Reports':
-        return 14;
+        return 13;
       default:
         return 0;
     }

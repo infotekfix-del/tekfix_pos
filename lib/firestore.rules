@@ -331,6 +331,17 @@ service cloud.firestore {
         allow delete: if isOwner(shop);
       }
 
+      // Faulty goods sent back to vendors (RMA); owner-only feature.
+      match /vendor_returns/{id} {
+        allow read, write: if isOwner(shop);
+      }
+
+      // Days a recharge distributor's agent came (no money; notes only).
+      match /agent_visits/{id} {
+        allow read, create, update: if isShopMember(shop);
+        allow delete: if isOwner(shop);
+      }
+
       // 8. Purchase automation, products, stock units & vendor accounting
       match /products/{id} {
         allow read: if isShopMember(shop);

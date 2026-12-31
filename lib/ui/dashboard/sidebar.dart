@@ -98,8 +98,6 @@ class TekSidebar extends StatelessWidget {
                 _buildSectionHeader('SALES'),
                 _item('Sale / POS', Icons.point_of_sale_rounded),
                 _item('Daily Sales & EOD', Icons.receipt_long_rounded),
-                // Phase 13.3.0 OWNER-ONLY RECHARGE POLICY
-                if (isOwner) _item('Quick Recharge', Icons.flash_on_rounded),
                 _item('Customer Returns', Icons.assignment_return_rounded),
 
                 _buildSectionHeader('INVENTORY & SERVICE'),

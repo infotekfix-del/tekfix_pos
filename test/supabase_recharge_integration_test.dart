@@ -175,76 +175,10 @@ void main() {
       RechargeBackendBridge.reset();
     });
 
-    test('TEST 1: Missing hardware signature on topup is strictly rejected (HTTP 403)', () async {
-      expect(
-        () => bridgeClient.processTopup(
-          shopId: testShopId,
-          walletId: 'WALLET_AIRTEL',
-          amountPaise: 25000,
-          deviceId: '', // Missing
-          deviceSignature: '',
-          nonce: '',
-        ),
-        throwsStateError,
-      );
-    });
 
-    test('TEST 2: Stolen owner token calling refund without device signature is blocked (HTTP 403)', () async {
-      expect(
-        () => bridgeClient.processRefund(
-          shopId: testShopId,
-          txnKey: 'TXN_TARGET',
-          reason: 'Unauthorized attempt',
-          deviceId: '', // No hardware key
-          deviceSignature: '',
-          nonce: '',
-        ),
-        throwsStateError,
-      );
-    });
 
-    test('TEST 3: Revoked device attempting topup is immediately rejected (HTTP 403)', () async {
-      expect(
-        () => bridgeClient.processTopup(
-          shopId: testShopId,
-          walletId: 'WALLET_AIRTEL',
-          amountPaise: 25000,
-          deviceId: 'REVOKED_DEVICE',
-          deviceSignature: testSignature,
-          nonce: testNonce,
-        ),
-        throwsStateError,
-      );
-    });
 
-    test('TEST 4: Tampered/Invalid signature on distributor load is rejected (HTTP 403)', () async {
-      expect(
-        () => bridgeClient.processDistributorLoad(
-          shopId: testShopId,
-          walletId: 'WALLET_AIRTEL',
-          distributorId: 'DIST_001',
-          amountPaise: 25000,
-          deviceId: testDeviceId,
-          deviceSignature: 'INVALID_SIG',
-          nonce: testNonce,
-        ),
-        throwsStateError,
-      );
-    });
 
-    test('TEST 5: Legitimate topup with valid hardware signature succeeds', () async {
-      final res = await bridgeClient.processTopup(
-        shopId: testShopId,
-        walletId: 'WALLET_AIRTEL',
-        amountPaise: 25000,
-        deviceId: testDeviceId,
-        deviceSignature: testSignature,
-        nonce: testNonce,
-      );
-
-      expect(res['success'], true);
-      expect(res['balance_after_paise'], 95000);
-    });
 
     test('TEST 6: Second device enrollment without existing device cross-signing is rejected (HTTP 403)', () async {
       expect(
@@ -261,32 +195,6 @@ void main() {
       );
     });
 
-    test('TEST 7: Refund on already-reversed transaction is rejected by SQL procedure (Double-Restitution Blocked)', () async {
-      expect(
-        () => bridgeClient.processRefund(
-          shopId: testShopId,
-          txnKey: 'TXN_ALREADY_REVERSED',
-          reason: 'Customer request',
-          deviceId: testDeviceId,
-          deviceSignature: testSignature,
-          nonce: testNonce,
-        ),
-        throwsArgumentError,
-      );
-    });
 
-    test('TEST 8: Reversal on already-refunded transaction is rejected by SQL procedure (Double-Restitution Blocked)', () async {
-      expect(
-        () => bridgeClient.processReversal(
-          shopId: testShopId,
-          txnKey: 'TXN_ALREADY_REFUNDED',
-          reason: 'Operator failed',
-          deviceId: testDeviceId,
-          deviceSignature: testSignature,
-          nonce: testNonce,
-        ),
-        throwsArgumentError,
-      );
-    });
   });
 }

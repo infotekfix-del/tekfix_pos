@@ -8,8 +8,6 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:tekfix_erp_pos/auth/auth_controller.dart';
 import 'package:tekfix_erp_pos/main.dart';
-import 'package:tekfix_erp_pos/recharge/quick_recharge_dialog.dart';
-import 'package:tekfix_erp_pos/recharge/quick_recharge_screen.dart';
 import 'package:tekfix_erp_pos/recharge/recharge_backend_bridge.dart';
 import 'package:tekfix_erp_pos/recharge/supabase_recharge_bridge_client.dart';
 import 'package:tekfix_erp_pos/rent/daily_rent_history_view.dart';
@@ -23,11 +21,7 @@ import 'package:tekfix_erp_pos/ui/dashboard/quick_actions.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   // These tests drive the server mock with a fixed wallet pocket.
-  setUpAll(() => kRechargeAutoFundingPocket = false);
-  tearDownAll(() => kRechargeAutoFundingPocket = true);
   // Test 12 covers the commission logic, which the shop has switched off.
-  setUpAll(() => kRechargeCommissionInEntry = true);
-  tearDownAll(() => kRechargeCommissionInEntry = false);
   late Directory tempDir;
 
   setUpAll(() async {
@@ -277,243 +271,12 @@ void main() {
       expect(find.text('28°C'), findsNothing);
     });
 
-    // ------------------------------------------------------------------------
-    // 9. Recharge Quick Action
-    // ------------------------------------------------------------------------
-    testWidgets('9. Recharge Quick Action (10th card) in QuickActionsGrid', (tester) async {
-      bool rechargeTapped = false;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: TekQuickActionsGrid(
-                onNewSale: () {},
-                onAddItem: () {},
-                onServiceRequest: () {},
-                onAddCustomer: () {},
-                onViewReports: () {},
-                onOpenSettings: () {},
-                onRecharge: () {
-                  rechargeTapped = true;
-                },
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
 
-      final rechargeTile = find.text('Recharge');
-      expect(rechargeTile, findsOneWidget);
-      expect(find.text('റീചാർജ്'), findsOneWidget);
-      expect(find.byIcon(Icons.phone_android_rounded), findsOneWidget);
 
-      await tester.tap(rechargeTile);
-      expect(rechargeTapped, isTrue);
-    });
 
-    // ------------------------------------------------------------------------
-    // 10. Recharge navigation
-    // ------------------------------------------------------------------------
-    testWidgets('10. Recharge navigation renders QuickRechargeScreen for Owner', (tester) async {
-      final auth = AuthController.instance;
-      await tester.runAsync(() async {
-        await auth.signIn(
-          StagingIdentityService.defaultShopId,
-          'staging-owner@tekfix.internal',
-          AuthController.defaultStagingPassword,
-        );
-      });
 
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<AuthController>.value(value: auth),
-          ],
-          child: const MaterialApp(
-            home: QuickRechargeScreen(),
-          ),
-        ),
-      );
-      await tester.pump();
 
-      // Current screen titles (Quick Recharge v2).
-      expect(find.text('QUICK RECHARGE'), findsOneWidget);
-      expect(find.text('Telecom Operator Wallets'), findsOneWidget);
-      expect(find.text('Quick Operations & Management'), findsOneWidget);
-    });
-
-    // ------------------------------------------------------------------------
-    // 11. Recharge payment modes (Cash & UPI accounting)
-    // ------------------------------------------------------------------------
-    test('11. Recharge payment modes: Cash and UPI auto-credit correct ledgers', () async {
-      final auth = AuthController.instance;
-      await auth.signIn(
-        StagingIdentityService.defaultShopId,
-        'staging-owner@tekfix.internal',
-        AuthController.defaultStagingPassword,
-      );
-
-      await Db.bank.put('cash_in_hand', 1000.0);
-      await Db.bank.put('bank_balance', 5000.0);
-
-      // Cash recharge
-      final cashEntry = await QuickRechargeDialog.recordRecharge(
-        mobile: '9876543210',
-        operator: 'Jio',
-        serviceType: 'Prepaid',
-        retailAmount: 299.0,
-        costPrice: 290.03,
-        paymentMode: 'Cash',
-      );
-      expect(cashEntry['paymentMode'], equals('Cash'));
-      expect(Db.bank.get('cash_in_hand'), equals(1000.0)); // separation rule
-
-      // UPI recharge
-      final upiEntry = await QuickRechargeDialog.recordRecharge(
-        mobile: '9995551122',
-        operator: 'Airtel',
-        serviceType: 'Prepaid',
-        retailAmount: 666.0,
-        costPrice: 647.35,
-        paymentMode: 'UPI',
-      );
-      expect(upiEntry['paymentMode'], equals('UPI'));
-      expect(Db.bank.get('bank_balance'), equals(5000.0)); // separation rule
-    });
-
-    // ------------------------------------------------------------------------
-    // 12. Recharge commission calculations
-    // ------------------------------------------------------------------------
-    test('12. Recharge commission calculations: Retail - Cost = Commission profit', () async {
-      final auth = AuthController.instance;
-      await auth.signIn(
-        StagingIdentityService.defaultShopId,
-        'staging-owner@tekfix.internal',
-        AuthController.defaultStagingPassword,
-      );
-
-      final entry = await QuickRechargeDialog.recordRecharge(
-        mobile: '9744112233',
-        operator: 'Vi',
-        serviceType: 'Prepaid',
-        retailAmount: 239.0,
-        costPrice: 230.64,
-        paymentMode: 'Cash',
-      );
-
-      final profit = (entry['commission'] as num).toDouble();
-      expect(profit, closeTo(8.36, 0.01));
-      expect(entry['retailAmount'], equals(239.0));
-      expect(entry['costPrice'], equals(230.64));
-    });
-
-    // ------------------------------------------------------------------------
-    // 13. Credit integration
-    // ------------------------------------------------------------------------
-    test('13. Credit integration: Due sale updates customer party receivables', () async {
-      final auth = AuthController.instance;
-      await auth.signIn(
-        StagingIdentityService.defaultShopId,
-        'staging-owner@tekfix.internal',
-        AuthController.defaultStagingPassword,
-      );
-
-      final partyKey = await Db.parties.add({
-        'name': 'Faisal Rahman',
-        'phone': '9847012345',
-        'balance': 150.0,
-      });
-
-      final entry = await QuickRechargeDialog.recordRecharge(
-        mobile: '9847012345',
-        operator: 'BSNL',
-        serviceType: 'Prepaid',
-        retailAmount: 199.0,
-        costPrice: 191.04,
-        paymentMode: 'Credit / Due',
-        partyKey: partyKey,
-        partyName: 'Faisal Rahman',
-      );
-
-      final updatedParty = Db.parties.get(partyKey) as Map;
-      expect(updatedParty['balance'], equals(349.0));
-      expect(entry['paymentMode'], equals('Credit / Due'));
-    });
-
-    // ------------------------------------------------------------------------
-    // 14. Duplicate transaction prevention
-    // ------------------------------------------------------------------------
-    test('14. Duplicate transaction prevention rejects duplicate within 60 seconds', () async {
-      final auth = AuthController.instance;
-      await auth.signIn(
-        StagingIdentityService.defaultShopId,
-        'staging-owner@tekfix.internal',
-        AuthController.defaultStagingPassword,
-      );
-
-      await QuickRechargeDialog.recordRecharge(
-        mobile: '9895000111',
-        operator: 'Jio',
-        serviceType: 'Prepaid',
-        retailAmount: 299.0,
-        costPrice: 290.03,
-        paymentMode: 'Cash',
-      );
-
-      // Attempt duplicate immediately with same mobile and amount
-      expect(
-        () => QuickRechargeDialog.recordRecharge(
-          mobile: '9895000111',
-          operator: 'Jio',
-          serviceType: 'Prepaid',
-          retailAmount: 299.0,
-          costPrice: 290.03,
-          paymentMode: 'Cash',
-        ),
-        throwsA(isA<StateError>()),
-      );
-    });
-
-    // ------------------------------------------------------------------------
-    // 15. Recharge Owner-only authorization
-    // ------------------------------------------------------------------------
-    testWidgets('15. Recharge Owner-only authorization blocks staff access', (tester) async {
-      final auth = AuthController.instance;
-      await tester.runAsync(() async {
-        await auth.signOut(); // Ensure unauthenticated / not owner
-      });
-
-      // 1. Backend recordRecharge throws StateError if not Owner
-      expect(
-        () => QuickRechargeDialog.recordRecharge(
-          mobile: '9895000222',
-          operator: 'Jio',
-          serviceType: 'Prepaid',
-          retailAmount: 299.0,
-          costPrice: 290.03,
-          paymentMode: 'Cash',
-        ),
-        throwsA(isA<StateError>()),
-      );
-
-      // 2. UI screen displays Owner-only restriction banner
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<AuthController>.value(value: auth),
-          ],
-          child: const MaterialApp(
-            home: QuickRechargeScreen(),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('ഉടമയ്ക്ക് മാത്രമുള്ള വിവരങ്ങൾ (Owner Only Area)'), findsOneWidget);
-      expect(find.text('Recharge Accounting is strictly restricted to Shop Owner.'), findsOneWidget);
-    });
 
     // ------------------------------------------------------------------------
     // 16. Daily Rent calendar overflow

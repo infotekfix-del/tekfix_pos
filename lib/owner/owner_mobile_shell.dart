@@ -25,9 +25,6 @@ import '../notifications/tek_notification_panel.dart';
 import '../orders/owner_orders_view.dart';
 import '../orders/staff_orders_screen.dart';
 import '../pos/staff_pos_screen.dart';
-import '../recharge/owner_recharge_requests.dart';
-import '../recharge/quick_recharge_dialog.dart';
-import '../recharge/staff_recharge_requests.dart';
 import '../ui/stable_stream_builder.dart';
 import '../repairs/staff_job_sheet_screen.dart';
 import '../repairs/staff_repairs_screen.dart';
@@ -43,7 +40,6 @@ import 'owner_today.dart';
 const kOwnerMenuMl = <String, String>{
   'Sale / POS': 'PC ബില്ലിംഗ്',
   'Daily Sales & EOD': 'ദിവസ വിൽപ്പന & ക്ലോസിംഗ്',
-  'Quick Recharge': 'റീചാർജ് കണക്കുകൾ',
   'Items / Stock': 'ഐറ്റങ്ങൾ / സ്റ്റോക്ക്',
   'Services / Repairs': 'സർവീസ് / റിപ്പയർ (PC)',
   'Customer Returns': 'റിട്ടേൺ',
@@ -151,7 +147,6 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
 
   void newJobSheet() => StaffJobSheetScreen.open(context, _name)
       .then((job) => job != null && mounted ? _go(_tabService) : null);
-  void recharge() => QuickRechargeDialog.show(context);
   void addExpense() => AddExpenseDialog.show(context);
   void priceCheck() =>
       _push('', StaffPriceLookupScreen(shopId: _shopId, asPage: true), bar: false);
@@ -162,9 +157,6 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
   void reports() => _push('റിപ്പോർട്ടുകൾ', const ReportsView());
   void attendanceApprovals() =>
       _push('ഹാജർ അനുമതി', OwnerAttendanceApprovalsView(shopId: _shopId));
-  void staffRecharges() => showDialog(
-      context: context,
-      builder: (_) => StaffRechargeRequestsDialog(shopId: _shopId));
 
   /// Everything in the ☰ menu: phone work first, then every PC screen.
   List<(String, List<OwnerMenuEntry>)> menuSections() {
@@ -178,8 +170,6 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
           Icons.point_of_sale_rounded, () => close(() => _go(_tabSales))),
       OwnerMenuEntry('m-job', 'ജോബ് ഷീറ്റ്', 'New service job',
           Icons.add_to_home_screen_rounded, () => close(newJobSheet)),
-      OwnerMenuEntry('m-recharge', 'റീചാർജ്', 'Quick recharge',
-          Icons.bolt_rounded, () => close(recharge)),
       OwnerMenuEntry('m-credit', 'കടം', 'Credit',
           Icons.menu_book_rounded, () => close(() => _go(_tabCredit))),
       OwnerMenuEntry('m-expense', 'ചെലവ് ചേർക്കുക', 'Add expense',
@@ -719,68 +709,55 @@ class _Approvals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shopId = shell._shopId;
-    return StableStreamBuilder<List<RechargeRequest>>(
+    return StableStreamBuilder<List<AttendanceRecord>>(
       id: shopId,
-      create: () => RechargeRequestStore.instance.watch(shopId, pendingOnly: true),
-      builder: (context, rc) => StableStreamBuilder<List<AttendanceRecord>>(
-        id: shopId,
-        create: () => shopId.isEmpty
-            ? const Stream<List<AttendanceRecord>>.empty()
-            : AttendanceService.instance.streamPendingApprovals(shopId),
-        builder: (context, at) {
-          final recharges = rc.data ?? const <RechargeRequest>[];
-          final attendance = at.data ?? const <AttendanceRecord>[];
-          if (recharges.isEmpty && attendance.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          Widget row(String key, IconData icon, String text, int count,
-                  VoidCallback onTap) =>
-              ListTile(
-                key: ValueKey(key),
-                dense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                leading: Icon(icon, color: TekColors.warning),
-                title: Text(text, style: staffText),
-                trailing: Badge(
-                  label: Text('$count'),
-                  backgroundColor: TekColors.warning,
-                  textColor: Colors.black,
-                ),
-                onTap: onTap,
-              );
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: StaffCard(
-              key: const ValueKey('owner-approvals'),
-              color: TekColors.warning.withValues(alpha: 0.08),
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(left: 4, bottom: 2),
-                    child: Text('അനുമതി വേണ്ടവ',
-                        style: TextStyle(
-                            color: TekColors.warning,
-                            fontWeight: FontWeight.w800)),
-                  ),
-                  if (recharges.isNotEmpty)
-                    row(
-                        'owner-approve-recharge',
-                        Icons.bolt_rounded,
-                        'സ്റ്റാഫ് റീചാർജ് (${staffRs(recharges.fold<double>(0, (s, r) => s + r.amount))})',
-                        recharges.length,
-                        shell.staffRecharges),
-                  if (attendance.isNotEmpty)
-                    row('owner-approve-attendance', Icons.fact_check_rounded,
-                        'ഹാജർ അനുമതി', attendance.length,
-                        shell.attendanceApprovals),
-                ],
+      create: () => shopId.isEmpty
+          ? const Stream<List<AttendanceRecord>>.empty()
+          : AttendanceService.instance.streamPendingApprovals(shopId),
+      builder: (context, at) {
+        final attendance = at.data ?? const <AttendanceRecord>[];
+        if (attendance.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        Widget row(String key, IconData icon, String text, int count,
+                VoidCallback onTap) =>
+            ListTile(
+              key: ValueKey(key),
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              leading: Icon(icon, color: TekColors.warning),
+              title: Text(text, style: staffText),
+              trailing: Badge(
+                label: Text('$count'),
+                backgroundColor: TekColors.warning,
+                textColor: Colors.black,
               ),
+              onTap: onTap,
+            );
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: StaffCard(
+            key: const ValueKey('owner-approvals'),
+            color: TekColors.warning.withValues(alpha: 0.08),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(left: 4, bottom: 2),
+                  child: Text('അനുമതി വേണ്ടവ',
+                      style: TextStyle(
+                          color: TekColors.warning,
+                          fontWeight: FontWeight.w800)),
+                ),
+                row('owner-approve-attendance', Icons.fact_check_rounded,
+                    'ഹാജർ അനുമതി', attendance.length,
+                    shell.attendanceApprovals),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -796,8 +773,6 @@ class _Tiles extends StatelessWidget {
           TekColors.primaryLight, () => shell._go(_OwnerMobileShellState._tabSales)),
       ('owner-tile-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
           'New service', const Color(0xFFA78BFA), shell.newJobSheet),
-      ('owner-tile-recharge', Icons.bolt_rounded, 'റീചാർജ്', 'Recharge',
-          TekColors.info, shell.recharge),
       ('owner-tile-expense', Icons.receipt_long_rounded, 'ചെലവ്', 'Expense',
           TekColors.error, shell.addExpense),
       ('owner-tile-orders', Icons.shopping_bag_rounded, 'ഓർഡറുകൾ', 'Orders',
