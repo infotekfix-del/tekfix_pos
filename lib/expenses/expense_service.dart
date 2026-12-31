@@ -52,6 +52,12 @@ class ExpenseMetrics {
       );
 }
 
+/// The money of this expense is already given back (or is being given back).
+class ExpenseAlreadyVoidedException extends StateError {
+  ExpenseAlreadyVoidedException()
+      : super('This expense has already been voided');
+}
+
 class ExpenseService {
   ExpenseService._();
   static final ExpenseService instance = ExpenseService._();
@@ -234,8 +240,34 @@ class ExpenseService {
     return expense;
   }
 
+  final Set<String> _voiding = {};
+
   /// Atomically void an expense, reversing its financial effect in the ledger
   Future<ExpenseItem> voidExpense({
+    required String shopId,
+    required String expenseId,
+    required String voidedByUid,
+    required String voidedByName,
+    String? reason,
+    String? voidReason,
+  }) async {
+    // A second tap while the cloud is slow gave the money back twice.
+    if (!_voiding.add(expenseId)) throw ExpenseAlreadyVoidedException();
+    try {
+      return await _voidExpense(
+        shopId: shopId,
+        expenseId: expenseId,
+        voidedByUid: voidedByUid,
+        voidedByName: voidedByName,
+        reason: reason,
+        voidReason: voidReason,
+      );
+    } finally {
+      _voiding.remove(expenseId);
+    }
+  }
+
+  Future<ExpenseItem> _voidExpense({
     required String shopId,
     required String expenseId,
     required String voidedByUid,
@@ -254,7 +286,7 @@ class ExpenseService {
     if (expenseId.startsWith(rentPrefix) || expenseId.startsWith(ownerPrefix)) {
       final cur = Db.expenses.get(expenseId);
       if (cur is Map && cur['isVoided'] == true) {
-        throw StateError('This expense has already been voided');
+        throw ExpenseAlreadyVoidedException();
       }
       if (expenseId.startsWith(rentPrefix)) {
         await RentService.instance.voidRentPayment(
@@ -300,7 +332,7 @@ class ExpenseService {
     }
 
     if (currentMap['isVoided'] == true) {
-      throw StateError('This expense has already been voided');
+      throw ExpenseAlreadyVoidedException();
     }
 
     final double amount = (currentMap['amount'] as num?)?.toDouble() ??

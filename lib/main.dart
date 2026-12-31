@@ -5433,6 +5433,12 @@ class _ExpenseTabState extends State<_ExpenseTab> {
                                             : 'Staff',
                                         reason: 'Voided from Expense tab',
                                       );
+                                    } on ExpenseAlreadyVoidedException {
+                                      if (context.mounted) {
+                                        toast(context,
+                                            'ഈ ചെലവ് നേരത്തേ റദ്ദാക്കിയതാണ് (Already voided)',
+                                            error: true);
+                                      }
                                     } catch (err) {
                                       debugPrint(
                                           '[ExpenseTab] Void error fallback: $err');

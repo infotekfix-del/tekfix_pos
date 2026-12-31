@@ -1061,22 +1061,6 @@ class PurchaseBillService {
           }
         }
 
-        // Prepare product doc refs for reading
-        final existingProductRefs =
-            <String, DocumentReference<Map<String, dynamic>>>{};
-        for (final it in items) {
-          if (!it.isNewProduct &&
-              it.matchedProductId != null &&
-              it.matchedProductId!.isNotEmpty) {
-            final pRef = firestore
-                .collection('shops')
-                .doc(sId)
-                .collection('items')
-                .doc(it.matchedProductId);
-            existingProductRefs[it.matchedProductId!] = pRef;
-          }
-        }
-
         // Prepare stock_units doc refs for all IMEIs
         final stockUnitRefs =
             <String, DocumentReference<Map<String, dynamic>>>{};
@@ -1089,20 +1073,10 @@ class PurchaseBillService {
         }
 
         await runShopTransaction(firestore, (transaction) async {
-          // READ PHASE
           // Vendor balance comes from the local party (source of truth). The
           // old code re-read it here AFTER the local adjust (double counting
           // the new bill) or from a cloud mirror that missed other payments.
           final int vendorBalancePaise = vendorPayableBeforePaise;
-
-          final productSnapshots =
-              <String, DocumentSnapshot<Map<String, dynamic>>>{};
-          for (final entry in existingProductRefs.entries) {
-            try {
-              final snap = await transaction.get(entry.value);
-              productSnapshots[entry.key] = snap;
-            } catch (_) {}
-          }
 
           // WRITE PHASE
           // Items and their stock are NOT written here: they are saved
