@@ -11,7 +11,7 @@ class DashboardColors {
   static const Color surface = TekColors.cardBg;
   static const Color surfaceAlt = TekColors.elevatedSurface;
   static const Color border = TekColors.border;
-  static const Color borderHover = Color(0xFFCFC4B7);
+  static const Color borderHover = Color(0xFF55595F);
 
   static const Color primaryBlue = TekColors.primary;
   static const Color accent = TekColors.primaryLight;
@@ -20,8 +20,8 @@ class DashboardColors {
   static const Color positive = TekColors.success;
   static const Color negative = TekColors.error;
   static const Color caution = TekColors.warning;
-  static const Color alertOrange = Color(0xFF7D6200);
-  static const Color alertRed = Color(0xFFC23B34);
+  static const Color alertOrange = Color(0xFFD4B73A);
+  static const Color alertRed = Color(0xFFD9534F);
 
   static const Color textWhite = TekColors.textPrimary;
   static const Color textLight = TekColors.textPrimary;

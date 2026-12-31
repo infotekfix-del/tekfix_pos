@@ -165,7 +165,9 @@ const List<String> allBoxes = [
   boxVendorReturns,
 ];
 
-const Color kPrimary = Color(0xFFC8500F);
+const Color kPrimary = Color(0xFFF0883A);
+const Color kInk = Color(0xFF1E2022);
+const Color kBorder = Color(0xFFE8E8EA);
 
 /// Theme-aware colors (work in both light and dark mode).
 Color _muted(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant;
@@ -588,9 +590,9 @@ class TekFixAlreadyRunningApp extends StatelessWidget {
     return MaterialApp(
       title: 'TekFix ERP & POS',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.light(),
+      theme: ThemeData.dark(),
       home: Scaffold(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -599,23 +601,23 @@ class TekFixAlreadyRunningApp extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.lock_clock_rounded, color: const Color(0xFF7D6200), size: 56),
+                  const Icon(Icons.lock_clock_rounded, color: const Color(0xFFE8D05A), size: 56),
                   const SizedBox(height: 16),
                   const Text('TekFix ഇതിനകം തുറന്നിട്ടുണ്ട്',
                       key: ValueKey('already-running-title'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: TekColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   const Text('TekFix is already open on this computer.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: TekColors.textSecondary, fontSize: 14)),
+                      style: TextStyle(color: Colors.white70, fontSize: 14)),
                   const SizedBox(height: 16),
                   const Text(
                     'ഒരേ സമയം രണ്ട് TekFix തുറക്കാൻ പറ്റില്ല. ഡാറ്റ സുരക്ഷിതമാണ്, ഒന്നും മാറ്റിയിട്ടില്ല.\n'
                     'ആദ്യം തുറന്ന TekFix ഉപയോഗിക്കുക (ടാസ്ക്ബാറിലോ ക്ലോക്കിന് അടുത്തോ നോക്കുക), '
                     'അല്ലെങ്കിൽ അത് അടച്ച ശേഷം വീണ്ടും തുറക്കുക.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: TekColors.textSecondary, fontSize: 13, height: 1.5),
+                    style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.5),
                   ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
@@ -801,7 +803,7 @@ Future<void> main() async {
     }
 
     ErrorWidget.builder = (details) => Material(
-          color: const Color(0xFFFFFFFF),
+          color: const Color(0xFF1E2022),
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -810,13 +812,13 @@ Future<void> main() async {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Icon(Icons.error_outline_rounded,
-                      size: 52, color: const Color(0xFF7D6200)),
+                      size: 52, color: const Color(0xFFE8D05A)),
                   const SizedBox(height: 12),
                   const Text(
                     'ഒരു തകരാർ സംഭവിച്ചു',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: TekColors.textPrimary,
+                        color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold),
                   ),
@@ -825,15 +827,15 @@ Future<void> main() async {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3EEE8),
+                        color: const Color(0xFF282A2D),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: TekColors.border),
+                        border: Border.all(color: Colors.white24),
                       ),
                       child: SingleChildScrollView(
                         child: SelectableText(
                           '${details.exception}\n\n${details.stack}',
                           style: const TextStyle(
-                              color: TekColors.textSecondary,
+                              color: Colors.white70,
                               fontSize: 11,
                               fontFamily: 'monospace'),
                         ),
@@ -843,7 +845,7 @@ Future<void> main() async {
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFC8500F),
+                      backgroundColor: const Color(0xFFF0883A),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     icon: const Icon(Icons.refresh_rounded),
@@ -876,6 +878,58 @@ Future<void> main() async {
   });
 }
 
+ThemeData _buildTheme([Brightness b = Brightness.light]) {
+  if (b == Brightness.dark) {
+    return TekTheme.darkTheme;
+  }
+  final dark = b == Brightness.dark;
+  final scheme =
+      ColorScheme.fromSeed(seedColor: kPrimary, brightness: b).copyWith(
+    surface: dark ? const Color(0xFF282A2D) : Colors.white,
+    onSurface: dark ? Colors.white : kInk,
+    onSurfaceVariant: dark ? Colors.white70 : Colors.black54,
+    outline: dark ? Colors.white38 : Colors.black26,
+    outlineVariant: dark ? const Color(0xFF34373B) : kBorder,
+  );
+  final inputBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(4),
+    borderSide: BorderSide(color: scheme.outlineVariant),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor:
+        dark ? const Color(0xFF1A1B1D) : const Color(0xFFF7F7F9),
+    textTheme: ThemeData(brightness: b).textTheme.apply(
+          bodyColor: scheme.onSurface,
+          displayColor: scheme.onSurface,
+        ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: scheme.surface,
+      foregroundColor: scheme.onSurface,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+          color: scheme.onSurface, fontSize: 18, fontWeight: FontWeight.w700),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surface,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: inputBorder,
+      enabledBorder: inputBorder,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
+      ),
+    ),
+    navigationBarTheme:
+        NavigationBarThemeData(backgroundColor: scheme.surface, height: 66),
+  );
+}
+
 class TekFixApp extends StatelessWidget {
   const TekFixApp({super.key});
 
@@ -894,7 +948,9 @@ class TekFixApp extends StatelessWidget {
         child: MaterialApp(
           title: 'TekFix ERP & POS',
           debugShowCheckedModeBanner: false,
-          theme: TekTheme.theme,
+          theme: _buildTheme(),
+          darkTheme: _buildTheme(Brightness.dark),
+          themeMode: ThemeMode.dark,
           home: const AuthGate(),
           onGenerateRoute: (settings) {
             if (settings.name == '/parties-ledger' ||
@@ -933,11 +989,11 @@ class TekFixStartupErrorApp extends StatelessWidget {
     return MaterialApp(
       title: 'TekFix ERP & POS - Startup Error',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.light().copyWith(
-        scaffoldBackgroundColor: const Color(0xFFFFFFFF),
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: const Color(0xFF1E2022),
       ),
       home: Scaffold(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -947,7 +1003,7 @@ class TekFixStartupErrorApp extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.warning_amber_rounded,
-                  color: const Color(0xFF7D6200),
+                  color: const Color(0xFFE8D05A),
                   size: 56,
                 ),
                 const SizedBox(height: 16),
@@ -955,7 +1011,7 @@ class TekFixStartupErrorApp extends StatelessWidget {
                   'ആപ്പ് ആരംഭിക്കുന്നതിൽ തകരാർ സംഭവിച്ചു',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: TekColors.textPrimary,
+                    color: Colors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -965,7 +1021,7 @@ class TekFixStartupErrorApp extends StatelessWidget {
                   'TekFix ERP Startup Initialization Error',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: TekColors.textSecondary,
+                    color: Colors.white70,
                     fontSize: 14,
                   ),
                 ),
@@ -974,15 +1030,15 @@ class TekFixStartupErrorApp extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3EEE8),
+                      color: const Color(0xFF282A2D),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: TekColors.border),
+                      border: Border.all(color: Colors.white24),
                     ),
                     child: SingleChildScrollView(
                       child: SelectableText(
                         '$error\n\n${stackTrace ?? ""}',
                         style: const TextStyle(
-                          color: TekColors.textSecondary,
+                          color: Colors.white70,
                           fontSize: 12,
                           fontFamily: 'monospace',
                         ),
@@ -993,7 +1049,7 @@ class TekFixStartupErrorApp extends StatelessWidget {
                 const SizedBox(height: 20),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFC8500F),
+                    backgroundColor: const Color(0xFFF0883A),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   icon: const Icon(Icons.refresh_rounded),
@@ -1199,7 +1255,7 @@ void toast(BuildContext c, String msg, {bool error = false}) {
     ..showSnackBar(SnackBar(
       content: Text(msg),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: error ? const Color(0xFFC23B34) : null,
+      backgroundColor: error ? const Color(0xFFD9534F) : null,
     ));
 }
 
@@ -1326,7 +1382,7 @@ Future<void> formDialog(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(error!,
                         style: TextStyle(
-                            color: const Color(0xFFB93A33), fontSize: 13)),
+                            color: const Color(0xFFEE8078), fontSize: 13)),
                   ),
               ],
             ),
@@ -1650,27 +1706,27 @@ class _AppShellState extends State<AppShell> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFF1E2022),
       body: Center(
         child: Container(
           width: 420,
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3EEE8),
+            color: const Color(0xFF282A2D),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_clock_rounded, color: const Color(0xFF7D6200), size: 54),
+              const Icon(Icons.lock_clock_rounded, color: const Color(0xFFE8D05A), size: 54),
               const SizedBox(height: 16),
               const Text('App Locked (ആപ്പ് ലോക്ക്)',
-                  style: TextStyle(color: TekColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               const Text(
                 'Locked after inactivity. Enter your lock PIN.\n(ഉപയോഗിക്കാതിരുന്നതിനാൽ ലോക്ക് ആയി. ലോക്ക് PIN നൽകുക)',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: TekColors.textSecondary, fontSize: 13),
+                style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
               const SizedBox(height: 24),
               TextField(
@@ -1679,13 +1735,13 @@ class _AppShellState extends State<AppShell> {
                 obscureText: true,
                 autofocus: true,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: TekColors.textPrimary),
+                style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'PIN',
-                  labelStyle: const TextStyle(color: TekColors.textSecondary),
+                  labelStyle: const TextStyle(color: Colors.white70),
                   errorText: _lockErr,
                   filled: true,
-                  fillColor: const Color(0x0A000000),
+                  fillColor: const Color(0x26000000),
                   border: const OutlineInputBorder(),
                 ),
                 onSubmitted: (_) => submit(),
@@ -1708,7 +1764,7 @@ class _AppShellState extends State<AppShell> {
                   await auth.signOut();
                 },
                 child: const Text('Forgot PIN? Sign out (PIN മറന്നോ? സൈൻ ഔട്ട്)',
-                    style: TextStyle(color: TekColors.textSecondary)),
+                    style: TextStyle(color: Colors.white70)),
               ),
             ],
           ),
@@ -1974,30 +2030,30 @@ Future<void> _showOwnerSignOutDialog(BuildContext context) async {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       title: const Row(
         children: [
-          Icon(Icons.logout_rounded, color: Color(0xFFC23B34), size: 24),
+          Icon(Icons.logout_rounded, color: Color(0xFFD9534F), size: 24),
           SizedBox(width: 10),
           Text(
             'ലോഗൗട്ട് ചെയ്യണോ?',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: TekColors.textPrimary,
+              color: Colors.white,
             ),
           ),
         ],
       ),
       content: const Text(
         'സെഷൻ അവസാനിപ്പിച്ച് ലോഗിൻ സ്‌ക്രീനിലേക്ക് മടങ്ങാൻ ആഗ്രഹിക്കുന്നുവോ?',
-        style: TextStyle(color: TekColors.textSecondary, fontSize: 14),
+        style: TextStyle(color: Colors.white70, fontSize: 14),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel (റദ്ദാക്കുക)', style: TextStyle(color: TekColors.textSecondary)),
+          child: const Text('Cancel (റദ്ദാക്കുക)', style: TextStyle(color: Colors.white60)),
         ),
         FilledButton(
           style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-            backgroundColor: const Color(0xFFC23B34),
+            backgroundColor: const Color(0xFFD9534F),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           onPressed: () => Navigator.of(ctx).pop(true),
@@ -2053,8 +2109,8 @@ class MoreView extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: const Color(0xFF7D6200).withAlpha(35),
-                    child: const Icon(Icons.person_rounded, color: const Color(0xFF7D6200), size: 28),
+                    backgroundColor: const Color(0xFFE8D05A).withAlpha(35),
+                    child: const Icon(Icons.person_rounded, color: const Color(0xFFE8D05A), size: 28),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -2071,19 +2127,19 @@ class MoreView extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF7D6200).withAlpha(30),
+                                color: const Color(0xFFE8D05A).withAlpha(30),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: const Color(0xFF7D6200).withAlpha(90)),
+                                border: Border.all(color: const Color(0xFFE8D05A).withAlpha(90)),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.shield_rounded, size: 12, color: const Color(0xFF7D6200)),
+                                  Icon(Icons.shield_rounded, size: 12, color: const Color(0xFFE8D05A)),
                                   SizedBox(width: 4),
                                   Text(
                                     'OWNER',
                                     style: TextStyle(
-                                      color: const Color(0xFF7D6200),
+                                      color: const Color(0xFFE8D05A),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 10,
                                     ),
@@ -2107,7 +2163,7 @@ class MoreView extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.logout_rounded, color: Color(0xFFC23B34)),
+                    icon: const Icon(Icons.logout_rounded, color: Color(0xFFD9534F)),
                     tooltip: 'Sign Out (ലോഗൗട്ട്)',
                     onPressed: () => _showOwnerSignOutDialog(context),
                   ),
@@ -2144,9 +2200,9 @@ class MoreView extends StatelessWidget {
             Container(
               margin: const EdgeInsets.only(bottom: 24),
               decoration: BoxDecoration(
-                color: const Color(0xFFC23B34).withAlpha(18),
+                color: const Color(0xFFD9534F).withAlpha(18),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0xFFC23B34).withAlpha(80)),
+                border: Border.all(color: const Color(0xFFD9534F).withAlpha(80)),
               ),
               child: Material(
                 color: Colors.transparent,
@@ -2159,8 +2215,8 @@ class MoreView extends StatelessWidget {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: Color(0x33C23B34),
-                          child: Icon(Icons.logout_rounded, color: Color(0xFFC23B34)),
+                          backgroundColor: Color(0x33D9534F),
+                          child: Icon(Icons.logout_rounded, color: Color(0xFFD9534F)),
                         ),
                         SizedBox(width: 14),
                         Expanded(
@@ -2172,7 +2228,7 @@ class MoreView extends StatelessWidget {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
-                                  color: Color(0xFFC23B34),
+                                  color: Color(0xFFD9534F),
                                 ),
                               ),
                               SizedBox(height: 2),
@@ -2180,13 +2236,13 @@ class MoreView extends StatelessWidget {
                                 'സെഷൻ അവസാനിപ്പിച്ച് ലോഗിൻ സ്‌ക്രീനിലേക്ക് മടങ്ങുക',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: TekColors.textSecondary,
+                                  color: Colors.white70,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFFC23B34)),
+                        Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFFD9534F)),
                       ],
                     ),
                   ),
@@ -2352,7 +2408,7 @@ class _SaleViewState extends State<SaleView> {
                             subtitle: Text('${e.value['phone'] ?? ''}'),
                             trailing: _d(e.value['balance']) > 0
                                 ? Pill('Due ${rs(_d(e.value['balance']))}',
-                                    const Color(0xFFB93A33))
+                                    const Color(0xFFEE8078))
                                 : null,
                             onTap: () => Navigator.pop(ctx, e),
                           ),
@@ -2618,7 +2674,7 @@ class _SaleViewState extends State<SaleView> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.check_circle_rounded,
-            color: const Color(0xFF2A7A45), size: 44),
+            color: const Color(0xFF7CC893), size: 44),
         title: const Text('ബില്ലിംഗ് പൂർത്തിയായി'),
         content: Text(
             'ഇൻവോയ്സ്: ${bill['invoice']}\nതുക: ${rs(_d(bill['total']))}'
@@ -2644,7 +2700,7 @@ class _SaleViewState extends State<SaleView> {
           ),
           if ('${bill['customerPhone']}'.trim().isNotEmpty)
             FilledButton.icon(
-              style: FilledButton.styleFrom(foregroundColor: Colors.white, backgroundColor: const Color(0xFF2A7A45)),
+              style: FilledButton.styleFrom(foregroundColor: Colors.white, backgroundColor: const Color(0xFF3E9B5F)),
               icon: const Icon(Icons.send),
               label: const Text('WhatsApp'),
               onPressed: () {
@@ -2694,12 +2750,12 @@ class _SaleViewState extends State<SaleView> {
           decoration: BoxDecoration(
             color: _isToday(_saleDate)
                 ? Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4)
-                : const Color(0xFF7D6200).withValues(alpha: 0.15),
+                : const Color(0xFFE8D05A).withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(4),
             border: Border.all(
               color: _isToday(_saleDate)
                   ? Colors.grey.withValues(alpha: 0.3)
-                  : const Color(0xFF7D6200).withValues(alpha: 0.6),
+                  : const Color(0xFFE8D05A).withValues(alpha: 0.6),
             ),
           ),
           child: Row(
@@ -2709,7 +2765,7 @@ class _SaleViewState extends State<SaleView> {
                 size: 20,
                 color: _isToday(_saleDate)
                     ? Theme.of(context).colorScheme.primary
-                    : const Color(0xFF7D6200),
+                    : const Color(0xFFE8D05A),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -2739,7 +2795,7 @@ class _SaleViewState extends State<SaleView> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7D6200),
+                    color: const Color(0xFFE8D05A),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: const Text(
@@ -2833,7 +2889,7 @@ class _SaleViewState extends State<SaleView> {
             number: true, onChanged: (_) => upd(() {})),
         _row('ഉപതുക', rs(_subtotal)),
         if (_discountAmt > 0) _row('കിഴിവ്', '- ${rs(_discountAmt)}'),
-        _row('ആകെ തുക', rs(total), big: true, color: const Color(0xFF2A7A45)),
+        _row('ആകെ തുക', rs(total), big: true, color: const Color(0xFF7CC893)),
         const SizedBox(height: 12),
         const Text('പേയ്മെന്റ്',
             style: TextStyle(fontWeight: FontWeight.w700)),
@@ -2881,7 +2937,7 @@ class _SaleViewState extends State<SaleView> {
         ),
         _row(due < 0 ? 'കൂടുതൽ' : 'ബാക്കി',
             rs(due.abs()),
-            color: due == 0 ? null : const Color(0xFFB93A33)),
+            color: due == 0 ? null : const Color(0xFFEE8078)),
         const SizedBox(height: 14),
         SizedBox(
           height: 48,
@@ -3003,7 +3059,7 @@ class _SaleViewState extends State<SaleView> {
                               ? kPrimary.withAlpha(40)
                               : Colors.grey.withAlpha(50),
                           child: Icon(Icons.smartphone_rounded,
-                              color: stock > 0 ? primary : TekColors.textMuted),
+                              color: stock > 0 ? primary : Colors.grey),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -3034,7 +3090,7 @@ class _SaleViewState extends State<SaleView> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Pill(stock > 0 ? 'Stock $stock' : 'Out',
-                                low ? const Color(0xFFB93A33) : const Color(0xFF2A7A45)),
+                                low ? const Color(0xFFEE8078) : const Color(0xFF7CC893)),
                             if (inCart >= 0) ...[
                               const SizedBox(height: 4),
                               Pill('In cart ${_cart[inCart]['qty']}', primary),
@@ -3619,7 +3675,7 @@ class _ItemsViewState extends State<ItemsView> {
                     decoration: BoxDecoration(
                       color: _selectedKeys.isNotEmpty
                           ? DashboardColors.accent.withValues(alpha: 0.1)
-                          : Colors.black.withValues(alpha: 0.03),
+                          : Colors.white.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                         color: _selectedKeys.isNotEmpty
@@ -3660,7 +3716,7 @@ class _ItemsViewState extends State<ItemsView> {
                               : '${_selectedKeys.length} / ${list.length} selected',
                           style: TextStyle(
                             color: _selectedKeys.isNotEmpty
-                                ? TekColors.textPrimary
+                                ? Colors.white
                                 : _muted(context),
                             fontWeight: _selectedKeys.isNotEmpty
                                 ? FontWeight.bold
@@ -3688,7 +3744,7 @@ class _ItemsViewState extends State<ItemsView> {
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: DashboardColors.positive,
-                              foregroundColor: Colors.white,
+                              foregroundColor: Colors.black,
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 8),
                               shape: RoundedRectangleBorder(
@@ -3834,7 +3890,7 @@ class _ItemsViewState extends State<ItemsView> {
                                                 .symmetric(
                                                 horizontal: 6, vertical: 1),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF7D6200)
+                                              color: const Color(0xFFE8D05A)
                                                   .withValues(alpha: 0.15),
                                               borderRadius:
                                                   BorderRadius.circular(4),
@@ -3844,7 +3900,7 @@ class _ItemsViewState extends State<ItemsView> {
                                                     fontSize: 10,
                                                     fontWeight:
                                                         FontWeight.w700,
-                                                    color: const Color(0xFF7D6200))),
+                                                    color: const Color(0xFFE8D05A))),
                                           ),
                                         ],
                                       ]),
@@ -3897,7 +3953,7 @@ class _ItemsViewState extends State<ItemsView> {
                                                   '${it['purchaseUnit'] ?? "Bundle"}',
                                             )
                                           : 'Stock $stock',
-                                      low ? const Color(0xFFB93A33) : const Color(0xFF2A7A45),
+                                      low ? const Color(0xFFEE8078) : const Color(0xFF7CC893),
                                     ),
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -4402,10 +4458,10 @@ class _PartiesViewState extends State<PartiesView>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2A7A45).withValues(alpha: 0.12),
+                          color: const Color(0xFF3E9B5F).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: const Color(0xFF2A7A45)
+                              color: const Color(0xFF3E9B5F)
                                   .withValues(alpha: 0.35)),
                         ),
                         child: Column(
@@ -4415,7 +4471,7 @@ class _PartiesViewState extends State<PartiesView>
                               'Receivable (കിട്ടാനുള്ളത്)',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF2A7A45),
+                                color: Color(0xFF3E9B5F),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -4425,7 +4481,7 @@ class _PartiesViewState extends State<PartiesView>
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                               ),
                             ),
                           ],
@@ -4438,10 +4494,10 @@ class _PartiesViewState extends State<PartiesView>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC23B34).withValues(alpha: 0.12),
+                          color: const Color(0xFFD9534F).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: const Color(0xFFC23B34)
+                              color: const Color(0xFFD9534F)
                                   .withValues(alpha: 0.35)),
                         ),
                         child: Column(
@@ -4451,7 +4507,7 @@ class _PartiesViewState extends State<PartiesView>
                               'Payable (കൊടുക്കാനുള്ളത്)',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFFC23B34),
+                                color: Color(0xFFD9534F),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -4461,7 +4517,7 @@ class _PartiesViewState extends State<PartiesView>
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                               ),
                             ),
                           ],
@@ -4499,8 +4555,8 @@ class _PartiesViewState extends State<PartiesView>
                         style: TextStyle(
                           fontSize: 12,
                           color: _filterDueOnly
-                              ? const Color(0xFFC8500F)
-                              : TekColors.textSecondary,
+                              ? const Color(0xFFF0883A)
+                              : Colors.white70,
                           fontWeight: _filterDueOnly
                               ? FontWeight.bold
                               : FontWeight.normal,
@@ -4510,12 +4566,12 @@ class _PartiesViewState extends State<PartiesView>
                       onSelected: (val) =>
                           setState(() => _filterDueOnly = val),
                       selectedColor:
-                          const Color(0xFFC8500F).withValues(alpha: 0.25),
-                      checkmarkColor: const Color(0xFFC8500F),
+                          const Color(0xFFF0883A).withValues(alpha: 0.25),
+                      checkmarkColor: const Color(0xFFF0883A),
                       side: BorderSide(
                         color: _filterDueOnly
-                            ? const Color(0xFFC8500F)
-                            : TekColors.border,
+                            ? const Color(0xFFF0883A)
+                            : Colors.white24,
                       ),
                     ),
                   ],
@@ -4561,11 +4617,11 @@ class _PartiesViewState extends State<PartiesView>
             children: [
               CircleAvatar(
                 backgroundColor:
-                    (isSupplier ? const Color(0xFF756512) : const Color(0xFFA8430C)).withAlpha(40),
+                    (isSupplier ? const Color(0xFF756512) : const Color(0xFFF7B27A)).withAlpha(40),
                 child: Icon(isSupplier ? Icons.local_shipping : Icons.person,
                     color: isSupplier
-                        ? const Color(0xFF7D6200)
-                        : const Color(0xFFA8430C)),
+                        ? const Color(0xFFE8D05A)
+                        : const Color(0xFFF7B27A)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -4585,10 +4641,10 @@ class _PartiesViewState extends State<PartiesView>
                 ),
               ),
               if (bal.abs() < 0.005)
-                const Pill('Settled', TekColors.textMuted)
+                const Pill('Settled', Colors.grey)
               else
                 Pill(bal > 0 ? 'To receive ${rs(bal)}' : 'To pay ${rs(-bal)}',
-                    bal > 0 ? const Color(0xFF2A7A45) : const Color(0xFFB93A33)),
+                    bal > 0 ? const Color(0xFF7CC893) : const Color(0xFFEE8078)),
               PopupMenuButton<String>(
                 onSelected: (v) async {
                   if (v == 'pay') {
@@ -4879,9 +4935,9 @@ class _PurchaseTab extends StatelessWidget {
                 child: Row(
                   children: [
                     CircleAvatar(
-                        backgroundColor: const Color(0xFFA8430C).withAlpha(40),
+                        backgroundColor: const Color(0xFFF7B27A).withAlpha(40),
                         child: Icon(Icons.local_shipping,
-                            color: const Color(0xFF9A3C08))),
+                            color: const Color(0xFF6B4526))),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -4904,7 +4960,7 @@ class _PurchaseTab extends StatelessWidget {
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
                         Pill('${p['mode']}',
-                            p['mode'] == 'Credit' ? const Color(0xFFB93A33) : const Color(0xFF2A7A45)),
+                            p['mode'] == 'Credit' ? const Color(0xFFEE8078) : const Color(0xFF7CC893)),
                       ],
                     ),
                     IconButton(
@@ -5106,7 +5162,7 @@ class _ExpenseTabState extends State<_ExpenseTab> {
                         Text('ആകെ: ${rs(totalFiltered)}',
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFFB93A33))),
+                                color: const Color(0xFFEE8078))),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -5147,22 +5203,22 @@ class _ExpenseTabState extends State<_ExpenseTab> {
                           final cat = '${e['category'] ?? 'Other'}';
                           final mode = '${e['mode'] ?? 'Cash'}';
 
-                          Color catColor = const Color(0xFF756B61);
+                          Color catColor = const Color(0xFF92969C);
                           if (cat == 'Shop Owner Salary')
-                            catColor = const Color(0xFFA8430C);
-                          if (cat == 'Shop Rent') catColor = const Color(0xFF7D6200);
-                          if (cat == 'Staff Salary') catColor = const Color(0xFFA8430C);
+                            catColor = const Color(0xFFF7B27A);
+                          if (cat == 'Shop Rent') catColor = const Color(0xFFE8D05A);
+                          if (cat == 'Staff Salary') catColor = const Color(0xFFF7B27A);
                           if (cat == 'Electricity')
-                            catColor = const Color(0xFF7D6200);
+                            catColor = const Color(0xFFE8D05A);
 
                           return AppCard(
                             margin: const EdgeInsets.only(bottom: 8),
                             child: Row(
                               children: [
                                 CircleAvatar(
-                                  backgroundColor: const Color(0xFFB93A33).withAlpha(35),
+                                  backgroundColor: const Color(0xFFEE8078).withAlpha(35),
                                   child: Icon(Icons.money_off_rounded,
-                                      color: const Color(0xFFB93A33)),
+                                      color: const Color(0xFFEE8078)),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -5219,7 +5275,7 @@ class _ExpenseTabState extends State<_ExpenseTab> {
                                 Text(rs(_d(e['amount'])),
                                     style: TextStyle(
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFFB93A33),
+                                        color: const Color(0xFFEE8078),
                                         fontSize: 15)),
                                 IconButton(
                                   icon: Icon(Icons.delete_outline,
@@ -5704,11 +5760,11 @@ class CashBankView extends StatelessWidget {
               Row(children: [
                 Expanded(
                     child: StatCard('Cash In Hand', rs(Db.cash), Icons.payments,
-                        const Color(0xFF7D6200))),
+                        const Color(0xFFE8D05A))),
                 const SizedBox(width: 10),
                 Expanded(
                     child: StatCard('Bank Balance', rs(Db.bankBalance),
-                        Icons.account_balance, const Color(0xFFA8430C))),
+                        Icons.account_balance, const Color(0xFFF7B27A))),
               ]),
               const SizedBox(height: 12),
               Row(children: [
@@ -5743,15 +5799,15 @@ class CashBankView extends StatelessWidget {
                       contentPadding: EdgeInsets.zero,
                       leading: CircleAvatar(
                         backgroundColor:
-                            (_d(t['amount']) >= 0 ? const Color(0xFF2A7A45) : const Color(0xFFB93A33))
+                            (_d(t['amount']) >= 0 ? const Color(0xFF7CC893) : const Color(0xFFEE8078))
                                 .withAlpha(40),
                         child: Icon(
                             _d(t['amount']) >= 0
                                 ? Icons.south_west
                                 : Icons.north_east,
                             color: _d(t['amount']) >= 0
-                                ? const Color(0xFF2A7A45)
-                                : const Color(0xFFB93A33)),
+                                ? const Color(0xFF7CC893)
+                                : const Color(0xFFEE8078)),
                       ),
                       title: Text('${t['note'] ?? 'Transaction'}',
                           style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -5762,8 +5818,8 @@ class CashBankView extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: _d(t['amount']) >= 0
-                                ? const Color(0xFF2A7A45)
-                                : const Color(0xFFB93A33)),
+                                ? const Color(0xFF7CC893)
+                                : const Color(0xFFEE8078)),
                       ),
                     ),
                   ),
@@ -6300,11 +6356,11 @@ class _ServicesViewState extends State<ServicesView> {
                         final j = e.value;
                         final status = '${j['status'] ?? 'Received'}';
                         final color = status == 'Ready' || status == 'Delivered'
-                            ? const Color(0xFF2A7A45)
+                            ? const Color(0xFF7CC893)
                             : status == 'Cancelled'
-                                ? const Color(0xFFB93A33)
+                                ? const Color(0xFFEE8078)
                                 : status == 'Waiting for Parts'
-                                    ? const Color(0xFF7D6200)
+                                    ? const Color(0xFFE8D05A)
                                     : primary;
                         return AppCard(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -6409,7 +6465,7 @@ class _ServicesViewState extends State<ServicesView> {
                                     OutlinedButton.icon(
                                         key: ValueKey('undo-bill-${j['jobId']}'),
                                         style: OutlinedButton.styleFrom(
-                                            foregroundColor: const Color(0xFF7D6200)),
+                                            foregroundColor: const Color(0xFFE8D05A)),
                                         onPressed: () => _undoBill(context, e.key, j),
                                         icon: const Icon(Icons.undo_rounded, size: 16),
                                         label: const Text('ബിൽ തിരിച്ചെടുക്കുക')),
@@ -6700,7 +6756,7 @@ class _BackupSyncViewState extends State<BackupSyncView> {
               AppCard(
                   child: Row(children: [
                 Icon(pending == 0 ? Icons.check_circle : Icons.sync,
-                    color: pending == 0 ? const Color(0xFF2A7A45) : const Color(0xFF7D6200)),
+                    color: pending == 0 ? const Color(0xFF7CC893) : const Color(0xFFE8D05A)),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(pending == 0
@@ -6719,7 +6775,7 @@ class _BackupSyncViewState extends State<BackupSyncView> {
                             ? 'Cloud-ൽ നിന്ന് data വരാൻ ഒരു തീരുമാനം വേണം: മുകളിലെ cloud icon അമർത്തി "Discard local data & download from cloud" എടുക്കുക.'
                             : 'Sync error: ${eng.lastError}',
                         style: TextStyle(
-                            color: const Color(0xFFB93A33),
+                            color: const Color(0xFFEE8078),
                             fontWeight: FontWeight.w700))),
             ]);
           },
@@ -6947,17 +7003,17 @@ class _ReportsViewState extends State<ReportsView>
           ),
         statGrid([
           StatCard(
-              'Sales (വിൽപന)', rs(revenue), Icons.point_of_sale, const Color(0xFF2A7A45)),
-          StatCard('Gross Profit', rs(profit), Icons.trending_up, const Color(0xFFA8430C)),
-          StatCard('Expenses', rs(expenses), Icons.money_off, const Color(0xFFB93A33)),
+              'Sales (വിൽപന)', rs(revenue), Icons.point_of_sale, const Color(0xFF7CC893)),
+          StatCard('Gross Profit', rs(profit), Icons.trending_up, const Color(0xFFF7B27A)),
+          StatCard('Expenses', rs(expenses), Icons.money_off, const Color(0xFFEE8078)),
           StatCard('Net Profit', rs(net), Icons.account_balance_wallet,
-              net >= 0 ? const Color(0xFFA8430C) : const Color(0xFFB93A33)),
+              net >= 0 ? const Color(0xFFF7B27A) : const Color(0xFFEE8078)),
           StatCard('Purchases', rs(purchases), Icons.local_shipping,
-              const Color(0xFFA8430C)),
-          StatCard('Bills', '${sold.length}', Icons.receipt_long, const Color(0xFFA8430C)),
+              const Color(0xFFF7B27A)),
+          StatCard('Bills', '${sold.length}', Icons.receipt_long, const Color(0xFFF7B27A)),
           StatCard('Returns (${returned.length})', rs(returnAmt),
-              Icons.assignment_return, const Color(0xFF7D6200)),
-          StatCard('Discounts', rs(discount), Icons.percent, const Color(0xFF7D6200)),
+              Icons.assignment_return, const Color(0xFFE8D05A)),
+          StatCard('Discounts', rs(discount), Icons.percent, const Color(0xFFE8D05A)),
         ]),
         const SectionTitle('പേയ്മെന്റ് വിവരം'),
         AppCard(
@@ -7078,12 +7134,12 @@ class _ReportsViewState extends State<ReportsView>
                       child: Row(children: [
                         CircleAvatar(
                           backgroundColor:
-                              (ret ? const Color(0xFFC23B34) : const Color(0xFF2A7A45)).withAlpha(40),
+                              (ret ? const Color(0xFFD9534F) : const Color(0xFF7CC893)).withAlpha(40),
                           child: Icon(
                               ret
                                   ? Icons.assignment_return
                                   : Icons.receipt_rounded,
-                              color: ret ? const Color(0xFFB93A33) : const Color(0xFF2A7A45)),
+                              color: ret ? const Color(0xFFEE8078) : const Color(0xFF7CC893)),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -7101,7 +7157,7 @@ class _ReportsViewState extends State<ReportsView>
                                     style: TextStyle(
                                         fontSize: 12,
                                         color: s['isBackdated'] == true
-                                            ? const Color(0xFF7D6200)
+                                            ? const Color(0xFFE8D05A)
                                             : _muted(context),
                                         fontWeight: s['isBackdated'] == true
                                             ? FontWeight.w600
@@ -7110,7 +7166,7 @@ class _ReportsViewState extends State<ReportsView>
                                   Text('Due ${rs(_d(s['due']))}',
                                       style: TextStyle(
                                           fontSize: 12,
-                                          color: const Color(0xFFB93A33))),
+                                          color: const Color(0xFFEE8078))),
                               ]),
                         ),
                         Column(
@@ -7122,7 +7178,7 @@ class _ReportsViewState extends State<ReportsView>
                                       decoration: ret
                                           ? TextDecoration.lineThrough
                                           : null)),
-                              if (ret) const Pill('Returned', const Color(0xFFB93A33)),
+                              if (ret) const Pill('Returned', const Color(0xFFEE8078)),
                             ]),
                         PopupMenuButton<String>(
                           onSelected: (v) {
@@ -7194,7 +7250,7 @@ class _ReportsViewState extends State<ReportsView>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        StatCard('ആകെ ചെലവ്', rs(total), Icons.money_off, const Color(0xFFB93A33)),
+        StatCard('ആകെ ചെലവ്', rs(total), Icons.money_off, const Color(0xFFEE8078)),
         const SectionTitle('വിഭാഗം തിരിച്ച്'),
         AppCard(
           child: Column(children: [
@@ -7220,7 +7276,7 @@ class _ReportsViewState extends State<ReportsView>
                             value: c.value / total,
                             minHeight: 7,
                             backgroundColor: _line(context),
-                            color: const Color(0xFFB93A33)),
+                            color: const Color(0xFFEE8078)),
                       ),
                     ]),
               ),
@@ -7240,7 +7296,7 @@ class _ReportsViewState extends State<ReportsView>
                 trailing: Text(rs(_d(rows[i].value['amount'])),
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFFB93A33))),
+                        color: const Color(0xFFEE8078))),
               ),
             ],
           ]),
@@ -7275,11 +7331,11 @@ class _ReportsViewState extends State<ReportsView>
       padding: const EdgeInsets.all(16),
       children: [
         statGrid([
-          StatCard('Units', '$units', Icons.inventory_2, const Color(0xFFA8430C)),
-          StatCard('Cost Value', rs(costVal), Icons.inventory, const Color(0xFFA8430C)),
-          StatCard('Retail Value', rs(sellVal), Icons.sell, const Color(0xFF2A7A45)),
+          StatCard('Units', '$units', Icons.inventory_2, const Color(0xFFF7B27A)),
+          StatCard('Cost Value', rs(costVal), Icons.inventory, const Color(0xFFF7B27A)),
+          StatCard('Retail Value', rs(sellVal), Icons.sell, const Color(0xFF7CC893)),
           StatCard('Low / Out', '$low / $out', Icons.warning_amber,
-              const Color(0xFF7D6200)),
+              const Color(0xFFE8D05A)),
         ]),
         const SectionTitle('സ്റ്റോക്ക് നില'),
         if (items.isEmpty)
@@ -7300,8 +7356,8 @@ class _ReportsViewState extends State<ReportsView>
                           ? 'Out'
                           : '${_i(items[i]['stock'])}',
                       _i(items[i]['stock']) <= _i(items[i]['minStock'] ?? 3)
-                          ? const Color(0xFFB93A33)
-                          : const Color(0xFF2A7A45)),
+                          ? const Color(0xFFEE8078)
+                          : const Color(0xFF7CC893)),
                 ),
               ],
             ]),
@@ -7325,8 +7381,8 @@ class _ReportsViewState extends State<ReportsView>
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: _i(moves[i].value['delta']) >= 0
-                              ? const Color(0xFF2A7A45)
-                              : const Color(0xFFB93A33))),
+                              ? const Color(0xFF7CC893)
+                              : const Color(0xFFEE8078))),
                 ),
               ],
             ]),
@@ -7556,7 +7612,7 @@ class _SettingsViewState extends State<SettingsView> {
                     style: TextStyle(
                       fontSize: 12,
                       color: _blockOutsideCheckIn
-                          ? const Color(0xFFB93A33)
+                          ? const Color(0xFFEE8078)
                           : Colors.grey.shade600,
                     ),
                   ),
@@ -7609,8 +7665,8 @@ class _SettingsViewState extends State<SettingsView> {
                     style: TextStyle(
                       fontSize: 12,
                       color: AutoLockService.instance.isEnabled
-                          ? const Color(0xFF2A7A45)
-                          : TekColors.textMuted,
+                          ? const Color(0xFF7CC893)
+                          : Colors.grey,
                     ),
                   ),
                   value: AutoLockService.instance.isEnabled,
@@ -7670,11 +7726,11 @@ class _SettingsViewState extends State<SettingsView> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7D6200).withValues(alpha: 0.15),
+                  color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.cleaning_services_rounded,
-                    color: const Color(0xFF7D6200), size: 20),
+                    color: const Color(0xFFE8D05A), size: 20),
               ),
               title: const Text('Expense Deduplication & Cleanup',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -7693,7 +7749,7 @@ class _SettingsViewState extends State<SettingsView> {
                       title: const Row(
                         children: [
                           Icon(Icons.lock_outline_rounded,
-                              color: const Color(0xFF7D6200), size: 20),
+                              color: const Color(0xFFE8D05A), size: 20),
                           SizedBox(width: 8),
                           Text('Owner PIN Required',
                               style: TextStyle(fontSize: 16)),
@@ -7738,11 +7794,11 @@ class _SettingsViewState extends State<SettingsView> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7D6200).withValues(alpha: 0.15),
+                  color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.edit_calendar_rounded,
-                    color: const Color(0xFF7D6200), size: 20),
+                    color: const Color(0xFFE8D05A), size: 20),
               ),
               title: const Text(
                   'Move Sales to Another Date (സെയിൽ തീയതി മാറ്റുക)',
@@ -7765,22 +7821,22 @@ class _SettingsViewState extends State<SettingsView> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFC23B34).withAlpha(30),
+                  color: const Color(0xFFD9534F).withAlpha(30),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.logout_rounded,
-                    color: Color(0xFFC23B34), size: 20),
+                    color: Color(0xFFD9534F), size: 20),
               ),
               title: const Text('ലോഗൗട്ട് ചെയ്യുക',
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Color(0xFFC23B34))),
+                      color: Color(0xFFD9534F))),
               subtitle: const Text(
                   'സെഷൻ അവസാനിപ്പിച്ച് ലോഗിൻ സ്‌ക്രീനിലേക്ക് മടങ്ങുക',
                   style: TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: Color(0xFFC23B34)),
+                  size: 14, color: Color(0xFFD9534F)),
               onTap: () => _showOwnerSignOutDialog(context),
             ),
           ),

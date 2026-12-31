@@ -165,7 +165,7 @@ class _CrmToolsScreenState extends State<CrmToolsScreen> {
                           '${(crm.refs.get('mig:v1') as Map?)?['at'] ?? 'never'}'),
                       if (crm.lastError != null)
                         Text('Last error: ${crm.lastError}',
-                            style: const TextStyle(color: const Color(0xFFB93A33))),
+                            style: const TextStyle(color: const Color(0xFFEE8078))),
                     ],
                   ),
                 ),

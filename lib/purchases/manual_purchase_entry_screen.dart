@@ -330,7 +330,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(children: [
           const Icon(Icons.restore_rounded,
@@ -357,7 +357,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: DashboardColors.positive,
-                foregroundColor: Colors.white),
+                foregroundColor: Colors.black),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Resume',
                 style: TextStyle(fontWeight: FontWeight.bold)),
@@ -753,7 +753,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           final isComplete = entered.length == item.quantity;
 
           return AlertDialog(
-            backgroundColor: const Color(0xFFFFFFFF),
+            backgroundColor: const Color(0xFF1E2022),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: BorderSide(
@@ -768,7 +768,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   child: Text(
                     'IMEI / Serial Numbers — ${item.name}',
                     style: const TextStyle(
-                        color: TekColors.textPrimary,
+                        color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.bold),
                     overflow: TextOverflow.ellipsis,
@@ -814,13 +814,13 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         child: TextField(
                           controller: imeiCtrl,
                           style: const TextStyle(
-                              color: TekColors.textPrimary, fontSize: 13),
+                              color: Colors.white, fontSize: 13),
                           decoration: InputDecoration(
                             hintText: 'Enter 15-digit IMEI or scan barcode...',
                             hintStyle: const TextStyle(
                                 color: DashboardColors.textMuted, fontSize: 12),
                             filled: true,
-                            fillColor: Colors.black.withValues(alpha: 0.05),
+                            fillColor: Colors.white.withValues(alpha: 0.05),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                             border: OutlineInputBorder(
@@ -855,7 +855,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: DashboardColors.accent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: Colors.black,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                         ),
@@ -892,9 +892,9 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       constraints: const BoxConstraints(maxHeight: 180),
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.04),
+                        color: Colors.black.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: TekColors.border),
+                        border: Border.all(color: Colors.white12),
                       ),
                       child: SingleChildScrollView(
                         child: Column(
@@ -902,7 +902,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                           children: [
                             for (var i = 0; i < entered.length; i++) ...[
                               if (i > 0)
-                                const Divider(color: TekColors.borderSubtle, height: 1),
+                                const Divider(color: Colors.white10, height: 1),
                               Row(
                                 children: [
                                   Text('#${i + 1}',
@@ -914,7 +914,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                                     child: Text(
                                       entered[i],
                                       style: const TextStyle(
-                                          color: TekColors.textPrimary,
+                                          color: Colors.white,
                                           fontFamily: 'monospace',
                                           fontSize: 12),
                                     ),
@@ -968,7 +968,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: DashboardColors.positive,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Colors.black,
                 ),
                 onPressed: () {
                   setState(() {
@@ -1091,7 +1091,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setLocal) => AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
@@ -1124,7 +1124,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               children: [
                 TextField(
                   controller: nameCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
                   onChanged: (val) {
                     final q = val.trim();
                     if (q.length >= 2) {
@@ -1147,7 +1147,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         color: DashboardColors.textMuted, fontSize: 12),
                     hintText: 'Type to search existing items or enter new...',
                     hintStyle:
-                        const TextStyle(color: TekColors.textMuted, fontSize: 12),
+                        const TextStyle(color: Colors.white30, fontSize: 12),
                     prefixIcon: const Icon(Icons.search_rounded,
                         color: DashboardColors.accent, size: 18),
                     suffixIcon: isExistingProduct
@@ -1159,7 +1159,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         : null,
                     isDense: true,
                     filled: true,
-                    fillColor: Colors.black.withValues(alpha: 0.04),
+                    fillColor: Colors.white.withValues(alpha: 0.04),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -1172,7 +1172,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   Container(
                     constraints: const BoxConstraints(maxHeight: 180),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFFFFF),
+                      color: const Color(0xFF1E2022),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
@@ -1192,7 +1192,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                                 idx < suggestions.length;
                                 idx++) ...[
                               if (idx > 0)
-                                const Divider(color: TekColors.borderSubtle, height: 1),
+                                const Divider(color: Colors.white10, height: 1),
                               Builder(builder: (ctx3) {
                                 final s = suggestions[idx];
                                 return ListTile(
@@ -1201,7 +1201,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                                   title: Text(
                                     s.name,
                                     style: const TextStyle(
-                                        color: TekColors.textPrimary,
+                                        color: Colors.white,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 12),
                                   ),
@@ -1214,7 +1214,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                                   trailing: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: DashboardColors.accent,
-                                      foregroundColor: Colors.white,
+                                      foregroundColor: Colors.black,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
                                       minimumSize: const Size(0, 26),
@@ -1342,14 +1342,14 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   Expanded(
                     child: DropdownButtonFormField<double>(
                       value: taxPct,
-                      dropdownColor: const Color(0xFFFFFFFF),
-                      style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+                      dropdownColor: const Color(0xFF1E2022),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
                       decoration: InputDecoration(
                         labelText: 'GST %',
                         labelStyle: const TextStyle(
                             color: DashboardColors.textMuted, fontSize: 12),
                         filled: true,
-                        fillColor: Colors.black.withValues(alpha: 0.04),
+                        fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(4),
                             borderSide: const BorderSide(
@@ -1390,14 +1390,14 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   value: selectedWarranty,
-                  dropdownColor: const Color(0xFFFFFFFF),
-                  style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+                  dropdownColor: const Color(0xFF1E2022),
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     labelText: 'Warranty Term',
                     labelStyle: const TextStyle(
                         color: DashboardColors.textMuted, fontSize: 12),
                     filled: true,
-                    fillColor: Colors.black.withValues(alpha: 0.04),
+                    fillColor: Colors.white.withValues(alpha: 0.04),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
@@ -1430,7 +1430,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 backgroundColor: isEditing
                     ? DashboardColors.caution
                     : DashboardColors.positive,
-                foregroundColor: Colors.white,
+                foregroundColor: Colors.black,
               ),
               onPressed: () {
                 final name = nameCtrl.text.trim();
@@ -1551,7 +1551,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: BorderSide(
@@ -1572,7 +1572,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             const Text(
               'Remove Item?',
               style: TextStyle(
-                color: TekColors.textPrimary,
+                color: Colors.white,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -1581,7 +1581,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         ),
         content: Text(
           'Remove "$name" from this purchase draft?\n(This will not delete the product from master inventory).',
-          style: const TextStyle(color: TekColors.textSecondary, fontSize: 13.5),
+          style: const TextStyle(color: Colors.white70, fontSize: 13.5),
         ),
         actions: [
           TextButton(
@@ -1639,7 +1639,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         ),
         duration: const Duration(seconds: 4),
         persist: false,
-        backgroundColor: const Color(0xFF2B2622),
+        backgroundColor: const Color(0xFF282A2D),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -1811,10 +1811,10 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: const Text('Reset Form?',
-            style: TextStyle(color: TekColors.textPrimary, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: const Text(
           'This will discard all entered items and clear the active draft state.',
           style: TextStyle(color: DashboardColors.textMuted),
@@ -1865,7 +1865,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(children: [
           const Icon(Icons.warning_amber_rounded,
@@ -1890,7 +1890,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: DashboardColors.caution,
-                foregroundColor: Colors.white),
+                foregroundColor: Colors.black),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Acknowledge & Save',
                 style: TextStyle(fontWeight: FontWeight.bold)),
@@ -1904,7 +1904,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: Row(children: [
           const Icon(Icons.receipt_long_rounded,
@@ -1954,7 +1954,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
                 backgroundColor: DashboardColors.positive,
-                foregroundColor: Colors.white),
+                foregroundColor: Colors.black),
             icon: const Icon(Icons.check_circle_rounded, size: 18),
             label: const Text('Confirm & Save',
                 style: TextStyle(fontWeight: FontWeight.bold)),
@@ -1975,7 +1975,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     color: DashboardColors.textMuted, fontSize: 13)),
             Text(value,
                 style: const TextStyle(
-                    color: TekColors.textPrimary,
+                    color: Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600)),
           ],
@@ -1997,8 +1997,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         return Scaffold(
           backgroundColor: DashboardColors.bg,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFFFFFF),
-            foregroundColor: TekColors.textPrimary,
+            backgroundColor: const Color(0xFF1E2022),
+            foregroundColor: Colors.white,
             elevation: 0,
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2068,7 +2068,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: TekColors.textPrimary,
+                              color: Colors.white,
                               fontSize: 11,
                               fontWeight: FontWeight.w600),
                         ),
@@ -2111,7 +2111,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: DashboardColors.positive,
-                      foregroundColor: Colors.white,
+                      foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
                       shape: RoundedRectangleBorder(
@@ -2119,12 +2119,12 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       elevation: 2,
                     ),
                     icon: const Icon(Icons.document_scanner_rounded,
-                        size: 16, color: Colors.white),
+                        size: 16, color: Colors.black),
                     label: const Text('Auto-Extract Bill (OCR)',
                         style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white)),
+                            color: Colors.black)),
                     onPressed: _pickAndAutoParseBill,
                   ),
                 ),
@@ -2260,7 +2260,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             child: Text(
               _parsedBillBanner!,
               style: const TextStyle(
-                  color: TekColors.textPrimary,
+                  color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w600),
             ),
@@ -2281,7 +2281,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: const BoxDecoration(
-        color: Color(0xFFFFFFFF),
+        color: Color(0xFF1A1B1D),
         border: Border(top: BorderSide(color: DashboardColors.border)),
       ),
       child: Row(
@@ -2351,7 +2351,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: DashboardColors.positive,
-                    foregroundColor: Colors.white,
+                    foregroundColor: Colors.black,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     visualDensity: VisualDensity.compact,
@@ -2416,7 +2416,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.04),
+          color: Colors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
               color: DashboardColors.accent.withValues(alpha: 0.3)),
@@ -2447,7 +2447,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 children: [
                   Text(_vendorName,
                       style: const TextStyle(
-                          color: TekColors.textPrimary,
+                          color: Colors.white,
                           fontWeight: FontWeight.w700,
                           fontSize: 15)),
                   if (_vendorPhone.isNotEmpty)
@@ -2530,7 +2530,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.04),
+                    color: Colors.white.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: DashboardColors.border),
                   ),
@@ -2552,7 +2552,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                           Text(
                             DateFormat('dd MMM yyyy').format(_invoiceDate),
                             style: const TextStyle(
-                                color: TekColors.textPrimary,
+                                color: Colors.white,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600),
                             maxLines: 1,
@@ -2610,10 +2610,10 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 7)),
       builder: (ctx, child) => Theme(
-        data: ThemeData.light().copyWith(
-          colorScheme: const ColorScheme.light(
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(
             primary: DashboardColors.accent,
-            surface: Color(0xFFF3EEE8),
+            surface: Color(0xFF282A2D),
           ),
         ),
         child: child!,
@@ -2635,7 +2635,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
         decoration: BoxDecoration(
           color: _isGstEnabled
               ? DashboardColors.accentSoft.withValues(alpha: 0.15)
-              : Colors.black.withValues(alpha: 0.05),
+              : Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: _isGstEnabled
@@ -2659,7 +2659,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: _isGstEnabled ? TekColors.textPrimary : DashboardColors.textMuted,
+                color: _isGstEnabled ? Colors.white : DashboardColors.textMuted,
               ),
             ),
             const SizedBox(width: 4),
@@ -2692,7 +2692,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.positive,
-              foregroundColor: Colors.white,
+              foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               minimumSize: const Size(0, 32),
               shape: RoundedRectangleBorder(
@@ -2770,7 +2770,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Colors.white.withValues(alpha: 0.03),
             borderRadius: BorderRadius.circular(4),
             border: Border.all(color: statusColor.withValues(alpha: 0.3)),
           ),
@@ -2803,7 +2803,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     child: Text(
                       row.name.isNotEmpty ? row.name : 'Unnamed Item',
                       style: const TextStyle(
-                          color: TekColors.textPrimary,
+                          color: Colors.white,
                           fontWeight: FontWeight.w600,
                           fontSize: 14),
                     ),
@@ -2940,10 +2940,10 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: Colors.black.withValues(alpha: 0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                           ),
                         ),
                         child: const Row(
@@ -3037,14 +3037,14 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
     return TextField(
       controller: ctrl,
       keyboardType: keyboardType,
-      style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+      style: const TextStyle(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         labelText: label,
         labelStyle:
             const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
         isDense: true,
         filled: true,
-        fillColor: Colors.black.withValues(alpha: 0.04),
+        fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: DashboardColors.border),
@@ -3082,15 +3082,15 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 flex: 2,
                 child: DropdownButtonFormField<double>(
                   value: _chargesGstRate,
-                  dropdownColor: const Color(0xFFFFFFFF),
-                  style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+                  dropdownColor: const Color(0xFF1E2022),
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'GST Rate',
                     labelStyle: const TextStyle(
                         color: DashboardColors.textMuted, fontSize: 12),
                     filled: true,
-                    fillColor: Colors.black.withValues(alpha: 0.04),
+                    fillColor: Colors.white.withValues(alpha: 0.04),
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 12),
                     border: OutlineInputBorder(
@@ -3124,7 +3124,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.03),
+              color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: DashboardColors.border),
             ),
@@ -3139,7 +3139,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                     children: [
                       Text('Round-off to nearest Rupee',
                           style: TextStyle(
-                              color: TekColors.textPrimary,
+                              color: Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 13)),
                       Text('Automatically adjusts fraction paise to ₹0.00',
@@ -3178,11 +3178,11 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       child: Column(
         children: [
           _summaryRow('Subtotal (Gross)', fmt.format(_calc.subtotal),
-              color: TekColors.textPrimary),
+              color: Colors.white),
           _summaryRow('Total Discount', '- ₹${fmt.format(_calc.totalDiscount)}',
               color: DashboardColors.caution),
           _summaryRow('Taxable Value', '₹${fmt.format(_calc.taxableValue)}',
-              color: TekColors.textPrimary),
+              color: Colors.white),
           const Divider(color: DashboardColors.border, height: 16),
           if (_calc.gstSlabs.isNotEmpty) ...[
             for (final slab in _calc.gstSlabs) ...[
@@ -3250,7 +3250,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
   Widget _summaryRow(
     String label,
     String value, {
-    Color color = TekColors.textPrimary,
+    Color color = Colors.white,
     bool bold = false,
     bool small = false,
     bool large = false,
@@ -3288,7 +3288,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.03),
+              color: Colors.white.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: DashboardColors.border),
             ),
@@ -3331,8 +3331,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
 
           DropdownButtonFormField<String>(
             value: _paymentMethod,
-            dropdownColor: const Color(0xFFFFFFFF),
-            style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+            dropdownColor: const Color(0xFF1E2022),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
               labelText: 'Payment Method',
               labelStyle: const TextStyle(
@@ -3340,7 +3340,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               prefixIcon: const Icon(Icons.payment_rounded,
                   color: DashboardColors.accent, size: 18),
               filled: true,
-              fillColor: Colors.black.withValues(alpha: 0.04),
+              fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(4),
                   borderSide:
@@ -3390,10 +3390,10 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
           backgroundColor: DashboardColors.positive,
-          foregroundColor: Colors.white,
+          foregroundColor: Colors.black,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           disabledBackgroundColor:
-              TekColors.border, disabledForegroundColor: TekColors.textMuted,
+              DashboardColors.positive.withValues(alpha: 0.4),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           elevation: 4,
@@ -3403,7 +3403,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white))
+                    strokeWidth: 2, color: Colors.black))
             : const Icon(Icons.check_circle_rounded, size: 20),
         label: FittedBox(
           fit: BoxFit.scaleDown,
@@ -3411,7 +3411,8 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             _isSaving
                 ? 'Saving...'
                 : (_isEditing ? 'Save Changes' : 'Review & Save'),
-            style: DashboardTypography.poppins(fontSize: 14, fontWeight: FontWeight.w700),
+            style: DashboardTypography.poppins(color: TekColors.onPrimary,
+                fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),
         onPressed: (_isSaving || _items.isEmpty) ? null : _save,
@@ -3450,7 +3451,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                               style: DashboardTypography.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: TekColors.textPrimary)),
+                                  color: Colors.white)),
                         ),
                       ]),
                       const SizedBox(height: 8),
@@ -3465,7 +3466,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                       style: DashboardTypography.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: TekColors.textPrimary)),
+                          color: Colors.white)),
                   const Spacer(),
                   if (trailing != null) Flexible(child: trailing),
                 ]);
@@ -3499,7 +3500,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
       controller: ctrl,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
+      style: const TextStyle(color: Colors.white, fontSize: 13),
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
@@ -3507,7 +3508,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             const TextStyle(color: DashboardColors.textMuted, fontSize: 12),
         prefixIcon: Icon(icon, color: DashboardColors.accent, size: 18),
         filled: true,
-        fillColor: Colors.black.withValues(alpha: 0.04),
+        fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: DashboardColors.border),

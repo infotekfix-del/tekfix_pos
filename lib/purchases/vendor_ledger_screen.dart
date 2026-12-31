@@ -71,12 +71,12 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       return Scaffold(
         backgroundColor: DashboardColors.bg,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           title: const Text('Vendor Ledgers'),
         ),
         body: const Center(
           child: Text('No vendors found. Add a vendor first.',
-              style: TextStyle(color: TekColors.textPrimary)),
+              style: TextStyle(color: Colors.white)),
         ),
       );
     }
@@ -101,7 +101,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
     return Scaffold(
       backgroundColor: DashboardColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFFFFF),
+        backgroundColor: const Color(0xFF1E2022),
         elevation: 0,
         title: Row(
           children: [
@@ -121,18 +121,18 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 DropdownButtonHideUnderline(
                   child: DropdownButton<dynamic>(
                     value: _activeVendorKey,
-                    dropdownColor: const Color(0xFFF3EEE8),
+                    dropdownColor: const Color(0xFF282A2D),
                     style: DashboardTypography.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: TekColors.textPrimary),
+                        color: Colors.white),
                     icon: const Icon(Icons.arrow_drop_down,
                         color: DashboardColors.accent),
                     items: vendors.map((v) {
                       return DropdownMenuItem<dynamic>(
                         value: v['key'],
                         child: Text('${v['name']}',
-                            style: const TextStyle(color: TekColors.textPrimary)),
+                            style: const TextStyle(color: Colors.white)),
                       );
                     }).toList(),
                     onChanged: (k) {
@@ -186,13 +186,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
               ),
               onPressed: () => _showRecordAdvancePaymentDialog(),
               icon: const Icon(Icons.payment_rounded,
-                  color: Colors.white, size: 18),
+                  color: Colors.black, size: 18),
               label: Text(
                 'Record Payment / Advance',
                 style: DashboardTypography.poppins(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: Colors.black),
               ),
             ),
           ),
@@ -283,7 +283,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
               'അവസാനം കൊടുത്തത്',
               '₹${f.format(last.amount)} · '
                   '${DateFormat('dd MMM yyyy').format(last.paymentDate)}',
-              TekColors.textSecondary),
+              Colors.white70),
       ],
     );
   }
@@ -324,14 +324,14 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                       style: DashboardTypography.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: TekColors.textPrimary),
+                          color: Colors.white),
                     ),
                     const SizedBox(width: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0x332B62C4),
+                        color: const Color(0x338DB4F0),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -366,13 +366,13 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             decoration: BoxDecoration(
               color: outstandingBalance > 0
-                  ? const Color(0x26C23B34)
-                  : const Color(0x262A7A45),
+                  ? const Color(0x26D9534F)
+                  : const Color(0x263E9B5F),
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: outstandingBalance > 0
-                    ? const Color(0x80C23B34)
-                    : const Color(0x802A7A45),
+                    ? const Color(0x80D9534F)
+                    : const Color(0x803E9B5F),
                 width: 1.5,
               ),
             ),
@@ -401,7 +401,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                     color: outstandingBalance > 0
-                        ? const Color(0xFFB93A33)
+                        ? const Color(0xFFEE8078)
                         : DashboardColors.positive,
                   ),
                 ),
@@ -444,7 +444,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             style: DashboardTypography.inter(
                 fontSize: 12.5,
                 fontWeight: FontWeight.bold,
-                color: TekColors.textPrimary),
+                color: Colors.white),
           ),
           const SizedBox(width: 12),
           SegmentedButton<String>(
@@ -459,11 +459,11 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             onSelectionChanged: (set) =>
                 setState(() => _filterType = set.first),
             style: SegmentedButton.styleFrom(
-              backgroundColor: const Color(0x0A000000),
+              backgroundColor: const Color(0x26000000),
               selectedBackgroundColor: DashboardColors.primaryBlue,
               foregroundColor: TekColors.onPrimary,
               selectedForegroundColor: TekColors.onPrimary,
-              textStyle: DashboardTypography.inter(color: Colors.white, fontSize: 11),
+              textStyle: DashboardTypography.inter(fontSize: 11),
             ),
           ),
           const Spacer(),
@@ -475,7 +475,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
               side: BorderSide(
                   color: _startDate != null
                       ? DashboardColors.accent
-                      : const Color(0x24000000)),
+                      : const Color(0x33FFFFFF)),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -489,10 +489,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                     ? DateTimeRange(start: _startDate!, end: _endDate!)
                     : null,
                 builder: (context, child) => Theme(
-                  data: ThemeData.light().copyWith(
-                    colorScheme: const ColorScheme.light(
+                  data: ThemeData.dark().copyWith(
+                    colorScheme: const ColorScheme.dark(
                       primary: DashboardColors.primaryBlue,
-                      surface: Color(0xFFFFFFFF),
+                      surface: Color(0xFF1E2022),
                     ),
                   ),
                   child: child!,
@@ -547,7 +547,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
               style: DashboardTypography.poppins(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: TekColors.textPrimary),
+                  color: Colors.white),
             ),
             const SizedBox(height: 6),
             Text(
@@ -571,7 +571,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             columnSpacing: 24,
             headingRowHeight: 46,
             dataRowMaxHeight: 56,
-            headingRowColor: WidgetStateProperty.all(const Color(0xFFFFFFFF)),
+            headingRowColor: WidgetStateProperty.all(const Color(0xFF1E2022)),
             columns: [
               DataColumn(label: Text('DATE', style: _headerStyle)),
               DataColumn(label: Text('TRANSACTION TYPE', style: _headerStyle)),
@@ -591,7 +591,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 cells: [
                   DataCell(Text(_dateFormat.format(e.date),
                       style: DashboardTypography.inter(
-                          fontSize: 12, color: TekColors.textPrimary))),
+                          fontSize: 12, color: Colors.white))),
 
                   DataCell(
                     Container(
@@ -645,7 +645,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                       style: DashboardTypography.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: TekColors.textPrimary))),
+                          color: Colors.white))),
 
                   DataCell(Text(e.vendorInvoiceNumber ?? '—',
                       style: DashboardTypography.inter(
@@ -732,10 +732,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
-            side: const BorderSide(color: Color(0x332A7A45)),
+            side: const BorderSide(color: Color(0x333E9B5F)),
           ),
           title: Row(
             children: [
@@ -747,7 +747,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: TekColors.textPrimary),
+                    color: Colors.white),
               ),
             ],
           ),
@@ -767,16 +767,16 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(
-                      color: TekColors.textPrimary, fontWeight: FontWeight.bold),
+                      color: Colors.white, fontWeight: FontWeight.bold),
                   decoration: const InputDecoration(
                     labelText: 'Payment Amount (₹) *',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     prefixText: '₹ ',
                     prefixStyle: TextStyle(
                         color: DashboardColors.positive,
                         fontWeight: FontWeight.bold),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -788,14 +788,14 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0x0A000000),
+                    color: const Color(0x26000000),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x24000000)),
+                    border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFFF3EEE8),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: method,
                       items: [
                         'Cash',
@@ -808,7 +808,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                         return DropdownMenuItem(
                             value: m,
                             child: Text(m,
-                                style: const TextStyle(color: TekColors.textPrimary)));
+                                style: const TextStyle(color: Colors.white)));
                       }).toList(),
                       onChanged: (val) => setD(() => method = val ?? 'UPI'),
                     ),
@@ -817,24 +817,24 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: refCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary),
+                  style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'Transaction Reference / UTR # *',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary),
+                  style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'Notes',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -845,7 +845,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
+                  style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -899,10 +899,10 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2))
+                          color: Colors.black, strokeWidth: 2))
                   : Text('Save Payment',
                       style: DashboardTypography.inter(
-                          fontWeight: FontWeight.bold, color: Colors.white)),
+                          fontWeight: FontWeight.bold, color: Colors.black)),
             ),
           ],
         ),
@@ -925,7 +925,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: const Color(0xFF1E2022),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
@@ -938,7 +938,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: TekColors.textPrimary),
+                    color: Colors.white),
               ),
             ],
           ),
@@ -951,9 +951,9 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0x262B62C4),
+                    color: const Color(0x268DB4F0),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x4D2B62C4)),
+                    border: Border.all(color: const Color(0x4D8DB4F0)),
                   ),
                   child: Text(
                     'Vendor: $_activeVendorName • Return ID: $returnId',
@@ -968,16 +968,16 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(
-                      color: TekColors.textPrimary, fontWeight: FontWeight.bold),
+                      color: Colors.white, fontWeight: FontWeight.bold),
                   decoration: const InputDecoration(
                     labelText: 'Return Amount (₹) *',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     prefixText: '₹ ',
                     prefixStyle: TextStyle(
                         color: DashboardColors.caution,
                         fontWeight: FontWeight.bold),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -989,25 +989,25 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0x0A000000),
+                    color: const Color(0x26000000),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x24000000)),
+                    border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFFF3EEE8),
+                      dropdownColor: const Color(0xFF282A2D),
                       value: returnType,
                       items: const [
                         DropdownMenuItem(
                           value: 'credit_note',
                           child: Text('Credit Note (Reduce Vendor Payable)',
-                              style: TextStyle(color: TekColors.textPrimary)),
+                              style: TextStyle(color: Colors.white)),
                         ),
                         DropdownMenuItem(
                           value: 'cash_refund',
                           child: Text('Cash / Bank Refund Received',
-                              style: TextStyle(color: TekColors.textPrimary)),
+                              style: TextStyle(color: Colors.white)),
                         ),
                       ],
                       onChanged: (val) =>
@@ -1018,24 +1018,24 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: billRefCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary),
+                  style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'Bill # / Reference (ബിൽ നമ്പർ / റഫറൻസ്)',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: reasonCtrl,
-                  style: const TextStyle(color: TekColors.textPrimary),
+                  style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
                     labelText: 'Reason for Return (റിട്ടേൺ കാരണം) *',
-                    labelStyle: TextStyle(color: TekColors.textSecondary),
+                    labelStyle: TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: Color(0x0A000000),
+                    fillColor: Color(0x26000000),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1046,7 +1046,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
+                  style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 

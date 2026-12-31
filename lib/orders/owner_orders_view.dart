@@ -98,7 +98,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
         builder: (ctx) => AlertDialog(
           title: const Row(
             children: [
-              Icon(Icons.settings_suggest_rounded, color: Color(0xFF128C7E)),
+              Icon(Icons.settings_suggest_rounded, color: Color(0xFF25D366)),
               SizedBox(width: 8),
               Text('WhatsApp Settings (കോൺഫിഗറേഷൻ)'),
             ],
@@ -268,7 +268,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                         CircleAvatar(
                           radius: 14,
                           backgroundColor: p.isCustom
-                              ? const Color(0xFFFAF3D3)
+                              ? const Color(0xFF33301A)
                               : kPrimary.withValues(alpha: 0.1),
                           child: Icon(
                             p.isCustom
@@ -276,7 +276,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                 : Icons.inventory_2_outlined,
                             size: 16,
                             color:
-                                p.isCustom ? const Color(0xFF7D6200) : TekColors.primaryLight,
+                                p.isCustom ? const Color(0xFFE8D05A) : TekColors.primaryLight,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -339,9 +339,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF3D3),
+                      color: const Color(0xFF33301A),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0xFFDCCB7A)),
+                      border: Border.all(color: const Color(0xFF5F5728)),
                     ),
                     child: Text(order.generalRemarks,
                         style: const TextStyle(fontSize: 12.5)),
@@ -356,7 +356,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: TekColors.textMuted,
+                    color: Colors.grey.shade900,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -419,7 +419,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
             ),
             Text(
               'Orders from staff phones',
-              style: TextStyle(fontSize: 11.5, color: TekColors.textSecondary),
+              style: TextStyle(fontSize: 11.5, color: Colors.white70),
             ),
           ],
         ),
@@ -446,11 +446,11 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.error_outline_rounded,
-                        color: const Color(0xFFB93A33), size: 48),
+                        color: const Color(0xFFEE8078), size: 48),
                     const SizedBox(height: 12),
                     Text('ഓർഡറുകൾ ലോഡ് ചെയ്യുന്നതിൽ പിശക്: ${snapshot.error}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: const Color(0xFFB93A33))),
+                        style: const TextStyle(color: const Color(0xFFEE8078))),
                   ],
                 ),
               ),
@@ -642,12 +642,12 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.inbox_rounded,
-                                size: 48, color: TekColors.textMuted),
+                                size: 48, color: Colors.grey.shade400),
                             const SizedBox(height: 10),
                             const Text(
                               'ഓർഡറുകളൊന്നും കണ്ടെത്തിയില്ല\n(No matching orders)',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: TekColors.textMuted),
+                              style: TextStyle(color: Colors.grey),
                             ),
                           ],
                         ),

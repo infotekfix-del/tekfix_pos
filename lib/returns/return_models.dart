@@ -27,24 +27,24 @@ class CustomerReturnStatus {
   static Color getColor(String status) {
     switch (status) {
       case registered:
-        return const Color(0xFF2B62C4); // Sky blue
+        return const Color(0xFF8DB4F0); // Sky blue
       case underInspection:
-        return const Color(0xFF7D6200); // Amber
+        return const Color(0xFFD4B73A); // Amber
       case warrantyVerified:
-        return const Color(0xFF3A6CC8); // Purple
+        return const Color(0xFF5B8DE0); // Purple
       case handedOverToVendor:
-        return const Color(0xFFC23B34); // Pink
+        return const Color(0xFFD9534F); // Pink
       case receivedAtShop:
         return const Color(0xFF2B62C4); // Cyan
       case readyForCustomer:
-        return const Color(0xFF2A7A45); // Emerald
+        return const Color(0xFF3E9B5F); // Emerald
       case returnedToCustomer:
       case completed:
-        return const Color(0xFF2A7A45); // Green
+        return const Color(0xFF3E9B5F); // Green
       case claimRejected:
-        return const Color(0xFFC23B34); // Red
+        return const Color(0xFFD9534F); // Red
       default:
-        return const Color(0xFF6B6157); // Slate
+        return const Color(0xFFA6A6A8); // Slate
     }
   }
 
@@ -94,19 +94,19 @@ class CustomerWarrantyStatus {
   static Color getColor(String status) {
     switch (status) {
       case active:
-        return const Color(0xFF2A7A45); // Emerald green
+        return const Color(0xFF3E9B5F); // Emerald green
       case expired:
-        return const Color(0xFFC23B34); // Red
+        return const Color(0xFFD9534F); // Red
       case noWarranty:
         return const Color(0xFF78787A); // Slate
       case verificationRequired:
-        return const Color(0xFF7D6200); // Amber
+        return const Color(0xFFD4B73A); // Amber
       case underWarrantyInspection:
-        return const Color(0xFF3A6CC8); // Purple
+        return const Color(0xFF5B8DE0); // Purple
       case claimRejected:
-        return const Color(0xFFC23B34); // Crimson
+        return const Color(0xFFD9534F); // Crimson
       default:
-        return const Color(0xFF6B6157);
+        return const Color(0xFFA6A6A8);
     }
   }
 
@@ -171,33 +171,33 @@ class VendorStatus {
       case notHandedOver:
         return const Color(0xFF78787A); // Slate
       case handedOverToVendor:
-        return const Color(0xFF2B62C4); // Sky blue
+        return const Color(0xFF8DB4F0); // Sky blue
       case receivedByVendor:
         return const Color(0xFF2B62C4); // Cyan
       case underInspectionAtVendor:
-        return const Color(0xFF2B62C4); // Indigo
+        return const Color(0xFF8DB4F0); // Indigo
       case waitingForVendorApproval:
-        return const Color(0xFF3A6CC8); // Purple
+        return const Color(0xFF5B8DE0); // Purple
       case waitingForSpareParts:
-        return const Color(0xFF7D6200); // Orange
+        return const Color(0xFFD4B73A); // Orange
       case underRepairAtVendor:
-        return const Color(0xFF7D6200); // Yellow
+        return const Color(0xFFD4B73A); // Yellow
       case repairedByVendor:
-        return const Color(0xFF2A7A45); // Emerald
+        return const Color(0xFF3E9B5F); // Emerald
       case replacementApproved:
-        return const Color(0xFF2A7A45); // Green
+        return const Color(0xFF3E9B5F); // Green
       case replacementDispatched:
-        return const Color(0xFF3A6CC8); // Blue
+        return const Color(0xFF5B8DE0); // Blue
       case replacementReceivedAtShop:
-        return const Color(0xFF2A7A45); // Teal
+        return const Color(0xFF3E9B5F); // Teal
       case warrantyClaimRejectedByVendor:
-        return const Color(0xFFC23B34); // Red
+        return const Color(0xFFD9534F); // Red
       case returnedUnrepaired:
         return const Color(0xFFB03A36); // Dark red
       case vendorFollowUpRequired:
-        return const Color(0xFFC23B34); // Rose/Alert
+        return const Color(0xFFD9534F); // Rose/Alert
       default:
-        return const Color(0xFF6B6157);
+        return const Color(0xFFA6A6A8);
     }
   }
 

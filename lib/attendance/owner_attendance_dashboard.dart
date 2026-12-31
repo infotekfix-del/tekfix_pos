@@ -333,13 +333,13 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                 final hasIn = rec?.checkIn != null;
                 final hasOut = rec?.checkOut != null;
 
-                Color badgeColor = TekColors.textMuted;
+                Color badgeColor = Colors.grey;
                 String statusLabel = 'വന്നിട്ടില്ല';
                 if (hasOut) {
-                  badgeColor = const Color(0xFF756B61);
+                  badgeColor = const Color(0xFF92969C);
                   statusLabel = 'Completed';
                 } else if (hasIn) {
-                  badgeColor = const Color(0xFF2A7A45);
+                  badgeColor = const Color(0xFF7CC893);
                   statusLabel = 'Present';
                 }
 
@@ -409,7 +409,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                   style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFA8430C))),
+                                      color: const Color(0xFFF7B27A))),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -418,15 +418,15 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                             Icon(Icons.location_on_rounded,
                                 size: 16,
                                 color: rec.checkInStatus == 'Inside shop'
-                                    ? const Color(0xFF2A7A45)
-                                    : const Color(0xFF7D6200)),
+                                    ? const Color(0xFF7CC893)
+                                    : const Color(0xFFE8D05A)),
                             const SizedBox(width: 4),
                             Text(rec.checkInStatus,
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: rec.checkInStatus == 'Inside shop'
-                                        ? const Color(0xFF2A7A45)
-                                        : const Color(0xFF7D6200),
+                                        ? const Color(0xFF7CC893)
+                                        : const Color(0xFFE8D05A),
                                     fontWeight: FontWeight.w600)),
                             const Spacer(),
                             if (rec.checkInLat != null)
@@ -614,23 +614,23 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                   padding: const EdgeInsets.all(10),
                                   margin: const EdgeInsets.only(bottom: 10),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFAF3D3),
+                                    color: const Color(0xFF33301A),
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
-                                        color: const Color(0xFFDCCB7A)),
+                                        color: const Color(0xFF5F5728)),
                                   ),
                                   child: Row(
                                     children: [
                                       Icon(Icons.info_outline,
                                           size: 18,
-                                          color: const Color(0xFF7D6200)),
+                                          color: const Color(0xFFE8D05A)),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           'ശ്രദ്ധിക്കുക: ${pendingRecs.length} ദിവസത്തെ ഹാജർ അപ്രൂവ് ചെയ്യാൻ ബാക്കിയുണ്ട്. ഇത് ശമ്പളത്തിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല.\n(Pending: ${pendingRecs.length} days, not counted in payroll yet).',
                                           style: TextStyle(
                                               fontSize: 11.5,
-                                              color: const Color(0xFF7D6200),
+                                              color: const Color(0xFFE8D05A),
                                               fontWeight: FontWeight.w600),
                                         ),
                                       ),
@@ -645,7 +645,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                   Text(
                                       'Daily Rate: ₹${staffDailyRate.toStringAsFixed(0)} / day ($staffMonthDays days)',
                                       style: TextStyle(
-                                          color: TekColors.textMuted,
+                                          color: Colors.grey.shade400,
                                           fontSize: 12)),
                                   Text(
                                       'മാസ ശമ്പളം: ${rs(calculatedMonthTotal)}',
@@ -660,12 +660,12 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                 children: [
                                   Text('Days Worked: $presentDays days',
                                       style: const TextStyle(
-                                          color: const Color(0xFFA8430C),
+                                          color: const Color(0xFFF7B27A),
                                           fontWeight: FontWeight.w600,
                                           fontSize: 12)),
                                   Text('നേടിയത്: ${rs(earnedSoFar)}',
                                       style: const TextStyle(
-                                          color: const Color(0xFFA8430C),
+                                          color: const Color(0xFFF7B27A),
                                           fontWeight: FontWeight.bold)),
                                 ],
                               ),
@@ -720,7 +720,7 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                           style: const TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
-                                              color: const Color(0xFFA8430C))),
+                                              color: const Color(0xFFF7B27A))),
                                       if (r.checkInLat != null)
                                         IconButton(
                                           visualDensity: VisualDensity.compact,

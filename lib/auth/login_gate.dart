@@ -682,7 +682,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       child: Text(
                                         _err!,
                                         style: const TextStyle(
-                                          color: TekColors.textPrimary,
+                                          color: Color(0xFFE6E6E8),
                                           fontSize: 12.5,
                                           height: 1.35,
                                           fontWeight: FontWeight.w500,
@@ -977,7 +977,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text(
                         dialogErr!,
                         style: const TextStyle(
-                          color: TekColors.textPrimary,
+                          color: Color(0xFFE6E6E8),
                           fontSize: 12,
                           fontFamilyFallback: TekTypography.malayalamFallback,
                         ),

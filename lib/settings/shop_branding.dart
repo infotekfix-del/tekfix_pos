@@ -5,7 +5,6 @@
 // phone print the same bills. The A4 bill shows the logo on top and the
 // signature above "Authorised Signatory"; the small receipt shows the logo.
 
-import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';

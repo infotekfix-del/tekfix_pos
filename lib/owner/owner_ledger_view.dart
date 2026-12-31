@@ -93,7 +93,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: const Row(
           children: [
-            Icon(Icons.settings_rounded, color: Color(0xFFC8500F)),
+            Icon(Icons.settings_rounded, color: Color(0xFFF0883A)),
             SizedBox(width: 8),
             Text(
               'Owner Salary Limit',
@@ -115,12 +115,12 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               style: const TextStyle(
-                  color: TekColors.textPrimary, fontWeight: FontWeight.bold),
+                  color: Colors.white, fontWeight: FontWeight.bold),
               decoration: InputDecoration(
                 labelText: 'Monthly Salary Cap (മാസ ശമ്പള പരിധി)',
                 prefixText: '₹ ',
                 prefixStyle: const TextStyle(
-                    color: Color(0xFFC8500F), fontWeight: FontWeight.bold),
+                    color: Color(0xFFF0883A), fontWeight: FontWeight.bold),
                 filled: true,
                 fillColor: TekColors.cardBg,
                 border:
@@ -137,7 +137,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFC8500F)),
+                backgroundColor: const Color(0xFFF0883A)),
             onPressed: () async {
               final newLimit = double.tryParse(limitCtrl.text.trim());
               if (newLimit == null || newLimit <= 0) {
@@ -176,7 +176,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: TekColors.mainBg,
         title: const Text('Void Owner Withdrawal',
-            style: TextStyle(color: TekColors.textPrimary)),
+            style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,12 +189,12 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
             const SizedBox(height: 10),
             Text(
               '• ${item.isCash ? "Cash in Hand" : "Bank Balance"} will be restored (+₹${item.totalAmount.toStringAsFixed(0)}).\n• Linked salary expense and drawings will be reversed.',
-              style: const TextStyle(color: Color(0xFF2A7A45), fontSize: 11.5),
+              style: const TextStyle(color: Color(0xFF3E9B5F), fontSize: 11.5),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonCtrl,
-              style: const TextStyle(color: TekColors.textPrimary),
+              style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
                 labelText: 'Void Reason (കാരണം)',
                 border: OutlineInputBorder(),
@@ -252,17 +252,17 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFC8500F).withValues(alpha: 0.15),
+                  color: const Color(0xFFF0883A).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.lock_outline_rounded,
-                    size: 48, color: Color(0xFFC8500F)),
+                    size: 48, color: Color(0xFFF0883A)),
               ),
               const SizedBox(height: 16),
               const Text(
                 'ഉടമയ്ക്ക് മാത്രമുള്ള വിവരങ്ങൾ',
                 style: TextStyle(
-                    color: TekColors.textPrimary,
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold),
               ),
@@ -296,7 +296,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
               style: TextStyle(
                   fontSize: 16.5,
                   fontWeight: FontWeight.bold,
-                  color: TekColors.textPrimary),
+                  color: Colors.white),
             ),
             Text(
               'ഉടമയുടെ ശമ്പളവും പിൻവലിക്കലുകളും • $quotaText',
@@ -307,19 +307,19 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: TekColors.textSecondary),
+            icon: const Icon(Icons.settings_outlined, color: Colors.white70),
             tooltip: 'Configure Salary Quota',
             onPressed: _showSettingsDialog,
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: TekColors.textSecondary),
+            icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
             onPressed: _loadData,
           ),
           const SizedBox(width: 8),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFFC8500F),
+        backgroundColor: const Color(0xFFF0883A),
         foregroundColor: TekColors.onPrimary,
         icon: const Icon(Icons.add_rounded),
         label: const Text('New Withdrawal (പിൻവലിക്കൽ)'),
@@ -331,7 +331,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFC8500F)))
+              child: CircularProgressIndicator(color: Color(0xFFF0883A)))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -351,16 +351,16 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                             horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
                           color:
-                              const Color(0xFF7D6200).withValues(alpha: 0.12),
+                              const Color(0xFFD4B73A).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: const Color(0xFF7D6200)
+                              color: const Color(0xFFD4B73A)
                                   .withValues(alpha: 0.4)),
                         ),
                         child: Row(
                           children: [
                             const Icon(Icons.info_outline_rounded,
-                                color: Color(0xFF7D6200), size: 24),
+                                color: Color(0xFFD4B73A), size: 24),
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Column(
@@ -369,7 +369,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                                   Text(
                                     'Monthly Salary Quota is not configured',
                                     style: TextStyle(
-                                        color: TekColors.textPrimary,
+                                        color: Colors.white,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13.5),
                                   ),
@@ -384,7 +384,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                               ),
                             ),
                             const Icon(Icons.arrow_forward_ios_rounded,
-                                color: Color(0xFF7D6200), size: 14),
+                                color: Color(0xFFD4B73A), size: 14),
                           ],
                         ),
                       ),
@@ -416,7 +416,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFC8500F),
+                          color: Color(0xFFF0883A),
                         ),
                       ),
                     ],
@@ -478,26 +478,26 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_left_rounded, color: TekColors.textPrimary),
+            icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
             onPressed: () => _changeMonth(-1),
           ),
           Row(
             children: [
               const Icon(Icons.calendar_month_rounded,
-                  size: 18, color: Color(0xFFC8500F)),
+                  size: 18, color: Color(0xFFF0883A)),
               const SizedBox(width: 8),
               Text(
                 monthDisplay,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: TekColors.textPrimary,
+                  color: Colors.white,
                 ),
               ),
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_right_rounded, color: TekColors.textPrimary),
+            icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
             onPressed: () => _changeMonth(1),
           ),
         ],
@@ -549,12 +549,12 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
         color: TekColors.cardBg,
         borderRadius: BorderRadius.circular(4),
         border:
-            Border.all(color: const Color(0xFFC8500F).withValues(alpha: 0.3)),
+            Border.all(color: const Color(0xFFF0883A).withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           const Icon(Icons.auto_graph_rounded,
-              color: Color(0xFFC8500F), size: 24),
+              color: Color(0xFFF0883A), size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -565,7 +565,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12.5,
-                      color: TekColors.textPrimary),
+                      color: Colors.white),
                 ),
                 const SizedBox(height: 3),
                 RichText(
@@ -578,7 +578,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                         text:
                             '₹${_metrics.usedSalaryThisMonth.toStringAsFixed(0)} Owner Salary: ',
                         style: const TextStyle(
-                            color: Color(0xFF2A7A45),
+                            color: Color(0xFF3E9B5F),
                             fontWeight: FontWeight.w600),
                       ),
                       const TextSpan(
@@ -589,7 +589,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                         text:
                             '₹${_metrics.excessDrawingsThisMonth.toStringAsFixed(0)} Excess Drawings: ',
                         style: const TextStyle(
-                            color: Color(0xFFA8430C),
+                            color: Color(0xFFF7B27A),
                             fontWeight: FontWeight.w600),
                       ),
                       const TextSpan(
@@ -633,8 +633,8 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: item.isCash
-                          ? const Color(0xFF2A7A45).withValues(alpha: 0.15)
-                          : const Color(0xFFA8430C).withValues(alpha: 0.15),
+                          ? const Color(0xFF3E9B5F).withValues(alpha: 0.15)
+                          : const Color(0xFFF7B27A).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Icon(
@@ -643,8 +643,8 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                           : Icons.account_balance_rounded,
                       size: 16,
                       color: item.isCash
-                          ? const Color(0xFF2A7A45)
-                          : const Color(0xFFA8430C),
+                          ? const Color(0xFF3E9B5F)
+                          : const Color(0xFFF7B27A),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -656,7 +656,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                         style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: TekColors.textPrimary),
+                            color: Colors.white),
                       ),
                       Text(
                         item.isCash
@@ -677,7 +677,7 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       decoration: isVoided ? TextDecoration.lineThrough : null,
-                      color: isVoided ? TekColors.textSecondary : TekColors.textPrimary,
+                      color: isVoided ? TekColors.textSecondary : Colors.white,
                     ),
                   ),
                   if (!isVoided) ...[
@@ -704,11 +704,11 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2A7A45).withValues(alpha: 0.1),
+                      color: const Color(0xFF3E9B5F).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
-                              const Color(0xFF2A7A45).withValues(alpha: 0.3)),
+                              const Color(0xFF3E9B5F).withValues(alpha: 0.3)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -716,13 +716,13 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                         const Text('Owner Salary (OPEX)',
                             style: TextStyle(
                                 fontSize: 9.5,
-                                color: Color(0xFF2A7A45),
+                                color: Color(0xFF3E9B5F),
                                 fontWeight: FontWeight.bold)),
                         Text('₹${item.salaryPortion.toStringAsFixed(0)}',
                             style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary)),
+                                color: Colors.white)),
                       ],
                     ),
                   ),
@@ -734,11 +734,11 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFA8430C).withValues(alpha: 0.1),
+                      color: const Color(0xFFF7B27A).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
                           color:
-                              const Color(0xFFA8430C).withValues(alpha: 0.3)),
+                              const Color(0xFFF7B27A).withValues(alpha: 0.3)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -746,13 +746,13 @@ class _OwnerLedgerViewState extends State<OwnerLedgerView> {
                         const Text('Owner Excess Drawings',
                             style: TextStyle(
                                 fontSize: 9.5,
-                                color: Color(0xFFA8430C),
+                                color: Color(0xFFF7B27A),
                                 fontWeight: FontWeight.bold)),
                         Text('₹${item.drawingsPortion.toStringAsFixed(0)}',
                             style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: TekColors.textPrimary)),
+                                color: Colors.white)),
                       ],
                     ),
                   ),

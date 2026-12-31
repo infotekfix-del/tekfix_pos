@@ -401,13 +401,13 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFFFFFFFF) : const Color(0xFFFAFAFC),
+      backgroundColor: isDark ? const Color(0xFF1E2022) : const Color(0xFFFAFAFC),
       appBar: AppBar(
         title: const Text(
           'TekFix Hardware Security Audit',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
-        backgroundColor: isDark ? const Color(0xFFF3EEE8) : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF282A2D) : Colors.white,
         elevation: 1,
         actions: [
           IconButton(
@@ -435,7 +435,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
             ElevatedButton.icon(
               onPressed: _isRunning ? null : _runHardwareSecurityAudit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFC8500F),
+                backgroundColor: const Color(0xFFF0883A),
                 foregroundColor: TekColors.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -466,8 +466,8 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
               OutlinedButton.icon(
                 onPressed: _shareReport,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFC8500F),
-                  side: const BorderSide(color: Color(0xFFC8500F), width: 1.5),
+                  foregroundColor: const Color(0xFFF0883A),
+                  side: const BorderSide(color: Color(0xFFF0883A), width: 1.5),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                 ),
@@ -512,10 +512,10 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
 
     return Card(
       elevation: 0,
-      color: isDark ? const Color(0xFFF3EEE8) : Colors.white,
+      color: isDark ? const Color(0xFF282A2D) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(4),
-        side: BorderSide(color: isDark ? const Color(0xFFE4DCD2) : const Color(0xFFE9E9EB)),
+        side: BorderSide(color: isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -559,25 +559,25 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         break;
       case 'TEE_BACKED':
         bg = const Color(0xFFF6F6F8);
-        fg = const Color(0xFF2A7A45);
+        fg = const Color(0xFF3E9B5F);
         label = 'VERIFIED: TEE (TRUSTZONE) HARDWARE BACKED';
         icon = Icons.security;
         break;
       case 'SOFTWARE_BACKED':
         bg = const Color(0xFFE2E2E4);
-        fg = const Color(0xFF7D6200);
+        fg = const Color(0xFFD4B73A);
         label = 'CAUTION: SOFTWARE SANDBOXED ONLY';
         icon = Icons.warning_amber;
         break;
       case 'FAILED':
         bg = const Color(0xFFF8F8FA);
-        fg = const Color(0xFFC23B34);
+        fg = const Color(0xFFD9534F);
         label = 'AUDIT FAILED';
         icon = Icons.error_outline;
         break;
       case 'RUNNING':
         bg = const Color(0xFFF7F7F9);
-        fg = const Color(0xFFC8500F);
+        fg = const Color(0xFFF0883A);
         label = 'RUNNING HARDWARE TESTS...';
         icon = Icons.hourglass_top;
         break;
@@ -621,15 +621,15 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
 
     switch (step.status) {
       case _TestStatus.passed:
-        iconColor = const Color(0xFF2A7A45);
+        iconColor = const Color(0xFF3E9B5F);
         iconData = Icons.check_circle;
         break;
       case _TestStatus.warning:
-        iconColor = const Color(0xFF7D6200);
+        iconColor = const Color(0xFFD4B73A);
         iconData = Icons.warning;
         break;
       case _TestStatus.failed:
-        iconColor = const Color(0xFFC23B34);
+        iconColor = const Color(0xFFD9534F);
         iconData = Icons.cancel;
         break;
     }
@@ -638,10 +638,10 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFFF3EEE8) : Colors.white,
+        color: isDark ? const Color(0xFF282A2D) : Colors.white,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
-          color: isDark ? const Color(0xFFE4DCD2) : const Color(0xFFE9E9EB),
+          color: isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB),
         ),
       ),
       child: Row(
@@ -662,7 +662,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
                   step.details,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? const Color(0xFF6B6157) : const Color(0xFF78787A),
+                    color: isDark ? const Color(0xFFA6A6A8) : const Color(0xFF78787A),
                   ),
                 ),
               ],

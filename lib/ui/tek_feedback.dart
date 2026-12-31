@@ -33,7 +33,7 @@ class TekFeedback {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         elevation: 8,
-        backgroundColor: const Color(0xFF2B2622),
+        backgroundColor: TekColors.cardBg,
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -54,7 +54,7 @@ class TekFeedback {
               ),
               child: const Icon(
                 Icons.check_circle_rounded,
-                color: Colors.white,
+                color: TekColors.success,
                 size: 20,
               ),
             ),
@@ -67,7 +67,7 @@ class TekFeedback {
                   Text(
                     message,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: TekColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       fontFamilyFallback: TekTypography.malayalamFallback,
@@ -78,7 +78,7 @@ class TekFeedback {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textSecondary,
                         fontSize: 12,
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
@@ -106,7 +106,7 @@ class TekFeedback {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         elevation: 8,
-        backgroundColor: const Color(0xFF2B2622),
+        backgroundColor: TekColors.cardBg,
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -127,7 +127,7 @@ class TekFeedback {
               ),
               child: const Icon(
                 Icons.error_outline_rounded,
-                color: Colors.white,
+                color: TekColors.error,
                 size: 20,
               ),
             ),
@@ -140,7 +140,7 @@ class TekFeedback {
                   Text(
                     message,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: TekColors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       fontFamilyFallback: TekTypography.malayalamFallback,
@@ -151,7 +151,7 @@ class TekFeedback {
                     Text(
                       details,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textSecondary,
                         fontSize: 11.5,
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
@@ -169,7 +169,7 @@ class TekFeedback {
                 child: const Text(
                   'വീണ്ടും ശ്രമിക്കുക',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: TekColors.primaryLight,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
@@ -191,7 +191,7 @@ class TekFeedback {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         elevation: 6,
-        backgroundColor: const Color(0xFF2B2622),
+        backgroundColor: TekColors.cardBg,
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -209,7 +209,7 @@ class TekFeedback {
               ),
               child: const Icon(
                 Icons.info_outline_rounded,
-                color: Colors.white,
+                color: TekColors.primaryLight,
                 size: 20,
               ),
             ),
@@ -218,7 +218,7 @@ class TekFeedback {
               child: Text(
                 message,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: TekColors.textPrimary,
                   fontSize: 13.5,
                   fontFamilyFallback: TekTypography.malayalamFallback,
                 ),
@@ -407,10 +407,10 @@ class _TekButtonState extends State<TekButton> {
 
     if (widget.isDanger) {
       bg = TekColors.error;
-      fg = TekColors.textPrimary;
+      fg = Colors.white;
     } else if (widget.customColor != null) {
       bg = widget.customColor!;
-      fg = TekColors.textPrimary;
+      fg = Colors.white;
     } else if (widget.isPrimary) {
       bg = TekColors.primaryBlue;
       fg = TekColors.onPrimary;

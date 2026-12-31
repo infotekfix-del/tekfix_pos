@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 enum StaffOrderStatus {
   submitted('Submitted', 'സമർപ്പിച്ചു', Color(0xFF2B62C4)),
-  pending('Pending', 'തീരുമാനമായില്ല', Color(0xFF7D6200)),
+  pending('Pending', 'തീരുമാനമായില്ല', Color(0xFFD4B73A)),
   confirmed('Confirmed', 'സ്ഥിരീകരിച്ചു', Color(0xFF2F7D4B)),
-  processing('Processing', 'പ്രോസസ്സിംഗ്', Color(0xFF3A6CC8)),
+  processing('Processing', 'പ്രോസസ്സിംഗ്', Color(0xFF5B8DE0)),
   completed('Completed', 'പൂർത്തിയായി', Color(0xFF2F7D4B)),
-  cancelled('Cancelled', 'റദ്ദാക്കി', Color(0xFFC23B34));
+  cancelled('Cancelled', 'റദ്ദാക്കി', Color(0xFFD9534F));
 
   final String label;
   final String labelMl;
@@ -27,9 +27,9 @@ enum StaffOrderStatus {
 enum WhatsAppDeliveryStatus {
   orderSaved('Order Saved', 'ഡാറ്റാബേസിൽ സേവ് ചെയ്തു', Color(0xFF2F7D4B)),
   waitingDelivery(
-      'Waiting for Delivery', 'ഡെലിവറി കാത്തിരിക്കുന്നു', Color(0xFF7D6200)),
-  sentSuccessfully('Sent', 'അയച്ചു', Color(0xFF2A7A45)),
-  deliveryFailed('Delivery Failed', 'പരാജയപ്പെട്ടു', Color(0xFFC23B34)),
+      'Waiting for Delivery', 'ഡെലിവറി കാത്തിരിക്കുന്നു', Color(0xFFD4B73A)),
+  sentSuccessfully('Sent', 'അയച്ചു', Color(0xFF3E9B5F)),
+  deliveryFailed('Delivery Failed', 'പരാജയപ്പെട്ടു', Color(0xFFD9534F)),
   manualActionRequired(
       'Manual Share Required', 'ഗ്രൂപ്പിലേക്ക് അയക്കുക', Color(0xFF25D366));
 

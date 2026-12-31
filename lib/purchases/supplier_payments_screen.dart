@@ -28,7 +28,7 @@ const _primary = DashboardColors.primaryBlue;
 const _green = DashboardColors.positive;
 const _amber = DashboardColors.caution;
 const _red = DashboardColors.negative;
-const _sky = Color(0xFFA8430C);
+const _sky = Color(0xFFF7B27A);
 
 final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
 String _rs(num v) => _inr.format(v);
@@ -600,7 +600,7 @@ class _Overview extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxAge = d.aging.fold<double>(0, (m, v) => v > m ? v : m);
     const ageLabels = ['0–30 days', '31–60 days', '61–90 days', '90+ days'];
-    const ageColors = [_accent, _amber, Color(0xFF7D6200), _red];
+    const ageColors = [_accent, _amber, Color(0xFFD4B73A), _red];
 
     final aging = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

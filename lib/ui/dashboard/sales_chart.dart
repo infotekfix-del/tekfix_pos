@@ -1,4 +1,3 @@
-import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -152,7 +151,7 @@ class _TekSalesOverviewChartState extends State<TekSalesOverviewChart> {
                     style: DashboardTypography.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: TekColors.textPrimary,
+                      color: Colors.white,
                     ),
                     items: const [
                       DropdownMenuItem(
