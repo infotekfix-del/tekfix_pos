@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../main.dart' show Db, rs, toast, formDialog, tf, AppCard, kPrimary;
+import '../main.dart' show Db, rs, toast, AppCard, kPrimary;
 import '../staff/salary_calculator.dart';
-import '../expenses/expense_models.dart';
-import '../expenses/expense_service.dart';
+import '../staff/staff_daily_pay.dart';
+import '../staff/staff_payroll.dart';
 import 'attendance_models.dart';
 import 'attendance_service.dart';
 
@@ -225,106 +225,19 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
     );
   }
 
-  void _calculateAndPostSalary(
-      BuildContext context, Map<String, dynamic> staff, int presentDays) {
-    final totalDaysInMonth = SalaryCalculator.getDaysInMonth(_selectedMonth);
-    final double dailyRate =
-        SalaryCalculator.getDailyRate(staff, _selectedMonth);
-    final double monthlySalary = SalaryCalculator.calculateMonthlySalary(
-      dailyRate: dailyRate,
-      date: _selectedMonth,
-      customDaysInMonth: totalDaysInMonth,
-    );
-    final calculatedSalary = SalaryCalculator.calculateEarnedSalary(
-      dailyRate: dailyRate,
-      daysWorked: presentDays,
-    );
-    final roundedSalary = (calculatedSalary * 100).round() / 100.0;
-
-    final amtCtrl =
-        TextEditingController(text: roundedSalary.toStringAsFixed(0));
-    final noteCtrl = TextEditingController(
-        text:
-            'Salary (${_monthDisplayFormat.format(_selectedMonth)}): ${staff['name']} ($presentDays/$totalDaysInMonth days @ ₹${dailyRate.toStringAsFixed(0)}/day)');
-    String mode = 'Cash';
-
-    formDialog(
-      context,
-      title: 'ശമ്പളം ചെലവിലേക്ക് ചേർക്കുക',
-      body: (set) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('ജീവനക്കാരൻ: ${staff['name']}',
-              style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text(
-            'Daily Rate: ₹${dailyRate.toStringAsFixed(0)} / day  •  Month Days: $totalDaysInMonth days',
-            style: TextStyle(fontSize: 12.5, color: Colors.grey.shade400),
-          ),
-          Text(
-            'Calculated Monthly Total: ${rs(monthlySalary)}',
-            style: const TextStyle(
-                fontSize: 12.5,
-                color: Colors.blueAccent,
-                fontWeight: FontWeight.w600),
-          ),
-          Text(
-            'ഹാജർ: $presentDays/$totalDaysInMonth ദിവസം (കണക്കാക്കിയ തുക: ${rs(roundedSalary)})',
-            style: const TextStyle(
-                fontSize: 13, color: Colors.teal, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          tf(amtCtrl, 'നൽകുന്ന തുക ₹', number: true),
-          tf(noteCtrl, 'വിവരണം (Description)'),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: mode,
-            decoration: const InputDecoration(labelText: 'പേയ്മെന്റ് മോഡ്'),
-            items: const [
-              DropdownMenuItem(value: 'Cash', child: Text('Cash')),
-              DropdownMenuItem(value: 'Bank', child: Text('Bank')),
-              DropdownMenuItem(value: 'UPI', child: Text('UPI')),
-            ],
-            onChanged: (v) => set(() => mode = v!),
-          ),
-        ],
-      ),
-      onSave: () async {
-        final a = double.tryParse(amtCtrl.text.trim()) ?? 0;
-        if (a <= 0) return 'ശരിയായ തുക നൽകുക';
-        final cleanTitle = noteCtrl.text.trim().isNotEmpty
-            ? noteCtrl.text.trim()
-            : 'Salary for ${staff['name']}';
-
-        final pMode = mode.toUpperCase() == 'UPI'
-            ? ExpensePaymentMode.upi
-            : (mode.toUpperCase() == 'BANK'
-                ? ExpensePaymentMode.bank
-                : ExpensePaymentMode.cash);
-
-        await ExpenseService.instance.createExpense(
-          shopId: widget.shopId,
-          title: cleanTitle,
-          category: 'Staff Salary',
-          amount: a,
-          paymentMode: pMode,
-          expenseDate: DateTime.now(),
-          notes: 'Present Days: $presentDays',
-        );
-
-        await Db.logAction(
-          action: 'Salary Posted From Attendance',
-          entity: 'Expense',
-          entityId: '${staff['name']}',
-          newValue: {'amount': a, 'mode': mode, 'presentDays': presentDays},
-        );
-
-        if (context.mounted) {
-          toast(context, 'ശമ്പളം ചെലവിലേക്ക് ചേർത്തു (${rs(a)})');
-        }
-        return null;
-      },
-    );
+  /// Same salary book as the Staff page, so nothing is paid twice.
+  void _paySalary(Map<String, dynamic> staff) {
+    final key = findStaffKey({
+      for (final k in Db.staff.keys)
+        if (Db.staff.get(k) is Map)
+          k: Map<String, dynamic>.from(Db.staff.get(k) as Map),
+    }, staffId: '${staff['phone'] ?? ''}', staffName: '${staff['name'] ?? ''}');
+    if (key == null) {
+      toast(context, 'സ്റ്റാഫ് പേജിൽ ഈ പേര് കണ്ടില്ല', error: true);
+      return;
+    }
+    showSalaryPayDialog(context, key,
+        month: DateFormat('yyyy-MM').format(_selectedMonth));
   }
 
   @override
@@ -766,9 +679,8 @@ class _OwnerAttendanceDashboardState extends State<OwnerAttendanceDashboard>
                                 child: FilledButton.tonalIcon(
                                   icon: const Icon(Icons.payments_rounded),
                                   label: const Text(
-                                      'ശമ്പളം ചെലവിലേക്ക് ചേർക്കുക (Post Salary)'),
-                                  onPressed: () => _calculateAndPostSalary(
-                                      context, s, presentDays),
+                                      'ശമ്പളം കൊടുക്കുക'),
+                                  onPressed: () => _paySalary(s),
                                 ),
                               ),
                               const SizedBox(height: 12),

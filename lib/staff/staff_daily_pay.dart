@@ -9,7 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../main.dart' show Db, ModeSelector, formDialog, rs, tf, toast;
+import '../main.dart' show Db, formDialog, rs, tf, toast;
 import 'staff_payroll.dart';
 
 /// Asks how many hours were worked. Returns null when cancelled.
@@ -88,6 +88,163 @@ Future<double?> askHours(BuildContext context,
   );
 }
 
+/// Saves one payment to a staff member: payment list, expense and cash / bank.
+/// [change] edits the fresh record first (daily pay marks the day with it).
+Future<void> recordStaffPayment(
+  dynamic staffKey, {
+  required double amount,
+  required String mode,
+  required String month,
+  required String type,
+  String? day,
+  String note = '',
+  Map<String, dynamic> Function(Map<String, dynamic> staff)? change,
+}) async {
+  var s = Map<String, dynamic>.from(Db.staff.get(staffKey) as Map);
+  if (change != null) s = change(s);
+  final name = '${s['name'] ?? ''}';
+  final what = type == 'daily'
+      ? 'Daily pay'
+      : type == 'advance'
+          ? 'Advance'
+          : 'Salary';
+  final now = DateTime.now();
+  final expenseKey = await Db.expenses.add({
+    'category': 'Staff Salary',
+    'title': '$what to $name (${day ?? month})',
+    'amount': amount,
+    'mode': mode,
+    'createdAt': now.toIso8601String(),
+  });
+  s['payments'] = [
+    ...?(s['payments'] as List?),
+    {
+      'id': 'PAY_${now.microsecondsSinceEpoch}',
+      'date': now.toIso8601String(),
+      'month': month,
+      if (day != null) 'day': day,
+      'amount': amount,
+      'mode': mode,
+      'type': type,
+      'note': note,
+      'expenseKey': expenseKey,
+    },
+  ];
+  s['lastUpdated'] = now.toIso8601String();
+  await Db.staff.put(staffKey, s);
+  await Db.moveMoney(mode, -amount, '$what: $name (${day ?? month})');
+  await Db.logAction(
+      action: type == 'daily' ? 'Staff Daily Pay' : 'Salary Paid',
+      entity: 'Staff',
+      entityId: '$staffKey',
+      newValue: {
+        'amount': amount,
+        'mode': mode,
+        'month': month,
+        'type': type,
+        if (day != null) 'day': day,
+      });
+}
+
+/// True for an expense written by the staff salary book (or its reversal).
+bool isStaffBookExpense(dynamic expenseKey, Map e) {
+  if (e['category'] != 'Staff Salary') return false;
+  if (e['reversalOf'] != null) return true;
+  return Db.staff.values.whereType<Map>().any((s) =>
+      ((s['payments'] as List?) ?? const []).whereType<Map>().any(
+          (p) => p['expenseKey'] == expenseKey && p['amount'] == e['amount']));
+}
+
+String staffPayModeLabel(String mode) =>
+    mode == kPaidEarlier ? 'നേരത്തെ കൊടുത്തത്' : mode;
+
+/// Cash / UPI / handed over earlier.
+Widget _modePicker(String mode, ValueChanged<String> onChanged) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final m in const ['Cash', 'UPI', kPaidEarlier])
+            ChoiceChip(
+              key: ValueKey('pay-mode-$m'),
+              label: Text(staffPayModeLabel(m)),
+              selected: mode == m,
+              onSelected: (_) => onChanged(m),
+            ),
+        ]),
+        if (mode == kPaidEarlier)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+                'മുമ്പേ കൊടുത്ത പണം എഴുതിവെക്കാൻ മാത്രം. '
+                'ക്യാഷിൽ നിന്നോ ബാങ്കിൽ നിന്നോ ഇപ്പോൾ കുറയില്ല.',
+                style: TextStyle(fontSize: 13)),
+          ),
+      ],
+    );
+
+String _amountText(double v) =>
+    v <= 0 ? '' : v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2);
+
+/// Pays the balance (or part of it, or more as an advance) for [month].
+Future<void> showSalaryPayDialog(BuildContext context, dynamic staffKey,
+    {String? month}) async {
+  final raw = Db.staff.get(staffKey);
+  if (raw is! Map) return;
+  final name = '${raw['name'] ?? ''}';
+  final m = month ?? payrollMonthKey(DateTime.now());
+  double due() =>
+      payrollFor(Map<String, dynamic>.from(Db.staff.get(staffKey) as Map), m)
+          .net;
+  final amt = TextEditingController(text: _amountText(due()));
+  final note = TextEditingController();
+  var mode = 'Cash';
+  double amount() =>
+      ((double.tryParse(amt.text.trim()) ?? 0) * 100).round() / 100;
+
+  await formDialog(
+    context,
+    title: '$name: ശമ്പളം കൊടുക്കുക',
+    saveLabel: 'കൊടുത്തു',
+    body: (set) {
+      final d = due(), after = d - amount();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(d >= 0
+              ? 'കൊടുക്കാനുള്ളത് ${rs(d)}'
+              : 'ഇപ്പോൾ തന്നെ ${rs(-d)} കൂടുതൽ കൊടുത്തിട്ടുണ്ട്'),
+          const SizedBox(height: 10),
+          tf(amt, 'കൊടുക്കുന്ന തുക ₹',
+              number: true, onChanged: (_) => set(() {})),
+          Text(
+            after >= 0
+                ? 'ഇത് കഴിഞ്ഞാൽ ബാക്കി ${rs(after)}'
+                : 'ഇത് കഴിഞ്ഞാൽ ${rs(-after)} അഡ്വാൻസ് ആകും',
+            key: const ValueKey('pay-after'),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 14),
+          _modePicker(mode, (v) => set(() => mode = v)),
+          const SizedBox(height: 14),
+          tf(note, 'കുറിപ്പ്'),
+        ],
+      );
+    },
+    onSave: () async {
+      final a = amount();
+      if (a <= 0) return 'ശരിയായ തുക നൽകുക';
+      await recordStaffPayment(staffKey,
+          amount: a,
+          mode: mode,
+          month: m,
+          type: due() > 0 ? 'salary' : 'advance',
+          note: note.text.trim());
+      if (context.mounted) toast(context, '$name: ${rs(a)} എഴുതി');
+      return null;
+    },
+  );
+}
+
 /// Pays one day's wage (and marks the day). [day] defaults to today.
 Future<void> showDailyPayDialog(BuildContext context, dynamic staffKey,
     {DateTime? day}) async {
@@ -119,38 +276,33 @@ Future<void> showDailyPayDialog(BuildContext context, dynamic staffKey,
         h > 0 ? (h == h.roundToDouble() ? h.toStringAsFixed(0) : '$h') : '';
   }
 
-  double earningFor(Map<String, dynamic> s) {
-    final k = payrollDayKey(d);
-    if (mark.isEmpty) return 0;
-    final h = parseHours(hoursCtrl.text);
-    if (mark == kHoursStatus && h == null) return 0;
-    final marked =
-        withAttendanceMark(s, k, mark, hours: mark == kHoursStatus ? h : null);
-    return dayEarning(marked, k);
+  Map<String, dynamic>? marked() {
+    if (mark.isEmpty) return null;
+    final h = mark == kHoursStatus ? parseHours(hoursCtrl.text) : null;
+    if (mark == kHoursStatus && h == null) return null;
+    return withAttendanceMark(staff(), payrollDayKey(d), mark, hours: h);
   }
 
-  void fillAmount() {
-    final s = staff();
-    final left = earningFor(s) - dailyPaidOn(s, payrollDayKey(d));
-    amt.text = left > 0
-        ? (left == left.roundToDouble()
-            ? left.toStringAsFixed(0)
-            : left.toStringAsFixed(2))
-        : '';
+  double suggestion() {
+    final s = marked();
+    return s == null ? 0 : dailyPaySuggestion(s, payrollDayKey(d));
   }
+
+  void fillAmount() => amt.text = _amountText(suggestion());
 
   load();
   fillAmount();
 
   await formDialog(
     context,
-    title: 'ദിവസക്കൂലി: $name',
-    saveLabel: 'കൂലി നൽകുക',
+    title: '$name: ദിവസക്കൂലി',
+    saveLabel: 'കൊടുത്തു',
     body: (set) {
       final s = staff();
       final k = payrollDayKey(d);
       final paid = dailyPaidOn(s, k);
-      final earning = earningFor(s);
+      final m = marked();
+      final earning = m == null ? 0.0 : dayEarning(m, k);
       final hourly = hourlyRateForMonth(s, payrollMonthKey(d));
       Widget markChip(String value, String label) => ChoiceChip(
             key: ValueKey('daily-mark-$value'),
@@ -223,23 +375,17 @@ Future<void> showDailyPayDialog(BuildContext context, dynamic staffKey,
                 style: const TextStyle(fontSize: 12)),
           ],
           const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.teal.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('അന്നത്തെ കൂലി: ${rs(earning)}',
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
-              if (paid > 0) Text('ഇതിനകം നൽകിയത്: ${rs(paid)}'),
-            ]),
-          ),
+          Text('അന്നത്തെ കൂലി ${rs(earning)}'
+              '${paid > 0 ? ', കൊടുത്തത് ${rs(paid)}' : ''}'),
+          if (earning > 0 && suggestion() == 0)
+            const Text('ഈ ദിവസത്തെ കൂലി കൊടുത്തുകഴിഞ്ഞു.',
+                key: ValueKey('daily-settled'),
+                style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           tf(amt, 'ഇപ്പോൾ നൽകുന്ന തുക ₹', number: true),
-          tf(note, 'കുറിപ്പ് (Note)'),
-          ModeSelector(value: mode, onChanged: (v) => set(() => mode = v)),
+          _modePicker(mode, (v) => set(() => mode = v)),
+          const SizedBox(height: 14),
+          tf(note, 'കുറിപ്പ്'),
         ],
       );
     },
@@ -253,48 +399,18 @@ Future<void> showDailyPayDialog(BuildContext context, dynamic staffKey,
       final a = ((double.tryParse(amt.text.trim()) ?? 0) * 100).round() / 100;
       if (a <= 0) return 'ശരിയായ തുക നൽകുക';
       final k = payrollDayKey(d);
-      final month = payrollMonthKey(d);
-      final s = withAttendanceMark(staff(), k, mark, hours: h);
-      final label = mark == kHoursStatus
-          ? hoursLabel(h!)
-          : (mark == 'Present' ? 'full day' : 'half day');
-      final expenseKey = await Db.expenses.add({
-        'category': 'Staff Salary',
-        'title': 'Daily pay to $name ($k, $label)',
-        'amount': a,
-        'mode': mode,
-        'createdAt': DateTime.now().toIso8601String(),
-      });
-      final pays = [
-        for (final e in (s['payments'] as List?) ?? const [])
-          Map<String, dynamic>.from(e as Map)
-      ];
-      pays.add({
-        'id': 'PAY_${DateTime.now().microsecondsSinceEpoch}',
-        'date': DateTime.now().toIso8601String(),
-        'month': month,
-        'day': k,
-        'amount': a,
-        'mode': mode,
-        'type': 'daily',
-        'note': note.text.trim(),
-        'expenseKey': expenseKey,
-      });
-      s['payments'] = pays;
-      await Db.staff.put(staffKey, s);
-      await Db.moveMoney(mode, -a, 'Daily pay: $name ($k)');
-      await Db.logAction(
-          action: 'Staff Daily Pay',
-          entity: 'Staff',
-          entityId: '$staffKey',
-          newValue: {
-            'day': k,
-            'status': mark,
-            if (h != null) 'hours': h,
-            'amount': a,
-            'mode': mode,
-          });
-      if (context.mounted) toast(context, '$name: ${rs(a)} ദിവസക്കൂലി നൽകി');
+      if (suggestion() == 0) {
+        return 'ഈ ദിവസത്തെ കൂലി കൊടുത്തുകഴിഞ്ഞു. അഡ്വാൻസ് ആണെങ്കിൽ "ശമ്പളം കൊടുക്കുക" ഉപയോഗിക്കുക.';
+      }
+      await recordStaffPayment(staffKey,
+          amount: a,
+          mode: mode,
+          month: payrollMonthKey(d),
+          type: 'daily',
+          day: k,
+          note: note.text.trim(),
+          change: (s) => withAttendanceMark(s, k, mark, hours: h));
+      if (context.mounted) toast(context, '$name: ${rs(a)} ദിവസക്കൂലി എഴുതി');
       return null;
     },
   );
