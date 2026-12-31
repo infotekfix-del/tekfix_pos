@@ -209,7 +209,7 @@ class _StaffCreditScreenState extends State<StaffCreditScreen> {
               const SizedBox(height: 14),
               FilledButton.icon(
                 key: const ValueKey('credit-save'),
-                style: FilledButton.styleFrom(
+                style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.errorFill,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(

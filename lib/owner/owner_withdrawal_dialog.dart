@@ -131,7 +131,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
         return Theme(
           data: ThemeData.dark().copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF5B8DE0),
+              primary: Color(0xFFF0883A),
               surface: Color(0xFF1E2022),
             ),
           ),
@@ -246,12 +246,12 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: Color(0xFF5B8DE0),
+                      color: Color(0xFFF0883A),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(
                       Icons.account_balance_wallet_rounded,
-                      color: Colors.white,
+                      color: TekColors.onPrimary,
                       size: 24,
                     ),
                   ),
@@ -294,7 +294,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Color(0xFF5B8DE0)),
+                        strokeWidth: 2, color: Color(0xFFF0883A)),
                   ),
                 )
               else
@@ -305,8 +305,8 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: isLimitReached
-                          ? const Color(0xFFD9A03C).withValues(alpha: 0.5)
-                          : const Color(0xFF5B8DE0).withValues(alpha: 0.35),
+                          ? const Color(0xFFD4B73A).withValues(alpha: 0.5)
+                          : const Color(0xFFF0883A).withValues(alpha: 0.35),
                     ),
                   ),
                   child: Column(
@@ -323,8 +323,8 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                                     : Icons.donut_large_rounded,
                                 size: 16,
                                 color: isLimitReached
-                                    ? const Color(0xFFD9A03C)
-                                    : const Color(0xFF5B8DE0),
+                                    ? const Color(0xFFD4B73A)
+                                    : const Color(0xFFF0883A),
                               ),
                               const SizedBox(width: 6),
                               Text(
@@ -343,8 +343,8 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               color: isLimitReached
-                                  ? const Color(0xFFD9A03C)
-                                  : const Color(0xFF5B8DE0),
+                                  ? const Color(0xFFD4B73A)
+                                  : const Color(0xFFF0883A),
                             ),
                           ),
                         ],
@@ -358,8 +358,8 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                           backgroundColor: TekColors.elevatedSurface,
                           valueColor: AlwaysStoppedAnimation<Color>(
                             isLimitReached
-                                ? const Color(0xFFD9A03C)
-                                : const Color(0xFF5B8DE0),
+                                ? const Color(0xFFD4B73A)
+                                : const Color(0xFFF0883A),
                           ),
                         ),
                       ),
@@ -370,23 +370,23 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color:
-                                const Color(0xFFD9A03C).withValues(alpha: 0.12),
+                                const Color(0xFFD4B73A).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: const Color(0xFFD9A03C)
+                                color: const Color(0xFFD4B73A)
                                     .withValues(alpha: 0.3)),
                           ),
                           child: const Row(
                             children: [
                               Icon(Icons.info_outline_rounded,
-                                  size: 14, color: Color(0xFFD9A03C)),
+                                  size: 14, color: Color(0xFFD4B73A)),
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   "Salary Limit Reached — Excess will be recorded as Owner Drawings (ശമ്പള പരിധി കഴിഞ്ഞു - അധികം പിൻവലിക്കലായി രേഖപ്പെടുത്തും)",
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Color(0xFFD9A03C),
+                                    color: Color(0xFFD4B73A),
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -411,7 +411,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                                 "Excess Drawings: ₹${_quotaMetrics.excessDrawingsThisMonth.toStringAsFixed(0)}",
                                 style: const TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF8DB4F0),
+                                  color: Color(0xFFF7B27A),
                                 ),
                               ),
                           ],
@@ -439,7 +439,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                         child: Row(
                           children: [
                             const Icon(Icons.calendar_today_rounded,
-                                size: 16, color: Color(0xFF5B8DE0)),
+                                size: 16, color: Color(0xFFF0883A)),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Column(
@@ -510,7 +510,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                   prefixStyle: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF5B8DE0),
+                    color: Color(0xFFF0883A),
                   ),
                   filled: true,
                   fillColor: TekColors.cardBg,
@@ -527,7 +527,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
                     borderSide:
-                        const BorderSide(color: Color(0xFF5B8DE0), width: 1.8),
+                        const BorderSide(color: Color(0xFFF0883A), width: 1.8),
                   ),
                 ),
                 validator: (val) {
@@ -567,7 +567,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                     color: TekColors.elevatedSurface,
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFF5B8DE0).withValues(alpha: 0.3)),
+                        color: const Color(0xFFF0883A).withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -577,7 +577,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF5B8DE0),
+                          color: Color(0xFFF0883A),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -616,7 +616,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                             const Row(
                               children: [
                                 Icon(Icons.account_balance_outlined,
-                                    size: 14, color: Color(0xFF8DB4F0)),
+                                    size: 14, color: Color(0xFFF7B27A)),
                                 SizedBox(width: 6),
                                 Text(
                                   "Owner Drawings (Equity Withdrawal):",
@@ -631,7 +631,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF8DB4F0),
+                                color: Color(0xFFF7B27A),
                               ),
                             ),
                           ],
@@ -664,7 +664,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
-                    borderSide: const BorderSide(color: Color(0xFF5B8DE0)),
+                    borderSide: const BorderSide(color: Color(0xFFF0883A)),
                   ),
                 ),
               ),
@@ -674,8 +674,8 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
               ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitWithdrawal,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF5B8DE0),
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFF0883A),
+                  foregroundColor: TekColors.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
@@ -686,7 +686,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                            strokeWidth: 2, color: TekColors.onPrimary),
                       )
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -719,11 +719,11 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.menu_book_rounded,
-                        size: 15, color: Color(0xFF8DB4F0)),
+                        size: 15, color: Color(0xFFF7B27A)),
                     SizedBox(width: 6),
                     Text(
                       'View Owner Salary & Drawings Ledger (ലെഡ്ജർ കാണുക)',
-                      style: TextStyle(color: Color(0xFF8DB4F0), fontSize: 12),
+                      style: TextStyle(color: Color(0xFFF7B27A), fontSize: 12),
                     ),
                   ],
                 ),
@@ -743,7 +743,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF5B8DE0) : Colors.transparent,
+          color: isSelected ? const Color(0xFFF0883A) : Colors.transparent,
           borderRadius: BorderRadius.circular(4),
         ),
         child: Center(
@@ -752,7 +752,7 @@ class _OwnerWithdrawalDialogState extends State<OwnerWithdrawalDialog> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? Colors.white : TekColors.textSecondary,
+              color: isSelected ? TekColors.onPrimary : TekColors.textSecondary,
             ),
           ),
         ),

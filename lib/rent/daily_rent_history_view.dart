@@ -151,11 +151,11 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD9A03C).withValues(alpha: 0.15),
+                  color: const Color(0xFFD4B73A).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.lock_outline_rounded,
-                    size: 48, color: Color(0xFFD9A03C)),
+                    size: 48, color: Color(0xFFD4B73A)),
               ),
               const SizedBox(height: 16),
               const Text(
@@ -180,10 +180,10 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
       backgroundColor: TekColors.mainBg,
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFD9A03C)))
+              child: CircularProgressIndicator(color: Color(0xFFD4B73A)))
           : RefreshIndicator(
               onRefresh: _loadData,
-              color: const Color(0xFFD9A03C),
+              color: const Color(0xFFD4B73A),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(20),
@@ -249,7 +249,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
             const SizedBox(width: 10),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD9A03C),
+                backgroundColor: const Color(0xFFD4B73A),
                 foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)),
@@ -327,7 +327,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               ChoiceChip(
                 label: const Text('This Month'),
                 selected: _dateFilterMode == 'THIS_MONTH',
-                selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.25),
+                selectedColor: const Color(0xFFD4B73A).withValues(alpha: 0.25),
                 onSelected: (_) {
                   setState(() => _dateFilterMode = 'THIS_MONTH');
                   _loadData();
@@ -337,7 +337,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               ChoiceChip(
                 label: const Text('Previous Month'),
                 selected: _dateFilterMode == 'PREV_MONTH',
-                selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.25),
+                selectedColor: const Color(0xFFD4B73A).withValues(alpha: 0.25),
                 onSelected: (_) {
                   setState(() => _dateFilterMode = 'PREV_MONTH');
                   _loadData();
@@ -347,7 +347,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               ChoiceChip(
                 label: const Text('Custom Range'),
                 selected: _dateFilterMode == 'CUSTOM',
-                selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.25),
+                selectedColor: const Color(0xFFD4B73A).withValues(alpha: 0.25),
                 onSelected: (_) async {
                   final picked = await showDateRangePicker(
                     context: context,
@@ -473,7 +473,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
         Color borderColor;
         Color cardBg;
         if (isToday) {
-          borderColor = const Color(0xFFD9A03C).withValues(alpha: 0.8);
+          borderColor = const Color(0xFFD4B73A).withValues(alpha: 0.8);
           cardBg = TekColors.bgCard;
         } else if (isUnpaid) {
           borderColor = const Color(0xFFD9534F).withValues(alpha: 0.45);
@@ -546,7 +546,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFD9A03C),
+                              color: const Color(0xFFD4B73A),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: const Text('TODAY',
@@ -634,7 +634,7 @@ class _DailyRentHistoryViewState extends State<DailyRentHistoryView> {
               else if (r.status == 'PENDING')
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD9A03C),
+                    backgroundColor: const Color(0xFFD4B73A),
                     foregroundColor: Colors.black,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

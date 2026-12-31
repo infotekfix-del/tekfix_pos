@@ -58,7 +58,7 @@ class SparesView extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   onPressed: () => pickSpareVendors(c),
                   icon: const Icon(Icons.playlist_add_check_rounded,
-                      size: 20, color: Color(0xFF8DB4F0)),
+                      size: 20, color: Color(0xFFF7B27A)),
                 ),
               ),
             ),

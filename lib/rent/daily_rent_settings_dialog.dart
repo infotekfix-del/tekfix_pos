@@ -165,7 +165,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
       child: _isLoading
           ? const Center(
               heightFactor: 4,
-              child: CircularProgressIndicator(color: Color(0xFFD9A03C)))
+              child: CircularProgressIndicator(color: Color(0xFFD4B73A)))
           : Form(
               key: _formKey,
               child: SingleChildScrollView(
@@ -181,12 +181,12 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFD9A03C)
+                                color: const Color(0xFFD4B73A)
                                     .withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Icon(Icons.tune_rounded,
-                                  color: Color(0xFFD9A03C), size: 20),
+                                  color: Color(0xFFD4B73A), size: 20),
                             ),
                             const SizedBox(width: 10),
                             const Text(
@@ -211,7 +211,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      activeColor: const Color(0xFFD9A03C),
+                      activeColor: const Color(0xFFD4B73A),
                       title: const Text('Rent Module Active (വാടക സജീവം)',
                           style: TextStyle(
                               color: TekColors.textPrimary,
@@ -289,7 +289,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
                           label: const Text('Cash in Hand'),
                           selected: _defaultMode == ExpensePaymentMode.cash,
                           selectedColor:
-                              const Color(0xFFD9A03C).withValues(alpha: 0.25),
+                              const Color(0xFFD4B73A).withValues(alpha: 0.25),
                           onSelected: (_) => setState(
                               () => _defaultMode = ExpensePaymentMode.cash),
                         ),
@@ -415,7 +415,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
 
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFD9A03C),
+                        backgroundColor: const Color(0xFFD4B73A),
                         foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -444,7 +444,7 @@ class _DailyRentSettingsDialogState extends State<DailyRentSettingsDialog> {
     return FilterChip(
       label: Text(name),
       selected: sel,
-      selectedColor: const Color(0xFFD9A03C).withValues(alpha: 0.3),
+      selectedColor: const Color(0xFFD4B73A).withValues(alpha: 0.3),
       onSelected: (val) {
         setState(() {
           if (val) {

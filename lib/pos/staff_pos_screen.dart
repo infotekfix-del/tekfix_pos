@@ -1054,14 +1054,14 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                                 width: 24,
                                 height: 24,
                                 child: CircularProgressIndicator(
-                                    color: Colors.white, strokeWidth: 2),
+                                    color: TekColors.onPrimary, strokeWidth: 2),
                               )
                             : const Text(
                                 'Complete Sale (ബില്ലിംഗ് പൂർത്തിയാക്കുക)',
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: TekColors.onPrimary,
                                   fontFamilyFallback:
                                       TekTypography.malayalamFallback,
                                 ),
@@ -1251,7 +1251,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.how_to_reg_rounded,
-                            color: Colors.white, size: 20),
+                            color: TekColors.onPrimary, size: 20),
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
@@ -1260,7 +1260,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                           style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white),
+                              color: TekColors.onPrimary),
                         ),
                         ),
                       ],
@@ -1551,9 +1551,10 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                     labelStyle: TextStyle(
                       fontSize: 12,
                       fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                      color: isSel ? Colors.white : TekColors.textSecondary,
+                      color: isSel ? TekColors.onPrimary : TekColors.textSecondary,
                     ),
                     selectedColor: TekColors.primary,
+                    checkmarkColor: TekColors.onPrimary,
                     backgroundColor: TekColors.bgSecondary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4),
@@ -1884,7 +1885,7 @@ class _StaffPosScreenState extends State<StaffPosScreen> {
                         style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white),
+                            color: TekColors.onPrimary),
                       ),
                     )
                   else

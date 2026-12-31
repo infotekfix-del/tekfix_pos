@@ -149,7 +149,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
               borderRadius: BorderRadius.circular(4),
             ),
             child: const Icon(Icons.assignment_return_rounded,
-                color: Colors.white, size: 22),
+                color: TekColors.onPrimary, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -212,7 +212,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
             icon: const Icon(Icons.add_rounded, size: 20),
             label: Text(
               'New Customer Return',
-              style: DashboardTypography.poppins(
+              style: DashboardTypography.poppins(color: TekColors.onPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -429,7 +429,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(
             primary: DashboardColors.primaryBlue,
-            onPrimary: Colors.white,
+            onPrimary: TekColors.onPrimary,
             surface: Color(0xFF1E2022),
             onSurface: Colors.white,
           ),
@@ -600,7 +600,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                         style: DashboardTypography.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white),
+                            color: TekColors.onPrimary),
                       ),
                     ),
                   ),
@@ -726,7 +726,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                         );
                       },
                       child: Text('View Case',
-                          style: DashboardTypography.inter(
+                          style: DashboardTypography.inter(color: TekColors.onPrimary,
                               fontSize: 11.5, fontWeight: FontWeight.bold)),
                     ),
                   ),
@@ -836,7 +836,7 @@ class _ReturnsDashboardViewState extends State<ReturnsDashboardView> {
                   style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
+              style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.warningFill),
               onPressed: saving
                   ? null

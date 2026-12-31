@@ -413,7 +413,7 @@ class _TekButtonState extends State<TekButton> {
       fg = Colors.white;
     } else if (widget.isPrimary) {
       bg = TekColors.primaryBlue;
-      fg = Colors.white;
+      fg = TekColors.onPrimary;
     } else {
       bg = TekColors.cardBg;
       fg = TekColors.textPrimary;
@@ -449,7 +449,7 @@ class _TekButtonState extends State<TekButton> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
-                          color: Colors.white,
+                          color: TekColors.onPrimary,
                         ),
                       )
                     : Row(

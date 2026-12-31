@@ -297,7 +297,7 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
       case NotificationType.repairUpdate:
         return const Color(0xFF3E9B5F);
       case NotificationType.systemAlert:
-        return const Color(0xFFA8701C);
+        return const Color(0xFF8A7718);
       case NotificationType.attendance:
         return const Color(0xFF2F7D4B);
     }
@@ -455,12 +455,13 @@ class _StaffNotificationsScreenState extends State<StaffNotificationsScreen> {
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.w500,
                           color: isSelected
-                              ? Colors.white
+                              ? TekColors.onPrimary
                               : TekColors.textSecondary,
                         ),
                       ),
                       selected: isSelected,
                       selectedColor: TekColors.primary,
+                      checkmarkColor: TekColors.onPrimary,
                       backgroundColor: TekColors.bgSecondary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),

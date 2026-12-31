@@ -368,7 +368,7 @@ class _StaffJobSheetScreenState extends State<StaffJobSheetScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
+                            strokeWidth: 2, color: TekColors.onPrimary))
                     : const Icon(Icons.save_rounded),
                 label: const Text('ജോബ് ഷീറ്റ് സേവ് ചെയ്യുക',
                     style: TextStyle(fontWeight: FontWeight.bold)),

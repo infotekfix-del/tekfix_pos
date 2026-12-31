@@ -128,7 +128,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                   style: TextStyle(color: TekColors.textSecondary)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
+              style: ElevatedButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: const Color(0xFFD9534F)),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Clean Up Now',
@@ -547,7 +547,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                 style: TextStyle(color: TekColors.textSecondary)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: TekColors.errorFill),
+            style: FilledButton.styleFrom(foregroundColor: Colors.white, backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Confirm Void & Reverse'),
           ),
@@ -656,7 +656,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       children: [
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFFD9A03C)),
+                            side: const BorderSide(color: Color(0xFFD4B73A)),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(4)),
                             padding: const EdgeInsets.symmetric(
@@ -672,11 +672,11 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                             ).then((_) => _loadData());
                           },
                           icon: const Icon(Icons.store_mall_directory_rounded,
-                              size: 16, color: Color(0xFFD9A03C)),
+                              size: 16, color: Color(0xFFD4B73A)),
                           label: const Text(
                             'Daily Rent (കട വാടക)',
                             style: TextStyle(
-                              color: Color(0xFFD9A03C),
+                              color: Color(0xFFD4B73A),
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1043,7 +1043,7 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
                       ),
                       const SizedBox(height: 16),
                       FilledButton.icon(
-                        style: FilledButton.styleFrom(
+                        style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                             backgroundColor: const Color(0xFFD9534F)),
                         onPressed: () => AddExpenseDialog.show(context,
                             onExpenseSaved: _loadData),
@@ -1078,19 +1078,19 @@ class _ExpenseManagementScreenState extends State<ExpenseManagementScreen> {
     final IconData modeIcon;
     final String modeLabel;
     if (item.isCash) {
-      modeColor = const Color(0xFFE5BC62);
+      modeColor = const Color(0xFFE8D05A);
       modeIcon = Icons.payments_rounded;
       modeLabel = 'CASH';
     } else if (item.isUpi) {
-      modeColor = const Color(0xFF8DB4F0);
+      modeColor = const Color(0xFFF7B27A);
       modeIcon = Icons.qr_code_rounded;
       modeLabel = 'UPI';
     } else if (item.isCard) {
-      modeColor = const Color(0xFF5B8DE0);
+      modeColor = const Color(0xFFF0883A);
       modeIcon = Icons.credit_card_rounded;
       modeLabel = 'CARD';
     } else {
-      modeColor = const Color(0xFF8DB4F0);
+      modeColor = const Color(0xFFF7B27A);
       modeIcon = Icons.account_balance_rounded;
       modeLabel = 'BANK';
     }

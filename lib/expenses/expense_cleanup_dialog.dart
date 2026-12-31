@@ -8,7 +8,7 @@ import '../theme/tek_tokens.dart';
 import 'expense_cleanup_service.dart';
 
 class _CleanupColors {
-  static const Color neonOrange = Color(0xFFD9A03C);
+  static const Color neonOrange = Color(0xFFD4B73A);
   static const Color neonGreen = Color(0xFF3E9B5F);
 }
 
@@ -117,7 +117,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                 style: TextStyle(color: TekColors.textSecondary)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: TekColors.errorFill),
+            style: FilledButton.styleFrom(foregroundColor: Colors.white, backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Backup & Delete Duplicates'),
           ),
@@ -264,7 +264,7 @@ class _ExpenseCleanupDialogState extends State<ExpenseCleanupDialog> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2),
+                              color: TekColors.onPrimary, strokeWidth: 2),
                         )
                       : const Icon(Icons.delete_sweep_rounded, size: 18),
                   label: Text(_executing

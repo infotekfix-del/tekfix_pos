@@ -312,7 +312,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                 style: TextStyle(color: TekColors.textMuted)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: TekColors.errorFill),
+            style: ElevatedButton.styleFrom(foregroundColor: Colors.white, backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Confirm Void',
                 style: TextStyle(color: Colors.white)),
@@ -370,7 +370,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
         child: _isLoading
             ? const Center(
                 heightFactor: 4,
-                child: CircularProgressIndicator(color: Color(0xFFD9A03C)),
+                child: CircularProgressIndicator(color: Color(0xFFD4B73A)),
               )
             : Form(
                 key: _formKey,
@@ -387,7 +387,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: Color(0xFFD9A03C),
+                                  color: Color(0xFFD4B73A),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: const Icon(
@@ -478,23 +478,23 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color:
-                                const Color(0xFFD9A03C).withValues(alpha: 0.12),
+                                const Color(0xFFD4B73A).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                                color: const Color(0xFFD9A03C)
+                                color: const Color(0xFFD4B73A)
                                     .withValues(alpha: 0.4)),
                           ),
                           child: Row(
                             children: [
                               const Icon(Icons.info_outline_rounded,
-                                  color: Color(0xFFD9A03C), size: 16),
+                                  color: Color(0xFFD4B73A), size: 16),
                               const SizedBox(width: 8),
                               Text(
                                 isToday
                                     ? 'Rent Pending for Today ($displayDate)'
                                     : 'Rent Pending for $displayDate',
                                 style: const TextStyle(
-                                  color: Color(0xFFD9A03C),
+                                  color: Color(0xFFD4B73A),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -624,14 +624,14 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                     decoration: BoxDecoration(
                                       color: _paymentMode ==
                                               ExpensePaymentMode.cash
-                                          ? const Color(0xFFD9A03C)
+                                          ? const Color(0xFFD4B73A)
                                               .withValues(alpha: 0.15)
                                           : TekColors.bgSecondary,
                                       borderRadius: BorderRadius.circular(4),
                                       border: Border.all(
                                         color: _paymentMode ==
                                                 ExpensePaymentMode.cash
-                                            ? const Color(0xFFD9A03C)
+                                            ? const Color(0xFFD4B73A)
                                             : TekColors.border,
                                         width: _paymentMode ==
                                                 ExpensePaymentMode.cash
@@ -648,7 +648,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                           size: 18,
                                           color: _paymentMode ==
                                                   ExpensePaymentMode.cash
-                                              ? const Color(0xFFD9A03C)
+                                              ? const Color(0xFFD4B73A)
                                               : TekColors.textSecondary,
                                         ),
                                         const SizedBox(width: 8),
@@ -657,7 +657,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                                           style: TextStyle(
                                             color: _paymentMode ==
                                                     ExpensePaymentMode.cash
-                                                ? const Color(0xFFD9A03C)
+                                                ? const Color(0xFFD4B73A)
                                                 : TekColors.textSecondary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
@@ -864,7 +864,7 @@ class _DailyRentPaymentDialogState extends State<DailyRentPaymentDialog>
                       ] else ...[
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFD9A03C),
+                            backgroundColor: const Color(0xFFD4B73A),
                             foregroundColor: Colors.black,
                             elevation: 0,
                             shape: RoundedRectangleBorder(

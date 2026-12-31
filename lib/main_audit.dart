@@ -22,14 +22,14 @@ class TekFixHardwareAuditApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2B62C4),
+          seedColor: const Color(0xFFF0883A),
           brightness: Brightness.light,
         ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2B62C4),
+          seedColor: const Color(0xFFF0883A),
           brightness: Brightness.dark,
         ),
       ),

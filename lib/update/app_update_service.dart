@@ -616,7 +616,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2B62C4).withAlpha(30),
+                      color: const Color(0xFFF0883A).withAlpha(30),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -759,7 +759,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     minHeight: 8,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFF2B62C4)),
+                        const AlwaysStoppedAnimation<Color>(Color(0xFFF0883A)),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -810,7 +810,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   FilledButton.icon(
                     onPressed: _isDownloading ? null : _startUpdate,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF2B62C4),
+                      backgroundColor: const Color(0xFFF0883A),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 18, vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -823,7 +823,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: TekColors.onPrimary,
                             ),
                           )
                         : Icon(

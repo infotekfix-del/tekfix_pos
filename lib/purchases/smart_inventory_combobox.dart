@@ -753,17 +753,17 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
 
   Widget _buildOfflineBadge() {
     return Container(
-      color: const Color(0xFFE5BC62).withValues(alpha: 0.25),
+      color: const Color(0xFFE8D05A).withValues(alpha: 0.25),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: const Color(0xFFE5BC62), size: 14),
+          const Icon(Icons.cloud_off_rounded, color: const Color(0xFFE8D05A), size: 14),
           const SizedBox(width: 6),
           const Expanded(
             child: Text(
               'Showing saved inventory data. Sync pending.',
               style: TextStyle(
-                  color: const Color(0xFFE5BC62),
+                  color: const Color(0xFFE8D05A),
                   fontSize: 11,
                   fontWeight: FontWeight.w500),
             ),
@@ -850,7 +850,7 @@ class _SmartInventoryComboboxState extends State<SmartInventoryCombobox> {
                   ? DashboardColors.positive
                   : (_engine.hasSyncError
                       ? DashboardColors.alertRed
-                      : const Color(0xFFE5BC62)),
+                      : const Color(0xFFE8D05A)),
               size: 18,
             ),
       tooltip: isBusy

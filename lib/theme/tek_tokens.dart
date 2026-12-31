@@ -16,22 +16,23 @@ class TekColors {
   static const Color bgCard = cardBg;
   static const Color bgCardHover = elevatedSurface;
 
-  static const Color primary = Color(0xFF2B62C4);
+  static const Color primary = Color(0xFFF0883A);
+  static const Color onPrimary = Color(0xFF1B1206); // text on primary
   static const Color primaryBlue = primary;
-  static const Color primaryDark = Color(0xFF214C99);
-  static const Color primaryLight = Color(0xFF8DB4F0); // accent text on dark
+  static const Color primaryDark = Color(0xFFD9722A);
+  static const Color primaryLight = Color(0xFFF7B27A); // accent text on dark
   // Fills dark enough for white text.
   static const Color successFill = Color(0xFF2F7D4A);
   static const Color errorFill = Color(0xFFC2423E);
-  static const Color warningFill = Color(0xFF8F6212);
-  static const Color primarySoft = Color(0xFF25364F); // selected background
+  static const Color warningFill = Color(0xFF756512);
+  static const Color primarySoft = Color(0xFF3D2B1E); // selected background
   static const Color secondary = primaryLight;
-  static const Color secondarySoft = Color(0xFFC9DBF7);
+  static const Color secondarySoft = Color(0xFFFBDCC0);
 
   static const Color success = Color(0xFF7CC893);
-  static const Color warning = Color(0xFFE5BC62);
+  static const Color warning = Color(0xFFE8D05A);
   static const Color error = Color(0xFFEE8078);
-  static const Color info = primaryLight;
+  static const Color info = Color(0xFF8DB4F0);
 
   static const Color textPrimary = Color(0xFFECECEA);
   static const Color textSecondary = Color(0xFFB0B3B8);
@@ -130,7 +131,7 @@ class TekTheme {
   static ThemeData get darkTheme {
     final colorScheme = const ColorScheme.dark().copyWith(
       primary: TekColors.primary,
-      onPrimary: Colors.white,
+      onPrimary: TekColors.onPrimary,
       primaryContainer: TekColors.primarySoft,
       onPrimaryContainer: TekColors.secondarySoft,
       secondary: TekColors.primaryLight,
@@ -244,7 +245,7 @@ class TekTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: TekColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: TekColors.onPrimary,
           disabledBackgroundColor: TekColors.elevatedSurface,
           disabledForegroundColor: TekColors.textMuted,
           elevation: 0,
@@ -261,7 +262,7 @@ class TekTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: TekColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: TekColors.onPrimary,
           minimumSize: const Size(64, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -295,13 +296,14 @@ class TekTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: TekColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: TekColors.onPrimary,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: TekColors.bgSecondary,
         selectedColor: TekColors.primarySoft,
+        checkmarkColor: TekColors.primaryLight,
         side: const BorderSide(color: TekColors.border),
         labelStyle: const TextStyle(
           color: TekColors.textPrimary,

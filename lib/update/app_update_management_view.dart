@@ -128,7 +128,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('ദയവായി Version, Build Number, APK URL എന്നിവ നൽകുക.'),
-          backgroundColor: const Color(0xFF8F6212),
+          backgroundColor: const Color(0xFF756512),
         ),
       );
       return;
@@ -215,8 +215,8 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
         elevation: 0,
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: const Color(0xFF5B8DE0),
-          labelColor: const Color(0xFF5B8DE0),
+          indicatorColor: const Color(0xFFF0883A),
+          labelColor: const Color(0xFFF0883A),
           unselectedLabelColor: isDark ? Colors.white60 : Colors.black54,
           tabs: const [
             Tab(
@@ -260,7 +260,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: Color(0xFF2B62C4),
+                  color: Color(0xFFF0883A),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
@@ -285,7 +285,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                           const Text(
                             'TekFix ERP Windows In-App Updater',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.onPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
                             ),
@@ -296,7 +296,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                               Text(
                                 'Current Version: v${_winService.currentVersion}',
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: TekColors.onPrimary,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.5,
                                 ),
@@ -306,7 +306,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                                 width: 4,
                                 height: 4,
                                 decoration: const BoxDecoration(
-                                  color: Colors.white70,
+                                  color: TekColors.onPrimary,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -314,7 +314,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                               Text(
                                 'Latest: ${release != null ? release.tagName : 'v${_winService.currentVersion}'}',
                                 style: const TextStyle(
-                                  color: Colors.white70,
+                                  color: TekColors.onPrimary,
                                   fontSize: 13,
                                 ),
                               ),
@@ -324,7 +324,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                           Text(
                             'Last Checked: $lastCheckedStr',
                             style: const TextStyle(
-                              color: Colors.white60,
+                              color: TekColors.onPrimary,
                               fontSize: 12,
                             ),
                           ),
@@ -356,7 +356,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                       // Check for updates button
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF5B8DE0),
+                          backgroundColor: const Color(0xFFF0883A),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 18, vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -376,7 +376,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                                         children: [
                                           const Icon(
                                               Icons.error_outline_rounded,
-                                              color: const Color(0xFFE5BC62)),
+                                              color: const Color(0xFFE8D05A)),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Text(
@@ -444,7 +444,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: TekColors.onPrimary,
                                 ),
                               )
                             : const Icon(Icons.sync_rounded, size: 18),
@@ -461,7 +461,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                           status == WindowsUpdateStatus.downloading)
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF5B8DE0),
+                            backgroundColor: const Color(0xFFF0883A),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 18, vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -477,7 +477,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                                   height: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: TekColors.onPrimary,
                                   ),
                                 )
                               : const Icon(Icons.download_rounded, size: 18),
@@ -491,7 +491,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
 
                       if (status == WindowsUpdateStatus.downloadComplete)
                         FilledButton.icon(
-                          style: FilledButton.styleFrom(
+                          style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                             backgroundColor: const Color(0xFF3E9B5F),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 18, vertical: 14),
@@ -591,7 +591,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                         Row(
                           children: [
                             const Icon(Icons.newspaper_rounded,
-                                color: Color(0xFF5B8DE0), size: 20),
+                                color: Color(0xFFF0883A), size: 20),
                             const SizedBox(width: 10),
                             Text(
                               'Release Notes — ${release.name.isNotEmpty ? release.name : release.tagName}',
@@ -766,7 +766,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                           ),
                           const SizedBox(width: 16),
                           FilledButton.icon(
-                            style: FilledButton.styleFrom(
+                            style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                               backgroundColor: const Color(0xFF3E9B5F),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 18, vertical: 14),
@@ -798,7 +798,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
       color: isDark ? const Color(0xFF282A2D) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(4),
-        side: const BorderSide(color: Color(0xFF5B8DE0), width: 1.2),
+        side: const BorderSide(color: Color(0xFFF0883A), width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -812,7 +812,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                   prog.statusText,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF5B8DE0),
+                    color: Color(0xFFF0883A),
                   ),
                 ),
                 Text(
@@ -820,7 +820,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF5B8DE0),
+                    color: Color(0xFFF0883A),
                   ),
                 ),
               ],
@@ -834,7 +834,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                 backgroundColor:
                     isDark ? const Color(0xFF34373B) : const Color(0xFFE9E9EB),
                 valueColor:
-                    const AlwaysStoppedAnimation<Color>(Color(0xFF5B8DE0)),
+                    const AlwaysStoppedAnimation<Color>(Color(0xFFF0883A)),
               ),
             ),
             const SizedBox(height: 10),
@@ -885,20 +885,20 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
         icon = Icons.check_circle_rounded;
         break;
       case WindowsUpdateStatus.checking:
-        bg = const Color(0xFFE5BC62).withAlpha(40);
-        fg = const Color(0xFFE5BC62);
+        bg = const Color(0xFFE8D05A).withAlpha(40);
+        fg = const Color(0xFFE8D05A);
         text = 'Checking...';
         icon = Icons.sync_rounded;
         break;
       case WindowsUpdateStatus.updateAvailable:
-        bg = const Color(0xFF5B8DE0).withAlpha(40);
+        bg = const Color(0xFFF0883A).withAlpha(40);
         fg = Colors.white;
         text = 'Update Available';
         icon = Icons.new_releases_rounded;
         break;
       case WindowsUpdateStatus.downloading:
-        bg = const Color(0xFF5B8DE0).withAlpha(40);
-        fg = const Color(0xFF8DB4F0);
+        bg = const Color(0xFFF0883A).withAlpha(40);
+        fg = const Color(0xFFF7B27A);
         text = 'Downloading';
         icon = Icons.downloading_rounded;
         break;
@@ -909,8 +909,8 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
         icon = Icons.check_circle_outline_rounded;
         break;
       case WindowsUpdateStatus.installing:
-        bg = const Color(0xFFE5BC62).withAlpha(40);
-        fg = const Color(0xFFE5BC62);
+        bg = const Color(0xFFE8D05A).withAlpha(40);
+        fg = const Color(0xFFE8D05A);
         text = 'Installing...';
         icon = Icons.hourglass_top_rounded;
         break;
@@ -1057,7 +1057,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                             alignment: Alignment.centerRight,
                             child: FilledButton.icon(
                               style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF2B62C4),
+                                backgroundColor: const Color(0xFFF0883A),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 24, vertical: 14),
                                 shape: RoundedRectangleBorder(
@@ -1096,7 +1096,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
     Color badgeColor = const Color(0xFF78787A);
     if (isError) badgeColor = const Color(0xFFD9534F);
     if (isAvailable) badgeColor = const Color(0xFF3E9B5F);
-    if (isUpToDate) badgeColor = const Color(0xFF5B8DE0);
+    if (isUpToDate) badgeColor = const Color(0xFFF0883A);
 
     return Card(
       color: isDark ? const Color(0xFF282A2D) : Colors.white,
@@ -1114,7 +1114,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
             Row(
               children: [
                 const Icon(Icons.terminal_rounded,
-                    color: Color(0xFF5B8DE0), size: 22),
+                    color: Color(0xFFF0883A), size: 22),
                 const SizedBox(width: 10),
                 const Text(
                   'Update log',
@@ -1156,7 +1156,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                   label: 'Current App Version',
                   value: 'v${_winService.currentVersion}',
                   icon: Icons.info_outline_rounded,
-                  color: const Color(0xFF5B8DE0),
+                  color: const Color(0xFFF0883A),
                   isDark: isDark,
                 ),
                 _buildDiagnosticPill(
@@ -1166,7 +1166,7 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                           ? _winService.latestRelease!.tagName
                           : 'Not fetched'),
                   icon: Icons.cloud_download_outlined,
-                  color: const Color(0xFF5B8DE0),
+                  color: const Color(0xFFF0883A),
                   isDark: isDark,
                 ),
                 _buildDiagnosticPill(
@@ -1217,10 +1217,10 @@ class _AppUpdateManagementViewState extends State<AppUpdateManagementView>
                           } else if (log.contains('Update Available')) {
                             logColor = const Color(0xFF3E9B5F);
                           } else if (log.contains('Up to date')) {
-                            logColor = const Color(0xFF8DB4F0);
+                            logColor = const Color(0xFFF7B27A);
                           } else if (log.contains('Current App Version') ||
                               log.contains('Fetched Remote Version')) {
-                            logColor = const Color(0xFFE5BC62);
+                            logColor = const Color(0xFFE8D05A);
                           }
 
                           return Padding(

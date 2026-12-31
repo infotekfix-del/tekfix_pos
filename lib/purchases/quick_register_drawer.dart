@@ -2,6 +2,7 @@
 // Inline bottom sheet for registering a new product without navigating away.
 // Returns the newly created product data so the purchase line can be updated.
 
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -503,7 +504,7 @@ class _QuickRegisterDrawerState extends State<QuickRegisterDrawer> {
                           _isSaving
                               ? 'Registering...'
                               : 'Register & Link to Purchase Line',
-                          style: DashboardTypography.poppins(
+                          style: DashboardTypography.poppins(color: TekColors.onPrimary,
                               fontSize: 14, fontWeight: FontWeight.w700),
                         ),
                         onPressed: _isSaving ? null : _save,

@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -118,7 +119,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(Icons.assignment_return_rounded,
-                  color: Colors.white, size: 20),
+                  color: TekColors.onPrimary, size: 20),
             ),
             const SizedBox(width: 12),
             Column(
@@ -265,13 +266,13 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                            strokeWidth: 2, color: TekColors.onPrimary),
                       )
                     : const Icon(Icons.search_rounded, size: 20),
                 label: Text(
                   'Search',
                   style:
-                      DashboardTypography.poppins(fontWeight: FontWeight.w600),
+                      DashboardTypography.poppins(color: TekColors.onPrimary, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -732,7 +733,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   onPressed: () => _showRegisterReturnDialog(item),
                   child: Text(
                     'Register Return',
-                    style: DashboardTypography.poppins(
+                    style: DashboardTypography.poppins(color: TekColors.onPrimary,
                         fontSize: 11.5, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -899,7 +900,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               _showRegisterReturnDialog(item);
             },
             child: Text('Proceed to Return',
-                style: DashboardTypography.inter(fontWeight: FontWeight.w600)),
+                style: DashboardTypography.inter(color: TekColors.onPrimary, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -1054,7 +1055,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Icon(Icons.assignment_return_rounded,
-                    color: Colors.white, size: 20),
+                    color: TekColors.onPrimary, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1362,12 +1363,12 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2, color: TekColors.onPrimary),
                     )
                   : const Icon(Icons.check_circle_rounded, size: 18),
               label: Text(
                 'Confirm & Register',
-                style: DashboardTypography.poppins(fontWeight: FontWeight.w600),
+                style: DashboardTypography.poppins(color: TekColors.onPrimary, fontWeight: FontWeight.w600),
               ),
             ),
           ],

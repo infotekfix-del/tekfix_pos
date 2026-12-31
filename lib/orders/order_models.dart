@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 enum StaffOrderStatus {
   submitted('Submitted', 'സമർപ്പിച്ചു', Color(0xFF2B62C4)),
-  pending('Pending', 'തീരുമാനമായില്ല', Color(0xFFD9A03C)),
+  pending('Pending', 'തീരുമാനമായില്ല', Color(0xFFD4B73A)),
   confirmed('Confirmed', 'സ്ഥിരീകരിച്ചു', Color(0xFF2F7D4B)),
   processing('Processing', 'പ്രോസസ്സിംഗ്', Color(0xFF5B8DE0)),
   completed('Completed', 'പൂർത്തിയായി', Color(0xFF2F7D4B)),
@@ -27,7 +27,7 @@ enum StaffOrderStatus {
 enum WhatsAppDeliveryStatus {
   orderSaved('Order Saved', 'ഡാറ്റാബേസിൽ സേവ് ചെയ്തു', Color(0xFF2F7D4B)),
   waitingDelivery(
-      'Waiting for Delivery', 'ഡെലിവറി കാത്തിരിക്കുന്നു', Color(0xFFD9A03C)),
+      'Waiting for Delivery', 'ഡെലിവറി കാത്തിരിക്കുന്നു', Color(0xFFD4B73A)),
   sentSuccessfully('Sent', 'അയച്ചു', Color(0xFF3E9B5F)),
   deliveryFailed('Delivery Failed', 'പരാജയപ്പെട്ടു', Color(0xFFD9534F)),
   manualActionRequired(

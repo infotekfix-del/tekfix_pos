@@ -298,7 +298,7 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
                           Icon(icon,
                               size: 22,
                               color: _tab == idx
-                                  ? Colors.white
+                                  ? TekColors.onPrimary
                                   : TekColors.textSecondary),
                           const SizedBox(height: 2),
                           FittedBox(
@@ -312,7 +312,7 @@ class _OwnerMobileShellState extends State<OwnerMobileShell> {
                                       ? FontWeight.bold
                                       : FontWeight.w600,
                                   color: _tab == idx
-                                      ? Colors.white
+                                      ? TekColors.onPrimary
                                       : TekColors.textSecondary,
                                   fontFamilyFallback:
                                       TekTypography.malayalamFallback,
@@ -380,7 +380,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                 child: Text(
                     widget.name.isEmpty ? 'O' : widget.name[0].toUpperCase(),
                     style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w700)),
+                        color: TekColors.onPrimary, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -768,7 +768,7 @@ class _Tiles extends StatelessWidget {
       ('owner-tile-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
           TekColors.primaryLight, () => shell._go(_OwnerMobileShellState._tabSales)),
       ('owner-tile-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
-          'New service', const Color(0xFF8DB4F0), shell.newJobSheet),
+          'New service', const Color(0xFFF7B27A), shell.newJobSheet),
       ('owner-tile-expense', Icons.receipt_long_rounded, 'ചെലവ്', 'Expense',
           TekColors.error, shell.addExpense),
       ('owner-tile-orders', Icons.shopping_bag_rounded, 'ഓർഡറുകൾ', 'Orders',
@@ -776,7 +776,7 @@ class _Tiles extends StatelessWidget {
       ('owner-tile-price', Icons.sell_rounded, 'വില നോക്കുക', 'Price',
           TekColors.success, shell.priceCheck),
       ('owner-tile-staff', Icons.badge_rounded, 'സ്റ്റാഫ്', 'Staff & pay',
-          const Color(0xFF8DB4F0), shell.staff),
+          const Color(0xFFF7B27A), shell.staff),
       ('owner-tile-reports', Icons.bar_chart_rounded, 'റിപ്പോർട്ട്', 'Reports',
           const Color(0xFFEE8078), shell.reports),
       ('owner-tile-more', Icons.menu_rounded, 'എല്ലാം', 'All options',

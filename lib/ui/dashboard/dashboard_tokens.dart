@@ -20,7 +20,7 @@ class DashboardColors {
   static const Color positive = TekColors.success;
   static const Color negative = TekColors.error;
   static const Color caution = TekColors.warning;
-  static const Color alertOrange = Color(0xFFD9A03C);
+  static const Color alertOrange = Color(0xFFD4B73A);
   static const Color alertRed = Color(0xFFD9534F);
 
   static const Color textWhite = TekColors.textPrimary;

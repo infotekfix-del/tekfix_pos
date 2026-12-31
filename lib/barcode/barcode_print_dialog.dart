@@ -1127,22 +1127,22 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE5BC62).withValues(alpha: 0.15),
+                                color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                     color:
-                                        const Color(0xFFE5BC62).withValues(alpha: 0.4)),
+                                        const Color(0xFFE8D05A).withValues(alpha: 0.4)),
                               ),
                               child: const Row(
                                 children: [
                                   Icon(Icons.warning_amber_rounded,
-                                      color: const Color(0xFFE5BC62), size: 16),
+                                      color: const Color(0xFFE8D05A), size: 16),
                                   SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
                                       'MRP is missing or ₹0. Price will not be printed on sticker.',
                                       style: TextStyle(
-                                          color: const Color(0xFFE5BC62),
+                                          color: const Color(0xFFE8D05A),
                                           fontSize: 11),
                                     ),
                                   ),

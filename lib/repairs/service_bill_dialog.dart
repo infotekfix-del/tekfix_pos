@@ -2197,7 +2197,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                             const SizedBox(height: 4),
                             _buildSummaryRow('Discount:',
                                 '-₹${_discount.toStringAsFixed(0)}',
-                                color: const Color(0xFFE5BC62)),
+                                color: const Color(0xFFE8D05A)),
                           ],
                           const Divider(color: Color(0x26FFFFFF), height: 14),
                           _buildSummaryRow(
@@ -2333,7 +2333,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       Text(
                         'ബാക്കി (Credit): ₹${(_creditPaise / 100).toStringAsFixed(0)} · $_customerName-ന്റെ കണക്കിൽ ചേർക്കും',
                         style: const TextStyle(
-                            color: const Color(0xFFE5BC62),
+                            color: const Color(0xFFE8D05A),
                             fontSize: 12,
                             fontWeight: FontWeight.w600),
                       ),
@@ -2667,10 +2667,10 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                       children: [
                         const Text('Balance Due:',
                             style: TextStyle(
-                                color: const Color(0xFFE5BC62), fontSize: 13)),
+                                color: const Color(0xFFE8D05A), fontSize: 13)),
                         Text('₹${due.toStringAsFixed(0)}',
                             style: const TextStyle(
-                                color: const Color(0xFFE5BC62),
+                                color: const Color(0xFFE8D05A),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13)),
                       ],

@@ -238,7 +238,7 @@ class PosCustomerPanel extends StatelessWidget {
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 15)),
               ),
-              Pill('${c.billCount} bills', const Color(0xFF8DB4F0)),
+              Pill('${c.billCount} bills', const Color(0xFFF7B27A)),
             ],
           ),
           const SizedBox(height: 10),
