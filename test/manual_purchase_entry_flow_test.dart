@@ -110,7 +110,7 @@ void main() {
       );
       expect(newItem.matchStatus, equals(ProductMatchStatus.quickRegister));
       expect(ProductMatchStatus.getColor(newItem.matchStatus),
-          equals(const Color(0xFFD9A03C)));
+          equals(const Color(0xFFD4B73A)));
 
       // 3. Review required -> RED
       final reviewItem = PurchaseBillItem(

@@ -120,7 +120,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: const Row(
             children: [
-              Icon(Icons.lock_rounded, color: const Color(0xFFE5BC62), size: 20),
+              Icon(Icons.lock_rounded, color: const Color(0xFFE8D05A), size: 20),
               SizedBox(width: 8),
               Text('ഉടമസ്ഥന്റെ അനുമതി',
                   style: TextStyle(fontSize: 15, color: Colors.white)),
@@ -312,11 +312,11 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5BC62).withValues(alpha: 0.15),
+              color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(4),
             ),
             child: const Icon(Icons.edit_calendar_rounded,
-                color: const Color(0xFFE5BC62), size: 22),
+                color: const Color(0xFFE8D05A), size: 22),
           ),
           const SizedBox(width: 10),
           const Expanded(
@@ -370,7 +370,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                     ),
                   ),
                   const Icon(Icons.arrow_forward_rounded,
-                      color: const Color(0xFFE5BC62), size: 20),
+                      color: const Color(0xFFE8D05A), size: 20),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -388,13 +388,13 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFFE5BC62),
+                                  color: const Color(0xFFE8D05A),
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
                               const SizedBox(width: 4),
                               const Icon(Icons.edit,
-                                  size: 14, color: const Color(0xFFE5BC62)),
+                                  size: 14, color: const Color(0xFFE8D05A)),
                             ],
                           ),
                         ),
@@ -481,7 +481,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                     return CheckboxListTile(
                       dense: true,
                       value: isChecked,
-                      activeColor: const Color(0xFFE5BC62),
+                      activeColor: const Color(0xFFE8D05A),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 0),
                       onChanged: (val) {
@@ -531,11 +531,11 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
                           if (cashAmt > 0)
                             Text('Cash: ₹${cashAmt.toStringAsFixed(0)} ',
                                 style: const TextStyle(
-                                    color: const Color(0xFFE5BC62), fontSize: 11)),
+                                    color: const Color(0xFFE8D05A), fontSize: 11)),
                           if (upiAmt > 0)
                             Text('UPI: ₹${upiAmt.toStringAsFixed(0)}',
                                 style: const TextStyle(
-                                    color: const Color(0xFF8DB4F0), fontSize: 11)),
+                                    color: const Color(0xFFF7B27A), fontSize: 11)),
                         ],
                       ),
                     );
@@ -574,7 +574,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
               dense: true,
               value: _updateCashLog,
               contentPadding: EdgeInsets.zero,
-              activeColor: const Color(0xFFE5BC62),
+              activeColor: const Color(0xFFE8D05A),
               onChanged: (v) => setState(() => _updateCashLog = v ?? true),
               title: const Text(
                 'ക്യാഷ് ലെഡ്ജറിലെ തീയതിയും ഇന്നലത്തേക്ക് മാറ്റുക',
@@ -590,7 +590,7 @@ class _ShiftSalesDateDialogState extends State<ShiftSalesDateDialog> {
           child: const Text('റദ്ദാക്കുക'),
         ),
         FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8F6212)),
+          style: FilledButton.styleFrom(foregroundColor: Colors.white, backgroundColor: const Color(0xFF756512)),
           onPressed: (_busy || selectedSales.isEmpty)
               ? null
               : () => _executeShift(selectedSales),

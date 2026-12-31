@@ -102,7 +102,7 @@ class _TekNotificationPanelState extends State<TekNotificationPanel> {
                                 ),
                                 child: const Icon(
                                     Icons.notifications_active_rounded,
-                                    color: Colors.white,
+                                    color: TekColors.onPrimary,
                                     size: 18),
                               ),
                               const SizedBox(width: 12),

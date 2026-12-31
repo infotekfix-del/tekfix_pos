@@ -49,9 +49,9 @@ class BillPaymentStatus {
   static Color getColor(String status) {
     if (isVoided(status)) return const Color(0xFF78787A); // Slate Grey
     if (isPaid(status)) return const Color(0xFF3E9B5F); // Emerald Green
-    if (isPartial(status)) return const Color(0xFFD9A03C); // Amber / Orange
+    if (isPartial(status)) return const Color(0xFFD4B73A); // Amber / Orange
     if (isUnpaid(status)) return const Color(0xFFD9534F); // Red
-    if (isDraft(status)) return const Color(0xFFD9A03C); // Orange
+    if (isDraft(status)) return const Color(0xFFD4B73A); // Orange
     return const Color(0xFFA6A6A8);
   }
 
@@ -104,7 +104,7 @@ class ProductMatchStatus {
       case matched:
         return const Color(0xFF3E9B5F); // Emerald Green
       case quickRegister:
-        return const Color(0xFFD9A03C); // Amber
+        return const Color(0xFFD4B73A); // Amber
       case reviewRequired:
         return const Color(0xFFD9534F); // Red
       default:

@@ -188,13 +188,13 @@ class _PosCatalogState extends State<_PosCatalog> {
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(icon,
-                      size: 18, color: sel ? Colors.white : PosTokens.primary),
+                      size: 18, color: sel ? PosTokens.onBright : PosTokens.primary),
                   const SizedBox(width: 8),
                   PosBiText(en, ml,
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: sel ? Colors.white : PosTokens.text)),
+                          color: sel ? PosTokens.onBright : PosTokens.text)),
                   if (count != null) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -413,7 +413,7 @@ class _PosProductCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4)),
                         child: Text('In bill $inBill',
                             style: const TextStyle(
-                                color: Colors.white,
+                                color: PosTokens.onBright,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700)),
                       ),

@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -212,6 +213,11 @@ class _Summary extends StatelessWidget {
       required this.cash,
       required this.upi});
 
+  Color _on(Color c) =>
+      ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+          ? Colors.white
+          : TekColors.onPrimary;
+
   Widget _tile(String label, double v, Color c, {bool money = true}) =>
       Expanded(
         child: TweenAnimationBuilder<double>(
@@ -228,13 +234,12 @@ class _Summary extends StatelessWidget {
               FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(money ? rs(x) : x.round().toString(),
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(color: _on(c),
                           fontSize: 20,
                           fontWeight: FontWeight.w700))),
               const SizedBox(height: 2),
               Text(label,
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                  style: TextStyle(color: _on(c), fontSize: 11.5)),
             ]),
           ),
         ),
@@ -244,7 +249,7 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) => _Panel(
         "ഇന്നത്തെ വിൽപന (Today)",
         Row(children: [
-          _tile('Sales', total, const Color(0xFF2B62C4)),
+          _tile('Sales', total, const Color(0xFFF0883A)),
           _tile('Cash', cash, const Color(0xFF2F7D4B)),
           _tile('UPI', upi, const Color(0xFF2B62C4)),
           _tile('Bills', bills.toDouble(), const Color(0xFF34373B),
@@ -523,11 +528,11 @@ class RoleBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: BoxDecoration(
-            color: owner ? const Color(0xFF2B62C4) : const Color(0xFF2F7D4B),
+            color: owner ? const Color(0xFFF0883A) : TekColors.success,
             borderRadius: BorderRadius.circular(4)),
         child: Text(owner ? 'OWNER' : 'STAFF',
             style: const TextStyle(
-                color: Colors.white,
+                color: TekColors.onPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 11)),
       );

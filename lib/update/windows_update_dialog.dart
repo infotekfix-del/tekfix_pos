@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'windows_update_models.dart';
 import 'windows_update_service.dart';
@@ -89,12 +90,12 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF5B8DE0).withAlpha(30),
+                      color: const Color(0xFFF0883A).withAlpha(30),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(
                       Icons.system_update_rounded,
-                      color: Color(0xFF5B8DE0),
+                      color: Color(0xFFF0883A),
                       size: 28,
                     ),
                   ),
@@ -133,7 +134,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             ),
                             const SizedBox(width: 8),
                             const Icon(Icons.arrow_forward_rounded,
-                                size: 14, color: Color(0xFF5B8DE0)),
+                                size: 14, color: Color(0xFFF0883A)),
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -216,10 +217,10 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF5B8DE0).withAlpha(15),
+                    color: const Color(0xFFF0883A).withAlpha(15),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: const Color(0xFF5B8DE0).withAlpha(60)),
+                        color: const Color(0xFFF0883A).withAlpha(60)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +235,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF5B8DE0),
+                              color: Color(0xFFF0883A),
                             ),
                           ),
                           Text(
@@ -242,7 +243,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF5B8DE0),
+                              color: Color(0xFFF0883A),
                             ),
                           ),
                         ],
@@ -258,7 +259,7 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                               ? const Color(0xFF34373B)
                               : const Color(0xFFE9E9EB),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFF5B8DE0)),
+                              Color(0xFFF0883A)),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -403,8 +404,8 @@ class _WindowsUpdateDialogState extends State<WindowsUpdateDialog> {
                   else if (!isDownloading && !isInstalling)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF5B8DE0),
-                        foregroundColor: Colors.white,
+                        backgroundColor: const Color(0xFFF0883A),
+                        foregroundColor: TekColors.onPrimary,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         shape: RoundedRectangleBorder(

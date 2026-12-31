@@ -29,7 +29,7 @@ class CustomerReturnStatus {
       case registered:
         return const Color(0xFF8DB4F0); // Sky blue
       case underInspection:
-        return const Color(0xFFD9A03C); // Amber
+        return const Color(0xFFD4B73A); // Amber
       case warrantyVerified:
         return const Color(0xFF5B8DE0); // Purple
       case handedOverToVendor:
@@ -100,7 +100,7 @@ class CustomerWarrantyStatus {
       case noWarranty:
         return const Color(0xFF78787A); // Slate
       case verificationRequired:
-        return const Color(0xFFD9A03C); // Amber
+        return const Color(0xFFD4B73A); // Amber
       case underWarrantyInspection:
         return const Color(0xFF5B8DE0); // Purple
       case claimRejected:
@@ -179,9 +179,9 @@ class VendorStatus {
       case waitingForVendorApproval:
         return const Color(0xFF5B8DE0); // Purple
       case waitingForSpareParts:
-        return const Color(0xFFD9A03C); // Orange
+        return const Color(0xFFD4B73A); // Orange
       case underRepairAtVendor:
-        return const Color(0xFFD9A03C); // Yellow
+        return const Color(0xFFD4B73A); // Yellow
       case repairedByVendor:
         return const Color(0xFF3E9B5F); // Emerald
       case replacementApproved:

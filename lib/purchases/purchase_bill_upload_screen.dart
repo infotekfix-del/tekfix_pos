@@ -591,7 +591,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             },
             child: const Text('Save & Select Vendor',
                 style: TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
+                    color: TekColors.onPrimary, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -948,7 +948,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             },
             child: const Text('Create & Add to Bill',
                 style: TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
+                    color: TekColors.onPrimary, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -4267,7 +4267,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: TekColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: TekColors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                 ),

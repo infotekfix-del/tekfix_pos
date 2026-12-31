@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'windows_update_service.dart';
 import 'windows_update_dialog.dart';
@@ -27,7 +28,7 @@ class WindowsUpdateBanner extends StatelessWidget {
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: const Color(0xFF5B8DE0).withAlpha(100),
+              color: const Color(0xFFF0883A).withAlpha(100),
               width: 1.2,
             ),
           ),
@@ -36,12 +37,12 @@ class WindowsUpdateBanner extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF5B8DE0).withAlpha(40),
+                  color: const Color(0xFFF0883A).withAlpha(40),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.system_update_alt,
-                  color: Color(0xFF5B8DE0),
+                  color: Color(0xFFF0883A),
                   size: 22,
                 ),
               ),
@@ -108,8 +109,8 @@ class WindowsUpdateBanner extends StatelessWidget {
               const SizedBox(width: 8),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF5B8DE0),
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFF0883A),
+                  foregroundColor: TekColors.onPrimary,
                   visualDensity: VisualDensity.compact,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

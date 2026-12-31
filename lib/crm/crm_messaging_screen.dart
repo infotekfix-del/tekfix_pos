@@ -246,7 +246,7 @@ class _SegmentTabState extends State<_SegmentTab> {
                 const Expanded(
                     child: Text('ചേരുന്ന കസ്റ്റമർമാർ (Matching customers)',
                         style: TextStyle(fontWeight: FontWeight.w700))),
-                Pill(r == null ? '…' : '${r.length}', const Color(0xFF8DB4F0)),
+                Pill(r == null ? '…' : '${r.length}', const Color(0xFFF7B27A)),
               ]),
               const SizedBox(height: 6),
               if (r != null)
@@ -367,13 +367,13 @@ class _CampaignsTabState extends State<_CampaignsTab> {
                     style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  Pill('Targeted ${r.targeted}', const Color(0xFF8DB4F0)),
+                  Pill('Targeted ${r.targeted}', const Color(0xFFF7B27A)),
                   Pill('Sent ${r.sent}', const Color(0xFF7CC893)),
                   Pill('Skipped ${r.skipped}', Colors.grey),
                   Pill('Bought in 7 days ${r.purchasedWithin7Days}',
-                      const Color(0xFFE5BC62)),
+                      const Color(0xFFE8D05A)),
                   if (r.revenuePaise > 0)
-                    Pill('Revenue ${_rsP(r.revenuePaise)}', const Color(0xFF8DB4F0)),
+                    Pill('Revenue ${_rsP(r.revenuePaise)}', const Color(0xFFF7B27A)),
                 ]),
               ],
             ),
@@ -602,9 +602,9 @@ class _TemplatesTabState extends State<_TemplatesTab> {
                         child: Text(t.name,
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700))),
-                    Pill(t.kind, const Color(0xFF8DB4F0)),
+                    Pill(t.kind, const Color(0xFFF7B27A)),
                     const SizedBox(width: 4),
-                    if (t.promotional) const Pill('promo', const Color(0xFFE5BC62)),
+                    if (t.promotional) const Pill('promo', const Color(0xFFE8D05A)),
                   ]),
                   const SizedBox(height: 4),
                   Text(t.body,
@@ -916,11 +916,11 @@ class _SendQueueScreenState extends State<SendQueueScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
-            Pill('Left ${_queue.length}', const Color(0xFF8DB4F0)),
+            Pill('Left ${_queue.length}', const Color(0xFFF7B27A)),
             Pill('Sent $_sent', const Color(0xFF7CC893)),
             Pill('Skipped $_skipped', Colors.grey),
             Pill('Today ${_m.sentToday()} / ${_m.dailyCap}',
-                remaining > 0 ? const Color(0xFF8DB4F0) : const Color(0xFFEE8078)),
+                remaining > 0 ? const Color(0xFFF7B27A) : const Color(0xFFEE8078)),
           ]),
           const SizedBox(height: 12),
           if (q == null)

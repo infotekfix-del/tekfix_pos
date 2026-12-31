@@ -112,7 +112,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(Icons.account_balance_wallet_rounded,
-                  color: Colors.white, size: 20),
+                  color: TekColors.onPrimary, size: 20),
             ),
             const SizedBox(width: 12),
             Column(
@@ -461,8 +461,8 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
             style: SegmentedButton.styleFrom(
               backgroundColor: const Color(0x26000000),
               selectedBackgroundColor: DashboardColors.primaryBlue,
-              foregroundColor: Colors.white70,
-              selectedForegroundColor: Colors.white,
+              foregroundColor: TekColors.onPrimary,
+              selectedForegroundColor: TekColors.onPrimary,
               textStyle: DashboardTypography.inter(fontSize: 11),
             ),
           ),
@@ -848,7 +848,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
+              style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.successFill),
               onPressed: submitting
                   ? null
@@ -1049,7 +1049,7 @@ class _VendorLedgerScreenState extends State<VendorLedgerScreen> {
                   style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
+              style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.warningFill),
               onPressed: submitting
                   ? null

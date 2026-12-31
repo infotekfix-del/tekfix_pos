@@ -171,7 +171,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               style: DashboardTypography.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: TekColors.onPrimary,
               ),
             ),
           ),
@@ -438,7 +438,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               icon: const Icon(Icons.payment_rounded, size: 16),
               label: Text(
                 'Record Payment (Bal: ₹${bill.balanceDue.toStringAsFixed(2)})',
-                style: DashboardTypography.poppins(
+                style: DashboardTypography.poppins(color: TekColors.onPrimary,
                     fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ),
@@ -455,7 +455,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
               onPressed: () => _showAddPaymentDialog(bill, auth),
               icon: const Icon(Icons.payment_rounded, size: 16),
               label: Text('Record Payment',
-                  style: DashboardTypography.poppins(
+                  style: DashboardTypography.poppins(color: TekColors.onPrimary,
                       fontSize: 12, fontWeight: FontWeight.bold)),
             ),
             const SizedBox(width: 10),
@@ -1288,7 +1288,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
+              style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.successFill),
               onPressed: submitting
                   ? null
@@ -1577,7 +1577,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                 style: DashboardTypography.inter(color: Colors.white70)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
+            style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                 backgroundColor: DashboardColors.alertRed),
             onPressed: () {
               if (reasonCtrl.text.trim().isEmpty) {
@@ -1935,7 +1935,7 @@ class _PurchaseBillDetailsScreenState extends State<PurchaseBillDetailsScreen> {
                   style: DashboardTypography.inter(color: Colors.white70)),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(
+              style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.warningFill),
               onPressed: submitting
                   ? null

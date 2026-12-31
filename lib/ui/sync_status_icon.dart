@@ -60,11 +60,11 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
         label = 'Connected / Synced (സിങ്ക് ആയി)';
       case SyncState.syncing:
         icon = Icons.sync_rounded;
-        color = dark ? const Color(0xFF8DB4F0) : const Color(0xFF8DB4F0);
+        color = dark ? const Color(0xFFF7B27A) : const Color(0xFFF7B27A);
         label = 'Syncing… (${e.pending} pending)';
       case SyncState.offline:
         icon = Icons.cloud_off_rounded;
-        color = const Color(0xFFE5BC62);
+        color = const Color(0xFFE8D05A);
         label = 'Offline — ${e.pending} saved on device (ഓഫ്‌ലൈൻ)';
       case SyncState.error:
         icon = Icons.error_outline_rounded;
@@ -167,7 +167,7 @@ class _SyncStatusIconState extends State<SyncStatusIcon>
                                 child: const Text('Cancel'),
                               ),
                               FilledButton(
-                                style: FilledButton.styleFrom(
+                                style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                                   backgroundColor: const Color(0xFFD9534F),
                                 ),
                                 onPressed: () => Navigator.pop(dCtx, true),

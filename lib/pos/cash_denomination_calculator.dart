@@ -297,7 +297,7 @@ class _CashDenominationCalculatorState
           // ₹500
           _denomRow(
             label: '₹500',
-            color: const Color(0xFF5B8DE0),
+            color: const Color(0xFFF0883A),
             controller: _ctrl500,
             quantity: _c500,
             subtotal: d.subtotal500,
@@ -324,7 +324,7 @@ class _CashDenominationCalculatorState
           // ₹200
           _denomRow(
             label: '₹200',
-            color: const Color(0xFFD9A03C),
+            color: const Color(0xFFD4B73A),
             controller: _ctrl200,
             quantity: _c200,
             subtotal: d.subtotal200,
@@ -378,7 +378,7 @@ class _CashDenominationCalculatorState
           // ₹50
           _denomRow(
             label: '₹50',
-            color: const Color(0xFF2B62C4),
+            color: const Color(0xFFF0883A),
             controller: _ctrl50,
             quantity: _c50,
             subtotal: d.subtotal50,
@@ -432,7 +432,7 @@ class _CashDenominationCalculatorState
           // ₹10
           _denomRow(
             label: '₹10',
-            color: const Color(0xFF5B8DE0),
+            color: const Color(0xFFF0883A),
             controller: _ctrl10,
             quantity: _c10,
             subtotal: d.subtotal10,
@@ -459,7 +459,7 @@ class _CashDenominationCalculatorState
           // ₹5
           _denomRow(
             label: '₹5',
-            color: const Color(0xFFD9A03C),
+            color: const Color(0xFFD4B73A),
             controller: _ctrl5,
             quantity: _c5,
             subtotal: d.subtotal5,
@@ -491,7 +491,7 @@ class _CashDenominationCalculatorState
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: _coins > 0
-                    ? const Color(0xFFE5BC62).withValues(alpha: 0.5)
+                    ? const Color(0xFFE8D05A).withValues(alpha: 0.5)
                     : TekColors.border.withValues(alpha: 0.5),
               ),
             ),
@@ -502,10 +502,10 @@ class _CashDenominationCalculatorState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5BC62).withValues(alpha: 0.15),
+                    color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                     border:
-                        Border.all(color: const Color(0xFFE5BC62).withValues(alpha: 0.4)),
+                        Border.all(color: const Color(0xFFE8D05A).withValues(alpha: 0.4)),
                   ),
                   child: const Text(
                     'Coins',
@@ -513,7 +513,7 @@ class _CashDenominationCalculatorState
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12.5,
-                      color: const Color(0xFFE5BC62),
+                      color: const Color(0xFFE8D05A),
                     ),
                   ),
                 ),
@@ -537,7 +537,7 @@ class _CashDenominationCalculatorState
                     decoration: InputDecoration(
                       prefixText: '₹ ',
                       prefixStyle: const TextStyle(
-                          color: const Color(0xFFE5BC62),
+                          color: const Color(0xFFE8D05A),
                           fontSize: 12,
                           fontWeight: FontWeight.bold),
                       hintText: '0',
@@ -554,7 +554,7 @@ class _CashDenominationCalculatorState
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide:
-                            const BorderSide(color: const Color(0xFFE5BC62), width: 1.5),
+                            const BorderSide(color: const Color(0xFFE8D05A), width: 1.5),
                       ),
                     ),
                     onChanged: (v) {
@@ -584,7 +584,7 @@ class _CashDenominationCalculatorState
             decoration: BoxDecoration(
               color: Color(0xFF34373B),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0xFF5B8DE0)),
+              border: Border.all(color: const Color(0xFFF0883A)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -597,7 +597,7 @@ class _CashDenominationCalculatorState
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF8DB4F0),
+                        color: Color(0xFFF7B27A),
                       ),
                     ),
                     Text(

@@ -6,18 +6,18 @@ import 'package:flutter/material.dart';
 class PosTokens {
   PosTokens._();
 
-  static const primary = Color(0xFF2B62C4);
-  static const primaryDark = Color(0xFFC9DBF7);
-  static const primarySoft = Color(0xFF25364F);
-  static const secondary = Color(0xFF8DB4F0);
-  static const secondarySoft = Color(0xFF25364F);
-  static const accent = Color(0xFF8DB4F0);
-  static const accentSoft = Color(0xFF25364F);
+  static const primary = Color(0xFFF0883A);
+  static const primaryDark = Color(0xFFFBDCC0);
+  static const primarySoft = Color(0xFF3D2B1E);
+  static const secondary = Color(0xFFF7B27A);
+  static const secondarySoft = Color(0xFF3D2B1E);
+  static const accent = Color(0xFFF7B27A);
+  static const accentSoft = Color(0xFF3D2B1E);
 
   static const success = Color(0xFF7CC893);
   static const successSoft = Color(0xFF21352A);
-  static const warning = Color(0xFFE5BC62);
-  static const warningSoft = Color(0xFF3A3120);
+  static const warning = Color(0xFFE8D05A);
+  static const warningSoft = Color(0xFF38341F);
   static const error = Color(0xFFEE8078);
   static const errorSoft = Color(0xFF402725);
 
@@ -34,7 +34,7 @@ class PosTokens {
   static const subtle = Color(0xFF92969C);
 
   static const cash = success;
-  static const upi = accent;
+  static const upi = Color(0xFF8DB4F0);
   static const credit = warning;
 
   static const double radius = 6;
@@ -75,7 +75,7 @@ ThemeData posTheme(ThemeData outer) {
     brightness: Brightness.dark,
   ).copyWith(
     primary: PosTokens.primary,
-    onPrimary: Colors.white,
+    onPrimary: PosTokens.onBright,
     primaryContainer: PosTokens.primarySoft,
     onPrimaryContainer: PosTokens.primaryDark,
     secondary: PosTokens.secondary,

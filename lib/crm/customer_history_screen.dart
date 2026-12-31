@@ -559,7 +559,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                   child: Text('${e.value['jobId'] ?? '-'}',
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
-                Pill('${e.value['status'] ?? '-'}', const Color(0xFF8DB4F0)),
+                Pill('${e.value['status'] ?? '-'}', const Color(0xFFF7B27A)),
               ]),
               const SizedBox(height: 4),
               Text(

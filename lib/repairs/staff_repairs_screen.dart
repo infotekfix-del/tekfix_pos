@@ -332,7 +332,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('repairs-new-job'),
         backgroundColor: TekColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: TekColors.onPrimary,
         onPressed: () async {
           final job = await StaffJobSheetScreen.open(context, widget.staffName);
           if (job != null && mounted) setState(_initStream);
@@ -507,12 +507,13 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.w500,
                           color: isSelected
-                              ? Colors.white
+                              ? TekColors.onPrimary
                               : TekColors.textSecondary,
                         ),
                       ),
                       selected: isSelected,
                       selectedColor: TekColors.primary,
+                      checkmarkColor: TekColors.onPrimary,
                       backgroundColor: TekColors.bgSecondary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
@@ -667,7 +668,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         color: TekColors.primary,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Icon(productIcon, size: 18, color: Colors.white),
+                      child: Icon(productIcon, size: 18, color: TekColors.onPrimary),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -1026,7 +1027,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   : ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: TekColors.primary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: TekColors.onPrimary,
                         elevation: 2,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(4)),
@@ -1036,13 +1037,13 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       ),
                       onPressed: () => _openServiceCheckout(job),
                       icon: const Icon(Icons.shopping_cart_rounded,
-                          size: 18, color: Colors.white),
+                          size: 18, color: TekColors.onPrimary),
                       label: const Text(
                         'Sale to Customer',
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
-                            color: Colors.white),
+                            color: TekColors.onPrimary),
                         overflow: TextOverflow.ellipsis,
                       ),
                     );
@@ -1668,17 +1669,17 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
-                                      color: Colors.white, strokeWidth: 2))
+                                      color: TekColors.onPrimary, strokeWidth: 2))
                               : const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(Icons.check_rounded,
-                                        color: Colors.white, size: 18),
+                                        color: TekColors.onPrimary, size: 18),
                                     SizedBox(width: 8),
                                     Text('Save Status Update',
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.white,
+                                            color: TekColors.onPrimary,
                                             fontSize: 14)),
                                   ],
                                 ),

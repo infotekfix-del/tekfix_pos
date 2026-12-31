@@ -29,20 +29,20 @@ class StaffAccountsView extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF352C1A),
-                border: Border.all(color: const Color(0xFFE5BC62)),
+                color: const Color(0xFF33301A),
+                border: Border.all(color: const Color(0xFFE8D05A)),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
                 children: [
                   Icon(Icons.info_outline,
-                      size: 18, color: const Color(0xFFE5BC62)),
+                      size: 18, color: const Color(0xFFE8D05A)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'പുതിയ ക്രെഡൻഷ്യൽ വിവരങ്ങൾ infotekfix@gmail.com ലേക്ക് അയക്കപ്പെടും.\n(Notice is sent to infotekfix@gmail.com).',
                       style:
-                          TextStyle(fontSize: 11, color: const Color(0xFFE5BC62)),
+                          TextStyle(fontSize: 11, color: const Color(0xFFE8D05A)),
                     ),
                   ),
                 ],
@@ -156,7 +156,7 @@ class StaffAccountsView extends StatelessWidget {
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: isOwnerRole
-                              ? const Color(0xFF25364F)
+                              ? const Color(0xFF3D2B1E)
                               : (isApproved
                                   ? const Color(0xFF1F3328)
                                   : const Color(0xFF3A2524)),
@@ -165,7 +165,7 @@ class StaffAccountsView extends StatelessWidget {
                                 ? Icons.admin_panel_settings
                                 : Icons.badge_rounded,
                             color: isOwnerRole
-                                ? const Color(0xFF8DB4F0)
+                                ? const Color(0xFFF7B27A)
                                 : (isApproved
                                     ? const Color(0xFF7CC893)
                                     : const Color(0xFFEE8078)),
@@ -261,7 +261,7 @@ class StaffAccountsView extends StatelessWidget {
                                             FilledButton(
                                               onPressed: () =>
                                                   Navigator.pop(ctx, true),
-                                              style: FilledButton.styleFrom(
+                                              style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                                                   backgroundColor: const Color(0xFFD9534F)),
                                               child: const Text(
                                                   'ഡിലീറ്റ്'),

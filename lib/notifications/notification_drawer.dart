@@ -103,7 +103,7 @@ class _NotificationDrawerState extends State<NotificationDrawer> {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: const Icon(Icons.notifications_active_rounded,
-                        color: Colors.white, size: 18),
+                        color: TekColors.onPrimary, size: 18),
                   ),
                   const SizedBox(width: 10),
                   const Column(

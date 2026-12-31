@@ -435,8 +435,8 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
             ElevatedButton.icon(
               onPressed: _isRunning ? null : _runHardwareSecurityAudit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2B62C4),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFF0883A),
+                foregroundColor: TekColors.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
               ),
@@ -444,7 +444,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: TekColors.onPrimary, strokeWidth: 2),
                     )
                   : const Icon(Icons.security),
               label: Text(
@@ -466,8 +466,8 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
               OutlinedButton.icon(
                 onPressed: _shareReport,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF2B62C4),
-                  side: const BorderSide(color: Color(0xFF2B62C4), width: 1.5),
+                  foregroundColor: const Color(0xFFF0883A),
+                  side: const BorderSide(color: Color(0xFFF0883A), width: 1.5),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                 ),
@@ -565,7 +565,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         break;
       case 'SOFTWARE_BACKED':
         bg = const Color(0xFFE2E2E4);
-        fg = const Color(0xFFD9A03C);
+        fg = const Color(0xFFD4B73A);
         label = 'CAUTION: SOFTWARE SANDBOXED ONLY';
         icon = Icons.warning_amber;
         break;
@@ -577,7 +577,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         break;
       case 'RUNNING':
         bg = const Color(0xFFF7F7F9);
-        fg = const Color(0xFF2B62C4);
+        fg = const Color(0xFFF0883A);
         label = 'RUNNING HARDWARE TESTS...';
         icon = Icons.hourglass_top;
         break;
@@ -625,7 +625,7 @@ class _HardwareAuditScreenState extends State<HardwareAuditScreen> {
         iconData = Icons.check_circle;
         break;
       case _TestStatus.warning:
-        iconColor = const Color(0xFFD9A03C);
+        iconColor = const Color(0xFFD4B73A);
         iconData = Icons.warning;
         break;
       case _TestStatus.failed:

@@ -268,7 +268,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                         CircleAvatar(
                           radius: 14,
                           backgroundColor: p.isCustom
-                              ? const Color(0xFF352C1A)
+                              ? const Color(0xFF33301A)
                               : kPrimary.withValues(alpha: 0.1),
                           child: Icon(
                             p.isCustom
@@ -276,7 +276,7 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                                 : Icons.inventory_2_outlined,
                             size: 16,
                             color:
-                                p.isCustom ? const Color(0xFFE5BC62) : TekColors.primaryLight,
+                                p.isCustom ? const Color(0xFFE8D05A) : TekColors.primaryLight,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -339,9 +339,9 @@ class _OwnerOrdersViewState extends State<OwnerOrdersView> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF352C1A),
+                      color: const Color(0xFF33301A),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0xFF66522A)),
+                      border: Border.all(color: const Color(0xFF5F5728)),
                     ),
                     child: Text(order.generalRemarks,
                         style: const TextStyle(fontSize: 12.5)),

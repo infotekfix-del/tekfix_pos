@@ -164,7 +164,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                   ),
                 const SizedBox(height: 12),
                 Card(
-                  color: const Color(0xFF25364F),
+                  color: const Color(0xFF3D2B1E),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
@@ -292,9 +292,9 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
-                    backgroundColor: const Color(0xFF25364F),
+                    backgroundColor: const Color(0xFF3D2B1E),
                     child:
-                        const Icon(Icons.verified_outlined, color: const Color(0xFF8DB4F0)),
+                        const Icon(Icons.verified_outlined, color: const Color(0xFFF7B27A)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -320,7 +320,7 @@ class _FollowupsScreenState extends State<FollowupsScreen>
                           Text('വാറണ്ടി തീരുന്നത്: ${fu['warrantyEnd']}',
                               style: const TextStyle(
                                   fontSize: 11,
-                                  color: const Color(0xFF8DB4F0),
+                                  color: const Color(0xFFF7B27A),
                                   fontWeight: FontWeight.bold)),
                       ],
                     ),

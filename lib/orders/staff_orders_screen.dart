@@ -134,11 +134,11 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
     if (lower.contains('case') || lower.contains('cover'))
       return const Color(0xFFEE8078); // Pink
     if (lower.contains('charger') || lower.contains('cable'))
-      return const Color(0xFFE5BC62); // Amber
+      return const Color(0xFFE8D05A); // Amber
     if (lower.contains('earbud') || lower.contains('audio'))
       return const Color(0xFF8DB4F0); // Indigo
     if (lower.contains('spare') || lower.contains('part'))
-      return const Color(0xFFE5BC62); // Orange
+      return const Color(0xFFE8D05A); // Orange
     return const Color(0xFFA6A6A8); // Slate
   }
 
@@ -237,7 +237,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                     labelText: 'മോഡൽ (Model, e.g. iPhone 13)',
                     labelStyle: const TextStyle(color: Colors.white70),
                     prefixIcon: const Icon(Icons.phone_android_rounded,
-                        color: Color(0xFF8DB4F0)),
+                        color: Color(0xFFF7B27A)),
                     filled: true,
                     fillColor: const Color(0xFF1E2022),
                     border: OutlineInputBorder(
@@ -252,7 +252,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                     labelText: 'വേരിയൻ്റ് / കളർ',
                     labelStyle: const TextStyle(color: Colors.white70),
                     prefixIcon: const Icon(Icons.palette_outlined,
-                        color: Color(0xFF8DB4F0)),
+                        color: Color(0xFFF7B27A)),
                     filled: true,
                     fillColor: const Color(0xFF1E2022),
                     border: OutlineInputBorder(
@@ -283,7 +283,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                     labelText: 'പ്രത്യേക കുറിപ്പ്',
                     labelStyle: const TextStyle(color: Colors.white70),
                     prefixIcon: const Icon(Icons.note_alt_outlined,
-                        color: Color(0xFFE5BC62)),
+                        color: Color(0xFFE8D05A)),
                     filled: true,
                     fillColor: const Color(0xFF1E2022),
                     border: OutlineInputBorder(
@@ -301,7 +301,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2B62C4),
+                backgroundColor: const Color(0xFFF0883A),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)),
               ),
@@ -356,7 +356,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             title: const Row(
               children: [
-                Icon(Icons.add_shopping_cart_rounded, color: Color(0xFF8DB4F0)),
+                Icon(Icons.add_shopping_cart_rounded, color: Color(0xFFF7B27A)),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -381,7 +381,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       labelStyle: const TextStyle(color: Colors.white70),
                       hintText: 'e.g. Display Combo, Speaker, Back Panel',
                       prefixIcon: const Icon(Icons.shopping_bag_outlined,
-                          color: Color(0xFF8DB4F0)),
+                          color: Color(0xFFF7B27A)),
                       filled: true,
                       fillColor: const Color(0xFF1E2022),
                       border: OutlineInputBorder(
@@ -397,7 +397,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       labelStyle: const TextStyle(color: Colors.white70),
                       hintText: 'e.g. Samsung M31, Redmi Note 10',
                       prefixIcon: const Icon(Icons.devices_rounded,
-                          color: Color(0xFF8DB4F0)),
+                          color: Color(0xFFF7B27A)),
                       filled: true,
                       fillColor: const Color(0xFF1E2022),
                       border: OutlineInputBorder(
@@ -455,7 +455,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       labelText: 'വിഭാഗം',
                       labelStyle: const TextStyle(color: Colors.white70),
                       prefixIcon: const Icon(Icons.category_outlined,
-                          color: Color(0xFFE5BC62)),
+                          color: Color(0xFFE8D05A)),
                       filled: true,
                       fillColor: const Color(0xFF1E2022),
                       border: OutlineInputBorder(
@@ -479,7 +479,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       labelStyle: const TextStyle(color: Colors.white70),
                       hintText: 'e.g. Original quality only, Customer waiting',
                       prefixIcon: const Icon(Icons.edit_note_rounded,
-                          color: Color(0xFFE5BC62)),
+                          color: Color(0xFFE8D05A)),
                       filled: true,
                       fillColor: const Color(0xFF1E2022),
                       border: OutlineInputBorder(
@@ -497,7 +497,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF2B62C4),
+                  backgroundColor: const Color(0xFFF0883A),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                 ),
@@ -554,7 +554,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           icon: const Icon(Icons.qr_code_scanner_rounded,
-              size: 40, color: Color(0xFF8DB4F0)),
+              size: 40, color: Color(0xFFF7B27A)),
           title: const Text(
             'ബാർകോഡ് സ്കാനർ',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -575,10 +575,10 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                 decoration: InputDecoration(
                   hintText: 'ബാർകോഡ് ഇവിടെ നൽകുക...',
                   prefixIcon: const Icon(Icons.barcode_reader,
-                      color: Color(0xFF8DB4F0)),
+                      color: Color(0xFFF7B27A)),
                   suffixIcon: ScanButton(
                     key: const ValueKey('orders-scan'),
-                    color: const Color(0xFF8DB4F0),
+                    color: const Color(0xFFF7B27A),
                     onScanned: (code) {
                       _searchCtrl.text = code;
                       setState(() => _searchQuery = code);
@@ -608,7 +608,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF2B62C4)),
+                  backgroundColor: const Color(0xFFF0883A)),
               onPressed: () {
                 final val = barcodeCtrl.text.trim();
                 if (val.isNotEmpty) {
@@ -666,7 +666,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Icon(Icons.shopping_cart_checkout_rounded,
-                            color: Color(0xFF8DB4F0), size: 26),
+                            color: Color(0xFFF7B27A), size: 26),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
@@ -712,7 +712,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                             'ആകെ എണ്ണം: $totalQty',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF8DB4F0),
+                              color: Color(0xFFF7B27A),
                             ),
                           ),
                         ],
@@ -748,9 +748,9 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
                                       color: item.isCustom
-                                          ? const Color(0xFFE5BC62)
+                                          ? const Color(0xFFE8D05A)
                                               .withValues(alpha: 0.15)
-                                          : const Color(0xFF2B62C4)
+                                          : const Color(0xFFF0883A)
                                               .withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
@@ -759,8 +759,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                           ? Icons.build_circle_outlined
                                           : Icons.inventory_2_outlined,
                                       color: item.isCustom
-                                          ? const Color(0xFFE5BC62)
-                                          : const Color(0xFF8DB4F0),
+                                          ? const Color(0xFFE8D05A)
+                                          : const Color(0xFFF7B27A),
                                       size: 20,
                                     ),
                                   ),
@@ -781,7 +781,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 5, vertical: 1.5),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFE5BC62)
+                                            color: const Color(0xFFE8D05A)
                                                 .withValues(alpha: 0.2),
                                             borderRadius:
                                                 BorderRadius.circular(4),
@@ -790,7 +790,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                             'Custom',
                                             style: TextStyle(
                                                 fontSize: 10,
-                                                color: const Color(0xFFE5BC62),
+                                                color: const Color(0xFFE8D05A),
                                                 fontWeight: FontWeight.bold),
                                           ),
                                         ),
@@ -826,7 +826,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                           'വിശദാംശങ്ങൾ മാറ്റുക',
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: Color(0xFF8DB4F0),
+                                            color: Color(0xFFF7B27A),
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
@@ -901,7 +901,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                         hintText:
                             'e.g. Urgent delivery required for customer repairs',
                         prefixIcon: const Icon(Icons.notes_rounded,
-                            color: Color(0xFF8DB4F0)),
+                            color: Color(0xFFF7B27A)),
                         filled: true,
                         fillColor: const Color(0xFF1E2022),
                         border: OutlineInputBorder(
@@ -916,7 +916,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       key: const ValueKey('order-submit'),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        backgroundColor: const Color(0xFF2B62C4),
+                        backgroundColor: const Color(0xFFF0883A),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(4)),
                       ),
@@ -925,7 +925,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
-                                  color: Colors.white, strokeWidth: 2),
+                                  color: TekColors.onPrimary, strokeWidth: 2),
                             )
                           : const Icon(Icons.send_rounded),
                       label: Text(
@@ -973,7 +973,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         InputDecoration(
           labelText: label,
           labelStyle: const TextStyle(color: Colors.white70),
-          prefixIcon: Icon(icon, color: const Color(0xFF8DB4F0)),
+          prefixIcon: Icon(icon, color: const Color(0xFFF7B27A)),
           errorText: error,
           errorMaxLines: 2,
           filled: true,
@@ -1081,7 +1081,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
             actions: [
               FilledButton(
                 style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF2B62C4)),
+                    backgroundColor: const Color(0xFFF0883A)),
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text('OK'),
               ),
@@ -1122,7 +1122,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                 'Order ID: ${order.orderId}',
                 style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF8DB4F0),
+                    color: Color(0xFFF7B27A),
                     fontSize: 15),
               ),
               const SizedBox(height: 6),
@@ -1256,7 +1256,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         actions: [
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF2B62C4),
+              backgroundColor: const Color(0xFFF0883A),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4)),
             ),
@@ -1356,21 +1356,21 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
         color: const Color(0xFF1E2022).withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
-            color: const Color(0xFF5B8DE0).withValues(alpha: 0.6), width: 1.2),
+            color: const Color(0xFFF0883A).withValues(alpha: 0.6), width: 1.2),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: const BoxDecoration(
-              color: Color(0xFF2B62C4),
+              color: Color(0xFFF0883A),
               shape: BoxShape.circle,
             ),
             child: Text(
               '${_cart.length}',
               style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: TekColors.onPrimary,
                   fontSize: 14),
             ),
           ),
@@ -1395,7 +1395,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                   'ടാപ്പ് ചെയ്ത് ഓർഡർ അയക്കുക',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: Color(0xFF8DB4F0)),
+                  style: TextStyle(fontSize: 11, color: Color(0xFFF7B27A)),
                 ),
               ],
             ),
@@ -1407,8 +1407,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
             child: FilledButton.icon(
             key: const ValueKey('order-review'),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF2B62C4),
-              foregroundColor: Colors.white,
+              backgroundColor: const Color(0xFFF0883A),
+              foregroundColor: TekColors.onPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4)),
@@ -1500,7 +1500,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                               IconButton(
                                 tooltip: 'Barcode Scanner',
                                 icon: const Icon(Icons.qr_code_scanner_rounded,
-                                    color: Color(0xFF8DB4F0), size: 20),
+                                    color: Color(0xFFF7B27A), size: 20),
                                 onPressed: () {
                                   HapticFeedback.lightImpact();
                                   _openQuickScannerDialog();
@@ -1525,7 +1525,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
-                        color: Color(0xFFD9A03C),
+                        color: Color(0xFFD4B73A),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Row(
@@ -1573,12 +1573,12 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                           horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSel
-                            ? const Color(0xFF2B62C4)
+                            ? const Color(0xFFF0883A)
                             : const Color(0xFF282A2D),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: isSel
-                              ? const Color(0xFF5B8DE0)
+                              ? const Color(0xFFF0883A)
                               : const Color(0xFF34373B),
                         ),
                       ),
@@ -1586,7 +1586,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(icon,
-                              size: 16, color: isSel ? Colors.white : color),
+                              size: 16, color: isSel ? TekColors.onPrimary : color),
                           const SizedBox(width: 6),
                           Text(
                             cat,
@@ -1594,7 +1594,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                               fontSize: 12,
                               fontWeight:
                                   isSel ? FontWeight.bold : FontWeight.w500,
-                              color: isSel ? Colors.white : Colors.white70,
+                              color: isSel ? TekColors.onPrimary : Colors.white70,
                             ),
                           ),
                         ],
@@ -1624,7 +1624,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                           const SizedBox(height: 14),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF2B62C4)),
+                                backgroundColor: const Color(0xFFF0883A)),
                             icon: const Icon(Icons.add_rounded),
                             label: const Text('+ കസ്റ്റം ഉൽപ്പന്നം ചേർക്കുക'),
                             onPressed: _showAddCustomProductDialog,
@@ -1653,7 +1653,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                         final healthColor = inStock
                             ? const Color(0xFF3E9B5F)
                             : (lowStock
-                                ? const Color(0xFFD9A03C)
+                                ? const Color(0xFFD4B73A)
                                 : const Color(0xFFD9534F));
                         final healthText = inStock
                             ? 'In Stock (${item.stock})'
@@ -1667,7 +1667,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: cartQty > 0
-                                  ? const Color(0xFF5B8DE0)
+                                  ? const Color(0xFFF0883A)
                                   : const Color(0xFF34373B),
                               width: cartQty > 0 ? 1.5 : 1.0,
                             ),
@@ -1729,7 +1729,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                                       horizontal: 6,
                                                       vertical: 2),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFF8DB4F0)
+                                                color: const Color(0xFFF7B27A)
                                                     .withValues(alpha: 0.15),
                                                 borderRadius:
                                                     BorderRadius.circular(4),
@@ -1739,7 +1739,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                                 style: const TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF8DB4F0),
+                                                  color: Color(0xFFF7B27A),
                                                 ),
                                               ),
                                             ),
@@ -1797,7 +1797,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                       color: const Color(0xFF1E2022),
                                       borderRadius: BorderRadius.circular(4),
                                       border: Border.all(
-                                          color: const Color(0xFF5B8DE0)),
+                                          color: const Color(0xFFF0883A)),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -1848,21 +1848,21 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 14, vertical: 8),
                                       decoration: BoxDecoration(
-                                        color: Color(0xFF2B62C4),
+                                        color: Color(0xFFF0883A),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: const Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(Icons.add_rounded,
-                                              color: Colors.white, size: 18),
+                                              color: TekColors.onPrimary, size: 18),
                                           SizedBox(width: 4),
                                           Text(
                                             '+ Add',
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12.5,
-                                              color: Colors.white,
+                                              color: TekColors.onPrimary,
                                             ),
                                           ),
                                         ],
@@ -2008,11 +2008,12 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                        color: isSel ? Colors.white : TekColors.textSecondary,
+                        color: isSel ? TekColors.onPrimary : TekColors.textSecondary,
                       ),
                     ),
                     selected: isSel,
                     selectedColor: TekColors.primary,
+                    checkmarkColor: TekColors.onPrimary,
                     backgroundColor: TekColors.bgSecondary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4),
@@ -2472,7 +2473,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen>
                               isPassed ? Icons.check : Icons.circle,
                               size: isPassed ? 16 : 8,
                               color:
-                                  isPassed ? Colors.white : TekColors.textMuted,
+                                  isPassed ? TekColors.onPrimary : TekColors.textMuted,
                             ),
                           ),
                           const SizedBox(height: 4),

@@ -1,6 +1,7 @@
 // TEKFIX ERP — SUPPLIER SEARCH & QUICK ADD BOTTOM SHEET
 // Reusable sheet for selecting an existing supplier or quickly adding a new one.
 
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -312,7 +313,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                                 ? (v['name'] as String)[0].toUpperCase()
                                 : 'S',
                             style: const TextStyle(
-                                color: Colors.white,
+                                color: TekColors.onPrimary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 17),
                           ),
@@ -418,7 +419,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                   : const Icon(Icons.save_rounded, size: 18),
               label: Text(
                 _isSaving ? 'Saving...' : 'Save Supplier',
-                style: DashboardTypography.poppins(
+                style: DashboardTypography.poppins(color: TekColors.onPrimary,
                     fontSize: 14, fontWeight: FontWeight.w700),
               ),
               onPressed: _isSaving ? null : _saveNewVendor,

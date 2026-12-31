@@ -146,7 +146,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           icon: const Icon(Icons.location_on_rounded,
-              size: 48, color: Color(0xFF8DB4F0)),
+              size: 48, color: Color(0xFFF7B27A)),
           title: const Text(
             'ലൊക്കേഷൻ അനുമതി',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -160,7 +160,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           actions: [
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2B62C4),
+                backgroundColor: const Color(0xFFF0883A),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)),
               ),
@@ -204,7 +204,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             icon: const Icon(Icons.warning_amber_rounded,
-                size: 40, color: const Color(0xFFE5BC62)),
+                size: 40, color: const Color(0xFFE8D05A)),
             title: const Text(
               'കുറഞ്ഞ ജോലി സമയം',
               style:
@@ -221,8 +221,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                     style: TextStyle(color: Colors.white70)),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF8F6212)),
+                style: FilledButton.styleFrom(foregroundColor: Colors.white, 
+                    backgroundColor: const Color(0xFF756512)),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('ചെക്ക്-ഔട്ട് ചെയ്യുക'),
               ),
@@ -250,7 +250,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'ഡ്യൂട്ടി അവസാനിപ്പിച്ചു ($timeStr) - ${res.record.dutyStage}'),
+                'ഡ്യൂട്ടി അവസാനിപ്പിച്ചു ($timeStr) - ${res.record.dutyStage}',
+                style: const TextStyle(color: TekColors.onPrimary)),
             backgroundColor: TekColors.primary,
             behavior: SnackBarBehavior.floating,
             shape:
@@ -651,7 +652,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                             Icon(icon,
                                 size: 22,
                                 color: _activeTab == idx
-                                    ? Colors.white
+                                    ? TekColors.onPrimary
                                     : TekColors.textSecondary),
                             const SizedBox(height: 2),
                             FittedBox(
@@ -666,7 +667,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                                     ? FontWeight.bold
                                     : FontWeight.w600,
                                 color: _activeTab == idx
-                                    ? Colors.white
+                                    ? TekColors.onPrimary
                                     : TekColors.textSecondary,
                                 fontFamilyFallback:
                                     TekTypography.malayalamFallback,
@@ -810,7 +811,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                     style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white)),
+                        color: TekColors.onPrimary)),
               ),
               const SizedBox(width: 12),
 
@@ -1447,7 +1448,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       ('home-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
           TekColors.primaryLight, () => _switchTab(_tabSales)),
       ('home-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
-          'New service', const Color(0xFF8DB4F0), _newJobSheet),
+          'New service', const Color(0xFFF7B27A), _newJobSheet),
       ('home-credit', Icons.menu_book_rounded, 'കടം', 'Credit',
           TekColors.error, () => _switchTab(_tabCredit)),
       ('home-order', Icons.shopping_bag_rounded, 'ഓർഡർ', 'Order',
@@ -1886,7 +1887,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                 style: TextStyle(color: TekColors.textSecondary)),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: TekColors.errorFill),
+            style: FilledButton.styleFrom(foregroundColor: Colors.white, backgroundColor: TekColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('ലോഗൗട്ട്'),
           ),

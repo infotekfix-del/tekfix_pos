@@ -1027,7 +1027,7 @@ class _RemindersScreenState extends State<RemindersScreen>
                                     FilledButton.icon(
                                       style: FilledButton.styleFrom(
                                         backgroundColor: TekColors.primary,
-                                        foregroundColor: Colors.white,
+                                        foregroundColor: TekColors.onPrimary,
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 8),
                                         shape: RoundedRectangleBorder(

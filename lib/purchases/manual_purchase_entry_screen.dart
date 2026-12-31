@@ -4,6 +4,7 @@
 // Draft auto-saved locally; resumes after crash/back-press/restart.
 // entrySource = 'manual' written to every saved bill.
 
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -1589,7 +1590,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 style: TextStyle(color: DashboardColors.textMuted)),
           ),
           FilledButton.icon(
-            style: FilledButton.styleFrom(
+            style: FilledButton.styleFrom(foregroundColor: Colors.white, 
               backgroundColor: DashboardColors.alertRed,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4)),
@@ -1823,7 +1824,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Cancel')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
+            style: ElevatedButton.styleFrom(foregroundColor: Colors.white, 
                 backgroundColor: DashboardColors.alertRed),
             onPressed: () => Navigator.pop(ctx, true),
             child:
@@ -2433,7 +2434,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
                 child: Text(
                   _vendorName.isNotEmpty ? _vendorName[0].toUpperCase() : 'S',
                   style: const TextStyle(
-                      color: Colors.white,
+                      color: TekColors.onPrimary,
                       fontWeight: FontWeight.w700,
                       fontSize: 18),
                 ),
@@ -3410,7 +3411,7 @@ class _ManualPurchaseEntryScreenState extends State<ManualPurchaseEntryScreen> {
             _isSaving
                 ? 'Saving...'
                 : (_isEditing ? 'Save Changes' : 'Review & Save'),
-            style: DashboardTypography.poppins(
+            style: DashboardTypography.poppins(color: TekColors.onPrimary,
                 fontSize: 14, fontWeight: FontWeight.w700),
           ),
         ),

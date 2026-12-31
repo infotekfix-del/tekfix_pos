@@ -389,7 +389,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           data: ThemeData.dark().copyWith(
             colorScheme: const ColorScheme.dark(
               primary: TekColors.primary,
-              onPrimary: Colors.white,
+              onPrimary: TekColors.onPrimary,
               surface: TekColors.bgCard,
               onSurface: TekColors.textPrimary,
             ),
@@ -637,23 +637,23 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5BC62).withValues(alpha: 0.12),
+                  color: const Color(0xFFE8D05A).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                      color: const Color(0xFFE5BC62).withValues(alpha: 0.5)),
+                      color: const Color(0xFFE8D05A).withValues(alpha: 0.5)),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.edit_calendar_rounded,
-                        size: 16, color: const Color(0xFFE5BC62)),
+                        size: 16, color: const Color(0xFFE8D05A)),
                     SizedBox(width: 6),
                     Text(
                       'Shift Sales Date (തീയതി മാറ്റുക)',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFE5BC62),
+                        color: const Color(0xFFE8D05A),
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
                     ),
@@ -667,7 +667,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                 decoration: BoxDecoration(
-                  color: isClosed ? Color(0xFF2F7D4B) : TekColors.primary,
+                  color: isClosed ? TekColors.success : TekColors.primary,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
@@ -677,7 +677,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                       isClosed
                           ? Icons.verified_rounded
                           : Icons.nights_stay_rounded,
-                      color: Colors.white,
+                      color: TekColors.onPrimary,
                       size: 16,
                     ),
                     const SizedBox(width: 8),
@@ -688,7 +688,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: TekColors.onPrimary,
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
                     ),
@@ -759,7 +759,7 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
         break;
       case 'PENDING':
       default:
-        statusColor = const Color(0xFFD9A03C); // Amber
+        statusColor = const Color(0xFFD4B73A); // Amber
         statusTitle = 'REGISTER OPEN / PENDING';
         statusMalayalam = 'ക്ലോസിംഗ് പെൻഡിങ്';
         statusIcon = Icons.pending_actions_rounded;
@@ -1389,9 +1389,9 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
                     children: [
                       if (cash > 0)
                         _buildPaymentBadge(
-                            'Cash', cash, const Color(0xFFE5BC62)),
+                            'Cash', cash, const Color(0xFFE8D05A)),
                       if (upi > 0)
-                        _buildPaymentBadge('UPI', upi, TekColors.secondary),
+                        _buildPaymentBadge('UPI', upi, TekColors.info),
                       if (card > 0)
                         _buildPaymentBadge('Card', card, TekColors.info),
                       if (due > 0)
@@ -2070,10 +2070,10 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const SizedBox(height: 12),
                   _sheetRow('Physical Cash Count:',
                       '₹${actualCash.toStringAsFixed(2)}',
-                      isBold: true, valueColor: const Color(0xFFE5BC62)),
+                      isBold: true, valueColor: const Color(0xFFE8D05A)),
                   _sheetRow('Retained Cash Float:',
                       '₹${retainedFloat.toStringAsFixed(2)}',
-                      valueColor: const Color(0xFF2B62C4)),
+                      valueColor: const Color(0xFFF0883A)),
                   _sheetRow('Net Cash to Handover:',
                       '₹${netHandover.toStringAsFixed(2)}',
                       isBold: true, valueColor: TekColors.success),
@@ -2128,7 +2128,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: TekColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: TekColors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                 ),
@@ -2237,7 +2237,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: TekColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: TekColors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                 ),
@@ -2348,20 +2348,20 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF5B8DE0).withValues(alpha: 0.15),
+                  color: const Color(0xFFF0883A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0xFF5B8DE0)),
+                  border: Border.all(color: const Color(0xFFF0883A)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.history_rounded,
-                        color: Color(0xFF8DB4F0), size: 16),
+                        color: Color(0xFFF7B27A), size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Backdated Closing for ${summary.dateString} (കഴിഞ്ഞ ദിവസത്തെ ക്ലോസിംഗ്). Next business day opening cash will be updated safely.',
                         style: const TextStyle(
-                          color: Color(0xFF8DB4F0),
+                          color: Color(0xFFF7B27A),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           fontFamilyFallback: TekTypography.malayalamFallback,
@@ -2409,9 +2409,9 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD9A03C).withValues(alpha: 0.15),
+                  color: const Color(0xFFD4B73A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0xFFD9A03C)),
+                  border: Border.all(color: const Color(0xFFD4B73A)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2419,13 +2419,13 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     const Row(
                       children: [
                         Icon(Icons.store_mall_directory_rounded,
-                            color: Color(0xFFD9A03C), size: 18),
+                            color: Color(0xFFD4B73A), size: 18),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Daily rent has not been recorded for today. Did you pay rent today? (ഇന്നത്തെ കട വാടക രേഖപ്പെടുത്തിയിട്ടില്ല)',
                             style: TextStyle(
-                              color: Color(0xFFD9A03C),
+                              color: Color(0xFFD4B73A),
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                               fontFamilyFallback:
@@ -2449,7 +2449,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                         const SizedBox(width: 8),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFD9A03C),
+                            backgroundColor: const Color(0xFFD4B73A),
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
@@ -2538,17 +2538,17 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const SizedBox(height: 10),
                   _sheetRow('Cash Collection:',
                       '₹${summary.cashCollection.toStringAsFixed(2)}',
-                      valueColor: const Color(0xFFE5BC62)),
+                      valueColor: const Color(0xFFE8D05A)),
                   _sheetRow('UPI Collection:',
                       '₹${summary.upiCollection.toStringAsFixed(2)}',
-                      valueColor: TekColors.secondary),
+                      valueColor: TekColors.info),
                   _sheetRow('Card Collection:',
                       '₹${summary.cardCollection.toStringAsFixed(2)}',
                       valueColor: TekColors.info),
                   if (summary.bankRentPaid > 0)
                     _sheetRow('Daily Rent Paid (Bank/UPI):',
                         '₹${summary.bankRentPaid.toStringAsFixed(2)}',
-                        valueColor: const Color(0xFFD9A03C)),
+                        valueColor: const Color(0xFFD4B73A)),
                   if (summary.totalBankExpenses > 0)
                     _sheetRow('Bank Expenses Paid:',
                         '-₹${summary.totalBankExpenses.toStringAsFixed(2)}',
@@ -2583,7 +2583,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const Row(
                     children: [
                       Icon(Icons.point_of_sale_rounded,
-                          size: 16, color: const Color(0xFFE5BC62)),
+                          size: 16, color: const Color(0xFFE8D05A)),
                       SizedBox(width: 8),
                       Text(
                         'Cash Drawer Verification (പണപ്പെട്ടി പരിശോധന):',
@@ -2632,7 +2632,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                   const Divider(color: TekColors.border),
                   _sheetRow('Expected Closing Cash:',
                       '₹${expectedClosingCash.toStringAsFixed(2)}',
-                      isBold: true, valueColor: const Color(0xFFE5BC62)),
+                      isBold: true, valueColor: const Color(0xFFE8D05A)),
                   if (summary.paidFromCashInHand > 0 ||
                       summary.otherCash.manualNet != 0) ...[
                     const SizedBox(height: 8),
@@ -2644,15 +2644,15 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     if (summary.cashRentPaid > 0)
                       _sheetRow('Daily Rent Paid (കട വാടക):',
                           '₹${summary.cashRentPaid.toStringAsFixed(2)}',
-                          valueColor: const Color(0xFFD9A03C)),
+                          valueColor: const Color(0xFFD4B73A)),
                     if (summary.ownerSalaryDrawnToday > 0)
                       _sheetRow('Owner Salary Drawn (ശമ്പളം):',
                           '₹${summary.ownerSalaryDrawnToday.toStringAsFixed(2)}',
-                          valueColor: const Color(0xFF5B8DE0)),
+                          valueColor: const Color(0xFFF0883A)),
                     if (summary.ownerExcessDrawingsToday > 0)
                       _sheetRow('Owner Excess Drawings (പിൻവലിക്കൽ):',
                           '₹${summary.ownerExcessDrawingsToday.toStringAsFixed(2)}',
-                          valueColor: const Color(0xFF8DB4F0)),
+                          valueColor: const Color(0xFFF7B27A)),
                     if (summary.otherCashExpenses > 0)
                       _sheetRow('Other Cash Expenses:',
                           '₹${summary.otherCashExpenses.toStringAsFixed(2)}',
@@ -2794,7 +2794,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       ),
                       prefixText: '₹ ',
                       prefixStyle: const TextStyle(
-                          color: const Color(0xFFE5BC62),
+                          color: const Color(0xFFE8D05A),
                           fontWeight: FontWeight.bold,
                           fontSize: 16),
                       filled: true,
@@ -2804,7 +2804,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: const Color(0xFFE5BC62), width: 1.5),
+                            color: const Color(0xFFE8D05A), width: 1.5),
                       ),
                     ),
                   ),
@@ -2874,7 +2874,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                 color: TekColors.bgSecondary,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                    color: const Color(0xFF2B62C4).withValues(alpha: 0.4)),
+                    color: const Color(0xFFF0883A).withValues(alpha: 0.4)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2936,7 +2936,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
-                            color: Color(0xFF2B62C4), width: 1.5),
+                            color: Color(0xFFF0883A), width: 1.5),
                       ),
                     ),
                   ),
@@ -2950,7 +2950,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           title: 'Actual Count',
                           subtitle: 'Physical Cash',
                           amount: _enteredCash,
-                          color: const Color(0xFFE5BC62),
+                          color: const Color(0xFFE8D05A),
                           icon: Icons.payments_rounded,
                         ),
                       ),
@@ -2960,7 +2960,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                           title: 'Retained Float',
                           subtitle: 'Next Day Opening',
                           amount: _retainedFloat,
-                          color: const Color(0xFF2B62C4),
+                          color: const Color(0xFFF0883A),
                           icon: Icons.savings_rounded,
                         ),
                       ),
@@ -2982,7 +2982,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2B62C4).withValues(alpha: 0.1),
+                      color: const Color(0xFFF0883A).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
@@ -3320,9 +3320,9 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: summary.isClosed
-                      ? const Color(0xFF2F7D4B)
+                      ? TekColors.success
                       : TekColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: TekColors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                   elevation: 0,
@@ -3404,7 +3404,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2),
+                            color: TekColors.onPrimary, strokeWidth: 2),
                       )
                     : const Icon(Icons.lock_rounded, size: 18),
                 label: Text(
@@ -3533,7 +3533,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                         break;
                       case 'PENDING':
                       default:
-                        statusColor = const Color(0xFFD9A03C);
+                        statusColor = const Color(0xFFD4B73A);
                         statusIcon = Icons.pending_actions_rounded;
                         break;
                     }
@@ -3605,7 +3605,7 @@ class _PastDaysStatusSheet extends StatelessWidget {
                                   style: const TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFE5BC62)),
+                                      color: const Color(0xFFE8D05A)),
                                 ),
                             ],
                           ),
@@ -3624,9 +3624,9 @@ class _PastDaysStatusSheet extends StatelessWidget {
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: item.isClosed
-                                      ? const Color(0xFF2F7D4B)
+                                      ? TekColors.success
                                       : TekColors.primary,
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: TekColors.onPrimary,
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 6),
                                   shape: RoundedRectangleBorder(

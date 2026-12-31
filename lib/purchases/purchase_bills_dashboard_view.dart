@@ -269,7 +269,7 @@ class _PurchaseBillsDashboardViewState
                     style: TextStyle(color: DashboardColors.textMuted)),
               ),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(
+                style: ElevatedButton.styleFrom(foregroundColor: Colors.white, 
                   backgroundColor: TekColors.successFill,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
@@ -336,11 +336,11 @@ class _PurchaseBillsDashboardViewState
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon,
                 size: 18,
-                color: sel ? Colors.white : DashboardColors.textMuted),
+                color: sel ? TekColors.onPrimary : DashboardColors.textMuted),
             const SizedBox(width: 8),
             Text(label,
                 style: TextStyle(
-                    color: sel ? Colors.white : DashboardColors.textLight,
+                    color: sel ? TekColors.onPrimary : DashboardColors.textLight,
                     fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
           ]),
         ),
@@ -467,7 +467,7 @@ class _PurchaseBillsDashboardViewState
             borderRadius: BorderRadius.circular(4),
           ),
           child: const Icon(Icons.receipt_long_rounded,
-              color: Colors.white, size: 24),
+              color: TekColors.onPrimary, size: 24),
         ),
         const SizedBox(width: 14),
         Flexible(
@@ -590,19 +590,19 @@ class _PurchaseBillsDashboardViewState
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
             backgroundColor: DashboardColors.primaryBlue,
-            foregroundColor: Colors.white,
+            foregroundColor: TekColors.onPrimary,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           icon: const Icon(Icons.edit_note_rounded,
-              color: Colors.white, size: 20),
+              color: TekColors.onPrimary, size: 20),
           label: Text(
             'Manual Purchase Entry',
             style: DashboardTypography.poppins(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: TekColors.onPrimary,
             ),
           ),
           onPressed: () {
@@ -952,7 +952,7 @@ class _PurchaseBillsDashboardViewState
                   child: Text(
                     vendorName.isNotEmpty ? vendorName[0].toUpperCase() : 'V',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: TekColors.onPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1348,7 +1348,7 @@ class _PurchaseBillsDashboardViewState
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: DashboardColors.primaryBlue,
-                    foregroundColor: Colors.white,
+                    foregroundColor: TekColors.onPrimary,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     shape: RoundedRectangleBorder(
@@ -1537,7 +1537,7 @@ class _PurchaseBillsDashboardViewState
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: DashboardColors.primaryBlue,
-                      foregroundColor: Colors.white,
+                      foregroundColor: TekColors.onPrimary,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4)),
                       padding: const EdgeInsets.symmetric(
@@ -1866,7 +1866,7 @@ class _PurchaseBillsDashboardViewState
                   const Text('വേണ്ട', style: TextStyle(color: Colors.white70))),
           FilledButton(
             key: const ValueKey('bill-delete-confirm'),
-            style: FilledButton.styleFrom(
+            style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                 backgroundColor: DashboardColors.alertRed),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('ഡിലീറ്റ് ചെയ്യുക'),

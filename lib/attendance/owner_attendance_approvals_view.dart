@@ -245,7 +245,7 @@ class _OwnerAttendanceApprovalsViewState
                 child: const Text('റദ്ദാക്കുക')),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: activeTab == 0 ? kPrimary : const Color(0xFFD9534F),
+                backgroundColor: activeTab == 0 ? kPrimary : TekColors.error,
               ),
               onPressed: () async {
                 if (reasonCtrl.text.trim().isEmpty) {
@@ -350,20 +350,20 @@ class _OwnerAttendanceApprovalsViewState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF352C1A),
+                  color: const Color(0xFF33301A),
                   border:
-                      Border(bottom: BorderSide(color: const Color(0xFF66522A))),
+                      Border(bottom: BorderSide(color: const Color(0xFF5F5728))),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF352C1A),
+                        color: const Color(0xFF33301A),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.pending_actions_rounded,
-                          color: const Color(0xFFE5BC62), size: 28),
+                          color: const Color(0xFFE8D05A), size: 28),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -375,7 +375,7 @@ class _OwnerAttendanceApprovalsViewState
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFFE5BC62),
+                              color: const Color(0xFFE8D05A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -389,7 +389,7 @@ class _OwnerAttendanceApprovalsViewState
                     ),
                     if (allPending.isNotEmpty)
                       FilledButton.icon(
-                        style: FilledButton.styleFrom(
+                        style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                           backgroundColor: const Color(0xFF3E9B5F),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
@@ -586,14 +586,14 @@ class _OwnerAttendanceApprovalsViewState
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 4, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF352C1A),
+                                  color: const Color(0xFF33301A),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   TekStrings.lateArrival,
                                   style: TextStyle(
                                       fontSize: 9,
-                                      color: const Color(0xFFE5BC62),
+                                      color: const Color(0xFFE8D05A),
                                       fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -703,7 +703,7 @@ class _OwnerAttendanceApprovalsViewState
                 ),
                 const SizedBox(width: 10),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(
+                  style: FilledButton.styleFrom(foregroundColor: Colors.white, 
                     backgroundColor: const Color(0xFF3E9B5F),
                   ),
                   onPressed: () => _approveRecord(r, ownerUid),

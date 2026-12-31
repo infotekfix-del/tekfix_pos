@@ -55,7 +55,7 @@ void main() {
       expect(ProductMatchStatus.getColor(ProductMatchStatus.matched),
           equals(const Color(0xFF3E9B5F)));
       expect(ProductMatchStatus.getColor(ProductMatchStatus.quickRegister),
-          equals(const Color(0xFFD9A03C)));
+          equals(const Color(0xFFD4B73A)));
       expect(ProductMatchStatus.getColor(ProductMatchStatus.reviewRequired),
           equals(const Color(0xFFD9534F)));
 

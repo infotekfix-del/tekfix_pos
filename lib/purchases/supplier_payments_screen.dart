@@ -1,5 +1,6 @@
 // Supplier payments: what each supplier is owed, how it was paid (at bill
 // entry, later, advance), unpaid bills by age, and a Pay action.
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
@@ -27,7 +28,7 @@ const _primary = DashboardColors.primaryBlue;
 const _green = DashboardColors.positive;
 const _amber = DashboardColors.caution;
 const _red = DashboardColors.negative;
-const _sky = Color(0xFF8DB4F0);
+const _sky = Color(0xFFF7B27A);
 
 final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
 String _rs(num v) => _inr.format(v);
@@ -599,7 +600,7 @@ class _Overview extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxAge = d.aging.fold<double>(0, (m, v) => v > m ? v : m);
     const ageLabels = ['0–30 days', '31–60 days', '61–90 days', '90+ days'];
-    const ageColors = [_accent, _amber, Color(0xFFD9A03C), _red];
+    const ageColors = [_accent, _amber, Color(0xFFD4B73A), _red];
 
     final aging = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -823,11 +824,11 @@ class _DetailState extends State<_Detail> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
         onPressed: () => _pay(),
-        icon: const Icon(Icons.add_rounded, size: 19, color: Colors.white),
+        icon: const Icon(Icons.add_rounded, size: 19, color: TekColors.onPrimary),
         label: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('പണം കൊടുക്കുക',
-                style: _t(14, w: FontWeight.w700, c: Colors.white))),
+                style: _t(14, w: FontWeight.w700, c: TekColors.onPrimary))),
       );
     final actions = Row(mainAxisSize: MainAxisSize.min, children: [
       statementBtn,
@@ -1752,10 +1753,10 @@ class _PayDialogState extends State<_PayDialog> {
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
+                              strokeWidth: 2, color: TekColors.onPrimary))
                       : Text(
                           _amt > 0 ? 'Save payment · ${_rs(_amt)}' : 'Save payment',
-                          style: _t(14, w: FontWeight.w700, c: Colors.white)),
+                          style: _t(14, w: FontWeight.w700, c: TekColors.onPrimary)),
                 ),
               ]),
             ),

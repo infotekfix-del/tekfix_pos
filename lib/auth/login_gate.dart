@@ -716,7 +716,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           height: 22,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2.2,
-                                            color: Colors.white,
+                                            color: TekColors.onPrimary,
                                           ),
                                         )
                                       : Row(
@@ -733,7 +733,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
-                                                  color: Colors.white,
+                                                  color: TekColors.onPrimary,
                                                   fontSize: 14.5,
                                                   fontWeight: FontWeight.bold,
                                                   fontFamilyFallback:
@@ -745,7 +745,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             const SizedBox(width: 8),
                                             const Icon(
                                               Icons.arrow_forward_rounded,
-                                              color: Colors.white,
+                                              color: TekColors.onPrimary,
                                               size: 18,
                                             ),
                                           ],
@@ -819,7 +819,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Icon(
               icon,
               size: 18,
-              color: isSelected ? Colors.white : TekColors.textSecondary,
+              color: isSelected ? TekColors.onPrimary : TekColors.textSecondary,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -830,7 +830,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? Colors.white : TekColors.textSecondary,
+                  color: isSelected ? TekColors.onPrimary : TekColors.textSecondary,
                   fontFamilyFallback: TekTypography.malayalamFallback,
                 ),
               ),
@@ -1060,7 +1060,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                            strokeWidth: 2, color: TekColors.onPrimary),
                       )
                     : const Text(
                         'റീസെറ്റ് ചെയ്യുക',
