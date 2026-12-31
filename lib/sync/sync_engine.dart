@@ -775,13 +775,15 @@ class SyncEngine extends ChangeNotifier {
         try {
           // After the PC sleeps the cloud connection can stay dead and this never
           // completes. Keep waiting (sending again would count money twice) but
-          // open a new connection.
-          final stalled = Timer.periodic(
-              const Duration(seconds: 30), (_) => reconnectCloud());
+          // open a new connection. Once only, and not on phones: cutting a slow
+          // upload again and again would never let it finish.
+          final stalled = defaultTargetPlatform == TargetPlatform.windows
+              ? Timer(const Duration(seconds: 90), reconnectCloud)
+              : null;
           try {
             await batch.commit();
           } finally {
-            stalled.cancel();
+            stalled?.cancel();
           }
         } catch (e) {
           // revert optimistic counter baselines so deltas are re-sent
@@ -1214,24 +1216,28 @@ class SyncEngine extends ChangeNotifier {
     }
   }
 
-  bool _reconnecting = false;
+  DateTime? _lastReconnect;
 
   /// Drops a dead Firestore connection and opens a new one. Unsent writes stay
   /// queued.
   Future<void> reconnectCloud() async {
-    if (_reconnecting) return;
-    _reconnecting = true;
-    try {
-      await _fs.disableNetwork().timeout(const Duration(seconds: 5));
-    } catch (e) {
-      debugPrint('[SyncEngine] reconnect: $e');
-    } finally {
+    final now = DateTime.now();
+    final last = _lastReconnect;
+    if (last != null && now.difference(last).inSeconds.abs() < 90) return;
+    _lastReconnect = now;
+    await cycleNetwork(_fs);
+  }
+
+  /// Always switches the network on again, also when switching it off failed.
+  @visibleForTesting
+  static Future<void> cycleNetwork(FirebaseFirestore fs,
+      {Duration wait = const Duration(seconds: 5)}) async {
+    for (final step in [fs.disableNetwork, fs.enableNetwork]) {
       try {
-        await _fs.enableNetwork().timeout(const Duration(seconds: 5));
+        await step().timeout(wait);
       } catch (e) {
         debugPrint('[SyncEngine] reconnect: $e');
       }
-      _reconnecting = false;
     }
   }
 

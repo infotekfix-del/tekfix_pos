@@ -212,6 +212,34 @@ void main() {
           reversalTxn['note'].toString().contains('Reversal of Expense'), true);
     });
 
+    test('voiding the same expense twice gives the money back once', () async {
+      final before = (Db.bank.get('cash_in_hand') as num).toDouble();
+      await ExpenseService.instance.createExpense(
+        shopId: 'shop_test_expense',
+        item: ExpenseItem(
+          id: 'EXP_DOUBLE_VOID',
+          title: 'Tea',
+          category: ExpenseCategory.repairsMaintenance,
+          amount: 500.0,
+          amountPaise: 50000,
+          paymentMode: ExpensePaymentMode.cash,
+          expenseDate: DateTime.now(),
+          recordedByUid: 'staff_1',
+          recordedByName: 'Staff',
+        ),
+      );
+      Future<void> tap() => ExpenseService.instance.voidExpense(
+          shopId: 'shop_test_expense',
+          expenseId: 'EXP_DOUBLE_VOID',
+          voidedByUid: 'owner_1',
+          voidedByName: 'Owner');
+      final first = tap(); // still waiting when the second tap comes
+      await expectLater(tap(), throwsA(isA<ExpenseAlreadyVoidedException>()));
+      await first;
+      await expectLater(tap(), throwsA(isA<ExpenseAlreadyVoidedException>()));
+      expect((Db.bank.get('cash_in_hand') as num).toDouble(), before);
+    });
+
     test(
         '5. EOD Closing reconciliation deducts cash expenses and reports bank expenses separately',
         () {

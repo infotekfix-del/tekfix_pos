@@ -1,11 +1,13 @@
 // ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekfix_erp_pos/pos/pos_service.dart';
 import 'package:tekfix_erp_pos/sync/shop_transaction.dart';
+import 'package:tekfix_erp_pos/sync/sync_engine.dart';
 import 'package:tekfix_erp_pos/ui/stable_stream_builder.dart';
 
 class _Batch implements WriteBatch {
@@ -27,8 +29,18 @@ class _Batch implements WriteBatch {
 
 class _Fs implements FirebaseFirestore {
   final b = _Batch();
+  final net = <String>[];
+  Future<void> Function() onDisable = () async {};
   @override
   WriteBatch batch() => b;
+  @override
+  Future<void> disableNetwork() {
+    net.add('off');
+    return onDisable();
+  }
+
+  @override
+  Future<void> enableNetwork() async => net.add('on');
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -142,5 +154,45 @@ void main() {
     expect(opened, 1);
     await t.pumpWidget(w('b'));
     expect(opened, 2);
+  });
+
+  test('reconnect always switches the network on again', () async {
+    for (final off in <Future<void> Function()>[
+      () async {},
+      () async => throw StateError('x'),
+      () => Completer<void>().future, // never answers
+    ]) {
+      final fs = _Fs()..onDisable = off;
+      await SyncEngine.cycleNetwork(fs, wait: wait);
+      expect(fs.net, ['off', 'on']);
+    }
+  });
+
+  testWidgets('stream that failed is opened again', (t) async {
+    var opened = 0;
+    await t.pumpWidget(StableStreamBuilder<int>(
+        id: 'a',
+        create: () =>
+            opened++ == 0 ? Stream.error('denied') : Stream.value(7),
+        builder: (_, s) =>
+            Text('${s.data}', textDirection: TextDirection.ltr)));
+    await t.pump();
+    expect(find.text('null'), findsOneWidget);
+    await t.pump(const Duration(seconds: 10));
+    await t.pump();
+    expect(find.text('7'), findsOneWidget);
+    expect(opened, 2);
+  });
+
+  test('no direct runTransaction: it freezes the Windows app', () {
+    final bad = [
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File &&
+            f.path.endsWith('.dart') &&
+            !f.path.endsWith('shop_transaction.dart') &&
+            f.readAsStringSync().contains('.runTransaction('))
+          f.path
+    ];
+    expect(bad, isEmpty);
   });
 }
