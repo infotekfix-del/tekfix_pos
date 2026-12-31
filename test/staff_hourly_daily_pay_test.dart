@@ -123,4 +123,19 @@ void main() {
     expect(s.containsKey('hourlyRate'), isFalse);
     expect(hourlyRateForMonth(s, '2026-12'), closeTo(66.67, 0.01));
   });
+
+  test('daily pay never suggests more than is still owed', () {
+    final now = DateTime(2026, 12, 20);
+    Map<String, dynamic> staff(double salaryPaid) => {
+          'dailyRate': 350.0,
+          'attendance': {'2026-12-18': 'Present', '2026-12-19': 'Present'},
+          'payments': [
+            {'month': '2026-12', 'type': 'salary', 'amount': salaryPaid}
+          ],
+        };
+    expect(dailyPaySuggestion(staff(0), '2026-12-19', now: now), 350);
+    expect(dailyPaySuggestion(staff(500), '2026-12-19', now: now), 200);
+    // Both days already covered by the salary payment.
+    expect(dailyPaySuggestion(staff(700), '2026-12-19', now: now), 0);
+  });
 }

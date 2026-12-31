@@ -67,8 +67,9 @@ import 'pos/daily_register_service.dart';
 import 'pos/shift_sales_date_dialog.dart';
 import 'staff/salary_calculator.dart';
 import 'staff/staff_board.dart';
+import 'staff/staff_daily_pay.dart' show isStaffBookExpense;
 import 'staff/staff_payroll.dart'
-    show applyStaffEdit, kDefaultShiftHours, payrollFor, shiftHoursOf, validateStaffForm;
+    show applyStaffEdit, kDefaultShiftHours, payrollFor, shiftHoursOf, validateStaffForm, kPaidEarlier;
 import 'staff/staff_salary_report.dart';
 import 'expenses/expense_management_screen.dart';
 import 'expenses/expense_service.dart';
@@ -286,7 +287,7 @@ class Db {
   /// (see kCashCat* in pos/daily_register_models.dart).
   static Future<void> moveMoney(String mode, double amount, String note,
       {String? date, String? category}) async {
-    if (amount == 0) return;
+    if (amount == 0 || mode == kPaidEarlier) return;
     final isCash = mode == 'Cash';
     final key = isCash ? 'cash_in_hand' : 'bank_balance';
     await bank.put(key, _r2(_d(bank.get(key)) + amount));
@@ -5319,6 +5320,15 @@ class _ExpenseTabState extends State<_ExpenseTab> {
                                   icon: Icon(Icons.delete_outline,
                                       color: _muted(context)),
                                   onPressed: () async {
+                                    // Deleting it here would leave the salary
+                                    // book saying it is still paid.
+                                    if (isStaffBookExpense(
+                                        filtered[i].key, e)) {
+                                      toast(context,
+                                          'ഇത് സ്റ്റാഫിന്റെ ശമ്പളമാണ്. സ്റ്റാഫ് പേജിൽ കലണ്ടർ തുറന്ന് അവിടെ റദ്ദാക്കുക.',
+                                          error: true);
+                                      return;
+                                    }
                                     if (!await guardedDelete(context,
                                         'ചെലവ് ഡിലീറ്റ് ചെയ്യണോ? (തുക തിരികെ ചേർക്കും)')) {
                                       return;
@@ -5588,124 +5598,45 @@ class StaffView extends StatelessWidget {
     if (context.mounted) toast(context, '${pending.length} പേർ ഹാജർ (marked Present)');
   }
 
-  void _paySalary(
-      BuildContext context, dynamic key, Map<String, dynamic> staff) {
-    final amt = TextEditingController();
-    final note = TextEditingController();
-    String mode = 'Cash';
-    String type = 'salary';
-
-    formDialog(
-      context,
-      title: 'ശമ്പളം / അഡ്വാൻസ്: ${staff['name']}',
-      body: (set) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 'salary', label: Text('ശമ്പളം (Salary)')),
-              ButtonSegment(value: 'advance', label: Text('അഡ്വാൻസ് (Advance)')),
-            ],
-            selected: {type},
-            onSelectionChanged: (v) => set(() => type = v.first),
-          ),
-          const SizedBox(height: 12),
-          tf(amt, 'നൽകുന്ന തുക ₹', number: true),
-          tf(note, 'കുറിപ്പ് (Salary / Advance)'),
-          ModeSelector(value: mode, onChanged: (v) => set(() => mode = v)),
-        ],
-      ),
-      onSave: () async {
-        final a = _r2(double.tryParse(amt.text.trim()) ?? 0);
-        if (a <= 0) return 'ശരിയായ തുക നൽകുക';
-        final pays = ((staff['payments'] as List?) ?? [])
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList();
-        final expenseKey = await Db.expenses.add({
-          'category': 'Staff Salary',
-          'title': '${type == 'advance' ? 'Advance' : 'Salary'} to ${staff['name']}',
-          'amount': a,
-          'mode': mode,
-          'createdAt': DateTime.now().toIso8601String(),
-        });
-        pays.add({
-          'id': 'PAY_${DateTime.now().microsecondsSinceEpoch}',
-          'date': DateTime.now().toIso8601String(),
-          'month': _keyMonth.format(DateTime.now()),
-          'amount': a,
-          'mode': mode,
-          'type': type,
-          'note': note.text.trim(),
-          'expenseKey': expenseKey,
-        });
-        staff['payments'] = pays;
-        await Db.staff.put(key, staff);
-        await Db.moveMoney(mode, -a, 'Salary: ${staff['name']}');
-        await Db.logAction(
-            action: 'Salary Paid',
-            entity: 'Staff',
-            entityId: '$key',
-            newValue: {'amount': a, 'mode': mode});
-        return null;
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: TekAppBar(
-        title: const Text('സ്റ്റാഫ് & അറ്റൻഡൻസ് (Staff)'),
+        title: const Text('സ്റ്റാഫ്'),
         actions: [
-          TextButton.icon(
+          TextButton(
             key: const ValueKey('staff-salary-report'),
-            icon: const Icon(Icons.summarize_rounded, size: 18),
-            label: const Text('ശമ്പള റിപ്പോർട്ട്'),
             onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
                     builder: (_) => const StaffSalaryReportScreen())),
+            child: const Text('ശമ്പള റിപ്പോർട്ട്'),
           ),
-          TextButton.icon(
-            key: const ValueKey('staff-mark-all-present'),
-            icon: const Icon(Icons.done_all_rounded, size: 18),
-            label: const Text('ഇന്ന് എല്ലാവരും ഹാജർ'),
-            onPressed: () => _markAllPresentToday(context),
-          ),
-        ],
-      ),
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FloatingActionButton.extended(
-            heroTag: 'live_att_fab',
-            backgroundColor: Colors.teal,
-            foregroundColor: Colors.white,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    OwnerAttendanceDashboard(shopId: Db.setting('shop_id')),
-              ),
-            ),
-            icon: const Icon(Icons.co_present_rounded),
-            label: const Text('Live Attendance'),
-          ),
-          const SizedBox(height: 10),
-          FloatingActionButton.extended(
-            heroTag: 'add_staff_fab',
-            onPressed: () => _staffForm(context),
-            icon: const Icon(Icons.person_add),
-            label: const Text('ജീവനക്കാരൻ'),
+          PopupMenuButton<VoidCallback>(
+            key: const ValueKey('staff-more'),
+            tooltip: 'കൂടുതൽ',
+            onSelected: (f) => f(),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  value: () => _staffForm(context),
+                  child: const Text('പുതിയ ജീവനക്കാരനെ ചേർക്കുക')),
+              PopupMenuItem(
+                  key: const ValueKey('staff-mark-all-present'),
+                  value: () => _markAllPresentToday(context),
+                  child: const Text('ഇന്ന് എല്ലാവരും ഹാജർ')),
+              PopupMenuItem(
+                  value: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => OwnerAttendanceDashboard(
+                              shopId: Db.setting('shop_id')))),
+                  child: const Text('സ്റ്റാഫ് ആപ്പിലെ ഹാജർ')),
+            ],
           ),
         ],
       ),
-      // Modern staff board: today in one tap, forgotten days list,
-      // month money, pay / calendar / edit / delete.
       body: StaffBoard(
-        onPay: (k, s) => _paySalary(context, k, s),
+        onAdd: () => _staffForm(context),
         onEdit: (k, s) => _staffForm(context, k, s),
         onDelete: (k, s) async {
           final net = payrollFor(s, _keyMonth.format(DateTime.now())).net;

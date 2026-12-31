@@ -8,10 +8,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:intl/intl.dart';
 
 import '../main.dart' show Db, rs, toast;
+import '../theme/tek_tokens.dart';
 import '../ui/sync_status_icon.dart' show TekAppBar;
+import 'staff_board.dart' show staffDays, staffMonthText;
 import 'staff_detail_screen.dart';
 import 'staff_payroll.dart';
 
@@ -19,7 +20,8 @@ class StaffSalaryReportScreen extends StatefulWidget {
   const StaffSalaryReportScreen({super.key});
 
   @override
-  State<StaffSalaryReportScreen> createState() => _StaffSalaryReportScreenState();
+  State<StaffSalaryReportScreen> createState() =>
+      _StaffSalaryReportScreenState();
 }
 
 class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
@@ -33,22 +35,20 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
       builder: (context, _, __) {
         final staff = <dynamic, Map<String, dynamic>>{
           for (final k in Db.staff.keys)
-            if (Db.staff.get(k) is Map) k: Map<String, dynamic>.from(Db.staff.get(k) as Map),
+            if (Db.staff.get(k) is Map)
+              k: Map<String, dynamic>.from(Db.staff.get(k) as Map),
         };
         final rows = salaryReport(staff, _month);
-        var earned = 0.0, paid = 0.0, toPay = 0.0, advance = 0.0;
+        var earned = 0.0, carried = 0.0, paid = 0.0, net = 0.0;
         for (final x in rows) {
           earned += x.p.earned + x.p.adjustments;
+          carried += x.p.carriedIn;
           paid += x.p.paid;
-          if (x.p.net >= 0) {
-            toPay += x.p.net;
-          } else {
-            advance += -x.p.net;
-          }
+          net += x.p.net;
         }
         return Scaffold(
           appBar: TekAppBar(
-            title: const Text('ശമ്പള റിപ്പോർട്ട് (Salary Report)'),
+            title: const Text('ശമ്പള റിപ്പോർട്ട്'),
             actions: [
               IconButton(
                 key: const ValueKey('salary-report-copy'),
@@ -57,10 +57,11 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
                 onPressed: rows.isEmpty
                     ? null
                     : () async {
-                        await Clipboard.setData(
-                            ClipboardData(text: salaryReportText(rows, _month)));
+                        await Clipboard.setData(ClipboardData(
+                            text: salaryReportText(rows, _month)));
                         if (context.mounted) {
-                          toast(context, 'റിപ്പോർട്ട് കോപ്പി ചെയ്തു (Report copied)');
+                          toast(context,
+                              'റിപ്പോർട്ട് കോപ്പി ചെയ്തു (Report copied)');
                         }
                       },
               ),
@@ -75,10 +76,12 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
                   IconButton(
                     key: const ValueKey('salary-report-prev'),
                     icon: const Icon(Icons.chevron_left_rounded),
-                    onPressed: () => setState(() => _month = shiftMonth(_month, -1)),
+                    onPressed: () =>
+                        setState(() => _month = shiftMonth(_month, -1)),
                   ),
-                  Text(DateFormat('MMMM yyyy').format(monthStart(_month)),
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text(staffMonthText(_month),
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w800)),
                   IconButton(
                     key: const ValueKey('salary-report-next'),
                     icon: const Icon(Icons.chevron_right_rounded),
@@ -89,92 +92,72 @@ class _StaffSalaryReportScreenState extends State<StaffSalaryReportScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  _total('ആകെ നേടിയത്', earned, Colors.teal),
-                  _total('ആകെ നൽകിയത്', paid, Colors.blueGrey),
-                  _total('ഇനി നൽകാനുള്ളത്', toPay, Colors.orange),
-                  if (advance > 0) _total('അഡ്വാൻസ് (കിട്ടാനുള്ളത്)', advance, Colors.blue),
-                ],
-              ),
-              const SizedBox(height: 14),
               if (rows.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(24),
-                  child: Center(child: Text('ജീവനക്കാരില്ല (No staff)')),
+                  child: Center(child: Text('ജീവനക്കാരില്ല')),
+                )
+              else
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: DataTable(
+                    showCheckboxColumn: false,
+                    columnSpacing: 28,
+                    horizontalMargin: 8,
+                    columns: [
+                      const DataColumn(label: Text('പേര്')),
+                      for (final h in const [
+                        'ദിവസം',
+                        'ഈ മാസം കിട്ടേണ്ടത്',
+                        'കഴിഞ്ഞ മാസത്തെ ബാക്കി',
+                        'കൊടുത്തത്',
+                        'ഇനി കൊടുക്കാൻ'
+                      ])
+                        DataColumn(label: Text(h), numeric: true),
+                    ],
+                    rows: [
+                      for (final x in rows)
+                        DataRow(
+                          key: ValueKey('salary-report-row-${x.staffKey}'),
+                          onSelectChanged: (_) => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) =>
+                                      StaffDetailScreen(staffKey: x.staffKey))),
+                          cells: [
+                            DataCell(Text(x.name)),
+                            DataCell(Text(staffDays(x.p.daysWorked))),
+                            DataCell(Text(rs(x.p.earned + x.p.adjustments))),
+                            DataCell(Text(rs(x.p.carriedIn))),
+                            DataCell(Text(rs(x.p.paid))),
+                            DataCell(Text(rs(x.p.net),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700))),
+                          ],
+                        ),
+                      if (rows.length > 1)
+                        DataRow(cells: [
+                          const DataCell(Text('ആകെ')),
+                          const DataCell(Text('')),
+                          DataCell(Text(rs(earned))),
+                          DataCell(Text(rs(carried))),
+                          DataCell(Text(rs(paid))),
+                          DataCell(Text(rs(net),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700))),
+                        ]),
+                    ],
+                  ),
                 ),
-              for (final x in rows) _row(x),
+              const SizedBox(height: 12),
+              const Text(
+                  'മൈനസ് ആണെങ്കിൽ കൂടുതൽ കൊടുത്തതാണ്. പേരിൽ അമർത്തിയാൽ മുഴുവൻ കണക്ക് കാണാം.',
+                  style:
+                      TextStyle(color: TekColors.textSecondary, fontSize: 13)),
             ],
           ),
         );
       },
-    );
-  }
-
-  Widget _total(String label, double v, Color c) => Container(
-        width: 170,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: c.withValues(alpha: 0.5)),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(fontSize: 12)),
-          const SizedBox(height: 4),
-          Text(rs(v), style: TextStyle(color: c, fontSize: 18, fontWeight: FontWeight.w900)),
-        ]),
-      );
-
-  Widget _row(SalaryReportRow x) {
-    final p = x.p;
-    final due = p.net;
-    return Card(
-      child: InkWell(
-        key: ValueKey('salary-report-row-${x.staffKey}'),
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => StaffDetailScreen(staffKey: x.staffKey))),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Expanded(
-                  child: Text(x.name,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                ),
-                Text(rs(due.abs()),
-                    style: TextStyle(
-                        color: due >= 0 ? Colors.orange : Colors.blue,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16)),
-              ]),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(due >= 0 ? 'ഇനി നൽകാനുള്ളത്' : 'അഡ്വാൻസ്',
-                    style: const TextStyle(fontSize: 11)),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'ദിവസം ${p.daysWorked}  (ഹാജർ ${p.present} • പകുതി ${p.halfDays}'
-                '${p.hourDays > 0 ? ' • ⏱ ${hoursLabel(p.hours)}' : ''} • ലീവ് ${p.absent})'
-                '  •  ${rs(p.dailyRate)}/ദിവസം',
-                style: const TextStyle(fontSize: 12.5),
-              ),
-              Text(
-                'നേടിയത് ${rs(p.earned)}'
-                '${p.adjustments == 0 ? '' : '  •  ${p.adjustments > 0 ? 'ബോണസ്' : 'കുറവ്'} ${rs(p.adjustments.abs())}'}'
-                '${p.carriedIn == 0 ? '' : '  •  കഴിഞ്ഞ മാസം ${p.carriedIn > 0 ? 'ബാക്കി' : 'അഡ്വാൻസ്'} ${rs(p.carriedIn.abs())}'}'
-                '  •  നൽകിയത് ${rs(p.paid)}',
-                style: const TextStyle(fontSize: 12.5),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

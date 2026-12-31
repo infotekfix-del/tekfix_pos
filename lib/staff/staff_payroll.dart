@@ -28,6 +28,10 @@ const String kPayrollCarryStartMonth = '2026-11';
 /// Attendance status for a short visit paid by the hour (1, 2, 2.5 hours...).
 const String kHoursStatus = 'Hours';
 
+/// Payment mode for wages handed over earlier and only written down now: the
+/// salary and the expense count, Cash in Hand and the bank stay as they are.
+const String kPaidEarlier = 'Paid earlier';
+
 /// Hours in a full working day ([dailyRate] / this = hourly rate).
 const double kDefaultShiftHours = 8;
 
@@ -143,6 +147,16 @@ double dailyPaidOn(Map<String, dynamic> staff, String dayKey) {
     t += _num(x['amount']);
   }
   return _r2(t);
+}
+
+/// What to suggest when paying [dayKey]'s wage: never more than is still owed
+/// overall, so a day already covered by a salary payment is not paid twice.
+double dailyPaySuggestion(Map<String, dynamic> staff, String dayKey,
+    {DateTime? now}) {
+  final left = dayEarning(staff, dayKey) - dailyPaidOn(staff, dayKey);
+  final owed = payrollFor(staff, payrollMonthKey(now ?? DateTime.now())).net;
+  final v = left < owed ? left : owed;
+  return v > 0 ? _r2(v) : 0;
 }
 
 /// Staff record with one day's attendance set. [status] '' clears the day.
