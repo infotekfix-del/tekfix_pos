@@ -60,7 +60,7 @@ class ProfitReport {
   int returnCount = 0;
   int cogsPaise = 0;
   int estimatedLines = 0;
-  int otherIncomePaise = 0; // recharge commission etc.
+  int otherIncomePaise = 0;
   final Map<String, int> otherIncome = {};
   final Map<String, int> expensesByCategory = {};
   int ownerSalaryPaise = 0;
@@ -102,7 +102,7 @@ bool _in(DateTime? d, DateTime start, DateTime end) =>
 /// [sales]: Db.sales values. [items]: Db.items values (for cost fallback and
 /// low stock). [expenses]: Db.expenses values. [purchaseBills] and
 /// [vendorPayments]: maps from the purchase boxes. [otherIncome]: extra
-/// income already summed for the period (e.g. {'Recharge commission': paise}).
+/// income already summed for the period.
 /// [ownerDrawingsPaise]: drawings part of owner withdrawals in the period.
 ProfitReport computeProfitReport({
   required DateTime start,

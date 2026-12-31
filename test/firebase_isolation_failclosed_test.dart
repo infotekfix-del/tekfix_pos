@@ -168,22 +168,6 @@ void main() {
       );
     });
 
-    test('7. Staging Supabase reference mismatch must throw StateError', () {
-      // In UAT mode, foreign or rogue endpoints must be rejected
-      expect(
-        () => DefaultFirebaseOptions.validateStagingSupabaseReference(
-          'https://attacker-supabase-instance.supabase.co/functions/v1/recharge-bridge',
-        ),
-        DefaultFirebaseOptions.isUatMode
-            ? throwsA(isA<StateError>().having(
-                (e) => e.message,
-                'message',
-                contains('Staging Supabase reference mismatch'),
-              ))
-            : returnsNormally,
-      );
-    });
-
     test('8. Fail-closed guarantee: exception thrown before initializeApp prevents init', () {
       bool initializeAppCalled = false;
 

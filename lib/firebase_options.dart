@@ -53,46 +53,6 @@ class DefaultFirebaseOptions {
   static const String productionFirebaseProjectId =
       isUatBuild ? 'PROD_BLOCKED_IN_UAT' : 'tekfix-45b38';
 
-  /// Authorized Supabase Staging Project Reference
-  static const String expectedSupabaseProjectRef = 'mwhsvidbrfkryuiwhnev';
-
-  /// Authorized Supabase Staging Edge Function Base URL
-  static const String expectedSupabaseEdgeUrl =
-      'https://mwhsvidbrfkryuiwhnev.supabase.co/functions/v1/recharge-bridge';
-
-  /// Authorized Supabase Production Project Reference (ap-south-1 Mumbai)
-  static const String expectedProductionSupabaseProjectRef = 'bxjlqcqcjfifzjrqpcov';
-
-  /// Authorized Supabase Production Edge Function Base URL
-  static const String expectedProductionSupabaseEdgeUrl =
-      'https://bxjlqcqcjfifzjrqpcov.supabase.co/functions/v1/recharge-bridge';
-
-  /// Raw compile-time environment definition for production Supabase Edge URL
-  static const String _rawProdEdgeUrl =
-      String.fromEnvironment('SUPABASE_PROD_EDGE_URL', defaultValue: '');
-
-  /// Authorized Supabase Production Edge Function Base URL.
-  /// In production builds, defaults to the verified production instance (bxjlqcqcjfifzjrqpcov).
-  /// Can be overridden via --dart-define=SUPABASE_PROD_EDGE_URL=<url>.
-  /// Never falls back to staging URL (mwhsvidbrfkryuiwhnev).
-  static String get productionSupabaseEdgeUrl {
-    final raw = _rawProdEdgeUrl.trim();
-    final url = raw.isNotEmpty ? raw : expectedProductionSupabaseEdgeUrl;
-    if (url.isEmpty) {
-      throw StateError(
-        'CRITICAL CONFIGURATION ERROR: SUPABASE_PROD_EDGE_URL is not configured. '
-        'Production builds must explicitly define --dart-define=SUPABASE_PROD_EDGE_URL=<url>. '
-        'Never fall back to staging Supabase ($expectedSupabaseProjectRef).',
-      );
-    }
-    if (url.contains(expectedSupabaseProjectRef)) {
-      throw StateError(
-        'CRITICAL SECURITY VIOLATION: Production build attempted to use staging Supabase project '
-        '($expectedSupabaseProjectRef). Production must use an isolated production Supabase instance.',
-      );
-    }
-    return url;
-  }
 
   /// Literal production project id. Kept separate from [productionFirebaseProjectId]
   /// because UAT compiles replace that constant with `PROD_BLOCKED_IN_UAT`.
@@ -143,16 +103,6 @@ class DefaultFirebaseOptions {
           'Production mode only allows $blockedProductionProjectId.',
         );
       }
-    }
-  }
-
-  /// Strict security gate: Validates Supabase staging reference
-  static void validateStagingSupabaseReference(String endpointOrRef) {
-    if (isUatMode && !endpointOrRef.contains(expectedSupabaseProjectRef)) {
-      throw StateError(
-        'CRITICAL SECURITY VIOLATION: Staging Supabase reference mismatch! '
-        'Expected "$expectedSupabaseProjectRef" but received "$endpointOrRef".',
-      );
     }
   }
 

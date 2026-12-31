@@ -74,10 +74,6 @@ class DailySalesLedgerView extends StatefulWidget {
 
     final ownerWth = await OwnerFinanceService.instance
         .computeDailyOwnerWithdrawals(targetDate, shopId: resolvedShop);
-    final rechargeCash = await DailyRegisterService.instance
-        .rechargeCashForDate(targetDate, shopId: resolvedShop);
-    final agentCash = await DailyRegisterService.instance
-        .distributorCashPaidForDate(targetDate, shopId: resolvedShop);
 
     double cExp = 0.0;
     double bExp = 0.0;
@@ -132,8 +128,6 @@ class DailySalesLedgerView extends StatefulWidget {
       ownerCashDrawingsDrawn: ownerWth.cashDrawings,
       ownerBankSalaryDrawn: ownerWth.bankSalary,
       ownerBankDrawingsDrawn: ownerWth.bankDrawings,
-      rechargeCashCollection: rechargeCash,
-      distributorCashPaid: agentCash,
       otherCash: DailyRegisterService.instance.otherCashForDate(targetDate),
       closedByStaffId: currentStaffId ?? '',
       closedByStaffName: currentStaffName ?? '',
@@ -184,8 +178,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
   List<Map<String, dynamic>> _sales = [];
   DailyRegisterSummary? _closedRegister;
   double _openingCashForDate = 1000.0;
-  double _rechargeCash = 0.0; // Quick Recharge cash taken today
-  double _agentCash = 0.0; // cash paid to recharge agents today (net)
   OtherCashFlows _otherCash = OtherCashFlows.zero; // vendor, dues, advances...
   double _cashExpenses = 0.0;
   double _bankExpenses = 0.0;
@@ -245,10 +237,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
 
       final ownerWth = await OwnerFinanceService.instance
           .computeDailyOwnerWithdrawals(_selectedDate, shopId: widget.shopId);
-      final rechargeCash = await DailyRegisterService.instance
-          .rechargeCashForDate(_selectedDate, shopId: widget.shopId);
-      final agentCash = await DailyRegisterService.instance
-          .distributorCashPaidForDate(_selectedDate, shopId: widget.shopId);
 
       double cExp = 0.0;
       double bExp = 0.0;
@@ -293,8 +281,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
           _bankRent = bRent;
           _rentPending = rPending;
           _ownerWth = ownerWth;
-          _rechargeCash = rechargeCash;
-          _agentCash = agentCash;
           _otherCash = DailyRegisterService.instance.otherCashForDate(_selectedDate);
           _loading = false;
         });
@@ -323,8 +309,6 @@ class _DailySalesLedgerViewState extends State<DailySalesLedgerView> {
       ownerCashDrawingsDrawn: _ownerWth.cashDrawings,
       ownerBankSalaryDrawn: _ownerWth.bankSalary,
       ownerBankDrawingsDrawn: _ownerWth.bankDrawings,
-      rechargeCashCollection: _rechargeCash,
-      distributorCashPaid: _agentCash,
       otherCash: _otherCash,
       closedByStaffId: widget.currentStaffId ?? '',
       closedByStaffName: widget.currentStaffName ?? '',
@@ -1900,25 +1884,14 @@ class _EodClosingSheet extends StatefulWidget {
 }
 
 class _EodClosingSheetState extends State<_EodClosingSheet> {
-  /// That day's profit (owner only): gross profit of the bills + recharge margin.
+  /// That day's profit (owner only): gross profit of the bills.
   ProfitReport? _dayProfit;
-  int _dayRechargePaise = 0;
 
   ProfitReport? _computeDayProfit(DateTime day) {
     if (!AuthController.instance.isOwner || !Db.sales.isOpen) return null;
     try {
       final start = DateTime(day.year, day.month, day.day);
       final end = start.add(const Duration(days: 1));
-      var recharge = 0;
-      if (Db.recharges.isOpen) {
-        for (final v in Db.recharges.values) {
-          if (v is! Map || '${v['status'] ?? ''}'.toUpperCase() != 'SUCCESS') continue;
-          final d = DateTime.tryParse('${v['createdAt'] ?? v['date'] ?? ''}')?.toLocal();
-          if (d == null || d.isBefore(start) || !d.isBefore(end)) continue;
-          recharge += (((v['commission'] as num?) ?? 0) * 100).round();
-        }
-      }
-      _dayRechargePaise = recharge;
       return computeProfitReport(
         start: start,
         end: end,
@@ -1930,7 +1903,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
                     {...Map<String, dynamic>.from(Db.items.get(k) as Map), 'key': '$k'}
               ]
             : const [],
-        otherIncome: {'Recharge': recharge},
       );
     } catch (_) {
       return null;
@@ -1939,7 +1911,7 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
 
   Widget _profitBox(ProfitReport r) {
     String m(int p) => '₹${(p / 100).toStringAsFixed(2)}';
-    final total = r.grossProfitPaise + _dayRechargePaise;
+    final total = r.grossProfitPaise;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1954,8 +1926,6 @@ class _EodClosingSheetState extends State<_EodClosingSheet> {
         _sheetRow('Sales:', m(r.grossSalesPaise)),
         _sheetRow('Cost of goods (വാങ്ങിയ വില):', '-${m(r.cogsPaise)}', valueColor: TekColors.error),
         _sheetRow('Gross Profit (മൊത്ത ലാഭം):', m(r.grossProfitPaise), valueColor: TekColors.success),
-        if (_dayRechargePaise != 0)
-          _sheetRow('Recharge margin (റീചാർജ് ലാഭം):', '+${m(_dayRechargePaise)}', valueColor: TekColors.success),
         const Divider(color: TekColors.border),
         _sheetRow("Today's Profit:", m(total),
             isBold: true, valueColor: total >= 0 ? TekColors.success : TekColors.error),

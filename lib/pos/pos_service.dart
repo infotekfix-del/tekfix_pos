@@ -119,11 +119,9 @@ class PosService {
         cleanStaff.length > 5 ? cleanStaff.substring(0, 5) : cleanStaff;
 
     final seqKey = 'seq_pos_${staffTag.toLowerCase()}';
-    int seq = (Db.settings.get(seqKey) as int?) ?? 1000;
-    seq++;
-    await Db.settings.put(seqKey, seq);
-
-    return '$prefix-$staffTag-$seq';
+    return Db.nextFreeNumber(
+        Db.sales, 'invoice', seqKey, (n) => '$prefix-$staffTag-$n',
+        start: 1000);
   }
 
   final Set<String> _inFlightInvoices = {};

@@ -45,7 +45,6 @@ import '../../expenses/add_expense_dialog.dart';
 import '../../rent/daily_rent_payment_dialog.dart';
 import '../../owner/owner_withdrawal_dialog.dart';
 import '../../owner/owner_ledger_view.dart';
-import '../../owner/owner_trusted_devices_screen.dart';
 import '../../returns/returns_dashboard_view.dart';
 import '../../purchases/purchase_bills_dashboard_view.dart';
 import '../../purchases/vendor_return.dart';
@@ -174,18 +173,6 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
       case 'Profit & Loss':
         if (!AuthController.instance.isOwner) break;
         _navigateTo(const ProfitLossView(), item);
-        break;
-      case 'Trusted Devices':
-        if (!AuthController.instance.isOwner) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('❌ ഉടമയ്ക്ക് മാത്രമേ വിശ്വസനീയ ഉപകരണങ്ങൾ കാണാൻ അനുവാദമുള്ളൂ (Owner only).'),
-              backgroundColor: Colors.redAccent,
-            ),
-          );
-          break;
-        }
-        _navigateTo(const OwnerTrustedDevicesScreen(), item);
         break;
       case 'System Settings':
         _navigateTo(const SettingsView(), item);
