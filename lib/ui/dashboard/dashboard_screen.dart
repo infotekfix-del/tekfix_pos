@@ -268,7 +268,7 @@ class _TekDashboardScreenState extends State<TekDashboardScreen> {
                       drawer: isDesktop
                           ? null
                           : Drawer(
-                              backgroundColor: const Color(0xFF1A1B1D),
+                              backgroundColor: const Color(0xFFFFFFFF),
                               child: sidebar),
                       body: Container(
                         decoration: const BoxDecoration(

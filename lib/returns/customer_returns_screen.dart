@@ -108,7 +108,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     return Scaffold(
       backgroundColor: DashboardColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E2022),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         title: Row(
           children: [
@@ -212,7 +212,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 child: Container(
                   height: 50,
                   decoration: BoxDecoration(
-                    color: const Color(0x33000000),
+                    color: const Color(0x0D000000),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: DashboardColors.borderHover),
                   ),
@@ -220,7 +220,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
                     style: DashboardTypography.inter(
-                        color: Colors.white, fontSize: 15),
+                        color: TekColors.textPrimary, fontSize: 15),
                     decoration: InputDecoration(
                       hintText:
                           'Enter Customer Mobile Number (e.g. 9876543210)',
@@ -324,12 +324,12 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? DashboardColors.accentSoft.withValues(alpha: 0.25)
-                        : const Color(0x1AFFFFFF),
+                        : const Color(0x14000000),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                       color: isSelected
                           ? DashboardColors.accentSoft
-                          : const Color(0x26FFFFFF),
+                          : const Color(0x1A000000),
                       width: 1.2,
                     ),
                   ),
@@ -354,7 +354,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                             style: DashboardTypography.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                             ),
                           ),
                           Text(
@@ -386,8 +386,8 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: DashboardColors.panel(
-        borderColor: const Color(0x338DB4F0),
-        fillColor: const Color(0x1F8DB4F0),
+        borderColor: const Color(0x332B62C4),
+        fillColor: const Color(0x1F2B62C4),
       ),
       child: Row(
         children: [
@@ -409,7 +409,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       style: DashboardTypography.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -417,9 +417,9 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0x333E9B5F),
+                        color: const Color(0x332A7A45),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0x663E9B5F)),
+                        border: Border.all(color: const Color(0x662A7A45)),
                       ),
                       child: Text(
                         'ID: ${cust['id'] ?? 'N/A'}',
@@ -446,7 +446,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0x26000000),
+              color: const Color(0x0A000000),
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: DashboardColors.border),
             ),
@@ -492,7 +492,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               style: DashboardTypography.poppins(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: TekColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -590,7 +590,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       style: DashboardTypography.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                       ),
                     ),
                     if (item.brand.isNotEmpty || item.model.isNotEmpty) ...[
@@ -635,7 +635,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           ),
 
           const SizedBox(height: 12),
-          const Divider(height: 1, thickness: 1, color: Color(0x1AFFFFFF)),
+          const Divider(height: 1, thickness: 1, color: Color(0x14000000)),
           const SizedBox(height: 12),
 
           Expanded(
@@ -689,7 +689,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: DashboardColors.textLight,
-                    side: const BorderSide(color: Color(0x33FFFFFF)),
+                    side: const BorderSide(color: Color(0x24000000)),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -770,7 +770,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               fontSize: 11.5,
               fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
               color: valueColor ??
-                  (highlight ? DashboardColors.accent : Colors.white),
+                  (highlight ? DashboardColors.accent : TekColors.textPrimary),
             ),
           ),
         ),
@@ -805,7 +805,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
             style: DashboardTypography.poppins(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: TekColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -832,10 +832,10 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E2022),
+        backgroundColor: const Color(0xFFFFFFFF),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
-          side: const BorderSide(color: Color(0x33FFFFFF)),
+          side: const BorderSide(color: Color(0x24000000)),
         ),
         title: Row(
           children: [
@@ -847,7 +847,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               style: DashboardTypography.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white),
+                  color: TekColors.textPrimary),
             ),
           ],
         ),
@@ -890,7 +890,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Close',
-                style: DashboardTypography.inter(color: Colors.white70)),
+                style: DashboardTypography.inter(color: TekColors.textSecondary)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -916,7 +916,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E2022),
+        backgroundColor: const Color(0xFFFFFFFF),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: BorderSide(color: color.withValues(alpha: 0.5)),
@@ -930,7 +930,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               style: DashboardTypography.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white),
+                  color: TekColors.textPrimary),
             ),
           ],
         ),
@@ -989,7 +989,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0x1AFFFFFF),
+                  color: const Color(0x14000000),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -1007,7 +1007,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Done',
-                style: DashboardTypography.inter(color: Colors.white70)),
+                style: DashboardTypography.inter(color: TekColors.textSecondary)),
           ),
         ],
       ),
@@ -1041,10 +1041,10 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2022),
+          backgroundColor: const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
-            side: const BorderSide(color: Color(0x338DB4F0)),
+            side: const BorderSide(color: Color(0x332B62C4)),
           ),
           title: Row(
             children: [
@@ -1067,7 +1067,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                       style: DashboardTypography.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white),
+                          color: TekColors.textPrimary),
                     ),
                     Text(
                       'Links return to Invoice ${item.invoiceNumber} without altering original sales',
@@ -1088,9 +1088,9 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0x1A34373B),
+                      color: const Color(0x1AE4DCD2),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0x24FFFFFF)),
+                      border: Border.all(color: const Color(0x1A000000)),
                     ),
                     child: Column(
                       children: [
@@ -1123,21 +1123,21 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0x26000000),
+                      color: const Color(0x0A000000),
                       borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0x33FFFFFF)),
+                      border: Border.all(color: const Color(0x24000000)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF282A2D),
+                        dropdownColor: const Color(0xFFF3EEE8),
                         value: selectedReason,
                         items: ReturnReason.all.map((r) {
                           return DropdownMenuItem(
                             value: r,
                             child: Text(r,
                                 style: DashboardTypography.inter(
-                                    color: Colors.white, fontSize: 13.5)),
+                                    color: TekColors.textPrimary, fontSize: 13.5)),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -1161,7 +1161,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                     controller: complaintCtrl,
                     maxLines: 2,
                     style: DashboardTypography.inter(
-                        color: Colors.white, fontSize: 13),
+                        color: TekColors.textPrimary, fontSize: 13),
                     decoration: _buildInputDecoration(
                         'Describe problem reported by customer...'),
                   ),
@@ -1185,7 +1185,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                             TextField(
                               controller: conditionCtrl,
                               style: DashboardTypography.inter(
-                                  color: Colors.white, fontSize: 13),
+                                  color: TekColors.textPrimary, fontSize: 13),
                               decoration: _buildInputDecoration(
                                   'e.g. Scratched, Good, etc.'),
                             ),
@@ -1208,7 +1208,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                             TextField(
                               controller: accessoriesCtrl,
                               style: DashboardTypography.inter(
-                                  color: Colors.white, fontSize: 13),
+                                  color: TekColors.textPrimary, fontSize: 13),
                               decoration: _buildInputDecoration(
                                   'e.g. Box, Charger, Bill, None'),
                             ),
@@ -1234,7 +1234,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                         child: TextField(
                           controller: vendorNameCtrl,
                           style: DashboardTypography.inter(
-                              color: Colors.white, fontSize: 13),
+                              color: TekColors.textPrimary, fontSize: 13),
                           decoration: _buildInputDecoration(
                               'Vendor Name (Auto/Manual)'),
                         ),
@@ -1245,7 +1245,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                           controller: vendorPhoneCtrl,
                           keyboardType: TextInputType.phone,
                           style: DashboardTypography.inter(
-                              color: Colors.white, fontSize: 13),
+                              color: TekColors.textPrimary, fontSize: 13),
                           decoration: _buildInputDecoration('Vendor Phone'),
                         ),
                       ),
@@ -1265,7 +1265,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
                   TextField(
                     controller: notesCtrl,
                     style: DashboardTypography.inter(
-                        color: Colors.white, fontSize: 13),
+                        color: TekColors.textPrimary, fontSize: 13),
                     decoration: _buildInputDecoration(
                         'Optional staff internal notes...'),
                   ),
@@ -1277,7 +1277,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: Colors.white70)),
+                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
             ),
             FilledButton.icon(
               style: FilledButton.styleFrom(
@@ -1397,7 +1397,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               style: DashboardTypography.inter(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: TekColors.textPrimary,
               ),
             ),
           ),
@@ -1412,16 +1412,16 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
       hintStyle: DashboardTypography.inter(
           color: DashboardColors.textMuted, fontSize: 12),
       filled: true,
-      fillColor: const Color(0x26000000),
+      fillColor: const Color(0x0A000000),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(4),
-        borderSide: const BorderSide(color: Color(0x33FFFFFF)),
+        borderSide: const BorderSide(color: Color(0x24000000)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(4),
-        borderSide: const BorderSide(color: Color(0x33FFFFFF)),
+        borderSide: const BorderSide(color: Color(0x24000000)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(4),
@@ -1450,7 +1450,7 @@ class _CustomerReturnsScreenState extends State<CustomerReturnsScreen> {
               style: DashboardTypography.inter(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white),
+                  color: TekColors.textPrimary),
             ),
           ),
         ],

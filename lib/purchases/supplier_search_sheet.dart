@@ -163,7 +163,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
       builder: (ctx, scrollCtrl) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF1E2022),
+            color: Color(0xFFFFFFFF),
             borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
             border: Border(
               top: BorderSide(
@@ -244,7 +244,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
           child: TextField(
             controller: _searchCtrl,
             autofocus: true,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: TekColors.textPrimary),
             decoration: InputDecoration(
               hintText: 'Search by name, phone, or GSTIN...',
               hintStyle: const TextStyle(
@@ -252,7 +252,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
               prefixIcon: const Icon(Icons.search_rounded,
                   color: DashboardColors.accent, size: 18),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: Colors.black.withValues(alpha: 0.05),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
                 borderSide:
@@ -322,7 +322,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                       title: Text(
                         v['name']?.toString() ?? '',
                         style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w600),
+                            color: TekColors.textPrimary, fontWeight: FontWeight.w600),
                       ),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,7 +404,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: DashboardColors.positive,
-                foregroundColor: Colors.black,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)),
@@ -414,7 +414,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.black),
+                          strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.save_rounded, size: 18),
               label: Text(
@@ -445,7 +445,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
       keyboardType: keyboardType,
       maxLines: maxLines,
       onChanged: onChanged,
-      style: const TextStyle(color: Colors.white, fontSize: 14),
+      style: const TextStyle(color: TekColors.textPrimary, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: DashboardColors.textMuted),
@@ -454,7 +454,7 @@ class _SupplierSearchSheetState extends State<SupplierSearchSheet> {
             const TextStyle(color: DashboardColors.textDarkMuted, fontSize: 12),
         prefixIcon: Icon(icon, color: DashboardColors.accent, size: 18),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.04),
+        fillColor: Colors.black.withValues(alpha: 0.04),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: DashboardColors.border),

@@ -486,7 +486,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.borderHover),
@@ -636,7 +636,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             }).toList();
 
             return AlertDialog(
-              backgroundColor: const Color(0xFF282A2D),
+              backgroundColor: const Color(0xFFF3EEE8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
                 side: const BorderSide(color: DashboardColors.borderHover),
@@ -658,7 +658,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   children: [
                     TextField(
                       controller: searchCtrl,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: TekColors.textPrimary),
                       decoration: InputDecoration(
                         hintText: 'Search by item name, SKU or brand...',
                         hintStyle:
@@ -666,7 +666,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         prefixIcon: const Icon(Icons.search_rounded,
                             color: DashboardColors.accent),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.06),
+                        fillColor: Colors.black.withValues(alpha: 0.06),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide: BorderSide.none,
@@ -706,14 +706,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           : ListView.separated(
                               itemCount: filtered.length,
                               separatorBuilder: (_, __) => const Divider(
-                                  height: 1, color: Color(0x1AFFFFFF)),
+                                  height: 1, color: Color(0x14000000)),
                               itemBuilder: (context, i) {
                                 final it = filtered[i];
                                 return ListTile(
                                   dense: true,
                                   title: Text(it['name'],
                                       style: const TextStyle(
-                                          color: Colors.white,
+                                          color: TekColors.textPrimary,
                                           fontWeight: FontWeight.w600)),
                                   subtitle: Text(
                                     '${it['brand']} ${it['model']} • SKU: ${it['code'].isEmpty ? 'N/A' : it['code']} • Current Stock: ${it['stock']}',
@@ -785,7 +785,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.borderHover),
@@ -1050,7 +1050,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           return Align(
             alignment: Alignment.centerRight,
             child: Material(
-              color: const Color(0xFF282A2D),
+              color: const Color(0xFFF3EEE8),
               elevation: 24,
               borderRadius: BorderRadius.horizontal(
                 left: Radius.circular(screenWidth > 680 ? 20 : 0),
@@ -1065,7 +1065,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 16),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           border: const Border(
                             bottom:
                                 BorderSide(color: DashboardColors.border),
@@ -1203,7 +1203,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.04),
+                                    color: Colors.black.withValues(alpha: 0.04),
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
                                         color: DashboardColors.border),
@@ -1350,12 +1350,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                 selected: isSel,
                                                 selectedColor:
                                                     DashboardColors.accentSoft,
+                      checkmarkColor: Colors.white,
                                                 backgroundColor: Colors.white
                                                     .withValues(alpha: 0.05),
                                                 labelStyle: TextStyle(
                                                   color: isSel
                                                       ? Colors.white
-                                                      : Colors.white70,
+                                                      : TekColors.textSecondary,
                                                   fontWeight: isSel
                                                       ? FontWeight.bold
                                                       : FontWeight.normal,
@@ -1409,7 +1410,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
                                               DashboardColors.accent,
-                                          foregroundColor: Colors.black,
+                                          foregroundColor: Colors.white,
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 14, vertical: 14),
                                           shape: RoundedRectangleBorder(
@@ -1441,13 +1442,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     color: imeiRequired
                                         ? DashboardColors.accent
                                             .withValues(alpha: 0.08)
-                                        : Colors.white.withValues(alpha: 0.03),
+                                        : Colors.black.withValues(alpha: 0.03),
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
                                       color: imeiRequired
                                           ? DashboardColors.accent
                                               .withValues(alpha: 0.4)
-                                          : const Color(0x1AFFFFFF),
+                                          : const Color(0x14000000),
                                     ),
                                   ),
                                   child: Column(
@@ -1472,7 +1473,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                 const Text(
                                                   'IMEI / Serial Number Tracking',
                                                   style: TextStyle(
-                                                      color: Colors.white,
+                                                      color: TekColors.textPrimary,
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       fontSize: 13),
@@ -1506,7 +1507,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               child: TextFormField(
                                                 controller: imeiInputCtrl,
                                                 style: const TextStyle(
-                                                    color: Colors.white,
+                                                    color: TekColors.textPrimary,
                                                     fontSize: 13),
                                                 decoration: InputDecoration(
                                                   hintText:
@@ -1558,7 +1559,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor:
                                                     DashboardColors.positive,
-                                                foregroundColor: Colors.black,
+                                                foregroundColor: Colors.white,
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                         horizontal: 14,
@@ -1629,17 +1630,17 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                   builder: (bCtx) =>
                                                       AlertDialog(
                                                     backgroundColor:
-                                                        const Color(0xFF282A2D),
+                                                        const Color(0xFFF3EEE8),
                                                     title: const Text(
                                                         'Paste Multiple IMEIs',
                                                         style: TextStyle(
                                                             color:
-                                                                Colors.white)),
+                                                                TekColors.textPrimary)),
                                                     content: TextField(
                                                       controller: bulkCtrl,
                                                       maxLines: 6,
                                                       style: const TextStyle(
-                                                          color: Colors.white),
+                                                          color: TekColors.textPrimary),
                                                       decoration:
                                                           const InputDecoration(
                                                         hintText:
@@ -1731,7 +1732,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               return Chip(
                                                 label: Text(imei,
                                                     style: const TextStyle(
-                                                        color: Colors.white,
+                                                        color: TekColors.textPrimary,
                                                         fontSize: 11,
                                                         fontWeight:
                                                             FontWeight.w600)),
@@ -1741,7 +1742,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                                 deleteIcon: const Icon(
                                                     Icons.close,
                                                     size: 14,
-                                                    color: Colors.white70),
+                                                    color: TekColors.textSecondary),
                                                 onDeleted: () => setDrawerState(
                                                     () => enteredImeis
                                                         .remove(imei)),
@@ -1779,11 +1780,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                               : dur),
                                       selected: isSel,
                                       selectedColor: DashboardColors.accent,
+                      checkmarkColor: Colors.white,
                                       backgroundColor:
-                                          Colors.white.withValues(alpha: 0.05),
+                                          Colors.black.withValues(alpha: 0.05),
                                       labelStyle: TextStyle(
                                         color:
-                                            isSel ? Colors.black : Colors.white,
+                                            isSel ? Colors.white : TekColors.textPrimary,
                                         fontWeight: isSel
                                             ? FontWeight.bold
                                             : FontWeight.normal,
@@ -1852,7 +1854,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 14),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           border: const Border(
                             top: BorderSide(color: DashboardColors.border),
                           ),
@@ -1870,7 +1872,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: DashboardColors.positive,
-                                foregroundColor: Colors.black,
+                                foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 20, vertical: 12),
                                 shape: RoundedRectangleBorder(
@@ -1981,7 +1983,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.alertOrange),
@@ -2036,7 +2038,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: Text(
                   item.matchNotes ??
                       'Rate or catalog anomaly detected. Verify before continuing.',
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
                 ),
               ),
               const SizedBox(height: 16),
@@ -2054,7 +2056,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     color: DashboardColors.positive),
                 title: const Text('Accept & Override Anomaly',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold)),
                 subtitle: Text(
@@ -2075,14 +2077,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   TekFeedback.success('Anomaly overridden. Item marked ready.');
                 },
               ),
-              const Divider(color: Color(0x22FFFFFF)),
+              const Divider(color: Color(0x18000000)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.app_registration_rounded,
                     color: DashboardColors.accent),
                 title: const Text('Register as Separate / New Product',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold)),
                 subtitle: const Text(
@@ -2094,14 +2096,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   _showInlineProductRegistrationDialog(itemIndex);
                 },
               ),
-              const Divider(color: Color(0x22FFFFFF)),
+              const Divider(color: Color(0x18000000)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.link_rounded,
                     color: DashboardColors.caution),
                 title: const Text('Link to a Different Existing Product',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold)),
                 subtitle: const Text(
@@ -2269,13 +2271,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     final res = await showDialog<String>(
       context: context,
       builder: (bCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.borderHover),
         ),
         title: const Text('Bulk Paste IMEIs / Serials',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: TekColors.textPrimary)),
         content: SizedBox(
           width: 480,
           child: Column(
@@ -2293,13 +2295,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               TextField(
                 controller: bulkCtrl,
                 maxLines: 8,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
                 decoration: const InputDecoration(
                   hintText:
                       '864501047123456\n864501047123458, 864501047123459\n...',
                   hintStyle: TextStyle(color: DashboardColors.textMuted),
                   filled: true,
-                  fillColor: Color(0x1AFFFFFF),
+                  fillColor: Color(0x14000000),
                 ),
               ),
             ],
@@ -2314,7 +2316,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.positive,
-              foregroundColor: Colors.black,
+              foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(bCtx, bulkCtrl.text),
             child: const Text('Add All Units',
@@ -2391,7 +2393,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           final imei2Status = ImeiValidator.categorizeIdentifier(imei2Text);
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF282A2D),
+            backgroundColor: const Color(0xFFF3EEE8),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: DashboardColors.borderHover),
@@ -2438,7 +2440,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: Colors.black.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: DashboardColors.border),
                       ),
@@ -2456,7 +2458,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   Text(
                                     'Enable Serial / IMEI Tracking',
                                     style: TextStyle(
-                                        color: Colors.white,
+                                        color: TekColors.textPrimary,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13),
                                   ),
@@ -2472,7 +2474,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             ],
                           ),
                           if (imeiRequired) ...[
-                            const Divider(color: Color(0x1AFFFFFF)),
+                            const Divider(color: Color(0x14000000)),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -2485,7 +2487,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     Text(
                                       'Dual-SIM Device (IMEI 1 & IMEI 2)',
                                       style: TextStyle(
-                                          color: Colors.white70,
+                                          color: TekColors.textSecondary,
                                           fontSize: 12.5),
                                     ),
                                   ],
@@ -2526,7 +2528,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   child: TextFormField(
                                     controller: imei1Ctrl,
                                     style: const TextStyle(
-                                        color: Colors.white, fontSize: 13),
+                                        color: TekColors.textPrimary, fontSize: 13),
                                     decoration: InputDecoration(
                                       labelText: isDualImei
                                           ? 'Primary IMEI (IMEI 1) *'
@@ -2540,7 +2542,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                           fontSize: 11),
                                       filled: true,
                                       fillColor:
-                                          Colors.white.withValues(alpha: 0.05),
+                                          Colors.black.withValues(alpha: 0.05),
                                       contentPadding:
                                           const EdgeInsets.symmetric(
                                               horizontal: 12, vertical: 10),
@@ -2570,7 +2572,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                     child: TextFormField(
                                       controller: imei2Ctrl,
                                       style: const TextStyle(
-                                          color: Colors.white, fontSize: 13),
+                                          color: TekColors.textPrimary, fontSize: 13),
                                       decoration: InputDecoration(
                                         labelText:
                                             'Secondary IMEI (IMEI 2) [Optional]',
@@ -2662,7 +2664,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor:
                                             DashboardColors.positive,
-                                        foregroundColor: Colors.black,
+                                        foregroundColor: Colors.white,
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 14, vertical: 8),
                                         shape: RoundedRectangleBorder(
@@ -2725,9 +2727,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.02),
+                            color: Colors.black.withValues(alpha: 0.02),
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: const Color(0x1AFFFFFF)),
+                            border: Border.all(color: const Color(0x14000000)),
                           ),
                           child: const Center(
                             child: Text(
@@ -2742,7 +2744,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           constraints: const BoxConstraints(maxHeight: 180),
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.03),
+                            color: Colors.black.withValues(alpha: 0.03),
                             borderRadius: BorderRadius.circular(4),
                             border:
                                 Border.all(color: DashboardColors.border),
@@ -2751,7 +2753,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             shrinkWrap: true,
                             itemCount: enteredUnits.length,
                             separatorBuilder: (_, __) => const Divider(
-                                color: Color(0x1AFFFFFF), height: 8),
+                                color: Color(0x14000000), height: 8),
                             itemBuilder: (context, uIdx) {
                               final u = enteredUnits[uIdx];
                               final imeis =
@@ -2783,7 +2785,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                       children: [
                                         Text(u,
                                             style: const TextStyle(
-                                                color: Colors.white,
+                                                color: TekColors.textPrimary,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600)),
                                         ...imeis.map((im) {
@@ -2833,9 +2835,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               : dur),
                           selected: isSel,
                           selectedColor: DashboardColors.accent,
-                          backgroundColor: Colors.white.withValues(alpha: 0.05),
+                      checkmarkColor: Colors.white,
+                          backgroundColor: Colors.black.withValues(alpha: 0.05),
                           labelStyle: TextStyle(
-                            color: isSel ? Colors.black : Colors.white,
+                            color: isSel ? Colors.white : TekColors.textPrimary,
                             fontWeight:
                                 isSel ? FontWeight.bold : FontWeight.normal,
                             fontSize: 12,
@@ -2904,7 +2907,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: DashboardColors.positive,
-                  foregroundColor: Colors.black,
+                  foregroundColor: Colors.white,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -3040,7 +3043,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               : baseUnitCtrl.text.trim();
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF282A2D),
+            backgroundColor: const Color(0xFFF3EEE8),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: DashboardColors.borderHover),
@@ -3070,7 +3073,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: Colors.black.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Row(
@@ -3096,12 +3099,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       decoration: BoxDecoration(
                         color: isMultiUnit
                             ? DashboardColors.accent.withValues(alpha: 0.1)
-                            : Colors.white.withValues(alpha: 0.04),
+                            : Colors.black.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                           color: isMultiUnit
                               ? DashboardColors.accent.withValues(alpha: 0.35)
-                              : Colors.white.withValues(alpha: 0.1),
+                              : Colors.black.withValues(alpha: 0.1),
                         ),
                       ),
                       child: Column(
@@ -3124,7 +3127,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                   'Multi-Unit Consumable (e.g., Paper Bundles → Sheets)',
                                   style: TextStyle(
                                     color: isMultiUnit
-                                        ? Colors.white
+                                        ? TekColors.textPrimary
                                         : DashboardColors.textLight,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -3241,7 +3244,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             Text(
                               'Total ${bUnit}s: ${NumberFormat("#,##0").format(totalBaseUnits)} ${bUnit}s | Effective Cost per $bUnit: ₹${effCostPerBase.toStringAsFixed(3)}',
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: TekColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13),
                             ),
@@ -3310,9 +3313,10 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           label: const Text('Yes'),
                           selected: warrantyAvailable,
                           selectedColor: DashboardColors.accent,
+                      checkmarkColor: Colors.white,
                           labelStyle: TextStyle(
                             color:
-                                warrantyAvailable ? Colors.black : Colors.white,
+                                warrantyAvailable ? Colors.white : TekColors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (val) {
@@ -3331,6 +3335,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           label: const Text('No'),
                           selected: !warrantyAvailable,
                           selectedColor: DashboardColors.alertOrange,
+                      checkmarkColor: Colors.white,
                           labelStyle: TextStyle(
                             color: !warrantyAvailable
                                 ? Colors.white
@@ -3365,10 +3370,11 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             label: Text(dur),
                             selected: isSel,
                             selectedColor: DashboardColors.accent,
+                      checkmarkColor: Colors.white,
                             backgroundColor:
-                                Colors.white.withValues(alpha: 0.05),
+                                Colors.black.withValues(alpha: 0.05),
                             labelStyle: TextStyle(
-                              color: isSel ? Colors.black : Colors.white,
+                              color: isSel ? Colors.white : TekColors.textPrimary,
                               fontWeight:
                                   isSel ? FontWeight.bold : FontWeight.normal,
                               fontSize: 12,
@@ -3423,7 +3429,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Row(
@@ -3443,7 +3449,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ],
 
                     const SizedBox(height: 16),
-                    const Divider(color: Color(0x1AFFFFFF)),
+                    const Divider(color: Color(0x14000000)),
                     const SizedBox(height: 8),
 
                     Row(
@@ -3545,7 +3551,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: Text(
                   editIndex != null ? 'Update Item' : 'Add to Bill',
                   style: const TextStyle(
-                      color: Colors.black, fontWeight: FontWeight.bold),
+                      color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -3605,13 +3611,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
             side: const BorderSide(color: DashboardColors.borderHover)),
         title: Text(isDraft ? 'Save as Draft?' : 'Confirm Purchase Bill?',
             style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+                color: TekColors.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
           isDraft
               ? 'Draft bills will be saved without increasing inventory or vendor debt.'
@@ -3634,7 +3640,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             child: Text(
               isDraft ? 'Save Draft' : 'Confirm & Save',
               style: const TextStyle(
-                  color: Colors.black, fontWeight: FontWeight.bold),
+                  color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -3723,7 +3729,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           context: context,
           barrierDismissible: false,
           builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF1E2022),
+            backgroundColor: const Color(0xFFFFFFFF),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4),
               side: const BorderSide(color: DashboardColors.borderHover),
@@ -3738,7 +3744,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   style: DashboardTypography.poppins(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                      color: TekColors.textPrimary),
                 ),
               ],
             ),
@@ -3757,9 +3763,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x1AFFFFFF)),
+                    border: Border.all(color: const Color(0x14000000)),
                   ),
                   child: Row(
                     children: [
@@ -3789,20 +3795,20 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: DashboardColors.positive,
-                  foregroundColor: Colors.black,
+                  foregroundColor: Colors.white,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                 ),
                 icon: const Icon(Icons.qr_code_2_rounded,
-                    size: 18, color: Colors.black),
+                    size: 18, color: Colors.white),
                 label: const Text(
                   'Print Barcode Labels',
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Colors.black),
+                      color: Colors.white),
                 ),
                 onPressed: () => Navigator.pop(ctx, 'print'),
               ),
@@ -3849,7 +3855,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     return Scaffold(
       backgroundColor: DashboardColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E2022),
+        backgroundColor: const Color(0xFFFFFFFF),
         elevation: 0,
         title: Text(
           widget.editBill != null
@@ -3881,14 +3887,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
-                        color: Colors.black, strokeWidth: 2),
+                        color: Colors.white, strokeWidth: 2),
                   )
                 : const Icon(Icons.check_circle_rounded,
-                    color: Colors.black, size: 18),
+                    color: Colors.white, size: 18),
             label: Text(
               _isSaving ? 'Saving...' : 'Confirm & Save Bill',
               style: const TextStyle(
-                  color: Colors.black, fontWeight: FontWeight.bold),
+                  color: Colors.white, fontWeight: FontWeight.bold),
             ),
             onPressed: _isSaving ? null : () => _submitBill(isDraft: false),
           ),
@@ -3965,16 +3971,16 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                  color: Colors.black, strokeWidth: 2),
+                                  color: Colors.white, strokeWidth: 2),
                             )
                           : const Icon(Icons.check_circle_rounded,
-                              color: Colors.black),
+                              color: Colors.white),
                       label: Text(
                         _isSaving
                             ? 'Syncing to Cloud...'
                             : 'Confirm & Save Purchase Bill',
                         style: const TextStyle(
-                            color: Colors.black,
+                            color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.bold),
                       ),
@@ -4039,7 +4045,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 padding:
                     const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.03),
+                  color: Colors.black.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                     color: DashboardColors.accent.withValues(alpha: 0.4),
@@ -4061,7 +4067,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             ? 'Processing file...'
                             : 'Click or tap to upload Purchase Bill / Invoice',
                         style: const TextStyle(
-                            color: Colors.white,
+                            color: TekColors.textPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14),
                       ),
@@ -4080,7 +4086,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                     color: DashboardColors.positive.withValues(alpha: 0.4)),
@@ -4092,7 +4098,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     height: 52,
                     decoration: BoxDecoration(
                       color: _attachment!.isPdf
-                          ? const Color(0xFFEE8078).withValues(alpha: 0.2)
+                          ? const Color(0xFFB93A33).withValues(alpha: 0.2)
                           : DashboardColors.accent.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(4),
                     ),
@@ -4102,7 +4108,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             ? Icons.picture_as_pdf_rounded
                             : Icons.image_rounded,
                         color: _attachment!.isPdf
-                            ? const Color(0xFFEE8078)
+                            ? const Color(0xFFB93A33)
                             : DashboardColors.accent,
                         size: 28,
                       ),
@@ -4115,7 +4121,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       children: [
                         Text(_attachment!.fileName,
                             style: const TextStyle(
-                                color: Colors.white,
+                                color: TekColors.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14)),
                         const SizedBox(height: 4),
@@ -4200,7 +4206,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     child: Text(
                       _extractionStatusBanner!,
                       style: const TextStyle(
-                          color: Colors.white,
+                          color: TekColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600),
                     ),
@@ -4282,15 +4288,15 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
 
           DropdownButtonFormField<dynamic>(
             value: _selectedVendorKey,
-            dropdownColor: const Color(0xFF282A2D),
-            style: const TextStyle(color: Colors.white),
+            dropdownColor: const Color(0xFFF3EEE8),
+            style: const TextStyle(color: TekColors.textPrimary),
             decoration: InputDecoration(
               labelText: 'Select Vendor *',
               labelStyle: const TextStyle(color: DashboardColors.textMuted),
               prefixIcon: const Icon(Icons.business_rounded,
                   color: DashboardColors.accent),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: Colors.black.withValues(alpha: 0.05),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
                 borderSide:
@@ -4332,9 +4338,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: Colors.black.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0x1AFFFFFF)),
+                border: Border.all(color: const Color(0x14000000)),
               ),
               child: Row(
                 children: [
@@ -4450,7 +4456,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               Expanded(
                 child: TextFormField(
                   controller: _billNumberCtrl,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: TekColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Purchase Bill Number *',
                     labelStyle:
@@ -4458,7 +4464,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     prefixIcon: const Icon(Icons.tag_rounded,
                         color: DashboardColors.accent),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: Colors.black.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -4474,7 +4480,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               Expanded(
                 child: TextFormField(
                   controller: _vendorInvoiceCtrl,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: TekColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Vendor Invoice Number *',
                     labelStyle:
@@ -4482,7 +4488,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     prefixIcon: const Icon(Icons.receipt_rounded,
                         color: DashboardColors.positive),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: Colors.black.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -4549,7 +4555,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       prefixIcon: const Icon(Icons.calendar_month_rounded,
                           color: DashboardColors.accent),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: Colors.black.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
@@ -4558,7 +4564,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     child: Text(
                       DateFormat('dd-MM-yyyy').format(_purchaseDate),
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: TekColors.textPrimary),
                     ),
                   ),
                 ),
@@ -4584,7 +4590,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                       prefixIcon: const Icon(Icons.access_time_rounded,
                           color: DashboardColors.accent),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: Colors.black.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide: const BorderSide(
@@ -4593,7 +4599,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     ),
                     child: Text(
                       _purchaseTime.format(context),
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: TekColors.textPrimary),
                     ),
                   ),
                 ),
@@ -4610,7 +4616,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     prefixIcon: const Icon(Icons.cloud_done_rounded,
                         color: DashboardColors.positive),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.02),
+                    fillColor: Colors.black.withValues(alpha: 0.02),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -4634,7 +4640,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     prefixIcon: const Icon(Icons.person_rounded,
                         color: DashboardColors.accentSoft),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.02),
+                    fillColor: Colors.black.withValues(alpha: 0.02),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -4643,7 +4649,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   ),
                   child: Text(
                     auth.name.isNotEmpty ? auth.name : 'Owner',
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: TekColors.textPrimary),
                   ),
                 ),
               ),
@@ -4653,14 +4659,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _notesCtrl,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: TekColors.textPrimary),
             decoration: InputDecoration(
               labelText: 'Purchase Bill Notes (Optional)',
               labelStyle: const TextStyle(color: DashboardColors.textMuted),
               prefixIcon: const Icon(Icons.notes_rounded,
                   color: DashboardColors.accent),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: Colors.black.withValues(alpha: 0.05),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
                 borderSide:
@@ -4731,7 +4737,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: DashboardColors.positive,
-                      foregroundColor: Colors.black,
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4)),
                     ),
@@ -4749,9 +4755,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 40),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: Colors.black.withValues(alpha: 0.02),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: const Color(0x1AFFFFFF)),
+                border: Border.all(color: const Color(0x14000000)),
               ),
               child: Center(
                 child: Column(
@@ -4761,7 +4767,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     const SizedBox(height: 10),
                     const Text('No items added to this purchase bill yet',
                         style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w600)),
+                            color: TekColors.textPrimary, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     const Text(
                         'Click "+ Add Existing Item" or "+ Create New Item" above',
@@ -4776,7 +4782,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               scrollDirection: Axis.horizontal,
               child: DataTable(
                 headingRowColor: WidgetStateProperty.all(
-                    Colors.white.withValues(alpha: 0.06)),
+                    Colors.black.withValues(alpha: 0.06)),
                 dataRowColor: WidgetStateProperty.all(Colors.transparent),
                 columnSpacing: 18,
                 columns: const [
@@ -4788,37 +4794,37 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   DataColumn(
                       label: Text('Item Description',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Model / HSN',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Product Match Status',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Qty',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Purchase Rate',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Discount',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('GST % / Tax',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Line Total',
@@ -4828,22 +4834,22 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   DataColumn(
                       label: Text('IMEI / Serial',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Warranty',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Warranty Expiry',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                   DataColumn(
                       label: Text('Actions',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                 ],
                 rows: _items.asMap().entries.map((entry) {
@@ -4864,7 +4870,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                             children: [
                               Text(it.itemName,
                                   style: const TextStyle(
-                                      color: Colors.white,
+                                      color: TekColors.textPrimary,
                                       fontWeight: FontWeight.w600)),
                               if (it.brand.isNotEmpty || it.category.isNotEmpty)
                                 Text(
@@ -4890,7 +4896,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                       ? it.productCode
                                       : '-'),
                               style: const TextStyle(
-                                  color: Colors.white, fontSize: 12),
+                                  color: TekColors.textPrimary, fontSize: 12),
                             ),
                             if (it.hsnCode.isNotEmpty)
                               Text('HSN: ${it.hsnCode}',
@@ -5014,14 +5020,14 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                                           .withValues(alpha: 0.15)
                                       : DashboardColors.alertOrange
                                           .withValues(alpha: 0.2))
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  : Colors.black.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color: it.imeiRequired
                                       ? (it.serialNumbers.length == it.quantity
                                           ? DashboardColors.positive
                                           : DashboardColors.alertOrange)
-                                      : const Color(0x22FFFFFF)),
+                                      : const Color(0x18000000)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -5067,13 +5073,13 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               ? '${it.quantity} ${it.purchaseUnit}s\n(${NumberFormat("#,##0").format(it.baseQuantity)} ${it.baseUnit}s)'
                               : '${it.quantity}',
                           style: const TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold))),
                       DataCell(Text(
                           it.isMultiUnit
                               ? '₹${it.purchaseRate.toStringAsFixed(2)}/${it.purchaseUnit}\n(₹${it.effectiveUnitCost.toStringAsFixed(3)}/${it.baseUnit})'
                               : '₹${it.purchaseRate.toStringAsFixed(2)}',
-                          style: const TextStyle(color: Colors.white))),
+                          style: const TextStyle(color: TekColors.textPrimary))),
                       DataCell(Text('₹${it.discount.toStringAsFixed(2)}',
                           style: const TextStyle(
                               color: DashboardColors.alertOrange))),
@@ -5094,12 +5100,12 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                               color: it.hasWarranty
                                   ? DashboardColors.accent
                                       .withValues(alpha: 0.15)
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  : Colors.black.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color: it.hasWarranty
                                       ? DashboardColors.accent
-                                      : const Color(0x22FFFFFF)),
+                                      : const Color(0x18000000)),
                             ),
                             child: Text(
                               it.hasWarranty
@@ -5245,7 +5251,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: DashboardColors.border),
                     ),
@@ -5281,7 +5287,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(color: DashboardColors.border),
                     ),
@@ -5372,7 +5378,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
                         color: DashboardColors.accent.withValues(alpha: 0.4)),
@@ -5383,7 +5389,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         controller: _otherChargesCtrl,
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: TekColors.textPrimary),
                         decoration: InputDecoration(
                           labelText: 'Other Charges (₹)',
                           labelStyle:
@@ -5391,7 +5397,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                           prefixIcon: const Icon(Icons.local_shipping_rounded,
                               color: DashboardColors.caution),
                           filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.05),
+                          fillColor: Colors.black.withValues(alpha: 0.05),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(4),
                             borderSide: BorderSide.none,
@@ -5419,7 +5425,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         ),
                       ],
                       const SizedBox(height: 14),
-                      const Divider(color: Color(0x22FFFFFF)),
+                      const Divider(color: Color(0x18000000)),
                       const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -5465,7 +5471,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     child: Text(
                       'Discrepancy Detected: Calculated Grand Total is ₹${_grandTotal.toStringAsFixed(2)}, but invoice extracted total is ₹${_invoiceExtractedTotal!.toStringAsFixed(2)} (Difference: ₹${(_grandTotal - _invoiceExtractedTotal!).abs().toStringAsFixed(2)}). Verify item rates, quantities & taxes.',
                       style: const TextStyle(
-                          color: Colors.white,
+                          color: TekColors.textPrimary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500),
                     ),
@@ -5581,7 +5587,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                   children: [
                     TextFormField(
                       controller: _paidAmountCtrl,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: TekColors.textPrimary),
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
@@ -5591,7 +5597,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                         prefixIcon: const Icon(Icons.currency_rupee_rounded,
                             color: DashboardColors.positive),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.05),
+                        fillColor: Colors.black.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4),
                           borderSide: const BorderSide(
@@ -5660,8 +5666,8 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   value: _paymentMethod,
-                  dropdownColor: const Color(0xFF282A2D),
-                  style: const TextStyle(color: Colors.white),
+                  dropdownColor: const Color(0xFFF3EEE8),
+                  style: const TextStyle(color: TekColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Payment Method',
                     labelStyle:
@@ -5669,7 +5675,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     prefixIcon: const Icon(Icons.payment_rounded,
                         color: DashboardColors.accent),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: Colors.black.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -5696,7 +5702,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
               Expanded(
                 child: TextFormField(
                   controller: _paymentRefCtrl,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: TekColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Payment Reference / Txn ID',
                     labelStyle:
@@ -5704,7 +5710,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
                     prefixIcon: const Icon(Icons.confirmation_number_rounded,
                         color: DashboardColors.accent),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: Colors.black.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
                       borderSide:
@@ -5720,9 +5726,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0x1AFFFFFF)),
+              border: Border.all(color: const Color(0x14000000)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -5758,9 +5764,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       width: 180,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: Colors.black.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0x1AFFFFFF)),
+        border: Border.all(color: const Color(0x14000000)),
       ),
       child: Row(
         children: [
@@ -5790,9 +5796,9 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: Colors.black.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0x1AFFFFFF)),
+        border: Border.all(color: const Color(0x14000000)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5863,7 +5869,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
       controller: controller,
       maxLines: maxLines,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white, fontSize: 14),
+      style: const TextStyle(color: TekColors.textPrimary, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         hintText: hintText,
@@ -5871,7 +5877,7 @@ class _PurchaseBillUploadScreenState extends State<PurchaseBillUploadScreen> {
         hintStyle: const TextStyle(color: DashboardColors.textMuted),
         prefixIcon: Icon(icon, color: DashboardColors.accent, size: 20),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: Colors.black.withValues(alpha: 0.05),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(4),
           borderSide: const BorderSide(color: DashboardColors.border),

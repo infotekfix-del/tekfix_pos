@@ -18,22 +18,24 @@ void main() {
       expect(bodyStyle.fontFamilyFallback, contains('Noto Sans Malayalam'));
     });
 
-    test('TekTheme Dark theme uses standard brand palette tokens', () {
-      // The palette was redesigned (neutral slate); check the rules, not old hex values.
+    test('TekTheme uses standard brand palette tokens', () {
       expect(TekColors.bgMain, TekColors.mainBg);
       expect(TekColors.bgCard, TekColors.cardBg);
       for (final c in [TekColors.bgMain, TekColors.sidebarBg, TekColors.bgCard, TekColors.elevatedSurface]) {
-        expect(c.computeLuminance(), lessThan(0.05), reason: 'backgrounds stay dark');
+        expect(c.computeLuminance(), greaterThan(0.8), reason: 'backgrounds stay light');
       }
-      // Surfaces get lighter as they rise: main <= card <= elevated.
+      // Cards are the brightest surface.
       expect(TekColors.bgMain.computeLuminance(), lessThanOrEqualTo(TekColors.bgCard.computeLuminance()));
-      expect(TekColors.bgCard.computeLuminance(), lessThanOrEqualTo(TekColors.elevatedSurface.computeLuminance()));
+      expect(TekColors.elevatedSurface.computeLuminance(), lessThanOrEqualTo(TekColors.bgCard.computeLuminance()));
       // Status colours are distinct and readable on the main background.
       final status = {TekColors.success, TekColors.warning, TekColors.error, TekColors.primaryBlue};
       expect(status.length, 4);
-      for (final c in [TekColors.success, TekColors.warning, TekColors.error]) {
+      for (final c in [TekColors.success, TekColors.warning, TekColors.error, TekColors.primaryLight, TekColors.textMuted]) {
         final l1 = c.computeLuminance() + 0.05, l2 = TekColors.bgMain.computeLuminance() + 0.05;
-        expect(l1 / l2, greaterThan(4.5), reason: 'WCAG AA contrast on the main background');
+        expect(l2 / l1, greaterThan(4.5), reason: 'WCAG AA contrast on the main background');
+      }
+      for (final c in [TekColors.primary, TekColors.successFill, TekColors.warningFill, TekColors.errorFill]) {
+        expect((TekColors.onPrimary.computeLuminance() + 0.05) / (c.computeLuminance() + 0.05), greaterThan(4.5), reason: 'white text on button fills');
       }
     });
   });

@@ -125,24 +125,24 @@ void main() {
     expect(find.text('Boat TWS Airdopes'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
-  testWidgets('light app: POS, View All and side panels are all dark',
+  testWidgets('dark app: POS, View All and side panels are all light',
       (t) async {
     await posSize(t, const Size(1366, 768));
-    await t.pumpWidget(posApp());
+    await t.pumpWidget(posApp(dark: true));
     await posSettle(t);
     Brightness b(Finder f) => Theme.of(t.element(f)).brightness;
-    expect(b(find.text('Top Selling')), Brightness.dark);
+    expect(b(find.text('Top Selling')), Brightness.light);
 
     await t.tap(find.textContaining('View All Items'));
     await posSettle(t);
-    expect(b(find.text('All Items')), Brightness.dark);
-    expect(b(find.text('ITEM')), Brightness.dark);
+    expect(b(find.text('All Items')), Brightness.light);
+    expect(b(find.text('ITEM')), Brightness.light);
     await t.pageBack();
     await posSettle(t);
 
     await t.tap(find.byTooltip('Held bills (ഹോൾഡ് ബില്ലുകൾ)  F7'));
     await posSettle(t);
-    expect(b(find.text('Held bills (ഹോൾഡ് ബില്ലുകൾ)')), Brightness.dark);
+    expect(b(find.text('Held bills (ഹോൾഡ് ബില്ലുകൾ)')), Brightness.light);
     expect(t.takeException(), isNull);
   });
 

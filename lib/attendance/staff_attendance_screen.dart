@@ -142,25 +142,25 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF282A2D),
+          backgroundColor: const Color(0xFFF3EEE8),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           icon: const Icon(Icons.location_on_rounded,
-              size: 48, color: Color(0xFFF7B27A)),
+              size: 48, color: Color(0xFFA8430C)),
           title: const Text(
             'ലൊക്കേഷൻ അനുമതി',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: TekColors.textPrimary, fontWeight: FontWeight.bold),
           ),
           content: const Text(
             'നിങ്ങൾ ചെക്ക്-ഇൻ / ചെക്ക്-ഔട്ട് ചെയ്യുന്ന സമയത്ത് മാത്രം നിങ്ങളുടെ സാന്നിധ്യം ഉറപ്പുവരുത്താനായി ലൊക്കേഷൻ ശേഖരിക്കുന്നതാണ്. ആപ്പ് ഉപയോഗിക്കാത്ത സമയത്തോ തുടർച്ചയായോ ലൊക്കേഷൻ ട്രാക്ക് ചെയ്യില്ല.\n\n'
             '(Location is captured ONLY when you tap Check-in or Check-out to verify your attendance. Continuous tracking is NEVER done).',
             style:
-                TextStyle(fontSize: 13.5, height: 1.4, color: Colors.white70),
+                TextStyle(fontSize: 13.5, height: 1.4, color: TekColors.textSecondary),
           ),
           actions: [
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFF0883A),
+                backgroundColor: const Color(0xFFC8500F),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4)),
               ),
@@ -200,25 +200,25 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
         final confirmShort = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: const Color(0xFF282A2D),
+            backgroundColor: const Color(0xFFF3EEE8),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             icon: const Icon(Icons.warning_amber_rounded,
-                size: 40, color: const Color(0xFFE8D05A)),
+                size: 40, color: const Color(0xFF7D6200)),
             title: const Text(
               'കുറഞ്ഞ ജോലി സമയം',
               style:
-                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  TextStyle(color: TekColors.textPrimary, fontWeight: FontWeight.bold),
             ),
             content: Text(
               'നിങ്ങൾ ${worked.toStringAsFixed(1)} മണിക്കൂർ മാത്രമേ ജോലി ചെയ്തിട്ടുള്ളൂ (കുറഞ്ഞത് ${shift.halfDayThresholdHours} മണിക്കൂർ വേണം).\n\nഡ്യൂട്ടി അവസാനിപ്പിക്കാൻ ഉറപ്പാണോ?',
-              style: const TextStyle(color: Colors.white70),
+              style: const TextStyle(color: TekColors.textSecondary),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
                 child: const Text('തുടരുക',
-                    style: TextStyle(color: Colors.white70)),
+                    style: TextStyle(color: TekColors.textSecondary)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -251,7 +251,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
           SnackBar(
             content: Text(
                 'ഡ്യൂട്ടി അവസാനിപ്പിച്ചു ($timeStr) - ${res.record.dutyStage}',
-                style: const TextStyle(color: TekColors.onPrimary)),
+                style: const TextStyle(color: Colors.white)),
             backgroundColor: TekColors.primary,
             behavior: SnackBarBehavior.floating,
             shape:
@@ -448,8 +448,8 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: mismatch
-                                  ? const Color(0xFFE6E6E8)
-                                  : const Color(0xFF7CC893),
+                                  ? TekColors.textPrimary
+                                  : const Color(0xFF2A7A45),
                               fontFamilyFallback:
                                   TekTypography.malayalamFallback,
                             ),
@@ -1347,10 +1347,10 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                         width: 24,
                         height: 24,
                         child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2.5),
+                            color: TekColors.textPrimary, strokeWidth: 2.5),
                       )
                     : const Icon(Icons.point_of_sale_rounded,
-                        color: Colors.white, size: 26),
+                        color: TekColors.textPrimary, size: 26),
               ),
               const SizedBox(width: 16),
               const Expanded(
@@ -1405,10 +1405,10 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
                       width: 24,
                       height: 24,
                       child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2.5),
+                          color: TekColors.textPrimary, strokeWidth: 2.5),
                     )
                   : const Icon(Icons.fingerprint_rounded,
-                      color: Colors.white, size: 28),
+                      color: TekColors.textPrimary, size: 28),
             ),
             const SizedBox(width: 16),
             const Expanded(
@@ -1448,7 +1448,7 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen> {
       ('home-sale', Icons.point_of_sale_rounded, 'പുതിയ ബിൽ', 'Sale',
           TekColors.primaryLight, () => _switchTab(_tabSales)),
       ('home-job', Icons.add_to_home_screen_rounded, 'ജോബ് ഷീറ്റ്',
-          'New service', const Color(0xFFF7B27A), _newJobSheet),
+          'New service', const Color(0xFFA8430C), _newJobSheet),
       ('home-credit', Icons.menu_book_rounded, 'കടം', 'Credit',
           TekColors.error, () => _switchTab(_tabCredit)),
       ('home-order', Icons.shopping_bag_rounded, 'ഓർഡർ', 'Order',

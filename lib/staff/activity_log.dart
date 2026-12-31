@@ -29,7 +29,7 @@ class ActivityType {
       case paidOut:
         return const Color(0xFF2B62C4);
       default:
-        return const Color(0xFF34373B);
+        return const Color(0xFF756B61);
     }
   }
 

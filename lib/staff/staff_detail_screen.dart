@@ -441,7 +441,7 @@ class _StaffDetailScreenState extends State<StaffDetailScreen> {
             ? null
             : IconButton(
                 tooltip: 'Cancel',
-                icon: const Icon(Icons.undo_rounded, color: const Color(0xFFEE8078)),
+                icon: const Icon(Icons.undo_rounded, color: const Color(0xFFB93A33)),
                 onPressed: () => _reverseAdjustment(s, i),
               ),
       ));

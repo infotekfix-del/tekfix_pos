@@ -1,3 +1,4 @@
+import 'package:tekfix_erp_pos/theme/tek_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -6,39 +7,39 @@ import 'package:google_fonts/google_fonts.dart';
 class TekColors {
   TekColors._();
 
-  static const Color mainBg = Color(0xFF141516);
-  static const Color sidebarBg = Color(0xFF1A1B1D);
-  static const Color cardBg = Color(0xFF1E2022);
-  static const Color elevatedSurface = Color(0xFF282A2D);
+  static const Color mainBg = Color(0xFFF7F4F0);
+  static const Color sidebarBg = Color(0xFFFFFFFF);
+  static const Color cardBg = Color(0xFFFFFFFF);
+  static const Color elevatedSurface = Color(0xFFF3EEE8);
 
   static const Color bgMain = mainBg;
   static const Color bgSecondary = sidebarBg;
   static const Color bgCard = cardBg;
   static const Color bgCardHover = elevatedSurface;
 
-  static const Color primary = Color(0xFFF0883A);
-  static const Color onPrimary = Color(0xFF1B1206); // text on primary
+  static const Color primary = Color(0xFFC8500F);
+  static const Color onPrimary = Color(0xFFFFFFFF); // text on primary
   static const Color primaryBlue = primary;
-  static const Color primaryDark = Color(0xFFD9722A);
-  static const Color primaryLight = Color(0xFFF7B27A); // accent text on dark
+  static const Color primaryDark = Color(0xFFA8430C);
+  static const Color primaryLight = Color(0xFFA8430C); // accent text on light
   // Fills dark enough for white text.
   static const Color successFill = Color(0xFF2F7D4A);
   static const Color errorFill = Color(0xFFC2423E);
   static const Color warningFill = Color(0xFF756512);
-  static const Color primarySoft = Color(0xFF3D2B1E); // selected background
+  static const Color primarySoft = Color(0xFFFBE8DB); // selected background
   static const Color secondary = primaryLight;
-  static const Color secondarySoft = Color(0xFFFBDCC0);
+  static const Color secondarySoft = Color(0xFF9A3C08);
 
-  static const Color success = Color(0xFF7CC893);
-  static const Color warning = Color(0xFFE8D05A);
-  static const Color error = Color(0xFFEE8078);
-  static const Color info = Color(0xFF8DB4F0);
+  static const Color success = Color(0xFF2A7A45);
+  static const Color warning = Color(0xFF7D6200);
+  static const Color error = Color(0xFFB93A33);
+  static const Color info = Color(0xFF2B62C4);
 
-  static const Color textPrimary = Color(0xFFECECEA);
-  static const Color textSecondary = Color(0xFFB0B3B8);
-  static const Color textMuted = Color(0xFF92969C); // 4.5:1 on elevatedSurface
-  static const Color border = Color(0xFF34373B);
-  static const Color borderSubtle = Color(0xFF2A2C2F);
+  static const Color textPrimary = Color(0xFF211C18);
+  static const Color textSecondary = Color(0xFF5C534A);
+  static const Color textMuted = Color(0xFF756B61); // 4.5:1 on elevatedSurface
+  static const Color border = Color(0xFFE4DCD2);
+  static const Color borderSubtle = Color(0xFFEEE8E0);
 }
 
 class TekTypography {
@@ -113,7 +114,7 @@ class TekTypography {
   }
 }
 
-/// Dark theme for the whole app.
+/// Theme for the whole app.
 class TekTheme {
   TekTheme._();
 
@@ -128,8 +129,8 @@ class TekTheme {
         );
   }
 
-  static ThemeData get darkTheme {
-    final colorScheme = const ColorScheme.dark().copyWith(
+  static ThemeData get theme {
+    final colorScheme = const ColorScheme.light().copyWith(
       primary: TekColors.primary,
       onPrimary: TekColors.onPrimary,
       primaryContainer: TekColors.primarySoft,
@@ -160,11 +161,11 @@ class TekTheme {
       borderSide: const BorderSide(color: TekColors.border, width: 1),
     );
 
-    final base = ThemeData(brightness: Brightness.dark, useMaterial3: true);
+    final base = ThemeData(brightness: Brightness.light, useMaterial3: true);
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       colorScheme: colorScheme,
       fontFamily: GoogleFonts.inter().fontFamily,
       fontFamilyFallback: TekTypography.malayalamFallback,
@@ -420,12 +421,12 @@ class TekTheme {
         thickness: const WidgetStatePropertyAll(6),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: TekColors.elevatedSurface,
+        backgroundColor: const Color(0xFF2B2622),
         contentTextStyle: const TextStyle(
-          color: TekColors.textPrimary,
+          color: Colors.white,
           fontFamilyFallback: TekTypography.malayalamFallback,
         ),
-        actionTextColor: TekColors.primaryLight,
+        actionTextColor: const Color(0xFFF7B27A),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: TekColors.border),

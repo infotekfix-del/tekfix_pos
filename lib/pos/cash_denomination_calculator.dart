@@ -297,7 +297,7 @@ class _CashDenominationCalculatorState
           // ₹500
           _denomRow(
             label: '₹500',
-            color: const Color(0xFFF0883A),
+            color: const Color(0xFFC8500F),
             controller: _ctrl500,
             quantity: _c500,
             subtotal: d.subtotal500,
@@ -324,7 +324,7 @@ class _CashDenominationCalculatorState
           // ₹200
           _denomRow(
             label: '₹200',
-            color: const Color(0xFFD4B73A),
+            color: const Color(0xFF7D6200),
             controller: _ctrl200,
             quantity: _c200,
             subtotal: d.subtotal200,
@@ -351,7 +351,7 @@ class _CashDenominationCalculatorState
           // ₹100
           _denomRow(
             label: '₹100',
-            color: const Color(0xFF3E9B5F),
+            color: const Color(0xFF2A7A45),
             controller: _ctrl100,
             quantity: _c100,
             subtotal: d.subtotal100,
@@ -378,7 +378,7 @@ class _CashDenominationCalculatorState
           // ₹50
           _denomRow(
             label: '₹50',
-            color: const Color(0xFFF0883A),
+            color: const Color(0xFFC8500F),
             controller: _ctrl50,
             quantity: _c50,
             subtotal: d.subtotal50,
@@ -405,7 +405,7 @@ class _CashDenominationCalculatorState
           // ₹20
           _denomRow(
             label: '₹20',
-            color: const Color(0xFFD9534F),
+            color: const Color(0xFFC23B34),
             controller: _ctrl20,
             quantity: _c20,
             subtotal: d.subtotal20,
@@ -432,7 +432,7 @@ class _CashDenominationCalculatorState
           // ₹10
           _denomRow(
             label: '₹10',
-            color: const Color(0xFFF0883A),
+            color: const Color(0xFFC8500F),
             controller: _ctrl10,
             quantity: _c10,
             subtotal: d.subtotal10,
@@ -459,7 +459,7 @@ class _CashDenominationCalculatorState
           // ₹5
           _denomRow(
             label: '₹5',
-            color: const Color(0xFFD4B73A),
+            color: const Color(0xFF7D6200),
             controller: _ctrl5,
             quantity: _c5,
             subtotal: d.subtotal5,
@@ -491,7 +491,7 @@ class _CashDenominationCalculatorState
               borderRadius: BorderRadius.circular(4),
               border: Border.all(
                 color: _coins > 0
-                    ? const Color(0xFFE8D05A).withValues(alpha: 0.5)
+                    ? const Color(0xFF7D6200).withValues(alpha: 0.5)
                     : TekColors.border.withValues(alpha: 0.5),
               ),
             ),
@@ -502,10 +502,10 @@ class _CashDenominationCalculatorState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8D05A).withValues(alpha: 0.15),
+                    color: const Color(0xFF7D6200).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                     border:
-                        Border.all(color: const Color(0xFFE8D05A).withValues(alpha: 0.4)),
+                        Border.all(color: const Color(0xFF7D6200).withValues(alpha: 0.4)),
                   ),
                   child: const Text(
                     'Coins',
@@ -513,7 +513,7 @@ class _CashDenominationCalculatorState
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12.5,
-                      color: const Color(0xFFE8D05A),
+                      color: const Color(0xFF7D6200),
                     ),
                   ),
                 ),
@@ -537,7 +537,7 @@ class _CashDenominationCalculatorState
                     decoration: InputDecoration(
                       prefixText: '₹ ',
                       prefixStyle: const TextStyle(
-                          color: const Color(0xFFE8D05A),
+                          color: const Color(0xFF7D6200),
                           fontSize: 12,
                           fontWeight: FontWeight.bold),
                       hintText: '0',
@@ -554,7 +554,7 @@ class _CashDenominationCalculatorState
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(4),
                         borderSide:
-                            const BorderSide(color: const Color(0xFFE8D05A), width: 1.5),
+                            const BorderSide(color: const Color(0xFF7D6200), width: 1.5),
                       ),
                     ),
                     onChanged: (v) {
@@ -582,9 +582,9 @@ class _CashDenominationCalculatorState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Color(0xFF34373B),
+              color: Color(0xFFE4DCD2),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0xFFF0883A)),
+              border: Border.all(color: const Color(0xFFC8500F)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -597,14 +597,14 @@ class _CashDenominationCalculatorState
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFF7B27A),
+                        color: Color(0xFFA8430C),
                       ),
                     ),
                     Text(
                       'എണ്ണിയെടുത്ത ആകെ പണം',
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.white70,
+                        color: TekColors.textSecondary,
                         fontFamilyFallback: TekTypography.malayalamFallback,
                       ),
                     ),
@@ -615,7 +615,7 @@ class _CashDenominationCalculatorState
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: TekColors.textPrimary,
                   ),
                 ),
               ],

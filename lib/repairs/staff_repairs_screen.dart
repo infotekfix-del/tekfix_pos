@@ -244,7 +244,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _sendWhatsAppMessage(job),
                     icon: const Icon(Icons.chat_rounded,
-                        color: Color(0xFF25D366)),
+                        color: Color(0xFF128C7E)),
                     label: const Text('WhatsApp'),
                   ),
                 ),
@@ -814,10 +814,10 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   IconButton(
                     tooltip: 'WhatsApp Update',
                     icon: const Icon(Icons.chat_bubble_rounded,
-                        color: Color(0xFF3E9B5F), size: 19),
+                        color: Color(0xFF2A7A45), size: 19),
                     style: IconButton.styleFrom(
                       backgroundColor:
-                          const Color(0xFF3E9B5F).withValues(alpha: 0.12),
+                          const Color(0xFF2A7A45).withValues(alpha: 0.12),
                       shape: const CircleBorder(),
                     ),
                     onPressed: () => _sendWhatsAppMessage(job),
@@ -1194,7 +1194,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
         actions: [
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFF3E9B5F))),
+                side: const BorderSide(color: Color(0xFF2A7A45))),
             onPressed: () {
               final text = 'പ്രിയ ${job.customerName},\n\n'
                   'TEKFIX DIGITAL-ൽ നിന്നുള്ള നിങ്ങളുടെ സർവീസ് ഇൻവോയ്സ് (#${invoice.invoiceId}).\n'
@@ -1204,9 +1204,9 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
               ReminderService.instance.sendWhatsApp(job.phone, text);
             },
             icon: const Icon(Icons.chat_bubble_rounded,
-                size: 16, color: Color(0xFF3E9B5F)),
+                size: 16, color: Color(0xFF2A7A45)),
             label: const Text('WhatsApp Receipt',
-                style: TextStyle(color: Color(0xFF3E9B5F))),
+                style: TextStyle(color: Color(0xFF2A7A45))),
           ),
           FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: TekColors.primary),
@@ -1401,7 +1401,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF3E9B5F)),
+                        side: const BorderSide(color: Color(0xFF2A7A45)),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(4)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1415,10 +1415,10 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                         ReminderService.instance.sendWhatsApp(job.phone, text);
                       },
                       icon: const Icon(Icons.chat_bubble_rounded,
-                          size: 16, color: Color(0xFF3E9B5F)),
+                          size: 16, color: Color(0xFF2A7A45)),
                       label: const Text('WhatsApp Receipt',
                           style: TextStyle(
-                              color: Color(0xFF3E9B5F), fontSize: 12.5)),
+                              color: Color(0xFF2A7A45), fontSize: 12.5)),
                     ),
                   ),
                   if (sale != null) ...[
@@ -1660,7 +1660,7 @@ class _StaffRepairsScreenState extends State<StaffRepairsScreen> {
                       child: Container(
                         height: 48,
                         decoration: BoxDecoration(
-                          color: isSaving ? Colors.grey : TekColors.primary,
+                          color: isSaving ? TekColors.textMuted : TekColors.primary,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Center(

@@ -56,10 +56,10 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
         if (ret == null) {
           return Scaffold(
             backgroundColor: DashboardColors.bg,
-            appBar: AppBar(backgroundColor: const Color(0xFF1E2022)),
+            appBar: AppBar(backgroundColor: const Color(0xFFFFFFFF)),
             body: const Center(
               child: Text('Return case not found',
-                  style: TextStyle(color: Colors.white)),
+                  style: TextStyle(color: TekColors.textPrimary)),
             ),
           );
         }
@@ -88,7 +88,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
                 // 4. Tab Bar (Overview, Vendor & Handover, Resolution, Chronological Timeline)
                 Container(
-                  color: const Color(0xFF1E2022),
+                  color: const Color(0xFFFFFFFF),
                   child: TabBar(
                     controller: _tabController,
                     indicatorColor: DashboardColors.accent,
@@ -142,7 +142,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
 
   PreferredSizeWidget _buildAppBar(CustomerReturn ret) {
     return AppBar(
-      backgroundColor: const Color(0xFF1E2022),
+      backgroundColor: const Color(0xFFFFFFFF),
       elevation: 0,
       title: Row(
         children: [
@@ -178,8 +178,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Chip(
-              backgroundColor: const Color(0x333E9B5F),
-              side: const BorderSide(color: Color(0x663E9B5F)),
+              backgroundColor: const Color(0x332A7A45),
+              side: const BorderSide(color: Color(0x662A7A45)),
               avatar: const Icon(Icons.check_circle_rounded,
                   color: DashboardColors.positive, size: 16),
               label: Text(
@@ -207,7 +207,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       child: Row(
         children: [
           const Icon(Icons.warning_amber_rounded,
-              color: Colors.white, size: 22),
+              color: TekColors.textPrimary, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -215,13 +215,13 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               style: DashboardTypography.inter(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: TekColors.textPrimary,
               ),
             ),
           ),
           TextButton(
             style: TextButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              backgroundColor: TekColors.border,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             ),
             onPressed: () => _showUpdateVendorStatusDialog(ret),
@@ -230,7 +230,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               style: DashboardTypography.poppins(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white),
+                  color: TekColors.textPrimary),
             ),
           ),
         ],
@@ -249,8 +249,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: const BoxDecoration(
-        color: Color(0x1A34373B),
-        border: Border(bottom: BorderSide(color: Color(0x1FFFFFFF))),
+        color: Color(0x1AE4DCD2),
+        border: Border(bottom: BorderSide(color: Color(0x16000000))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,7 +269,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           style: DashboardTypography.poppins(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: TekColors.textPrimary,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -391,8 +391,8 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E2022),
-        border: Border(bottom: BorderSide(color: Color(0x14FFFFFF))),
+        color: Color(0xFFFFFFFF),
+        border: Border(bottom: BorderSide(color: Color(0x0F000000))),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -420,7 +420,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             if (canConfirmReceipt) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFF0883A),
+                  backgroundColor: const Color(0xFFC8500F),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                   padding:
@@ -477,7 +477,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             if (canReceiveAtShop) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                  backgroundColor: const Color(0xFF3E9B5F),
+                  backgroundColor: const Color(0xFF2A7A45),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                   padding:
@@ -486,7 +486,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 onPressed: () => _showReceiveAtShopDialog(ret),
                 icon: const Icon(Icons.store_rounded, size: 16),
                 label: Text('RECEIVE FROM VENDOR',
-                    style: DashboardTypography.poppins(
+                    style: DashboardTypography.poppins(color: Colors.white, 
                         fontSize: 12, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 10),
@@ -496,7 +496,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             if (canReturnToCustomer) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                  backgroundColor: const Color(0xFF3E9B5F),
+                  backgroundColor: const Color(0xFF2A7A45),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(4)),
                   padding:
@@ -505,7 +505,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 onPressed: () => _showReturnToCustomerDialog(ret),
                 icon: const Icon(Icons.assignment_turned_in_rounded, size: 16),
                 label: Text('RETURN PRODUCT TO CUSTOMER',
-                    style: DashboardTypography.poppins(
+                    style: DashboardTypography.poppins(color: Colors.white, 
                         fontSize: 12, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 10),
@@ -740,7 +740,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   padding: const EdgeInsets.all(20),
                   decoration: DashboardColors.panel(
                     borderColor: handover != null
-                        ? const Color(0x338DB4F0)
+                        ? const Color(0x332B62C4)
                         : DashboardColors.border,
                   ),
                   child: Column(
@@ -752,7 +752,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           _buildSectionHeader(
                               'HANDOVER RECORD',
                               Icons.local_shipping_rounded,
-                              const Color(0xFFF7B27A)),
+                              const Color(0xFFA8430C)),
                           if (handover == null)
                             FilledButton.icon(
                               style: FilledButton.styleFrom(
@@ -845,7 +845,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: ret.vendorStatusHistory.length,
                     separatorBuilder: (_, __) =>
-                        const Divider(height: 20, color: Color(0x14FFFFFF)),
+                        const Divider(height: 20, color: Color(0x0F000000)),
                     itemBuilder: (context, idx) {
                       final item = ret.vendorStatusHistory[idx];
                       final color = VendorStatus.getColor(item.newStatus);
@@ -940,7 +940,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   padding: const EdgeInsets.all(20),
                   decoration: DashboardColors.panel(
                     borderColor: res != null
-                        ? const Color(0x333E9B5F)
+                        ? const Color(0x332A7A45)
                         : DashboardColors.border,
                   ),
                   child: Column(
@@ -984,10 +984,10 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0x1F3E9B5F),
+                              color: const Color(0x1F2A7A45),
                               borderRadius: BorderRadius.circular(4),
                               border:
-                                  Border.all(color: const Color(0x333E9B5F)),
+                                  Border.all(color: const Color(0x332A7A45)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1063,7 +1063,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildSectionHeader('SHOP RECEIPT & CUSTOMER PICKUP',
-                          Icons.store_rounded, const Color(0xFFF0883A)),
+                          Icons.store_rounded, const Color(0xFFC8500F)),
                       const SizedBox(height: 16),
                       if (ret.shopReceiptDate != null) ...[
                         _buildDetailRow('Date Received at Shop',
@@ -1092,26 +1092,26 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         if (ret.handoverRecord != null)
                           FilledButton.icon(
                             style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                              backgroundColor: const Color(0xFF3E9B5F),
+                              backgroundColor: const Color(0xFF2A7A45),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(4)),
                             ),
                             onPressed: () => _showReceiveAtShopDialog(ret),
                             icon: const Icon(Icons.store_rounded, size: 16),
                             label: Text('Receive Product at Shop',
-                                style: DashboardTypography.inter(
+                                style: DashboardTypography.inter(color: Colors.white, 
                                     fontSize: 12, fontWeight: FontWeight.bold)),
                           ),
                       ],
 
                       const SizedBox(height: 20),
-                      const Divider(height: 1, color: Color(0x14FFFFFF)),
+                      const Divider(height: 1, color: Color(0x0F000000)),
                       const SizedBox(height: 20),
 
                       _buildSectionHeader(
                           'CUSTOMER DELIVERY',
                           Icons.assignment_turned_in_rounded,
-                          const Color(0xFF3E9B5F)),
+                          const Color(0xFF2A7A45)),
                       const SizedBox(height: 14),
                       if (ret.customerDeliveryRecord != null) ...[
                         _buildDetailRow(
@@ -1145,7 +1145,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           const SizedBox(height: 14),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                              backgroundColor: const Color(0xFF3E9B5F),
+                              backgroundColor: const Color(0xFF2A7A45),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(4)),
                             ),
@@ -1153,7 +1153,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                             icon: const Icon(Icons.assignment_turned_in_rounded,
                                 size: 16),
                             label: Text('Return to Customer',
-                                style: DashboardTypography.inter(
+                                style: DashboardTypography.inter(color: Colors.white, 
                                     fontSize: 12, fontWeight: FontWeight.bold)),
                           ),
                         ],
@@ -1194,7 +1194,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 style: DashboardTypography.poppins(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: TekColors.textPrimary,
                 ),
               ),
               const Spacer(),
@@ -1228,7 +1228,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                             style: DashboardTypography.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                             ),
                           ),
                           Text(
@@ -1258,7 +1258,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                           Expanded(
                             child: Container(
                               width: 2,
-                              color: const Color(0x338DB4F0),
+                              color: const Color(0x332B62C4),
                             ),
                           ),
                       ],
@@ -1272,7 +1272,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: DashboardColors.panel(
-                            fillColor: const Color(0x1F282A2D),
+                            fillColor: const Color(0x1FF3EEE8),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1284,7 +1284,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                                     style: DashboardTypography.poppins(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                      color: TekColors.textPrimary,
                                     ),
                                   ),
                                   const Spacer(),
@@ -1292,7 +1292,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: const Color(0x26FFFFFF),
+                                      color: const Color(0x1A000000),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
@@ -1370,22 +1370,22 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2022),
+          backgroundColor: const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(4),
-            side: const BorderSide(color: Color(0x338DB4F0)),
+            side: const BorderSide(color: Color(0x332B62C4)),
           ),
           title: Row(
             children: [
               const Icon(Icons.local_shipping_rounded,
-                  color: Color(0xFFF7B27A)),
+                  color: Color(0xFFA8430C)),
               const SizedBox(width: 10),
               Text(
                 'Hand Over Product to Vendor',
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: TekColors.textPrimary),
               ),
             ],
           ),
@@ -1424,7 +1424,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: Colors.white70)),
+                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -1492,27 +1492,27 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E2022),
+        backgroundColor: const Color(0xFFFFFFFF),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         title: const Text('Confirm Vendor Receipt',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: TekColors.textPrimary, fontWeight: FontWeight.bold)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Has the vendor confirmed receipt of this unit at their service center?',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+              style: TextStyle(color: TekColors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: notesCtrl,
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: TekColors.textPrimary),
               decoration: const InputDecoration(
                 hintText: 'Optional vendor receipt notes...',
-                hintStyle: TextStyle(color: Colors.white38),
+                hintStyle: TextStyle(color: TekColors.textMuted),
                 filled: true,
-                fillColor: Color(0x1AFFFFFF),
+                fillColor: Color(0x14000000),
               ),
             ),
           ],
@@ -1523,7 +1523,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               child: const Text('Cancel')),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFF0883A)),
+                backgroundColor: const Color(0xFFC8500F)),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Confirm Receipt'),
           ),
@@ -1562,7 +1562,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2022),
+          backgroundColor: const Color(0xFFFFFFFF),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
@@ -1574,7 +1574,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: TekColors.textPrimary),
               ),
             ],
           ),
@@ -1593,21 +1593,21 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0x26000000),
+                    color: const Color(0x0A000000),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x33FFFFFF)),
+                    border: Border.all(color: const Color(0x24000000)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF282A2D),
+                      dropdownColor: const Color(0xFFF3EEE8),
                       value: selectedStatus,
                       items: VendorStatus.all.map((s) {
                         return DropdownMenuItem(
                           value: s,
                           child: Text(s,
                               style: DashboardTypography.inter(
-                                  color: Colors.white, fontSize: 13)),
+                                  color: TekColors.textPrimary, fontSize: 13)),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -1630,7 +1630,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: Colors.white70)),
+                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -1707,7 +1707,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           final isRejected = decision == VendorResolutionType.claimRejected;
 
           return AlertDialog(
-            backgroundColor: const Color(0xFF1E2022),
+            backgroundColor: const Color(0xFFFFFFFF),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             title: Row(
@@ -1720,7 +1720,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                   style: DashboardTypography.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                      color: TekColors.textPrimary),
                 ),
               ],
             ),
@@ -1743,21 +1743,21 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0x26000000),
+                        color: const Color(0x0A000000),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0x33FFFFFF)),
+                        border: Border.all(color: const Color(0x24000000)),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           isExpanded: true,
-                          dropdownColor: const Color(0xFF282A2D),
+                          dropdownColor: const Color(0xFFF3EEE8),
                           value: decision,
                           items: VendorResolutionType.all.map((d) {
                             return DropdownMenuItem(
                               value: d,
                               child: Text(d,
                                   style: DashboardTypography.inter(
-                                      color: Colors.white, fontSize: 13.5)),
+                                      color: TekColors.textPrimary, fontSize: 13.5)),
                             );
                           }).toList(),
                           onChanged: (val) {
@@ -1815,7 +1815,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
               TextButton(
                 onPressed: submitting ? null : () => Navigator.pop(ctx),
                 child: Text('Cancel',
-                    style: DashboardTypography.inter(color: Colors.white70)),
+                    style: DashboardTypography.inter(color: TekColors.textSecondary)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -1895,19 +1895,19 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2022),
+          backgroundColor: const Color(0xFFFFFFFF),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
-              const Icon(Icons.store_rounded, color: Color(0xFF3E9B5F)),
+              const Icon(Icons.store_rounded, color: Color(0xFF2A7A45)),
               const SizedBox(width: 10),
               Text(
                 'Receive Product at Shop',
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: TekColors.textPrimary),
               ),
             ],
           ),
@@ -1936,7 +1936,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                     style: DashboardTypography.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white),
+                        color: TekColors.textPrimary),
                   ),
                   subtitle: Text(
                     'Customer return status will update to Ready for Customer',
@@ -1953,11 +1953,11 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: Colors.white70)),
+                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                  backgroundColor: const Color(0xFF3E9B5F)),
+                  backgroundColor: const Color(0xFF2A7A45)),
               onPressed: submitting
                   ? null
                   : () async {
@@ -1988,7 +1988,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2))
                   : Text('Confirm Receipt',
-                      style: DashboardTypography.inter(
+                      style: DashboardTypography.inter(color: Colors.white, 
                           fontWeight: FontWeight.bold)),
             ),
           ],
@@ -2010,20 +2010,20 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2022),
+          backgroundColor: const Color(0xFFFFFFFF),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
             children: [
               const Icon(Icons.assignment_turned_in_rounded,
-                  color: Color(0xFF3E9B5F)),
+                  color: Color(0xFF2A7A45)),
               const SizedBox(width: 10),
               Text(
                 'Return Product to Customer',
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: TekColors.textPrimary),
               ),
             ],
           ),
@@ -2052,11 +2052,11 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: Colors.white70)),
+                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
-                  backgroundColor: const Color(0xFF3E9B5F)),
+                  backgroundColor: const Color(0xFF2A7A45)),
               onPressed: submitting
                   ? null
                   : () async {
@@ -2096,7 +2096,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2))
                   : Text('Complete Case',
-                      style: DashboardTypography.inter(
+                      style: DashboardTypography.inter(color: Colors.white, 
                           fontWeight: FontWeight.bold)),
             ),
           ],
@@ -2116,7 +2116,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2022),
+          backgroundColor: const Color(0xFFFFFFFF),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           title: Row(
@@ -2129,7 +2129,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 style: DashboardTypography.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: TekColors.textPrimary),
               ),
             ],
           ),
@@ -2148,21 +2148,21 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0x26000000),
+                    color: const Color(0x0A000000),
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0x33FFFFFF)),
+                    border: Border.all(color: const Color(0x24000000)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      dropdownColor: const Color(0xFF282A2D),
+                      dropdownColor: const Color(0xFFF3EEE8),
                       value: selectedWarranty,
                       items: CustomerWarrantyStatus.all.map((w) {
                         return DropdownMenuItem(
                           value: w,
                           child: Text(w,
                               style: DashboardTypography.inter(
-                                  color: Colors.white, fontSize: 13)),
+                                  color: TekColors.textPrimary, fontSize: 13)),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -2182,7 +2182,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
               child: Text('Cancel',
-                  style: DashboardTypography.inter(color: Colors.white70)),
+                  style: DashboardTypography.inter(color: TekColors.textSecondary)),
             ),
             FilledButton(
               style: FilledButton.styleFrom(foregroundColor: Colors.white, 
@@ -2223,7 +2223,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2))
                   : Text('Save Decision',
-                      style: DashboardTypography.inter(
+                      style: DashboardTypography.inter(color: Colors.white, 
                           fontWeight: FontWeight.bold)),
             ),
           ],
@@ -2277,7 +2277,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
                 fontSize: 12.5,
                 fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
                 color: valueColor ??
-                    (highlight ? DashboardColors.accent : Colors.white),
+                    (highlight ? DashboardColors.accent : TekColors.textPrimary),
               ),
             ),
           ),
@@ -2306,22 +2306,22 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen>
           controller: ctrl,
           maxLines: maxLines,
           keyboardType: keyboardType,
-          style: DashboardTypography.inter(color: Colors.white, fontSize: 13),
+          style: DashboardTypography.inter(color: TekColors.textPrimary, fontSize: 13),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: DashboardTypography.inter(
                 color: DashboardColors.textMuted, fontSize: 12),
             filled: true,
-            fillColor: const Color(0x26000000),
+            fillColor: const Color(0x0A000000),
             isDense: true,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
-                borderSide: const BorderSide(color: Color(0x33FFFFFF))),
+                borderSide: const BorderSide(color: Color(0x24000000))),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
-                borderSide: const BorderSide(color: Color(0x33FFFFFF))),
+                borderSide: const BorderSide(color: Color(0x24000000))),
             focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
                 borderSide: const BorderSide(color: DashboardColors.accent)),

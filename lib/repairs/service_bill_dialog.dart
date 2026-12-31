@@ -606,7 +606,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     final added = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF282A2D),
+        backgroundColor: const Color(0xFFF3EEE8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: DashboardColors.borderHover),
@@ -619,7 +619,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
             const Text(
               'Add Custom / External Spare Part',
               style: TextStyle(
-                  color: Colors.white,
+                  color: TekColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
             ),
@@ -638,14 +638,14 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
             TextField(
               controller: nameCtrl,
               autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: const TextStyle(color: TekColors.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 labelText: 'Spare Part Name *',
                 labelStyle: const TextStyle(color: DashboardColors.textMuted),
                 hintText: 'e.g. Charging IC, Camera Lens, Back Glass',
-                hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+                hintStyle: const TextStyle(color: TekColors.textMuted, fontSize: 12),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: Colors.black.withValues(alpha: 0.05),
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
               ),
@@ -658,7 +658,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     controller: qtyCtrl,
                     keyboardType: TextInputType.number,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
@@ -666,7 +666,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       labelStyle:
                           const TextStyle(color: DashboardColors.textMuted),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: Colors.black.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4)),
                     ),
@@ -678,7 +678,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     controller: priceCtrl,
                     keyboardType: TextInputType.number,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: TekColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
@@ -689,7 +689,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       prefixStyle:
                           const TextStyle(color: DashboardColors.positive),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: Colors.black.withValues(alpha: 0.05),
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(4)),
                     ),
@@ -708,7 +708,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: DashboardColors.caution,
-              foregroundColor: Colors.black,
+              foregroundColor: Colors.white,
             ),
             onPressed: () {
               if (nameCtrl.text.trim().isEmpty) {
@@ -1327,22 +1327,22 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141516),
+        backgroundColor: const Color(0xFFF7F4F0),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
-          side: const BorderSide(color: const Color(0xFFEE8078)),
+          side: const BorderSide(color: const Color(0xFFB93A33)),
         ),
         icon: const Icon(Icons.error_outline_rounded,
-            color: const Color(0xFFEE8078), size: 40),
+            color: const Color(0xFFB93A33), size: 40),
         title: Text(
           title,
           style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              color: TekColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: SelectableText(
           message,
           style:
-              const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+              const TextStyle(color: TekColors.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
@@ -1364,7 +1364,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     final size = MediaQuery.sizeOf(context);
     final narrow = size.width < 600;
     return Dialog(
-      backgroundColor: const Color(0xFF1E2022),
+      backgroundColor: const Color(0xFFFFFFFF),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(narrow ? 16 : 20),
         side: const BorderSide(color: DashboardColors.borderHover),
@@ -1401,7 +1401,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                         style: DashboardTypography.poppins(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: TekColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1414,7 +1414,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: const Icon(Icons.close_rounded, color: TekColors.textSecondary),
                   onPressed: () => Navigator.pop(context),
                   tooltip: 'Close',
                 ),
@@ -1422,7 +1422,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
             ),
 
             const SizedBox(height: 12),
-            const Divider(color: Color(0x1AFFFFFF)),
+            const Divider(color: Color(0x14000000)),
             const SizedBox(height: 10),
 
             Expanded(
@@ -1480,7 +1480,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                               style: DashboardTypography.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: TekColors.textPrimary,
                               ),
                             ),
                           ],
@@ -1514,7 +1514,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                           controller: _searchCtrl,
                           focusNode: _searchFocus,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 13),
+                              color: TekColors.textPrimary, fontSize: 13),
                           decoration: InputDecoration(
                             isDense: true,
                             hintText:
@@ -1526,7 +1526,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                             suffixIcon: _searchCtrl.text.isNotEmpty
                                 ? IconButton(
                                     icon: const Icon(Icons.clear_rounded,
-                                        size: 18, color: Colors.white60),
+                                        size: 18, color: TekColors.textSecondary),
                                     onPressed: () {
                                       _searchCtrl.clear();
                                       setState(() {
@@ -1537,13 +1537,13 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                   )
                                 : null,
                             filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.05),
+                            fillColor: Colors.black.withValues(alpha: 0.05),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 12),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(4),
                               borderSide:
-                                  const BorderSide(color: Color(0x33FFFFFF)),
+                                  const BorderSide(color: Color(0x24000000)),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(4),
@@ -1559,7 +1559,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                           Container(
                             constraints: const BoxConstraints(maxHeight: 220),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF282A2D),
+                              color: const Color(0xFFF3EEE8),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                   color: DashboardColors.accent
@@ -1595,14 +1595,14 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                         child: const Padding(
                                           padding: EdgeInsets.all(2),
                                           child: Icon(Icons.close_rounded,
-                                              size: 16, color: Colors.white60),
+                                              size: 16, color: TekColors.textSecondary),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 const Divider(
-                                    color: Color(0x1FFFFFFF), height: 1),
+                                    color: Color(0x16000000), height: 1),
                                 Flexible(
                                   child: ListView.separated(
                                     shrinkWrap: true,
@@ -1610,7 +1610,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                         const EdgeInsets.symmetric(vertical: 4),
                                     itemCount: _searchResults.length,
                                     separatorBuilder: (_, __) => const Divider(
-                                        color: Color(0x14FFFFFF), height: 1),
+                                        color: Color(0x0F000000), height: 1),
                                     itemBuilder: (ctx, idx) {
                                       final it = _searchResults[idx];
                                       final inStock = it.availableStock > 0;
@@ -1622,7 +1622,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                           backgroundColor: inStock
                                               ? DashboardColors.positive
                                                   .withValues(alpha: 0.15)
-                                              : const Color(0xFFEE8078)
+                                              : const Color(0xFFB93A33)
                                                   .withValues(alpha: 0.15),
                                           child: Icon(
                                             inStock
@@ -1631,13 +1631,13 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                             size: 16,
                                             color: inStock
                                                 ? DashboardColors.positive
-                                                : const Color(0xFFEE8078),
+                                                : const Color(0xFFB93A33),
                                           ),
                                         ),
                                         title: Text(
                                           it.name,
                                           style: const TextStyle(
-                                            color: Colors.white,
+                                            color: TekColors.textPrimary,
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -1647,7 +1647,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                           style: TextStyle(
                                             color: inStock
                                                 ? DashboardColors.positive
-                                                : const Color(0xFFEE8078),
+                                                : const Color(0xFFB93A33),
                                             fontSize: 11,
                                           ),
                                         ),
@@ -1667,8 +1667,8 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: inStock
                                                     ? DashboardColors.accent
-                                                    : Colors.white24,
-                                                foregroundColor: Colors.black,
+                                                    : TekColors.textMuted,
+                                                foregroundColor: Colors.white,
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                         horizontal: 10,
@@ -1705,9 +1705,9 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     // C. SELECTED SPARE PARTS SECTION (Dedicated vertical space & distinct responsive cards)
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.03),
+                        color: Colors.black.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0x1AFFFFFF)),
+                        border: Border.all(color: const Color(0x14000000)),
                       ),
                       padding: const EdgeInsets.all(14),
                       child: Column(
@@ -1730,7 +1730,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                               child: Text(
                                 'ജോബിൽ മുമ്പ് ചേർത്ത $_preloadedCount ഐറ്റം ബില്ലിൽ ചേർത്തു. ആവശ്യമെങ്കിൽ മാറ്റാം.',
                                 style: const TextStyle(
-                                    color: Colors.white, fontSize: 12.5),
+                                    color: TekColors.textPrimary, fontSize: 12.5),
                               ),
                             ),
                           // SECTION HEADING WITH PROPER VERTICAL SPACING & BADGES
@@ -1751,7 +1751,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                   Text(
                                     'Selected Spare Parts (${_selectedParts.length})',
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: TekColors.textPrimary,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13.5,
                                     ),
@@ -1786,7 +1786,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                 child: Column(
                                   children: const [
                                     Icon(Icons.inventory_2_outlined,
-                                        size: 32, color: Colors.white24),
+                                        size: 32, color: TekColors.textMuted),
                                     SizedBox(height: 8),
                                     Text('No spare parts attached yet.',
                                         style: TextStyle(
@@ -1796,7 +1796,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                     Text(
                                         'Search inventory above to add screens, batteries, or click "+ Add Custom / External Spare"',
                                         style: TextStyle(
-                                            color: Colors.white38,
+                                            color: TekColors.textMuted,
                                             fontSize: 11)),
                                   ],
                                 ),
@@ -1813,7 +1813,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                 final part = _selectedParts[idx];
                                 return Container(
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1E2022),
+                                    color: const Color(0xFFFFFFFF),
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
                                       color: part.isInventory
@@ -1863,7 +1863,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                                 Text(
                                                   part.name,
                                                   style: const TextStyle(
-                                                    color: Colors.white,
+                                                    color: TekColors.textPrimary,
                                                     fontSize: 13.5,
                                                     fontWeight: FontWeight.bold,
                                                     height: 1.25,
@@ -1952,7 +1952,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                             icon: const Icon(
                                                 Icons.delete_outline_rounded,
                                                 size: 20,
-                                                color: const Color(0xFFEE8078)),
+                                                color: const Color(0xFFB93A33)),
                                             padding: EdgeInsets.zero,
                                             constraints: const BoxConstraints(
                                                 minWidth: 32, minHeight: 32),
@@ -1964,7 +1964,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
 
                                       const SizedBox(height: 10),
                                       const Divider(
-                                          color: Color(0x14FFFFFF), height: 1),
+                                          color: Color(0x0F000000), height: 1),
                                       const SizedBox(height: 10),
 
                                       // Row 2: Quantity Controls, Editable Rate, Line Total
@@ -1989,12 +1989,11 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                               ),
                                               Container(
                                                 decoration: BoxDecoration(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.35),
+                                                  color: Colors.black.withValues(alpha: 0.04),
                                                   borderRadius:
                                                       BorderRadius.circular(4),
                                                   border: Border.all(
-                                                      color: const Color(0x2EFFFFFF)),
+                                                      color: const Color(0x1F000000)),
                                                 ),
                                                 child: Row(
                                                   mainAxisSize:
@@ -2010,7 +2009,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                                           Icons.remove_rounded,
                                                           size: 14,
                                                           color:
-                                                              Colors.white70),
+                                                              TekColors.textSecondary),
                                                       onPressed: () =>
                                                           _updateQuantity(
                                                               idx, -1),
@@ -2022,7 +2021,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                                       child: Text(
                                                         '${part.quantity}',
                                                         style: const TextStyle(
-                                                            color: Colors.white,
+                                                            color: TekColors.textPrimary,
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 12),
@@ -2071,7 +2070,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                                       TextInputType.number,
                                                   textAlign: TextAlign.right,
                                                   style: const TextStyle(
-                                                      color: Colors.white,
+                                                      color: TekColors.textPrimary,
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.bold),
@@ -2087,8 +2086,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                                             BorderRadius
                                                                 .circular(4)),
                                                     filled: true,
-                                                    fillColor: Colors.black
-                                                        .withValues(alpha: 0.3),
+                                                    fillColor: Colors.black.withValues(alpha: 0.04),
                                                   ),
                                                   onChanged: (v) =>
                                                       _updateUnitPrice(idx, v),
@@ -2140,7 +2138,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                                 key: ObjectKey(part),
                                                 initialValue: part.warrantyText,
                                                 style: const TextStyle(
-                                                    color: Colors.white,
+                                                    color: TekColors.textPrimary,
                                                     fontSize: 12),
                                                 decoration: const InputDecoration(
                                                   isDense: true,
@@ -2169,7 +2167,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF282A2D),
+                        color: const Color(0xFFF3EEE8),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
                             color: DashboardColors.accent
@@ -2197,15 +2195,15 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                             const SizedBox(height: 4),
                             _buildSummaryRow('Discount:',
                                 '-₹${_discount.toStringAsFixed(0)}',
-                                color: const Color(0xFFE8D05A)),
+                                color: const Color(0xFF7D6200)),
                           ],
-                          const Divider(color: Color(0x26FFFFFF), height: 14),
+                          const Divider(color: Color(0x1A000000), height: 14),
                           _buildSummaryRow(
                             'Gross Total:',
                             '₹${_grossTotal.toStringAsFixed(0)}',
                             bold: true,
                             fontSize: 14,
-                            color: Colors.white,
+                            color: TekColors.textPrimary,
                           ),
                           if (_advanceReceived > 0) ...[
                             const SizedBox(height: 4),
@@ -2215,7 +2213,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                               color: DashboardColors.positive,
                             ),
                           ],
-                          const Divider(color: Color(0x33FFFFFF), height: 14),
+                          const Divider(color: Color(0x24000000), height: 14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -2224,7 +2222,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: Colors.white),
+                                    color: TekColors.textPrimary),
                               ),
                               Text(
                                 '₹${_netPayable.toStringAsFixed(0)}',
@@ -2245,7 +2243,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                     const Text(
                       'Payment Method:',
                       style: TextStyle(
-                          color: Colors.white,
+                          color: TekColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600),
                     ),
@@ -2308,7 +2306,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                             'Bill date: ${_fmtDay(_billDate ?? DateTime.now())}${_billDate == null ? ' (ഇന്ന്)' : ''}',
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                color: Colors.white, fontSize: 12.5),
+                                color: TekColors.textPrimary, fontSize: 12.5),
                           ),
                         ),
                         TextButton(
@@ -2333,7 +2331,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                       Text(
                         'ബാക്കി (Credit): ₹${(_creditPaise / 100).toStringAsFixed(0)} · $_customerName-ന്റെ കണക്കിൽ ചേർക്കും',
                         style: const TextStyle(
-                            color: const Color(0xFFE8D05A),
+                            color: const Color(0xFF7D6200),
                             fontSize: 12,
                             fontWeight: FontWeight.w600),
                       ),
@@ -2345,21 +2343,21 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEE8078).withValues(alpha: 0.15),
+                          color: const Color(0xFFB93A33).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                              color: const Color(0xFFEE8078).withValues(alpha: 0.4)),
+                              color: const Color(0xFFB93A33).withValues(alpha: 0.4)),
                         ),
                         child: Row(
                           children: [
                             const Icon(Icons.error_outline_rounded,
-                                color: const Color(0xFFEE8078), size: 18),
+                                color: const Color(0xFFB93A33), size: 18),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _errorMessage!,
                                 style: const TextStyle(
-                                    color: const Color(0xFFEE8078), fontSize: 12),
+                                    color: const Color(0xFFB93A33), fontSize: 12),
                               ),
                             ),
                           ],
@@ -2372,7 +2370,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
             ),
 
             const SizedBox(height: 14),
-            const Divider(color: Color(0x1AFFFFFF)),
+            const Divider(color: Color(0x14000000)),
             const SizedBox(height: 8),
 
             Row(
@@ -2389,7 +2387,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                   key: const ValueKey('bill-confirm'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: DashboardColors.positive,
-                    foregroundColor: Colors.black,
+                    foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(
                         horizontal: narrow ? 14 : 24, vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -2400,7 +2398,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.black),
+                              strokeWidth: 2, color: Colors.white),
                         )
                       : const Icon(Icons.check_circle_rounded, size: 18),
                   label: Text(
@@ -2462,12 +2460,12 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
           controller: controller,
           keyboardType: TextInputType.number,
           style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+              color: TekColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: Icon(icon, size: 18, color: DashboardColors.accent),
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.05),
+            fillColor: Colors.black.withValues(alpha: 0.05),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
@@ -2488,7 +2486,7 @@ class _ServiceBillDialogState extends State<ServiceBillDialog> {
     String value, {
     bool bold = false,
     double fontSize = 12.5,
-    Color color = Colors.white70,
+    Color color = TekColors.textSecondary,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2543,7 +2541,7 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
     final items = (invoice['items'] as List?) ?? [];
 
     return Dialog(
-      backgroundColor: const Color(0xFF1E2022),
+      backgroundColor: const Color(0xFFFFFFFF),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(4),
         side: const BorderSide(color: DashboardColors.borderHover),
@@ -2573,7 +2571,7 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                 style: DashboardTypography.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: TekColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -2594,7 +2592,7 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF282A2D),
+                color: const Color(0xFFF3EEE8),
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
                     color: DashboardColors.accent.withValues(alpha: 0.3)),
@@ -2610,7 +2608,7 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                               color: DashboardColors.textMuted, fontSize: 13)),
                       Text(customerName,
                           style: const TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13)),
                     ],
@@ -2626,7 +2624,7 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                                 fontSize: 13)),
                         Text(customerPhone,
                             style: const TextStyle(
-                                color: Colors.white70, fontSize: 13)),
+                                color: TekColors.textSecondary, fontSize: 13)),
                       ],
                     ),
                   ],
@@ -2639,16 +2637,16 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                               color: DashboardColors.textMuted, fontSize: 13)),
                       Text('${items.length} item(s)',
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 13)),
+                              color: TekColors.textSecondary, fontSize: 13)),
                     ],
                   ),
-                  const Divider(color: Color(0x26FFFFFF), height: 16),
+                  const Divider(color: Color(0x1A000000), height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Total Amount:',
                           style: TextStyle(
-                              color: Colors.white,
+                              color: TekColors.textPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 14)),
                       Text(
@@ -2667,10 +2665,10 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                       children: [
                         const Text('Balance Due:',
                             style: TextStyle(
-                                color: const Color(0xFFE8D05A), fontSize: 13)),
+                                color: const Color(0xFF7D6200), fontSize: 13)),
                         Text('₹${due.toStringAsFixed(0)}',
                             style: const TextStyle(
-                                color: const Color(0xFFE8D05A),
+                                color: const Color(0xFF7D6200),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13)),
                       ],
@@ -2688,8 +2686,8 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF34373B),
-                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFE4DCD2),
+                      foregroundColor: TekColors.textPrimary,
                       side: const BorderSide(color: DashboardColors.accent),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -2707,8 +2705,8 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF34373B),
-                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFE4DCD2),
+                      foregroundColor: TekColors.textPrimary,
                       side: const BorderSide(color: DashboardColors.accent),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -2750,8 +2748,8 @@ class ServiceInvoiceReceiptDialog extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white70,
-                      side: const BorderSide(color: Color(0x33FFFFFF)),
+                      foregroundColor: TekColors.textSecondary,
+                      side: const BorderSide(color: Color(0x24000000)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4)),

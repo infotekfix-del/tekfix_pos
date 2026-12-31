@@ -211,7 +211,7 @@ class _PosCatalogState extends State<_PosCatalog> {
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               fontFeatures: PosTokens.tabular,
-                              color: sel ? Colors.white : PosTokens.muted)),
+                              color: sel ? TekColors.textPrimary : PosTokens.muted)),
                     ),
                   ],
                 ]),
